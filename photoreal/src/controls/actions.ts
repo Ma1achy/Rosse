@@ -81,11 +81,12 @@ export const action = (id: ActionId) => byId.get(id)!;
 /** What one binding drives: a whole action, or one end of it. `whole`: a stick or a pointer drives both axes. */
 export type End = '' | '-' | '+' | 'left' | 'right' | 'up' | 'down' | 'whole';
 export interface Slot { id: string; action: Action & { id: ActionId }; end: End; label: string; /** Along which axis and which way it pushes. */ axis: 0 | 1; sign: -1 | 1 }
+/** As in `ends`. In lists ahead and up come first. */
 const PAIR: readonly End[] = ['left', 'right', 'up', 'down'];
 export const SLOTS: readonly Slot[] = ACTIONS.flatMap((a): Slot[] => {
   const slot = (end: End, label: string, axis: 0 | 1 = 0, sign: -1 | 1 = 1): Slot => ({ id: end ? `${a.id}:${end}` : a.id, action: a, end, label, axis, sign });
   if (a.kind === 'axis') return [slot('-', a.ends![0]!, 0, -1), slot('+', a.ends![1]!)];
-  if (a.kind === 'pair') return [slot('whole', a.label), ...PAIR.map((e, i) => slot(e, a.ends![i]!, i > 1 ? 1 : 0, i % 2 ? 1 : -1))];
+  if (a.kind === 'pair') return [slot('whole', a.label), ...[2, 3, 0, 1].map(i => slot(PAIR[i]!, a.ends![i]!, i > 1 ? 1 : 0, i % 2 ? 1 : -1))];
   return [slot('', a.label)];
 });
 const slotById = new Map(SLOTS.map(s => [s.id, s]));

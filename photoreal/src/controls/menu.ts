@@ -3,8 +3,8 @@ import { GROUPS, SLOTS, groupOf, slot, type ActionId, type Slot } from './action
 import type { Event, Hands } from './hands';
 import { binding, text, type Binding, type Device } from './inputs';
 import { focus, next, stops } from './nav';
-import { Learn, type Family, type Pads, identify } from './pads';
-import { drawing, line, svg, words, type Layout } from './picture';
+import { Learn, QUESTIONS, type Family, type Pads, identify } from './pads';
+import { drawing, line, picture, svg, words, type Layout } from './picture';
 import { LIMITS, Profile, canHold, type Feel } from './profile';
 import { Rebind, choices, type Ask } from './rebind';
 import './menu.css';
@@ -49,10 +49,13 @@ export class ControlsMenu {
 
   // ---- words and pictures
   private say(s: string, cls = '', label = s) { const e = el('span', `px ${cls}`); e.innerHTML = svg(line(s), this.scale, label); return e; }
+  /** A sentence, which may take two lines. */
+  private tell(s: string, cls = 'told') { const e = el('span', `words ${cls}`, ...s.split(' ').map(w => this.say(w, '', ''))); e.setAttribute('role', 'img'); e.ariaLabel = s; return e; }
   private button(kids: (Node | string)[], label: string, act: () => void, cls = '', key = label) { const b = el('button', cls, ...kids); b.type = 'button'; b.ariaLabel = label; b.dataset.key = key; b.onclick = act; return b; }
   private word(s: string, act: () => void, cls = 'word', key = s) { return this.button([this.say(s, '', '')], s, act, cls, key); }
   private pic(b: Binding) { const e = el('span', 'px'); e.innerHTML = svg(drawing(b, this.o.layout, this.family), this.scale); return e; }
-  private title(s: Slot) { return s.label; }
+  /** The button that is asked for, drawn as on a pad without letters. */
+  private shape(l: Learn) { const q = QUESTIONS[l.n], e = el('span', 'px'), input = q?.button !== undefined ? `pad:${q.button}` : q ? `pad:${q.axis! < 2 ? 'ls' : 'rs'}${q.axis! % 2 ? '+y' : '+x'}` : ''; if (input) e.innerHTML = svg(picture(input, this.o.layout, 'plain'), 2 * this.scale); return e; }
 
   private draw(): void {
     const key = (document.activeElement as HTMLElement | null)?.dataset.key, top = this.root.querySelector('.list')?.scrollTop ?? 0;
@@ -68,8 +71,8 @@ export class ControlsMenu {
   private foot(): void {
     const f = this.root.querySelector('footer'); if (!f || this.ask) return; const here = document.activeElement as HTMLElement | null, cell = here?.classList.contains('cell'), d = this.o.hands.device === 'pad' ? 'pad' : 'keys';
     const hint = (id: string, s: string) => { const b = this.p.all(id).find(x => (x.input.startsWith('pad:') ? 'pad' : 'keys') === d); return b ? [el('span', 'hint', this.pic(b), this.say(s, 'dim'))] : []; };
-    if (this.note) { f.replaceChildren(this.say(this.note, 'told')); return; }
-    f.replaceChildren(...(this.o.hands.device === 'touch' ? [this.say('Tap one to change it', 'dim')] : [...hint('accept', cell ? 'Change' : 'Choose'), ...(cell ? hint('erase', 'Clear') : []), ...hint('back', 'Close')]), ...(this.page === 'keys' && d === 'keys' ? [this.say('Press a key to find it', 'dim last')] : []));
+    if (this.note) { f.replaceChildren(this.tell(this.note)); return; }
+    f.replaceChildren(...(this.o.hands.device === 'touch' ? [this.say('Tap one to change it', 'dim')] : [...hint('accept', cell ? 'Change' : 'Choose'), ...(cell ? hint('erase', 'Clear') : []), ...hint('back', 'Close')]), ...(this.page === 'keys' && d === 'keys' ? [this.say('Any key finds it', 'dim last')] : []));
   }
 
   // ---- the lists
@@ -77,7 +80,7 @@ export class ControlsMenu {
     const out: Node[] = [];
     if (d === 'pad') {
       for (const s of this.o.pads.strange) if (!this.learn) out.push(this.word(`Set up ${identify(s.id).name}`, () => { this.learn = { of: new Learn(), id: s.id }; this.tick(); this.draw(); }, 'word wide'));
-      if (this.learn) return [el('div', 'asking', this.say(this.learn.of.question ?? 'Done', 'big'), this.bar(this.learn.of.left(performance.now()))), this.word('Stop', () => { this.learn = undefined; this.draw(); }, 'word wide')];
+      if (this.learn) return [el('div', 'asking', this.shape(this.learn.of), this.say(this.learn.of.question ?? 'Done', 'big'), this.bar(this.learn.of.left(performance.now()))), this.word('Stop', () => { this.learn = undefined; this.draw(); }, 'word wide')];
       if (!this.o.pads.count) out.push(el('p', 'tell', this.say('Press any button on the pad to wake it', 'dim')));
     }
     for (const name of ORDER) {
@@ -94,7 +97,7 @@ export class ControlsMenu {
     return d === 'keys' || d === 'pad' || !(s.action.in.length <= 2 && s.action.in.every(c => c === 'menu' || c === 'typing'));
   }
   private row(s: Slot, d: Device) {
-    const l = this.p.list(s.id, d), idle = this.o.idle?.has(s.action.id), now = this.ask?.slot === s, r = el('div', `row${now ? ' now' : ''}${idle ? ' idle' : ''}`, this.say(this.title(s), 'name', idle ? `${s.label}, nothing answers this yet` : s.label));
+    const l = this.p.list(s.id, d), idle = this.o.idle?.has(s.action.id), now = this.ask?.slot === s, r = el('div', `row${now ? ' now' : ''}${idle ? ' idle' : ''}`, this.say(s.label, 'name', idle ? `${s.label}, nothing answers this yet` : s.label));
     r.dataset.slot = s.id;
     for (const place of [0, 1]) {
       const t = l[place], b = t ? binding(t)! : undefined; if (place > l.length) continue;
@@ -147,13 +150,13 @@ export class ControlsMenu {
     this.root.querySelector('.question')?.remove(); const q = el('div', 'question');
     if (a.clash) {
       const { b, has: gets } = a.clash, who = gets.map(g => g.slot.label).join(', '), old = gets.find(g => g.got);
-      q.append(this.pic(b), this.say(`is ${who} now`, 'told'));
+      q.append(this.pic(b), this.tell(`is ${who} now`));
       const swap = this.word('Swap', () => this.rebind.swap(), 'word hot'), no = this.word('Cancel', () => this.rebind.cancel(), 'word');
       row.after(q); q.append(el('span', 'choices', swap, no));
       f.replaceChildren(old ? el('span', 'hint', this.say(`Swap: ${old.slot.label} gets`, 'dim'), this.pic(binding(old.got!)!)) : this.say(`Swap: ${who} is left without one`, 'dim'));
     } else {
       const touch = a.device === 'touch', list = choices(a.slot, a.device).map(b => { const w = words(b, this.o.layout, this.family); return this.button([this.pic(b)], w, () => this.rebind.give(b), 'cell', `pick ${w}`); });
-      q.append(this.say(a.note ?? (touch ? 'Pick one' : a.device === 'mouse' ? 'Do it with the mouse here, or pick one' : a.device === 'pad' ? a.slot.end === 'whole' ? 'Push the new stick' : 'Press the new button' : 'Press the new key'), a.note ? 'told' : 'big'));
+      q.append(this.tell(a.note ? `${a.note.replace(/\.$/, '')}. Try another` : (touch ? 'Pick one' : a.device === 'mouse' ? 'Do it with the mouse here, or pick one' : a.device === 'pad' ? a.slot.end === 'whole' ? 'Push the new stick' : 'Press the new button' : 'Press the new key'), a.note ? 'told' : 'big'));
       if (list.length) q.append(el('div', 'picks', ...list)); if (!touch) q.append(this.bar(0));
       row.after(q); f.replaceChildren(el('span', 'hint', ...(a.device === 'pad' ? [this.say('Wait to keep the old one', 'dim')] : [this.pic({ input: 'Escape' }), this.say('Keep the old one', 'dim')])), ...(this.rebind.old ? [this.word('Clear', () => this.rebind.clear(), 'word last')] : []));
       if (touch) focus(q.querySelector<HTMLElement>('button') ?? undefined);

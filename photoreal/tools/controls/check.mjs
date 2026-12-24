@@ -21,7 +21,7 @@ const pad = async (p, down, axes, ms, id = XBOX) => { await p.evaluate(([i, d, a
 const moved = (a, b) => Math.hypot(...a.camera.flyPos.map((x, i) => x - b.camera.flyPos[i]));
 const focused = p => p.evaluate(() => document.activeElement?.ariaLabel ?? ''), foot = p => p.evaluate(() => document.querySelector('.cam-menu footer')?.textContent + [...document.querySelectorAll('.cam-menu footer [aria-label]')].map(e => e.getAttribute('aria-label')).join(' '));
 
-try {
+const keyboard = async () => {
   const p = await open(); ok('the same flight as in Node, bit for bit', await p.evaluate(() => window.controlsTest.flown()) === '06e79e91');
   // ---- keyboard and mouse
   let a = await state(p); await p.keyboard.down('KeyW'); await wait(p, 400); await shot(p, 'fly-keys'); await p.keyboard.up('KeyW'); await wait(p, 600); let b = await state(p); ok('W flies', moved(a, b) > 1e-3, moved(a, b));
@@ -34,25 +34,33 @@ try {
   await p.keyboard.press('KeyM'); await wait(p); ok('a key finds its line', /^Map: M/.test(await focused(p)), await focused(p)); await shot(p, 'menu-found');
   await p.keyboard.press('Enter'); await wait(p); await shot(p, 'menu-ask'); await p.keyboard.press('KeyU'); await wait(p); ok('a new key by keyboard alone', /^Map: U/.test(await focused(p)), await focused(p)); await shot(p, 'menu-done');
   await p.keyboard.press('Enter'); await wait(p); await p.keyboard.press('KeyI'); await wait(p); await shot(p, 'menu-clash'); ok('a clash is asked about', /Swap/.test(await focused(p)), await focused(p)); await p.keyboard.press('Enter'); await wait(p); ok('and swapped', /^Map: I/.test(await focused(p)), await focused(p));
-  await p.keyboard.press('Enter'); await wait(p); await p.keyboard.press('F5'); await wait(p); await shot(p, 'menu-refused'); ok('F5 is refused and the page stays', (await state(p)).menu); await p.keyboard.press('Escape'); await wait(p); ok('Esc keeps the old one', (await state(p)).menu && /^Map: I/.test(await focused(p)), await focused(p));
+  await p.keyboard.press('Enter'); await wait(p); await p.keyboard.press('F5'); await wait(p); await shot(p, 'menu-refused'); ok('F5 is refused and the page stays', (await state(p)).menu); await p.keyboard.press('Alt'); await wait(p); await shot(p, 'menu-refused-long'); await p.keyboard.press('Escape'); await wait(p); ok('Esc keeps the old one', (await state(p)).menu && /^Map: I/.test(await focused(p)), await focused(p));
+  for (const n of ['mouse', 'pad', 'touch', 'feel', 'file']) { await p.keyboard.press('PageDown'); await wait(p, 100); if (n !== 'touch') await shot(p, `page-${n}`); }
   await p.reload(); await p.waitForFunction(() => window.controlsTest); ok('it is still so after loading again', await p.evaluate(() => window.controlsTest.hands.profile.list('map', 'keys')[0]) === 'KeyI');
   await p.evaluate(() => localStorage.setItem('rosse.controls', '{broken')); await p.reload(); await p.waitForFunction(() => window.controlsTest); ok('a broken store gives the usual keys', await p.evaluate(() => window.controlsTest.hands.profile.list('map', 'keys')[0]) === 'KeyM' && /could not be read/.test((await state(p)).told));
   await p.context().close();
 
+};
+const pads = async () => {
   // ---- a pad alone
-  const q = await open(); await pad(q, {}); await wait(q); ok('a pad says its name', /Xbox Series/.test((await state(q)).told), (await state(q)).told); a = await state(q); await pad(q, { 7: 0.6 }, [0, -1, 0.7, 0]); await wait(q, 400); await shot(q, 'fly-pad');
-  await q.evaluate(() => { window.pads = [null]; }); await wait(q, 1500); b = await state(q); await wait(q, 200); ok('it flies, and pulled out in mid-turn it stops', moved(a, b) > 1e-3 && JSON.stringify((await state(q)).camera) === JSON.stringify(b.camera));
+  const q = await open(); await pad(q, {}); await wait(q); ok('a pad says its name', /Xbox Series/.test((await state(q)).told), (await state(q)).told); const a = await state(q); await pad(q, { 7: 0.6 }, [0, -1, 0.7, 0]); await wait(q, 400); await shot(q, 'fly-pad');
+  await q.evaluate(() => { window.pads = [null]; }); await wait(q, 1500); const b = await state(q); await wait(q, 200); ok('it flies, and pulled out in mid-turn it stops', moved(a, b) > 1e-3 && JSON.stringify((await state(q)).camera) === JSON.stringify(b.camera));
   const go = async n => { await pad(q, { [n]: 1 }, null, 60); };
   await pad(q, {}); await wait(q); await pad(q, { 8: 1 }, null, 0); await wait(q, 60); await pad(q, { 8: 1, 9: 1 }, null, 60); await wait(q); ok('two buttons open the controls', (await state(q)).menu); await shot(q, 'menu-pad'); const first = await focused(q); for (let i = 0; i < 4; i++) await go(13); ok('the cross walks', await focused(q) !== first, first); const line = await focused(q); await go(0); await wait(q); await shot(q, 'menu-pad-ask'); await go(5); await wait(q); const asked = await focused(q); ok('the pad alone asks about a clash', /Swap/.test(asked), [line, asked]); await shot(q, 'menu-pad-clash'); await go(1); await wait(q); ok('B keeps the old one', await focused(q) === line, await focused(q)); await go(5); await wait(q); await go(1); await wait(q); ok('and closes', !(await state(q)).menu);
   await pad(q, {}, null, 0, SONY); await wait(q); await pad(q, { 8: 1 }, null, 0, SONY); await wait(q, 60); await pad(q, { 8: 1, 9: 1 }, null, 60, SONY); await wait(q); await shot(q, 'menu-pad-shapes'); await pad(q, { 1: 1 }, null, 60, SONY); await pad(q, { 1: 1 }, null, 60, NINTENDO); await q.context().close();
 
+};
+const strange = async () => {
   // ---- a pad without the standard layout is asked for its buttons
   const s = await open(), odd = (down, axes = [0, 0, 0, 0]) => s.evaluate(([d, x]) => { window.pads = [window.pad('0079-0006-Generic USB Joystick', d, x, { mapping: '' })]; }, [down, axes]);
   await odd({}); await wait(s); await s.keyboard.press('KeyK'); await wait(s); await s.keyboard.press('PageDown'); await s.keyboard.press('PageDown'); await wait(s); await s.getByRole('button', { name: /^Set up/ }).click(); await wait(s); await shot(s, 'menu-learn');
   const order = [2, 1, 3, 0, 12, 13, 14, 15, 'a0', 'a1', 'a3', 'a2', 4, 5, 6, 7, 8, 9, 10, 11]; for (const n of order) { if (typeof n === 'number') await odd({ [n]: 1 }); else { const x = [0, 0, 0, 0]; x[+n[1]] = 1; await odd({}, x); } await wait(s, 70); await odd({}); await wait(s, 70); }
   await wait(s); await s.keyboard.press('Escape'); await wait(s); await odd({ 2: 1 }); await wait(s); ok('an odd pad is learnt', await s.evaluate(() => !!window.controlsTest.hands.state().down['pad:0']), await s.evaluate(() => window.controlsTest.hands.state().down)); await s.context().close();
 
-  // ---- fingers
-  const t = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); await t.touchscreen.tap(300, 300); await wait(t); await shot(t, 'touch'); a = await state(t); await t.getByRole('button', { name: 'All actions' }).tap(); await wait(t); ok('all actions by finger', (await state(t)).all); await shot(t, 'touch-all'); await t.getByRole('button', { name: 'Map', exact: true }).tap(); await wait(t, 1200); ok('one of them does it', (await state(t)).last[0] === 'map', (await state(t)).last); await t.getByRole('button', { name: 'Controls', exact: true }).tap(); await wait(t); await shot(t, 'menu-touch'); await t.context().close();
-} catch (e) { ok('to the end', false, String(e)); }
+};
+const fingers = async () => {
+  const t = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); await t.touchscreen.tap(300, 300); await wait(t); await shot(t, 'touch'); await t.getByRole('button', { name: 'All actions' }).tap(); await wait(t); ok('all actions by finger', (await state(t)).all); await shot(t, 'touch-all'); await t.getByRole('button', { name: 'Map', exact: true }).tap(); await wait(t, 1200); ok('one of them does it', (await state(t)).last[0] === 'map', (await state(t)).last); await t.getByRole('button', { name: 'Controls', exact: true }).tap(); await wait(t); await shot(t, 'menu-touch'); await t.context().close();
+};
+// Two at a time: they do not touch each other, and four would starve the clock of each.
+for (const pair of [[keyboard, fingers], [pads, strange]]) await Promise.all(pair.map(f => f().catch(e => ok(`${f.name} to the end`, false, String(e)))));
 await browser.close(); await server.close(); console.log(bad.length ? `${bad.length} BAD` : 'all well'); process.exit(bad.length ? 1 : 0);

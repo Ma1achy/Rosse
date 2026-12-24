@@ -1,6 +1,6 @@
 /* The camera's menu: black glass, white pixels, one amber mark. No curves, no shadows, no easing. */
 .cam-menu { --ink: #f0f0ec; --dim: #94948c; --mark: #ff9e1a; --line: #2c2c2a; box-sizing: border-box; width: min(660px, 100vw); height: min(620px, 100dvh); max-width: none; max-height: none; margin: auto; padding: 0; border: 2px solid var(--ink); background: #080809; color: var(--ink); overflow: hidden; font-size: 0; user-select: none; -webkit-user-select: none; }
-.cam-menu[open] { display: grid; grid-template-rows: auto 1fr auto; }
+.cam-menu[open] { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
 .cam-menu::backdrop { background: rgb(0 0 0 / 35%); }
 .cam-menu .bits { display: block; fill: currentColor; flex: none; }
 .cam-menu .px { display: inline-block; }
@@ -20,7 +20,8 @@
 .cam-menu .row.idle .name { color: var(--dim); }
 .cam-menu .cell { min-width: 44px; min-height: 38px; padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; }
 .cam-menu .more { visibility: hidden; } .cam-menu .row:hover .more, .cam-menu .row:focus-within .more { visibility: visible; }
-.cam-menu .undo { padding: 8px; }
+.cam-menu .undo { padding: 8px; order: 1; } .cam-menu .cell { order: 2; }
+.cam-menu .words { display: inline-flex; flex-wrap: wrap; gap: 0 8px; }
 .cam-menu .word { padding: 8px 12px; } .cam-menu .word[aria-pressed=true] { color: var(--mark); }
 .cam-menu .wide { display: block; width: 100%; padding: 14px 18px; } .cam-menu .hot { color: var(--mark); }
 .cam-menu button:hover { background: #343431; }
@@ -32,14 +33,14 @@
 .cam-menu input[type=range]:focus-visible::-webkit-slider-runnable-track { background: #080809; } .cam-menu input[type=range]:focus-visible::-webkit-slider-thumb { background: #080809; }
 .cam-menu input[type=range]:focus-visible::-moz-range-track { background: #080809; } .cam-menu input[type=range]:focus-visible::-moz-range-thumb { background: #080809; }
 .cam-menu .value { min-width: 76px; display: inline-flex; justify-content: flex-end; }
-.cam-menu footer { display: flex; align-items: center; gap: 20px; min-height: 48px; padding: 0 18px; border-top: 2px solid var(--line); }
-.cam-menu .hint { display: inline-flex; align-items: center; gap: 8px; } .cam-menu .last { margin-left: auto; }
+.cam-menu footer { display: flex; align-items: center; gap: 6px 16px; min-height: 48px; padding: 0 18px; border-top: 2px solid var(--line); }
+.cam-menu .hint { display: inline-flex; align-items: center; gap: 6px; flex: none; } .cam-menu .last { margin-left: auto; }
 .cam-menu .question { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 18px 14px; background: #1a1a19; }
 .cam-menu .choices { margin-left: auto; display: inline-flex; gap: 6px; } .cam-menu .picks { width: 100%; display: flex; flex-wrap: wrap; gap: 4px; }
 .cam-menu .bar { display: block; width: 100%; height: 4px; background: var(--line); } .cam-menu .bar i { display: block; height: 100%; background: var(--mark); }
 .cam-menu.asks .row:not(.now), .cam-menu.asks h2, .cam-menu.asks header { opacity: .35; }
 .cam-menu.asks .row:not(.now) button, .cam-menu.asks header button { pointer-events: none; }
-.cam-menu .asking { padding: 40px 18px 24px; display: grid; gap: 20px; } .cam-menu .tell { margin: 0; padding: 20px 18px 0; }
+.cam-menu .asking { padding: 40px 18px 24px; display: grid; gap: 20px; } .cam-menu .asking .bits { max-width: 100%; } .cam-menu .tell { margin: 0; padding: 20px 18px 0; }
 @media (max-width: 560px), (max-height: 420px) {
   .cam-menu { width: 100vw; height: 100dvh; border: 0; } .cam-menu header { flex-wrap: wrap; padding: 0; } .cam-menu .title { display: none; } .cam-menu .tabs { flex: 1; justify-content: space-between; } .cam-menu .tab { padding: 14px 6px 12px; }
   .cam-menu .row { min-height: 48px; } .cam-menu .cell { min-height: 44px; } .cam-menu input[type=range] { width: 120px; }

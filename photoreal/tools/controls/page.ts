@@ -113,7 +113,7 @@ function scene(): void {
 /** Every device: what is down or pushed is amber. */
 const TITLES: Record<Device, string> = { keys: 'Keys', mouse: 'Mouse', pad: 'Pad', touch: 'Touch' };
 function devices(): void {
-  const s = hands.state(), family = pads.latest ? identify(pads.latest.id).family : 'letters'; let y = 8; const x0 = 9;
+  const s = hands.state(), family = pads.latest ? identify(pads.latest.id).family : 'letters'; let y = W < 330 ? 58 : 8; const x0 = 9;
   for (const d of DEVICES) {
     let x = words(d === 'pad' && pads.latest ? identify(pads.latest.id).name + (pads.count > 1 ? ` +${pads.count - 1}` : '') : TITLES[d], x0, y, hands.device === d ? MARK : DIM) + 8;
     if (d !== 'pad') { for (const k of Object.keys(s.down).filter(k => deviceOf(k) === d)) x = bits(picture(k, layout, family), x, y - 2, MARK) + 3; if (d === 'touch' && s.sticks['touch:thumb']) dial(s.sticks['touch:thumb'], x, y - 5); y += d === 'touch' ? 22 : 20; continue; }
@@ -136,7 +136,7 @@ function said(): void {
 }
 const HINTS: Record<'orbit' | 'fly' | 'foot', readonly string[]> = { orbit: ['turn:whole', 'dolly:+', 'circle', 'map', 'all'], fly: ['turn:whole', 'move:up', 'move:whole', 'rise:+', 'land', 'map', 'all'], foot: ['move:up', 'move:whole', 'run', 'jump', 'land', 'all'] };
 function hints(): void {
-  const c = where(), d = hands.device, family = pads.latest ? identify(pads.latest.id).family : 'letters'; if (inMenu() || d === 'touch') return; let x = 9;
+  const c = where(), d = hands.device, family = pads.latest ? identify(pads.latest.id).family : 'letters'; if (inMenu() || d === 'touch') return; let x = 9; fill(0, H - 23, W, 23, 0x080809);
   for (const id of HINTS[c as 'fly'] ?? []) { const s = SLOTS.find(s => s.id === id)!, b = hintFor(hands.profile.all(id), d); if (!b || nature(b.input) === undefined || (id === 'move:whole') !== (d === 'pad') && id.startsWith('move')) continue; const p = drawing(b, layout, family), l = line(id === 'move:up' ? 'Go' : s.label); if (x + p.w + l.w > W - 9) break; x = bits(p, x, H - 20, INK) + 5; x = bits(l, x, H - 18, DIM) + 12; }
 }
 let next = 0, touchWas = false;
