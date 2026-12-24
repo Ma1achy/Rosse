@@ -12,3 +12,6 @@ ossar-town|5.6|0|A yard of the Ossar. INVENTED, only with the imagined switch|Bo
 ossar-hall|5.6|1.4|The hall of those before. INVENTED, only with the imagined switch|On a world where the great dying never came. A ring walked round once; in the court stands a bridge-necked giant of an older age, six-limbed as they are.
 scale|9.81|0|One scale, one person of 1.75 m|Brachiosaurus, Edmontosaurus, Triceratops, Stegosaurus, person, Microraptor, Borealopelta, Tyrannosaurus. In the air and in the water, NOT dinosaurs: Quetzalcoatlus and Elasmosaurus.
 scale-elsewhere|5.6|0|One scale, one person of 1.75 m. All six INVENTED|Tallwalker, spanneck, twintail; in front ossar, person, reedhorn, kilnback.
+fern-coast|9.81|0|Alberta's coast, 110 million years ago|KNOWN: Borealopelta, its armour in place, its last meal of fern leaves; conifers and cycads. LIKELY, disputed: red-brown back, pale belly. INVENTED: that two went together.
+inland-sea|9.81|0|The inland sea of North America, 80 million years ago|NOT a dinosaur: Elasmosaurus takes breath. KNOWN: a neck of seven metres with 72 bones. LIKELY: it could lift little more than the head out of the water. INVENTED: shades.
+flier|9.81|.8|Over the river meadow, 66 million years ago|NOT a dinosaur: Quetzalcoatlus, ten metres from tip to tip. LIKELY: it flew, soaring; one author says it could not. INVENTED: colours.
