@@ -119,6 +119,7 @@ fn acos(x: f64) -> f64 { std::f64::consts::FRAC_PI_2 - asin(x) }
 
 /// The air over a place at a moment.
 pub fn air(w: &World, s: &Site, t: Tick) -> Air {
+    let dried = Site { wet: if w.damp <= 0.0 { 0.02 } else { s.wet }, sea: s.sea && w.damp > 0.0, ..*s }; let s = &dried; // a world without water has no damp soil and no sea
     let (el, az, up, down, sum, year) = star(w, s, t); let hemi = if s.lat < 0.0 { -1.0f32 } else { 1.0 }; let summer = -cos(std::f64::consts::TAU * (year as f64 - 0.075)) as f32 * hemi; let season = summer * hemi; let la = s.lat.abs();
     let low = lows(w, s, t, season); let belt = smooth(24.0, 34.0, la) * smooth(80.0, 66.0, la); let lk = low.k * belt; let calm = belt * smooth(0.35, 0.05, low.k) + smooth(12.0, 22.0, la) * (1.0 - belt) * 0.9; let jet = [0.35 * w.jet * belt - 5.0 * (1.0 - belt), 0.0];
     let mut c = Cause { el, az, up, down, season: summer, hour: ((phase(t, ticks(w.day)) + s.lon as f64 / 360.0).rem_euclid(1.0) * w.day / 3600.0) as f32, low: lk, warm: low.warm, cold: low.cold, age: low.age, calm, sector: low.sector * lk, tropo: w.lid_at(s.lat), fire: s.fire, ridge: s.ridge, past: s.past, half: s.half, wet: s.wet, at_lat: la, clock: ((t >> 32) as f64 / 3600.0).rem_euclid(2000.0) as f32, ..Default::default() }; let deep = w.deep();
