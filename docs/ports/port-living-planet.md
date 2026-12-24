@@ -77,6 +77,12 @@ Bindings of the trace with rings, over all groups: 7 storage buffers, 14 texture
 | Light tables of the clouds | red at the horizon, none below it |
 | Column of the wet world's air | clear in the visible, at 2.2 um, 10.8 um and 3 cm; shut at 2.7, 6.3 and 15 um and in the far infrared |
 | Pages under a deep sea | a view from 4 m over it: 58 pages, 1,656 before |
+| Off changes nothing, after the last merge | 365 of 365 calls and every pixel the same |
+| `npm run typecheck`, `npm run validate:wgsl` | clean; 132 files, 0 errors |
+| All unit tests, once whole | 2,454 passed, 11 failed under load. The 8 files with these, run again alone: **3 fail** (`ism-continuity`, `soft-browser`, `splat`), and the same 3 fail on `foundation-next` without this work, two of them with the same numbers |
+| `npm run compile:wgsl` | **ends with 1:** 55 modules, 24 faults; `foundation-next` alone: 48 modules, 22 faults. Two are new. `prefix_flux` is reached now and should leave the known list. A refused pass `drawn`: see the faults |
+| Whole engine in software | three pictures at 448 x 280, 10 to 16 frames, some 8 minutes each. The galaxy's long shaders were empty there |
+| On a card | **never run.** No time, no driver but the software one |
 
 `node tools/living/alone.mjs OUT jobs.json` draws the body pass alone in seconds; `tools/living/capture.mjs` the whole engine in minutes.
 
@@ -118,6 +124,11 @@ Bindings of the trace with rings, over all groups: 7 storage buffers, 14 texture
 - **On arrival** a ball changes from its plain colour to its living one when its shader and its map are there. Until the map is there the ground's height for walking is 0.
 - **Typed from memory (PRIOR):** gas bands, water's and sand's and leaves' reflectance, colours of giants. Good to a factor of two in the bands, no better.
 - Its own warmth on an airless or thin-aired world (`dry`) is the simple climate, not the heat law of `land/heat.ts`.
+
+## Faults found in shared code, not mended here
+
+- **`renderer.ts`, drawn looks.** `render()` hands `this.frameCtx.between` to the drawn stage also in a frame that did not set the context up. It is then the last frame's, and finishes an encoder that was already sent: "The device refused pass 'drawn'. Command encoding already finished." It shows when drawn looks follow slow frames, as those of a living planet, for only then are passes sent one by one. Every double finish in the log had this form. Likely cure, not tried: clear `between`, `cut` and `guard` where `render()` sets `this.pieces = null`.
+- **Software browser, look glare.** `textureLoad(view, p, 0)` through a view that begins at mip 1 gives a half-size copy there (a test of that one call shows it). `look.wgsl`, `up`, reads so: in software a dim small second ball stands up and left of a planet. With the look off it is gone. `planet/sea-mips.wgsl` reads the same way, so the far waves in software pictures are not to be trusted either.
 
 ## Next
 
