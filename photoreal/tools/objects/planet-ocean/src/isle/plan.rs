@@ -25,7 +25,7 @@ pub fn plan(name: &str) -> Plan { let b = base(); match name {
     "reed-bog" => Plan { name: "reed-bog", seed: 31, body: Body::Peat, a: 60.0, b: 44.0, high: 0.9, cliff: 0.0, shelf: 2.0, lip: 0.5, crust: 3.2, hang: 0.8, marks: vec![], stuff: PEAT, soil: 0.0, green: 9.0, quill: 0.0, girth: 0.0, fill: 0.0, pond: [-0.1, 0.05, 9.0], cave: [0.0; 3], age: 0.3, ..b },
     "old-one" => Plan { name: "old-one", seed: 5, body: Body::Disc, a: 74.0, b: 70.0, high: 7.5, cliff: 0.0, shelf: 9.0, lip: 2.5, crust: 4.0, hang: 26.0, marks: vec![], stuff: BONE, soil: 160.0, green: 10.0, quill: 0.0, girth: 0.0, fill: 0.0, pond: [0.0, 0.0, 24.0], cave: [0.0; 3], arms: 9, age: 0.6, ..b },
     "leaning" => Plan { name: "leaning", seed: 19, a: 84.0, b: 60.0, high: 13.0, cliff: 12.0, shelf: 15.0, crust: 4.4, shed: [0.9, 0.62], quill: 62.0, pond: [-0.2, 0.0, 0.0], cave: [0.0; 3], age: 0.65, ..b },
-    "going-down" => Plan { name: "going-down", seed: 44, a: 92.0, b: 62.0, high: 14.0, cliff: 7.0, shelf: 17.0, crust: 4.4, shed: [0.75, 0.66], quill: 50.0, fill: 0.62, pond: [0.1, -0.1, 0.0], cave: [0.0; 3], age: 1.0, ..b },
+    "going-down" => Plan { name: "going-down", seed: 44, a: 92.0, b: 62.0, high: 14.0, cliff: 7.0, shelf: 17.0, crust: 4.4, shed: [0.75, 0.75], quill: 50.0, fill: 0.62, pond: [0.1, -0.1, 0.0], cave: [0.0; 3], age: 1.0, ..b },
     _ => panic!("no island {name}; there are {KEPT:?}") } }
 /// Everything a vertical line through the island needs once.
 #[derive(Clone, Copy, Debug)] pub struct Col { /** metres in from the shoreline, below 0 out */ pub e: f32, /** 1 where the wind and swell strike */ pub w: f32, pub top: f32, pub bot: f32, /** in from the lip */ pub s: f32, pub cave: f32, /** share of loose sand */ pub sand: f32 }
@@ -66,10 +66,10 @@ impl Plan {
     pub fn at(&self, c: &Col, p: V3, fine: f32) -> f32 {
         let s = self.seed; let [x, y, z] = p; let hard = 1.0 - c.sand; let mut top = c.top; let mut e = c.e;
         // the swell and what grazes at the waterline cut a notch under the cliffs
-        if self.body == Body::Crust && c.e > -2.0 && c.e < 9.0 { let cut = 3.4 * c.w * smooth(1.2, 3.2, c.top) * (-((z - 0.35) / 0.95).powi(2)).exp() * (1.0 + 0.8 * n2(x, y, 6.0, s + 61)); e -= cut; if e < 1.0 && z > -1.2 && z < 2.4 { top = top.min(mix(z - 0.5 * cut, top, sat(e))); } }
+        if self.body == Body::Crust && c.e > -2.0 && c.e < 9.0 { let cut = 3.4 * c.w * smooth(1.2, 3.2, c.top) * (1.0 - sat(1.6 * c.sand)) * (-((z - 0.35) / 0.95).powi(2)).exp() * (1.0 + 0.8 * n2(x, y, 6.0, s + 61)); e -= cut; if cut > 0.4 && e < 1.0 && z > -1.2 && z < 2.4 { top = top.min(mix(z - 0.5 * cut, top, sat(e))); } }
         let mut f = (top - z).min(z + c.bot); let hollow = self.body == Body::Crust && self.cave[2] > 0.0 && c.cave < 3.4; if f.abs() > 9.0 && !(hollow && f > 0.0) { return f; }
         if self.body == Body::Crust { // joints and beds in the rock, holes in the reef below
-            let below = smooth(-1.0, -6.0, z); let mut l = 9.0f32; let mut a = 0.85; while l > 2.0 * fine && l > 0.02 { let k = if l > 1.0 { 1.0 } else { hard }; f += a * k * grad3(x / l, y / l, z / (l * mix(0.6, 1.1, below)), s + l as u32 + 71); a *= if l > 1.2 { 0.52 } else { 0.50 }; l *= 0.47; }
+            let below = smooth(-1.0, -6.0, z); let mut l = 9.0f32; let mut a = 0.85; while l > 2.0 * fine && l > 0.02 { let k = if l > 1.0 { mix(0.22, 1.0, hard) } else { hard }; f += a * k * grad3(x / l, y / l, z / (l * mix(0.6, 1.1, below)), s + l as u32 + 71); a *= if l > 1.2 { 0.52 } else { 0.50 }; l *= 0.47; }
             if z > -4.0 { let k = cells(x / 2.75 + 0.05 * n2(x, y, 9.0, s + 24), y / 2.75, s + 23, 0); let u = (z / 1.75 + frac(k.2 >> 3)).fract(); f -= 0.16 * c.w.max(0.3) * hard * smooth(0.13, 0.0, u.min(1.0 - u)) * smooth(-4.0, -1.0, z); }
             let q = [x / 13.0, y / 13.0, z / 10.0]; let t = grad3(q[0], q[1], q[2], s + 81).hypot(grad3(q[0] + 9.1, q[1], q[2], s + 82)); f = f.min((t - 0.085 * below * smooth(3.0, 9.0, c.s)) * 26.0 + 9.0 * (1.0 - below)); // passages
             if self.cave[2] > 0.0 && c.cave < 3.4 { // a hall where a great sheaf tore out and the roof fell: a mouth toward the open sea, a hole in the floor, and a shaft up to the day
