@@ -1,12 +1,12 @@
 //! Places and pictures.
 use crate::{calm, coat::{self, *}, g::*, law::{Kind, *}, light::Sky, mesh::{Inst, Mesh, Scene, Vert}, shoot::{self, Rec}, skin::*, stone::*, trace::*};
-use crate::shore;
+use crate::{land, shore};
 use std::collections::HashMap;
 pub struct Opt(pub HashMap<String, String>);
 impl Opt { pub fn f(&self, k: &str, d: f32) -> f32 { self.0.get(k).map_or(d, |v| v.parse().unwrap()) } pub fn s<'a>(&'a self, k: &str, d: &'a str) -> &'a str { self.0.get(k).map_or(d, |v| v.as_str()) } }
 pub struct View { pub sc: Scene, pub sky: Sky, pub cam: Cam, pub cloud: Option<Cloud>, pub air: f32 }
 pub fn shot(name: &str, out: &str, o: &Opt) {
-    let t = std::time::Instant::now(); let (w, h) = (o.f("w", 800.0) as usize, o.f("h", 533.0) as usize); let mut v = match name { "boulder" => boulder(o, w, h), "pool" => shore::pool(o, w, h), "band" => shore::band(o, w, h), x => panic!("no view {x}") }; v.sc.close(); let t1 = t.elapsed().as_secs_f32(); let (a, b) = v.sc.tris();
+    let t = std::time::Instant::now(); let (w, h) = (o.f("w", 800.0) as usize, o.f("h", 533.0) as usize); let mut v = match name { "boulder" => boulder(o, w, h), "pool" => shore::pool(o, w, h), "desert" => land::desert(o, w, h), "snow" => land::snow(o, w, h), "band" => shore::band(o, w, h), x => panic!("no view {x}") }; v.sc.close(); let t1 = t.elapsed().as_secs_f32(); let (a, b) = v.sc.tris();
     let band = match o.s("band", "seen") { "uv" => Band::Uv, "ir" => Band::Ir, "heat" => Band::Heat, _ => Band::Seen };
     let f = Shot { sc: &v.sc, sky: &v.sky, cam: v.cam, w, h, spp: o.f("spp", 16.0) as usize, band, cloud: v.cloud, air: v.air, seed: o.f("noise", 1.0) as u64, deep: o.f("deep", 6.0) as usize, no_inside: true, no_sun: o.f("sun", 1.0) == 0.0 }.draw(); let t2 = t.elapsed().as_secs_f32(); let c = calm::calm(&f, if band == Band::Heat { 0.0 } else { o.f("calm", 0.7) }, o.f("reach", 4.0) as i32); calm::npy(&format!("{out}.npy"), w, h, &c);
     println!("{name}: {:.2} M triangles kept, {:.1} M placed, {} bodies; made {t1:.1} s, drawn {:.1} s", a as f32 * 1e-6, b as f64 * 1e-6, v.sc.inst.len(), t2 - t1)

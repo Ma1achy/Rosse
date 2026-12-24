@@ -59,7 +59,7 @@ pub fn unit(h: u32) -> f32 { (h >> 8) as f32 / 16777216.0 }
 fn cell(p: V, s: f32) -> (i32, i32, i32) { ((p.0 / s).floor() as i32, (p.1 / s).floor() as i32, (p.2 / s).floor() as i32) }
 /// A solid as the distance to its skin, mm; below 0 inside. It may err toward too small a distance.
 pub type Solid<'a> = &'a (dyn Fn(V) -> f32 + Sync);
-pub fn facing(f: Solid, p: V, e: f32) -> V { V(f(p + V(e, 0.0, 0.0)) - f(p - V(e, 0.0, 0.0)), f(p + V(0.0, e, 0.0)) - f(p - V(0.0, e, 0.0)), f(p + V(0.0, 0.0, e)) - f(p - V(0.0, 0.0, e))).unit() }
+pub fn facing(f: Solid, p: V, e: f32) -> V { let (a, b, c, d) = (V(1.0, -1.0, -1.0), V(-1.0, -1.0, 1.0), V(-1.0, 1.0, -1.0), V(1.0, 1.0, 1.0)); (a * f(p + a * e) + b * f(p + b * e) + c * f(p + c * e) + d * f(p + d * e)).unit() }
 /// The point of the skin nearest to p, about.
 pub fn land(f: Solid, mut p: V) -> V { for _ in 0..4 { let d = f(p); if d.abs() < 0.02 { break } p = p - facing(f, p, 0.5) * d } p }
 /// A piece of surface with its colonies found, so that spots can be asked for fast. Its answers do not depend on where the piece was cut.
@@ -68,8 +68,8 @@ pub struct Patch { pub kinds: Vec<Kind>, pub now: Time, pub col: Vec<Colony>, bi
 impl Patch {
     pub fn new(kinds: &[Kind], seed: u32, lo: V, hi: V, now: Time, solid: Solid, here: &(dyn Fn(V, V) -> Here + Sync)) -> Patch {
         let far = kinds.iter().map(|k| k.rmax).fold(0.0, f32::max); let (a, b) = (cell(lo - V::all(far), CELL), cell(hi + V::all(far), CELL)); let long = Time::years(WINDOW).0; let most: f32 = kinds.iter().map(|k| k.seed).sum(); let per = CELL * CELL * 1e-6 * WINDOW as f32 / SLOTS as f32;
-        let rows = par((a.2..=b.2).flat_map(|k| (a.1..=b.1).map(move |j| (j, k))).collect(), |(j, k)| { let mut col: Vec<Colony> = vec![]; for i in a.0..=b.0 {
-            let mid = V(i as f32 + 0.5, j as f32 + 0.5, k as f32 + 0.5) * CELL; if solid(mid).abs() > CELL * 1.37 { continue } let ground = land(solid, mid); let old = now.since(here(ground, facing(solid, ground, 1.0)).bare).min(1500.0) + 30.0; let (w1, _) = now.window(long); let w0 = Time(now.0 - Time::years(old).0).window(long).0 - 1;
+        let rows = par((a.2..=b.2).flat_map(|k| (a.1..=b.1).map(move |j| (j, k))).collect(), |(j, k)| { let mut col: Vec<Colony> = vec![]; let mut skin = vec![]; for i in a.0..=b.0 {
+            let mid = V(i as f32 + 0.5, j as f32 + 0.5, k as f32 + 0.5) * CELL; if solid(mid).abs() > CELL * 1.37 { continue } if solid(mid).abs() <= CELL { skin.push((i, j, k)) } let ground = land(solid, mid); let old = now.since(here(ground, facing(solid, ground, 1.0)).bare).min(1500.0) + 30.0; let (w1, _) = now.window(long); let w0 = Time(now.0 - Time::years(old).0).window(long).0 - 1;
             for w in w0..=w1 { for s in 0..SLOTS {
                 let h = |n: u32| unit(chance(i, j, k, w, seed, n + 16 * s as u32)); let q = h(3) / per; if q > most { continue } let born = Time(w as i128 * long + ((h(2) * 65536.0) as i128) * (long >> 16)); if born >= now { continue }
                 let p = V(i as f32 + h(0), j as f32 + h(1), k as f32 + h(4)) * CELL; let d = solid(p); if d.abs() > CELL * 0.5 { continue } let p = land(solid, p);
@@ -79,9 +79,13 @@ impl Patch {
                 let out = |v: f32, a: f32, b: f32| (a - v).max(v - b).max(0.0); let (x, y, z) = (out(p.0, lo.0, hi.0), out(p.1, lo.1, hi.1), out(p.2, lo.2, hi.2)); if x * x + y * y + z * z > r * r { continue }
                 col.push(Colony { at: p, kind: n as u16, id: chance(i, j, k, w, seed, 900 + s as u32), born, fit: f, r })
             } }
-        } col }); let col: Vec<Colony> = rows.concat(); let mut bins: HashMap<(i32, i32, i32), Vec<u32>> = HashMap::new();
+        } (col, skin) }); let mut col: Vec<Colony> = vec![]; let mut colm: HashMap<(i32, i32), Vec<i32>> = HashMap::new(); for (c, s) in rows { col.extend(c); for (i, j, k) in s { colm.entry((i, j)).or_default().push(k) } } col.sort_by_key(|c| (c.born, c.id)); let mut bins: HashMap<(i32, i32, i32), (Vec<u32>, Vec<(f32, f32)>)> = HashMap::new(); let half = V::all(CELL * 0.5);
         for (q, c) in col.iter().enumerate() { let (a, b) = (cell(V(c.at.0.max(lo.0 + c.r) - c.r, c.at.1.max(lo.1 + c.r) - c.r, c.at.2.max(lo.2 + c.r) - c.r), CELL), cell(V(c.at.0.min(hi.0 - c.r) + c.r, c.at.1.min(hi.1 - c.r) + c.r, c.at.2.min(hi.2 - c.r) + c.r), CELL));
-            for k in a.2..=b.2 { for j in a.1..=b.1 { for i in a.0..=b.0 { let m = V(i as f32 + 0.5, j as f32 + 0.5, k as f32 + 0.5) * CELL; if solid(m).abs() > CELL * 1.0 || (m - c.at).len() > c.r + CELL * 0.87 { continue } bins.entry((i, j, k)).or_default().push(q as u32) } } } }
+            let kd = &kinds[c.kind as usize]; let age = now.since(c.born) as f32 - kd.lag; for j in a.1..=b.1 { for i in a.0..=b.0 { let Some(ks) = colm.get(&(i, j)) else { continue }; for &k in ks { if k < a.2 || k > b.2 { continue }
+                let m = V(i as f32, j as f32, k as f32) * CELL + half; let w = m - c.at; let w = V(w.0.abs(), w.1.abs(), w.2.abs()); let near = V((w.0 - half.0).max(0.0), (w.1 - half.1).max(0.0), (w.2 - half.2).max(0.0)).len(); if near > c.r { continue } let far = (w + half).len();
+                // a cell wholly held before this one could reach it needs no word of it, unless it is strong enough to grow over the holder
+                let e = bins.entry((i, j, k)).or_default(); let first = age - kd.reach(c.fit, near); if e.1.iter().any(|(t, s)| *t > first + 30.0 && kd.strong <= 1.25 * s) { continue } e.0.push(q as u32); if kd.span <= 0.0 && far < c.r { e.1.push((age - kd.reach(c.fit, far), kd.strong)) } } } } }
+        let bins = bins.into_iter().map(|(k, v)| (k, v.0)).collect();
         Patch { kinds: kinds.to_vec(), now, col, bins }
     }
     /// Who holds this spot of the skin, if anyone.
