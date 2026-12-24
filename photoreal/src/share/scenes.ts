@@ -6,7 +6,7 @@ import type { ShareRecord } from './record';
 import type { ShortPlace } from './short';
 import { BANDS, DEVICES, ENTRIES, SETTINGS } from './tables';
 
-export interface Example { name: string; record: ShareRecord; clearance: number; short: ShortPlace; made?: true }
+export interface Example { name: string; record: ShareRecord; clearance: number; /** Missing where the view has no object to name. */ short?: ShortPlace; made?: true }
 const seed = { hi: 0, lo: 1 }, home = { hi: 0x3c91b2f7, lo: 0x90ad44e1 };
 /** Quaternion of the camera whose rows are right, up, back. */
 export function turnOf(look: Vec3, up: Vec3): [number, number, number, number] {
@@ -22,10 +22,10 @@ export function turnOf(look: Vec3, up: Vec3): [number, number, number, number] {
 }
 const key = (s: string) => { const i = SETTINGS.indexOf(s); if (i < 0) throw new Error(s); return i; };
 const fromKept: Example[] = kept.map(s => {
-  const at = { galaxy: s.at as Address };
+  const at = s.at && { galaxy: s.at as Address };
   return { name: s.name, clearance: 2e4, record: { world: 1, seed, fov: s.fov, place: { at: {}, cell: s.camera.place.cell as Vec3, offset: s.camera.place.offset as Vec3 },
     turn: turnOf(s.camera.look as Vec3, s.camera.up as Vec3), time: { seconds: 0n, delay: s.clock.s ? 1 : 0 } },
-    short: { world: 1, seed, at, fov: s.fov, hours: 0, view: { kind: 'round', radii: 3, lat: 25, lon: 40 } } };
+    short: at ? { world: 1, seed, at, fov: s.fov, hours: 0, view: { kind: 'round', radii: 3, lat: 25, lon: 40 } } : undefined };
 });
 const galaxy = { level: 10, cell: [107, 334, 77] as Vec3, path: [0] }, entry = (id: string) => ({ entry: ENTRIES.indexOf(id) });
 const look = turnOf([0.62, -0.71, -0.33], [0.1, 0.2, 0.97]);
