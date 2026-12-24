@@ -9,7 +9,7 @@ Branch cloud/port-mends, from foundation-next. Work in progress: parts without a
 | 3 | colours of the bands | first form |
 | 4 | the camera's node graph | first form |
 | 5 | dust shafts | first form |
-| 6 | check of auto exposure | open |
+| 6 | check of auto exposure | table for four of five scenes in part; causes found, few mended |
 | 7 | zodiacal light round every star with dust | first form |
 | 8 | young clusters without jumps | first form |
 
@@ -42,11 +42,13 @@ Switch: `obs.numbers` (section Numbers in the interface, or `setInstrument({ obs
 
 The kernel (`numbers.wgsl`) is added after the march's own text and uses the same tree, walk and sampler. A dust depth is turned into atoms by the gas model's own table (hydrogen per dust against radius, for each phase) and into other elements by `abundances.ts`.
 
-Cost, set by `numbersDetail` (pixels a ray is wide, default 2). At 3024 x 1890 with 2: 1.43 million rays, 44 steps each on average and 51 at most in a spiral seen whole, one sample a step, 22.9 MB for the sums and up to 5.7 MB for the coarse first picture. A ray ends after 1536 steps whatever happens; from step 384 on they grow. The rays are cut into rows by the measured speed, at most half the budget of one submission each. A view that stands still is not marched again.
+Cost, set by `numbersDetail` (pixels a ray is wide, default 2). At 3024 x 1890 with 2: 1.43 million rays, 34 to 44 steps each on average and 64 at most in a spiral seen whole, one sample a step, 22.9 MB for the sums and up to 5.7 MB for the coarse first picture. A ray ends after 1536 steps whatever happens; from step 384 on they grow. The rays are cut into rows by the measured speed, at most half the budget of one submission each. A view that stands still is not marched again.
+
+Checked in the engine on a spiral seen from above: the gas view adds up to 98.6 % of the model's gas (atomic 100 %, molecular 96 %) and the star view to 99.4 % of its stars. The first form lost more than half of the gas from far away, because a step could jump over the thin disc.
 
 Hooks: `dust-volume.ts` (`kernelText`, `kernelGroup`), `volume/host.ts` (`gasLayers`), `renderer.ts` (the pass after the dark matter), `types.ts`, `export.ts`, `graph/observe.ts`, `ui/schema.ts`, `ui/digicam.ts`.
 
-Weak points: each phase has one temperature (15, 80, 8000 and 8000 K), so the temperature view shows the mix of phases, nothing finer. Gas that was gathered into star-forming clouds is shown where it was before. Dust of the halo does not count as gas. The normal picture is still drawn underneath. Ellipticals hold no gas tree and stay empty in gas views. Not on film.
+Weak points: each phase has one temperature (15, 80, 8000 and 8000 K), so the temperature view shows the mix of phases, nothing finer. Gas that was gathered into star-forming clouds is shown where it was before. Dust of the halo does not count as gas. The normal picture is still drawn underneath. Ellipticals hold no gas tree and stay empty in gas views. Not on film. In pictures narrower than some 300 pixels the legend is cut off.
 
 ## 3. Colours of the bands
 
@@ -78,6 +80,20 @@ What it changes, in software pictures: near the centre of a spiral, where a regi
 
 Weak points: only star-forming regions throw shadows, not older clusters or single field stars, whose light is in the smooth table. A direction is 3 degrees wide, so a shaft 500 pc out is no sharper than 30 pc. Light scattered twice is left out, as before. Shadows of named clouds (the Milky Way's) are missing, the shadows stand still while the eddies move, and galaxies whose gas is carried by an encounter are drawn without them.
 
+## 6. Auto exposure of every camera and survey
+
+The table is in [port-mends-exposure.md](port-mends-exposure.md): 98 entries (cameras, films, releases, surveys) on a galaxy small in the dark and on one that fills the frame, 31 from inside the disc, 26 on an elliptical. The fifth scene, close to a star-forming region, was not measured: one picture takes minutes in software.
+
+What it shows:
+
+- **Surveys and telescopes are sound.** With the galaxy in the frame the bright end lies at 134 to 210 and the middle at 4 to 24 for every survey; never more than half a percent of the pixels are white.
+- **Every film on its own meter is black** in all four scenes. Its shutter ends where the real body's does (1/24 s to 10 s), and a galaxy needs minutes to days. That limit is deliberate in the shader and has a test, so it was left. With the shutter held open negatives are well exposed (bright end 200 to 243).
+- **Polaroid SX-70 with the shutter open is blank paper** (217 of 255 everywhere, 180 at a tenth of the time). By its own curve and the sky's brightness it should be mid grey: some light is counted more than ten times. Not found, open.
+- **Cinematic shows empty sky as grey** (38 of 255 with a small galaxy) and is flat inside the disc (42 to 144). Its curve lifts light eight times below its key to a visible grey. Giving it the ideal camera's black point changed 38 to 36 and was taken back. The curve was fitted to two galaxies; it needs a new toe. Open.
+- **The eye** shows a galaxy as a faint grey blur, as an eye does.
+
+Mended on the way, both causes: a line along x = y in the grain of every film (the hash kept a zero where two of its numbers agree), and the missing white balance of the band palettes (section 3).
+
 ## 7. Zodiacal light round stars with dust
 
 A record `dust: [{ star, level, pole, centre?, inner?, outer? }]` in a star system's scene gives any star the smooth cloud of Kelsall and others (1998), scaled by `level` (1 is the Sun's) and turned to `pole`. Each ray sums 24 steps of scattered light and heat towards the first body or the sky. The sky toward the ecliptic pole of the Sun's own cloud comes out at 23.3 mag per square arcsecond in V, and the fall with the angle from the Sun lies within a factor 0.7 to 1.45 of the measured table.
@@ -95,3 +111,13 @@ Without such an edit nothing changes. No cost on the graphics card. Weak points:
 ## From the join (24 December 2026)
 
 Part 1 is joined at 350165e85, nothing changed. The next parts can come one by one as they are ready; each is read by itself.
+
+## Pictures, tools and checks
+
+Pictures: branch cloud/port-mends-images (software, engine; small, since a picture takes minutes). Tools in `tools/objects/port-mends`: `shoot.mjs` (pictures from a list of jobs, of this or another checkout), `exposure.mjs` (the table), `compile.mjs` (the added kernels in the browser's own compiler).
+
+With no switch on, the Milky Way from the Sun is the old picture to within 1 of 255 levels (mean 0.003): not byte for byte, since part 1 mends the usual picture and foundation-next was joined on the way.
+
+Faults still seen: two suns near the edge of the frame have glare with hard rectangular borders, in the engine before this branch too. The SX-70 and Cinematic, above.
+
+What comes next: older clusters and single stars as sources of shafts; oxygen III and sulphur II filters for the Hubble palette; the interface on top of `graph/chain.ts` and `applyBandPalette`; the toe of Cinematic; the light of the SX-70.
