@@ -16,7 +16,7 @@ impl Species for Mallard {
         melt: [0.018, 0.011, 0.0055], neck: vec![0.046, 0.037, 0.028, 0.0245, 0.0235], root: V(0.80, 0.0, 0.045), occiput: V(-0.26, 0.0, -0.10),
         eye: [0.40, 0.082, 0.22, 0.10, 0.93, 0.56, 0.86, 0.09],
         bill: face::Bill { len: 0.74, base: (0.42, -0.110), ridge: vec![0.190, 0.140, 0.098, 0.074, 0.060, 0.016], edge: vec![-0.055, -0.052, -0.050, -0.044, -0.030, -0.022], keel: vec![-0.150, -0.135, -0.118, -0.100, -0.072, -0.040], wide: vec![0.135, 0.145, 0.150, 0.172, 0.180, 0.085], section: 2.9, nostril: (0.22, 0.62, 0.060, 0.20), gap: 0.007 },
-        wing: Plan { humerus: 0.092, ulna: 0.078, hand: 0.082, primaries: row(&[0.186, 0.198, 0.192, 0.178, 0.160, 0.144], 10), secondaries: row(&[0.138, 0.134, 0.130, 0.128], 12), tertials: vec![0.150, 0.158, 0.138, 0.110], slim: 0.110, lead: 0.26, cover: 0.42, rows: 5, barb: 0.00038, arm: 0.017, fringe: 0.0, blunt: 0.55 },
+        wing: Plan { humerus: 0.092, ulna: 0.078, hand: 0.082, primaries: row(&[0.200, 0.216, 0.209, 0.192, 0.170, 0.150], 10), secondaries: row(&[0.138, 0.134, 0.130, 0.128], 12), tertials: vec![0.150, 0.158, 0.138, 0.110], slim: 0.110, lead: 0.26, cover: 0.42, rows: 5, barb: 0.00038, arm: 0.017, fringe: 0.0, blunt: 0.55 },
         tail: Tail { quills: row(&[0.086, 0.086, 0.082, 0.076, 0.066], 10), slim: 0.130, barb: 0.00038, blunt: 0.15, zip: 0.96 },
         foot: leg::Foot { r: 0.0036, toes: [0.044, 0.054, 0.050, 0.010], spread: [-0.42, 0.0, 0.40, 2.9], claw: 0.0075, curve: 0.8, web: 0.92, plates: 16.0, toe_r: 0.0031, joined: 0.0 },
         thigh: (V(0.40, 0.11, -0.05), V(0.52, 0.17, -0.15), [0.026, 0.018, 0.0062]),
@@ -45,7 +45,7 @@ impl Species for Mallard {
             MEDIAN | LESSER => grey.times(1.35 + 0.3 * n).mix(brown, 0.3), UNDER => white().mix(grey, 0.12),
             TAIL => { let x = b.0; if f.index < 1 { Dose::eu(6.0) } else { white().mix(Dose::mel(0.9, 0.25), smooth(0.75, 0.1, y.abs()) * (0.9 - 0.5 * x)) } }
             _ if headed => { // green with a violet cast behind, white ring, chestnut below
-                let t = b.0 - 1.0 + 0.03 * n; let far = f.head.0.hypot(f.head.2) > 0.6; if t < 0.442 && far { chestnut().times(1.0 + 0.4 * n) } else if t < 0.468 && far && b.1 < 0.90 { white() } else { green(548.0 + 22.0 * n - 10.0 * smooth(0.0, 0.3, f.head.2) + 12.0 * smooth(0.1, 0.4, f.head.0)) } }
+                let t = b.0 - 1.0 + 0.03 * n; let far = f.head.0.hypot(f.head.2) > 0.6; if t < 0.442 + 0.07 * b.1.max(0.0) && far { chestnut().times(1.0 + 0.4 * n) } else if t < 0.468 && far && b.1 < 0.90 { white() } else { green(548.0 + 22.0 * n - 10.0 * smooth(0.0, 0.3, f.head.2) + 12.0 * smooth(0.1, 0.4, f.head.0)) } }
             OVERTAIL | UNDERTAIL => { let mut d = Dose::eu(12.0); d.film = 0.10; d.film_peak = 520.0; d.gloss = 0.2; d }
             _ => { let r = b.2 + 0.03 * n; let x = b.0 + 0.05 * n - 0.10 * smooth(0.05, -0.15, r); let per = 0.00085 + 0.0002 * f.own(5);
                 let flank = fine(f, a, y, per, 0.55, white().mix(grey, 0.04), Dose { eu: 1.1, ph: 0.2, ..Default::default() });
