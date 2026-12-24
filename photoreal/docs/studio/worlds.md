@@ -276,18 +276,20 @@ Numbers are worked out by the atlas's laws. "Broken or doubtful" is what a recor
 
 | Picture | What works | What does not |
 |---|---|---|
-| Dangle | the drop holds the evening upside down; one thing lit, all else shade | the salt is too clear for its size; the arch has a few holes that no salt would keep |
-| Foreday | the lit tip above land without day; the light climbs down as it should | the body of the mountain can still be seen, though the art director wanted it lost in the sky; no stars show at this exposure |
-| Hassock | the level of the lost plain can be read at once; mist and one long shade | near pillars stand too close together at the right |
-| Wheeltide | clear water over pale rings; depth by colour | the bright moving lines that sun throws on a sea floor are missing: the tracer cannot make them |
-| Rimesun | black sun, bright sky, a warm dark shade | the pale rim of the disc looks a little painted; frost lies flat, without crystals |
-| Rowel | ring and lake; the lake now shows the ring | the ring lights nothing: it is a picture in the sky, not a lamp |
-| Dither | true spirals in ink and amber | the pattern stands still, and is set by a formula, not by the reaction |
-| Nilmoor | hills as cut paper, one stream | needs mist to part the hills, and mist greys the black |
-| Launder | the river as a gold line on its own wall | the far wall is too regular |
-| Staylight | shades that no light throws | the glow is even where it should follow each grain |
+| Slake | the most believable: plates to the horizon in low light | the water between the plates is hardly rose; no subject |
+| Launder | the river as a gold line on its own wall; reads in a second | wall smooth, its streaks alike |
+| Foreday | the lit tip above land without day | the planet's own shadow low in the sky is true and still looks like a mistake; no stars at this exposure |
+| Dangle | one drop that holds the evening upside down | the arch has holes that no salt would keep |
+| Hassock | the level of the lost plain; mist and one long shade | every cap much like the next |
+| Rimesun | black sun, bright sky, a warm dark shade | graphic, a little like a collage |
+| Wheeltide | clear water over pale rings; with its life the rings explain themselves | the bright moving lines that sun throws on a sea floor are missing: the tracer cannot make them |
+| Rowel | ring and star in the sky and again in the lake | the ring lights nothing: it is a picture, not a lamp |
+| Nilmoor | hills that are only their edges, a stream hung in black | mist greys the black on the left |
+| Dither | true spirals in ink and amber | no scale at first look; the pattern is a formula and stands still |
 
-Judgement by two fresh readers on the drafts: [stranger](../../tools/objects/studio-worlds/ideas/stranger.md), [art director](../../tools/objects/studio-worlds/ideas/director.md). The finished pictures were judged by a second stranger, see section 9.
+Staylight was drawn at full size and taken back: a stranger called it unfinished, and that is right.
+
+Judgement by two fresh readers on the drafts: [stranger](../../tools/objects/studio-worlds/ideas/stranger.md), [art director](../../tools/objects/studio-worlds/ideas/director.md). A second stranger ranked nine finished pictures; one more pass followed, which nobody has judged. Three joined pictures stand in `whole/`: Sift and Wheeltide with their life, Rimesun with life and people.
 
 ## 6. What the shared makers lack
 
@@ -305,7 +307,7 @@ Faults found in shared code: `alien-lands/net.ts` winds its triangles inward, so
 
 ## 7. Cost
 
-These are counts and times of the offline tracer on four processor cores, not frame times. A finished picture (1600 x 900, 48 paths a pixel) takes two to five minutes, longer with ground mist; a draft of 560 x 315 takes ten to thirty seconds. Land is laid at 1 700 by 2 300 points for a finished view, about eight million triangles, far too many for a frame: the live ground must come from the shared terrain system, which can take the same named fields. Per pixel the land costs one read of 3 to 9 fields (noise of 1 to 12 octaves), the coats 1 to 6 more; marks cost one look into a grid of cells and a few distances. Hung skies are maps of 144 MB here at full size, and should be formulas or 1024 maps live.
+These are counts and times of the offline tracer on four processor cores, not frame times. A finished picture (1600 x 900, 48 paths a pixel, two drawn at once) takes two to ten minutes; a draft of 560 x 315 takes ten to thirty seconds. Land is laid at 1 700 by 2 300 points for a finished view, about eight million triangles, far too many for a frame: the live ground must come from the shared terrain system, which can take the same named fields. Per pixel the land costs one read of 3 to 9 fields (noise of 1 to 12 octaves), the coats 1 to 6 more; marks cost one look into a grid of cells and a few distances. Hung skies are maps of 144 MB here at full size, and should be formulas or 1024 maps live.
 
 ## 8. Tests
 
@@ -313,8 +315,8 @@ These are counts and times of the offline tracer on four processor cores, not fr
 
 ## 9. Weak results
 
-- **Half of the thirty are not good pictures yet.** Aerfrost, Thickair, Loudfall, Seam, Nettle, Setfog, Sizzle, Clerel and Druse were placed at the bottom by one or both judges; they were changed afterwards but not finished or judged again.
-- **Ideas lean on Earth.** 26 of 120 are plain Earth sights. Of the ten finished, Foreday is a tall mountain at dawn, carried further.
+- **Half of the thirty are not good pictures yet.** Aerfrost, Thickair, Loudfall, Seam, Nettle, Setfog, Sizzle, Clerel and Druse were placed at the bottom by one or both judges; seven of them were changed afterwards (`rounds/round-7.png`): Aerfrost and Sift became readable, Loudfall, Sizzle and Seam are still poor, and none was judged again.
+- **Ideas lean on Earth.** 26 of 120 are plain Earth sights. Of the ten finished, Foreday is a tall mountain at dawn and Slake a salt flat, both carried further.
 - **Science from memory.** The scientist looked nothing up, and neither did the twin hunter. Sums were done where a sum settles it.
 - **No photograph was opened** to compare with. The brief asks for it.
 - **The strangest ideas were not drawn** (Fumellow, Poolair, Fever, Lagred, Everslide, Hover): the maker cannot do them yet.
