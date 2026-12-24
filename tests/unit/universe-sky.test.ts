@@ -22,9 +22,9 @@ describe('the catalogue as rows of the sky', () => {
     const { data } = skyTable(view(), [galaxyAt([0, 0, -300]), galaxyAt([20, -30, -300])], WAVES, BASE, new Set());
     expect(listed(data)).toBe(true);
   });
-  it('gives arms to spirals only: the painted form is 1 for knots, 0 for arms, -1 for a smooth body', () => {
+  it('gives no galaxy arms that are not its own: the form is 1 for knots, -1 for a smooth body, never the painted 0', () => {
     const forms = (kind: number) => { const { data, counts } = skyTable(view(), [galaxyAt([0, 0, -1], '9/0/0/0/0', { kind })], WAVES, BASE, new Set()); return Array.from({ length: counts.rows }, (_, i) => data[data.length - 8 * (counts.rows - i) + 6]); };
-    expect(forms(0)).toEqual([-1, 0]); expect(forms(2)).toEqual([-1, -1]); expect(forms(4)).toEqual([-1, 1]);
+    expect(forms(0)).toEqual([-1, -1]); expect(forms(2)).toEqual([-1, -1]); expect(forms(4)).toEqual([-1, 1]);
   });
   it('leaves out what the march draws, what lies behind the eye and what is over the limit', () => {
     const all = Array.from({ length: 50 }, (_, i) => galaxyAt([i - 25, 0, i === 3 ? 300 : -300], `9/0/0/0/${i}`));

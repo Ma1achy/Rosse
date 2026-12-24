@@ -18,7 +18,7 @@ Off, the code of the universe is not even loaded (it is imported at first use), 
 | Where the scene stands, questions to the catalogue, hand-over, flights, links | `src/session/universe.ts` |
 | Tiles kept in the browser between visits (IndexedDB, under the build's name) | `src/universe/store.ts` |
 
-1. **Size on screen decides.** Under a pixel a galaxy is one row: a point with all its light. Above, two rows: spheroid and disc, each with its own colour, size and tilt; a spiral's disc with the painted field's faint arms. Above `FULL_PX` (14 pixels of half-light radius on a picture 1000 high) it is made in full.
+1. **Size on screen decides.** Under a pixel a galaxy is one row: a point with all its light. Above, two rows: spheroid and disc, each with its own colour, size and tilt, without arms: the painted field's two bold arms, alike for all, are not the galaxy's own. Above `FULL_PX` (14 pixels of half-light radius on a picture 1000 high) it is made in full.
 2. **Colour** comes from the record's eight bands after dust, shifted, dimmed by 1 / (distance² (1 + z)) and by the hydrogen on the way. Past 2 µm: dust as a grey body, then the radio law; X-rays from the record. The band's middle wavelength is used, not the filter's curve.
 3. **Hand-over.** The next galaxy's catalogue is made in the worker, before anything made ahead of need, while the old scene is still drawn. No clock: a flight waits at four fifths of its way until the goal is there. Then the frame changes under a resting eye: place, axes, unit and speed are written anew in the new galaxy's frame, and until its volumes are built both galaxies are rows and **no ray is marched**. Then it is shown and its row is taken out in the same frame. This follows `volumes.md`: swap, do not fade.
 4. **Depth.** A field is listed from the magnitude that shows about twenty galaxies to two magnitudes past it, or until the next step would pass the list's limit. That hangs on the width of the field alone, so a place at rest shows the same sky on every machine.
@@ -72,8 +72,9 @@ All from the engine in a software browser, 320 x 256, one to three of the march'
 
 - **Sky**, 50 degrees, magnitude 13: groups, clusters, pairs and empty stretches, blue and yellow galaxies, where the painted field showed a dozen dots.
 - **Flight** to a spiral 6.8 Mpc from home: it arrives as a full marched galaxy with arms, dust and star-forming regions, its lenticular companion beside it as a row.
-- **Hand-over** from one place: row and full galaxy agree in place, tilt, angle and size. At 12 pixels of half-light radius the light on the finished picture agrees to 4 % in red, under 1 % in green and 11 % in blue (the full one is bluer). The structure changes at once: the row has two broad arms that are not this galaxy's.
-- Found by looking and mended: stored pages of the last galaxy showed through while it was folded back; lenticulars had arms.
+- **Hand-over** from one place: row and full galaxy agree in place, tilt, angle and size. At 12 pixels of half-light radius the light on the finished picture agrees to 2 % in red, 3 % in green and 17 % in blue (the full one is bluer), the middle to 2 pixels. The structure still changes at once: in full it has patches and its own arms, as a row it is smooth.
+- **From one built galaxy to another**: in software the goal stood under four minutes after the start of the flight. Before the last mend it did not in 28.
+- Found by looking and mended: stored pages of the last galaxy showed through while it was folded back; every disc had the same two bold arms (still in pictures 02 and 04); a flight that waited for its goal asked for frames all the time and starved the building of it.
 
 ## Not good enough yet
 
