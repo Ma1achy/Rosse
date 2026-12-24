@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "id": "aze",
+ "name": "Aze",
+ "title": "Lakes of air",
+ "seed": 359332,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It is so cold that the air itself rains, runs in rivers and stands in lakes, and what is left to breathe is thin.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 0.35,
+  "radius": 0.9244,
+  "day": 90,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.02,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "red dwarf",
+   "mass": 0.3,
+   "lum": 0.0144,
+   "teff": 3350,
+   "far": 1.91
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.6,
+  "mix": {
+   "N2": 0.93,
+   "Ne": 0.07
+  }
+ },
+ "T": -203,
+ "swing": 2,
+ "wind": 6,
+ "liquid": {
+  "what": "nitrogen",
+  "cover": 0.2
+ },
+ "ground": "Methane snow over ice rock, carved by thin rivers.",
+ "weather": "It rains air.",
+ "sky": "Black at the top, one blue line at the rim.",
+ "life": null,
+ "people": null,
+ "see": "Clear, quick rivers on white ground, with no colour in them at all.",
+ "later": "Put a hand of warm metal in and the river leaps away from it.",
+ "stand": {
+  "where": "a bend in a small river",
+  "when": "the slow noon"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 3, "n": 1 },
+  "ground": "snow",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "river",
+   "clear"
+  ]
+ },
+ "uses": [
+  "landforms-water",
+  "planet-air",
+  "planet-climate",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "rivers of air"
+ ],
+ "broken": []
+}

@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "id": "plumb",
+ "name": "Plumb",
+ "title": "The floor of hot ice",
+ "seed": 341370,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "hotice"
+ ],
+ "idea": "The sea is so deep that its bottom is squeezed into ice, and the ice is hotter than boiling.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 2.4,
+  "radius": 1.621,
+  "day": 33,
+  "locked": false,
+  "tilt": 7,
+  "ecc": 0.01,
+  "age": 4.8,
+  "inner": 0.1,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6036
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 2,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.2
+  }
+ },
+ "T": 41,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 1
+ },
+ "ground": "None for a hundred and thirty km down; then ice, hot enough to cook on.",
+ "weather": "Great slow storms.",
+ "sky": "Banded cloud.",
+ "life": null,
+ "people": null,
+ "see": "From above, only sea. From below, a white floor with a glow of nothing on it.",
+ "later": "Salt works up through the hot ice in plumes; where one comes out, the dark water is thick with it.",
+ "stand": {
+  "where": "the ice floor, in a hull that does not exist",
+  "when": "no when down there"
+ },
+ "look": {
+  "land": { "kind": "ceiling", "size": 3, "n": 1 },
+  "ground": "blueice",
+  "grow": [
+   { "kind": "plumejet", "size": 3, "n": 3 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dark",
+   "lampcone"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "underwater"
+ ],
+ "needs": [
+  "a sea with layers to 130 km"
+ ],
+ "lends": [
+  "pressure-ice floor"
+ ],
+ "broken": []
+}

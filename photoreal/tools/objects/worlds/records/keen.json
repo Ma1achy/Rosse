@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "id": "keen",
+ "name": "Keen",
+ "title": "Shadows like knives",
+ "seed": 18561,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "whitedwarf"
+ ],
+ "idea": "The sun is a dead star no bigger than Earth, so close that a year is a day, and every shadow has a perfect edge.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 11.8,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 3.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white dwarf",
+   "mass": 0.6,
+   "lum": 0.0001,
+   "teff": 4600,
+   "far": 0.01026
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.15
+  }
+ },
+ "T": 14,
+ "swing": 2,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "White limestone cut by wind into blades.",
+ "weather": "A wind that has blown from the same quarter since the start.",
+ "sky": "Deep blue, with a sun that is only just more than a point.",
+ "life": null,
+ "people": null,
+ "see": "Black shadows so sharp that they look cut out of the ground.",
+ "later": "Move your hand a km from a wall: the shadow is still a hand.",
+ "stand": {
+  "where": "among the blades, sun side",
+  "when": "any time; the sun hangs still"
+ },
+ "look": {
+  "land": { "kind": "spires", "size": 5, "n": 1 },
+  "ground": "chalk",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "smallsun",
+   "clear",
+   "knife"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "stars-close",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "razor shadows",
+  "tiny near sun"
+ ],
+ "broken": []
+}

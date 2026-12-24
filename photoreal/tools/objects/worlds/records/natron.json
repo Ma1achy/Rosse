@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "id": "natron",
+ "name": "Natron",
+ "title": "Lava like ink, white by morning",
+ "seed": 879709,
+ "group": "strange",
+ "honesty": "ordinary",
+ "sources": [
+  "soda"
+ ],
+ "idea": "The volcanoes pour out washing soda: lava as thin as water and black as ink that turns white by the next morning.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.8,
+  "radius": 0.9332,
+  "day": 30,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 2.5,
+  "inner": 0.5,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.7342
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.7,
+  "mix": {
+   "CO2": 0.7,
+   "N2": 0.3
+  }
+ },
+ "T": 22,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "White spires, white fans of old lava, one thin black stream still running.",
+ "weather": "Dry; one damp breath each dawn.",
+ "sky": "Dusty blue.",
+ "life": null,
+ "people": null,
+ "see": "A black river running down a white mountain, with no glow at all.",
+ "later": "At night it does glow, a dull red like a coal seen through a curtain.",
+ "stand": {
+  "where": "the lip of a small spire, upwind",
+  "when": "dusk, when the black begins to be red"
+ },
+ "look": {
+  "land": { "kind": "spires", "size": 6, "n": 1 },
+  "ground": "soda",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dust",
+   "blackriver"
+  ]
+ },
+ "uses": [
+  "landforms-fire",
+  "planet-air",
+  "planet-lava",
+  "terrain-shared"
+ ],
+ "needs": [
+  "very thin dark lava that whitens with damp"
+ ],
+ "lends": [
+  "cool black lava",
+  "white spires"
+ ],
+ "broken": []
+}

@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "id": "soffit",
+ "name": "Soffit",
+ "title": "Land is the ceiling",
+ "seed": 158947,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "lingam-subsurface"
+ ],
+ "idea": "In a sea under ice the only landscape is the roof: hills that hang, rivers of brine that run along it, snow that falls upward.",
+ "body": {
+  "kind": "moon",
+  "made": "ice",
+  "mass": 0.03,
+  "radius": 0.4316,
+  "day": 138,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.05,
+  "albedo": 0.6
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 7.071
+  }
+ ],
+ "host": {
+  "mass": 120,
+  "radius": 10.6,
+  "far": 670,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 60,
+  "mix": {
+   "H2O": 1
+  }
+ },
+ "T": -1,
+ "swing": 1,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 1
+ },
+ "ground": "The underside of the ice: hills, valleys and hanging tubes, upside down.",
+ "weather": "Slow warm plumes from below that carve domes in the roof.",
+ "sky": "Down is dark. Up is a white country lit by nothing but your lamp.",
+ "life": null,
+ "people": null,
+ "see": "White hanging hills in a cone of lamplight, going off into black.",
+ "later": "The snow is ice crystals rising out of the water. It drifts, on the ceiling.",
+ "stand": {
+  "where": "hanging head down, boots on the ice, when it all comes right",
+  "when": "one lamp, no hurry"
+ },
+ "look": {
+  "land": { "kind": "ceiling", "size": 6, "n": 1 },
+  "ground": "ice",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dark",
+   "lampcone",
+   "upsnow"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "planet-ocean",
+  "terrain-shared",
+  "underwater"
+ ],
+ "needs": [
+  "terrain hung from above with rising snow"
+ ],
+ "lends": [
+  "hanging landscape",
+  "upward snow"
+ ],
+ "broken": [
+  {
+   "rule": "warmth",
+   "why": "the warmth is that of the sea under twenty km of ice, not of the ground outside"
+  }
+ ]
+}

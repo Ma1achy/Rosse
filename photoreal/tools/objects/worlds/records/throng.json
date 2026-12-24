@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "id": "throng",
+ "name": "Throng",
+ "title": "No dark",
+ "seed": 455991,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "globular"
+ ],
+ "idea": "It lies in the crowded heart of a star cluster, where the nearest hundred suns are closer than our nearest one.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 28,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 11,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.72,
+   "lum": 0.269,
+   "teff": 4600,
+   "far": 0.5266
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.95,
+   "CO2": 0.05
+  }
+ },
+ "T": 8,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.2
+ },
+ "ground": "Bare rolling stone, poor in metals, rich in sand.",
+ "weather": "Dry.",
+ "sky": "A hundred thousand stars brighter than any of ours; the night is a soft grey day.",
+ "life": null,
+ "people": null,
+ "see": "Stars so thick that black shows only in patches.",
+ "later": "Red ones, blue ones: everything there is the same age. It is one litter.",
+ "stand": {
+  "where": "any hill; no lamp needed",
+  "when": "midnight"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 2, "n": 1 },
+  "ground": "sand",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clusterstars"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "stars-look-2",
+  "terrain-shared",
+  "universe-catalogue"
+ ],
+ "needs": [
+  "a cluster sky from inside"
+ ],
+ "lends": [
+  "crowded sky"
+ ],
+ "broken": []
+}

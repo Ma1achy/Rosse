@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "spindrift",
+ "name": "Spindrift",
+ "title": "A comet awake",
+ "seed": 492010,
+ "group": "strange",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "For a few weeks in six years a black, dead hill wakes: it snows upward from every place the sun touches.",
+ "body": {
+  "kind": "small",
+  "made": "ice",
+  "mass": 6.722e-12,
+  "radius": 0.0003453,
+  "day": 12.4,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.195
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -60,
+ "swing": 60,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Black crust, pits with straight walls, goose-pimple cliffs.",
+ "weather": "Where sun reaches, jets; grains go up past you and do not come back.",
+ "sky": "Grey haze lit from behind, a small sun with a halo.",
+ "life": null,
+ "people": null,
+ "see": "Bright jets out of a black cliff, and snow going the wrong way.",
+ "later": "A house-sized slab lifts off quite gently, turns, and settles on the other side by evening.",
+ "stand": {
+  "where": "the shaded side of a pit wall",
+  "when": "an hour after the sun reaches the pit"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 6, "n": 1 },
+  "ground": "tar",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "upsnow",
+   "jetsmall",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "rings-small-bodies",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "comet jets",
+  "upward snow"
+ ],
+ "broken": [
+  {
+   "rule": "warmth",
+   "why": "the warmth of sunlit crust is meant"
+  }
+ ]
+}

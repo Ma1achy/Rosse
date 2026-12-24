@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "leaden",
+ "name": "Leaden",
+ "title": "Too heavy for hills",
+ "seed": 896410,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "At nearly three times our weight nothing stands tall: the highest range on the planet is a morning's walk, on hands and knees.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 9,
+  "radius": 1.75,
+  "day": 18,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 3.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.88,
+   "lum": 0.6,
+   "teff": 5320,
+   "far": 1.1
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 8,
+  "mix": {
+   "N2": 0.75,
+   "CO2": 0.25
+  }
+ },
+ "T": 29,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Country like a table; cliffs no higher than a door.",
+ "weather": "Rain that stings; streams dig like saws.",
+ "sky": "White, thick, low.",
+ "life": null,
+ "people": null,
+ "see": "A vast low country where a boulder counts as a landmark.",
+ "later": "Water falls a metre and hits like a hammer; every stream has cut a slot straight down.",
+ "stand": {
+  "where": "the edge of a slot canyon as deep as you are tall",
+  "when": "rain clearing"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "slate",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "overcast",
+   "rain"
+  ]
+ },
+ "uses": [
+  "landforms-water",
+  "planet-air",
+  "planet-climate",
+  "planet-geology",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "heavy flat land",
+  "slot streams"
+ ],
+ "broken": []
+}

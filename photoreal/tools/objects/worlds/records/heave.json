@@ -1,0 +1,88 @@
+{
+ "v": 1,
+ "id": "heave",
+ "name": "Heave",
+ "title": "A sea under hydrogen",
+ "seed": 638534,
+ "group": "strange",
+ "honesty": "speculative",
+ "sources": [
+  "hycean"
+ ],
+ "idea": "A warm ocean under a deep hydrogen sky, where sound runs four times faster and every voice would be a squeak.",
+ "body": {
+  "kind": "planet",
+  "made": "gas",
+  "mass": 6.2,
+  "radius": 2.3,
+  "day": 640,
+  "locked": false,
+  "tilt": 2,
+  "ecc": 0.01,
+  "age": 3.6,
+  "inner": 5,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "red dwarf",
+   "mass": 0.35,
+   "lum": 0.0206,
+   "teff": 3430,
+   "far": 0.2896
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 12,
+  "mix": {
+   "H2": 0.88,
+   "He": 0.1,
+   "H2O": 0.02
+  }
+ },
+ "T": 24,
+ "swing": 2,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 1
+ },
+ "ground": "No ground; warm ocean over ice.",
+ "weather": "Air as light as breath and very deep: weather is slow, wide and nearly silent.",
+ "sky": "Dull red-brown; the light comes from everywhere.",
+ "life": null,
+ "people": null,
+ "see": "A long smooth swell the colour of tea.",
+ "later": "Lightning needs no storm to reach you: thunder arrives almost with the flash, high and thin, like a plucked wire.",
+ "stand": {
+  "where": "a drifting platform",
+  "when": "midday, which is as bright as our dusk"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 3, "n": 1 },
+  "ground": "tea",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze",
+   "overcast"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "air of hydrogen with deep warm haze"
+ ],
+ "lends": [
+  "hydrogen sky",
+  "high thunder"
+ ],
+ "broken": []
+}

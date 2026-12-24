@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "cog",
+ "name": "Cog",
+ "title": "Storms in gear",
+ "seed": 671265,
+ "group": "strange",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Eight storms, each as wide as a continent, stand in a ring round a ninth at the pole, and have not moved in centuries.",
+ "body": {
+  "kind": "giant",
+  "made": "gas",
+  "mass": 320,
+  "radius": 11,
+  "day": 9.9,
+  "locked": false,
+  "tilt": 3,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 5,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 5.199
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.5,
+  "mix": {
+   "H2": 0.87,
+   "He": 0.13
+  }
+ },
+ "T": -112,
+ "swing": 4,
+ "wind": 90,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None; cream, rust and blue cloud.",
+ "weather": "Eight great whirls round one at the pole, touching, all turning the same way.",
+ "sky": "From within: walls of cloud eighty km tall.",
+ "life": null,
+ "people": null,
+ "see": "From above, a flower of nine whirls, each with its own texture.",
+ "later": "By rights they should merge. Each wears a thin ring that turns the other way and keeps its neighbours off.",
+ "stand": {
+  "where": "high over the pole",
+  "when": "polar spring, sun along the cloud tops"
+ },
+ "look": {
+  "land": { "kind": "swirls", "size": 6, "n": 1 },
+  "ground": "cloud",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-giants",
+  "planet-weather-2"
+ ],
+ "needs": [],
+ "lends": [
+  "locked polar whirls"
+ ],
+ "broken": []
+}

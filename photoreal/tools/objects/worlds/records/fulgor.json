@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "fulgor",
+ "name": "Fulgor",
+ "title": "Lightning left standing",
+ "seed": 276163,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Every bolt melts a root of glass in the sand, and as the wind carries the sand off, a forest of glass is left standing.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.85,
+  "radius": 0.9509,
+  "day": 21,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.98,
+   "lum": 0.922,
+   "teff": 5700,
+   "far": 0.8191
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.15
+  }
+ },
+ "T": 36,
+ "swing": 15,
+ "wind": 11,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Deep quartz sand, moving; glass trees standing where it has moved away.",
+ "weather": "Dry dust storms full of lightning.",
+ "sky": "Brown, flickering.",
+ "life": null,
+ "people": null,
+ "see": "Thin branching glass trunks, taller than houses, ringing in the wind.",
+ "later": "They grow downward. The top you touch is where the bolt went in, and the forest is older as you go up.",
+ "stand": {
+  "where": "a hollow between dunes, among the trunks",
+  "when": "just after a storm, new ones still warm"
+ },
+ "look": {
+  "land": { "kind": "dunes", "size": 5, "n": 1 },
+  "ground": "sand",
+  "grow": [
+   { "kind": "glasstree", "size": 7, "n": 11 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dust",
+   "bolt"
+  ]
+ },
+ "uses": [
+  "landforms-dry",
+  "planet-air",
+  "sky-light",
+  "terrain-shared"
+ ],
+ "needs": [
+  "branching glass from a bolt's path"
+ ],
+ "lends": [
+  "glass lightning forest"
+ ],
+ "broken": []
+}

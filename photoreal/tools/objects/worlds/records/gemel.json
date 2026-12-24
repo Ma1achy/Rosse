@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "gemel",
+ "name": "Gemel",
+ "title": "The sun with a waist",
+ "seed": 515852,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Two suns so close that they share a skin: the disc is a figure eight, tumbling, and the daylight breathes with it.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 25,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.983
+  },
+  {
+   "kind": "sun",
+   "mass": 0.85,
+   "lum": 0.522,
+   "teff": 5200,
+   "far": 1
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.82,
+   "O2": 0.16,
+   "CO2": 0.02
+  }
+ },
+ "T": 17,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Wide pale steppe.",
+ "weather": "Dry, gusty.",
+ "sky": "The sun is two stars touching, like a figure eight, and turns over seven times a day.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 4,
+  "plans": "silver scrub that shuts its leaves with the beat, tumble grazers",
+  "web": "scrub, tumblers, pit hunters",
+  "moves": "tumblers fold and roll before the wind"
+ },
+ "people": null,
+ "see": "A sun shaped like an eight, or a pear, or a ball: look again in an hour.",
+ "later": "Shadows go sharp one way and soft the other, by turns.",
+ "stand": {
+  "where": "open steppe with a tall stone for a sundial",
+  "when": "low sun through thin cloud"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "sand",
+  "grow": [
+   { "kind": "tree", "size": 2, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 6 }
+  ],
+  "build": [],
+  "sky": [
+   "peanutsun",
+   "clouds"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "many-suns",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "stars-close",
+  "terrain-shared"
+ ],
+ "needs": [
+  "two stars in touch as one bright shape"
+ ],
+ "lends": [
+  "figure-eight sun",
+  "beating daylight"
+ ],
+ "broken": []
+}

@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "id": "guest",
+ "name": "Guest",
+ "title": "The passing star",
+ "seed": 734345,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Another star is passing through, slowly, for twenty thousand years, and has shaken a rain of comets loose.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.95,
+  "radius": 0.9842,
+  "day": 25,
+  "locked": false,
+  "tilt": 22,
+  "ecc": 0.01,
+  "age": 4.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.97,
+   "lum": 0.885,
+   "teff": 5660,
+   "far": 0.9575
+  },
+  {
+   "kind": "red dwarf",
+   "mass": 0.3,
+   "lum": 0.0144,
+   "teff": 3350,
+   "far": 1
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.19,
+   "CO2": 0.01
+  }
+ },
+ "T": 12,
+ "swing": 11,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Coast of low headlands.",
+ "weather": "As ever.",
+ "sky": "A red star, brighter each century, with a hundred comets fanned out round the sun.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "round-crowned shore trees, dusk fliers",
+  "web": "trees, fruit, fliers",
+  "moves": "fliers gather on the headlands and face the comets, for no reason we have"
+ },
+ "people": null,
+ "see": "Seven comets at once over the sea, tails all one way.",
+ "later": "The red star has worlds of its own; three of the lights beside it are not stars, and one will stay.",
+ "stand": {
+  "where": "a headland",
+  "when": "before dawn in any year of the last ten thousand"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 3, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 4, "n": 5 }
+  ],
+  "beasts": [
+   { "kind": "flock", "size": 1, "n": 7 }
+  ],
+  "build": [],
+  "sky": [
+   "comets",
+   "stars",
+   "redstar"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "many-suns",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "stars-look-3",
+  "terrain-shared",
+  "universe-catalogue"
+ ],
+ "needs": [],
+ "lends": [
+  "comet-crowded sky",
+  "passing star"
+ ],
+ "broken": []
+}

@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "id": "welter",
+ "name": "Welter",
+ "title": "No surface at all",
+ "seed": 319689,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Its water is past the point where liquid and steam differ, so the sky becomes the sea and there is no line between.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 3,
+  "radius": 1.9,
+  "day": 743,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "red dwarf",
+   "mass": 0.4,
+   "lum": 0.028,
+   "teff": 3500,
+   "far": 0.1422
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 900,
+  "mix": {
+   "H2O": 0.97,
+   "CO2": 0.03
+  }
+ },
+ "T": 610,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None: air thickens to water without ever having a top.",
+ "weather": "Slow heavy turning; no drops, no waves, no foam.",
+ "sky": "Above, white fog going to blue; below, blue going to black.",
+ "life": null,
+ "people": null,
+ "see": "A colour that deepens, and nothing else.",
+ "later": "A coin let go falls fast, then slower, then slower, then hangs.",
+ "stand": {
+  "where": "halfway, where a stone and the water weigh the same",
+  "when": "under the fixed sun"
+ },
+ "look": {
+  "land": { "kind": "clouds", "size": 4, "n": 1 },
+  "ground": "deepblue",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "gradient",
+   "haze"
+  ]
+ },
+ "uses": [
+  "giant-descent",
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [
+  "one medium from gas to liquid with bending of light"
+ ],
+ "lends": [
+  "sea without surface"
+ ],
+ "broken": []
+}

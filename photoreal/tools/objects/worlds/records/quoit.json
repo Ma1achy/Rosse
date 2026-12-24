@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "quoit",
+ "name": "Quoit",
+ "title": "The flattened world",
+ "seed": 969049,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It spins so fast that it is shaped like a cushion, and walking from pole to equator you lose most of your weight.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 1.7,
+  "radius": 1.5,
+  "day": 2.45,
+  "locked": false,
+  "tilt": 5,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.94,
+   "lum": 0.781,
+   "teff": 5550,
+   "far": 0.9519
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.2
+  }
+ },
+ "T": 6,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Hard high country at the poles, wide low seas at the waist.",
+ "weather": "Forty narrow belts of cloud.",
+ "sky": "The sun crosses in an hour and a quarter.",
+ "life": null,
+ "people": null,
+ "see": "A horizon that is near to the north and far to the east.",
+ "later": "Waterfalls at the equator fall like curtains in a draught; at the pole they hammer.",
+ "stand": {
+  "where": "the equator shore, throwing stones",
+  "when": "any of the ten sunsets in a day"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 4, "n": 1 },
+  "ground": "clay",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "bands",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "planet-weather",
+  "terrain-shared"
+ ],
+ "needs": [
+  "figure of a fast spinner; weight by latitude"
+ ],
+ "lends": [
+  "squashed globe",
+  "weight by latitude"
+ ],
+ "broken": []
+}

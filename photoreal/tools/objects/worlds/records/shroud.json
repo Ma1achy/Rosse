@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "shroud",
+ "name": "Shroud",
+ "title": "Inside the wreck of a star",
+ "seed": 61737,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A neighbour star blew up nine hundred years ago, and by now the planet is inside the wreck: the night is all glowing threads.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 26,
+  "locked": false,
+  "tilt": 11,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6797
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.95,
+   "CO2": 0.05
+  }
+ },
+ "T": 4,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Grey tableland.",
+ "weather": "Dry, ordinary.",
+ "sky": "Threads of red and blue-green light from edge to edge, brighter than the Milky Way.",
+ "life": null,
+ "people": null,
+ "see": "A net of coloured light over the whole sky, still opening.",
+ "later": "In a grandfather's time they were closer together. You can measure it.",
+ "stand": {
+  "where": "the tableland, any direction",
+  "when": "any moonless night"
+ },
+ "look": {
+  "land": { "kind": "mesa", "size": 3, "n": 1 },
+  "ground": "ash",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "nebulathreads",
+   "stars"
+  ]
+ },
+ "uses": [
+  "nebula-shapes",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "remnants",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "sky of remnant threads"
+ ],
+ "broken": []
+}

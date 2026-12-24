@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "hartshorn",
+ "name": "Hartshorn",
+ "title": "Seas that do not freeze",
+ "seed": 626416,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A third part ammonia keeps its seas liquid at eighty below, thick as syrup, with waves that roll over in slow motion.",
+ "body": {
+  "kind": "moon",
+  "made": "ice",
+  "mass": 0.05,
+  "radius": 0.5057,
+  "day": 209,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.85,
+   "lum": 0.522,
+   "teff": 5200,
+   "far": 2.554
+  }
+ ],
+ "host": {
+  "mass": 60,
+  "radius": 7,
+  "far": 700,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.8,
+  "mix": {
+   "N2": 0.93,
+   "NH3": 0.02,
+   "CH4": 0.05
+  }
+ },
+ "T": -82,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "ammonia-water",
+  "cover": 0.4
+ },
+ "ground": "Ice hills, slush volcanoes like cold porridge.",
+ "weather": "Mist with a smell that would fell you.",
+ "sky": "Dim, straw-coloured, a pale teal giant.",
+ "life": null,
+ "people": null,
+ "see": "A grey sea moving as if it were tired.",
+ "later": "Ice does not float on it. The bergs are on the bottom, and the sea floor is white.",
+ "stand": {
+  "where": "a shore of ice boulders",
+  "when": "the giant half lit behind the slush cone"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 3, "n": 1 },
+  "ground": "ice",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "host",
+   "haze"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "syrup-thick waves"
+ ],
+ "lends": [
+  "slow waves",
+  "sunken ice"
+ ],
+ "broken": []
+}

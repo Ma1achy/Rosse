@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "crossing",
+ "name": "Crossing",
+ "title": "Two galaxies overhead",
+ "seed": 681468,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It lives in a galaxy that is running into another, so the night has two milky ways and they cross.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 27,
+  "locked": false,
+  "tilt": 25,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.92,
+   "lum": 0.716,
+   "teff": 5470,
+   "far": 0.8552
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.92,
+   "CO2": 0.08
+  }
+ },
+ "T": 13,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Lakes in bare red hills.",
+ "weather": "Calm nights.",
+ "sky": "Two milky ways that cross, one steep and one low, knotted with pink and blue.",
+ "life": null,
+ "people": null,
+ "see": "A great X of light over the lake, and another in it.",
+ "later": "The pink knots are where the gas has met: a million new suns in each.",
+ "stand": {
+  "where": "the lake's south shore",
+  "when": "when the crossing stands highest"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "rust",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "twoways",
+   "mirror",
+   "stars"
+  ]
+ },
+ "uses": [
+  "galaxy-real",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "crossed galaxies sky"
+ ],
+ "broken": []
+}

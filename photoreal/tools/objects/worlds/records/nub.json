@@ -1,0 +1,72 @@
+{
+ "v": 1,
+ "id": "nub",
+ "name": "Nub",
+ "title": "Hills a centimetre high",
+ "seed": 668143,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "drake"
+ ],
+ "idea": "On a dead star the ground is the smoothest there is, and light bends so far that you can see over the horizon and round the back.",
+ "body": {
+  "kind": "compact",
+  "made": "other",
+  "mass": 466000,
+  "radius": 0.0019,
+  "day": 0.0002,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 0.01,
+  "inner": 0.06,
+  "albedo": 0
+ },
+ "stars": [],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": 900000,
+ "swing": 1000,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Iron, smooth as glass; the highest hill is as tall as a pea.",
+ "weather": "A drizzle of hydrogen that weighs like mountains.",
+ "sky": "The horizon curls up: you see round the edge, and a good part of the far side.",
+ "life": null,
+ "people": null,
+ "see": "A glowing bowl, though you stand on a ball.",
+ "later": "Every star is there twice: once in place, once as a thin arc near the rim.",
+ "stand": {
+  "where": "not possible; a place for a camera made of numbers",
+  "when": "between two bursts"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 1, "n": 1 },
+  "ground": "whitehot",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "bowlhorizon",
+   "starstreaks"
+  ]
+ },
+ "uses": [
+  "compact-look-4",
+  "metrics"
+ ],
+ "needs": [],
+ "lends": [
+  "star-crust ground",
+  "seen-round horizon"
+ ],
+ "broken": []
+}

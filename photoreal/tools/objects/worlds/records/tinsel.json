@@ -1,0 +1,82 @@
+{
+ "v": 1,
+ "id": "tinsel",
+ "name": "Tinsel",
+ "title": "Metal snow",
+ "seed": 747102,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It is hot enough to vaporise metals, and they snow out on the peaks: every range above four km has a bright metal cap.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.8,
+  "radius": 0.9332,
+  "day": 2700,
+  "locked": false,
+  "tilt": 2,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 0.6685
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 85,
+  "mix": {
+   "CO2": 0.96,
+   "N2": 0.04
+  }
+ },
+ "T": 455,
+ "swing": 3,
+ "wind": 1,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Flat plates of basalt; the high ranges white and shining.",
+ "weather": "Below, a slow oven; above four km, frost of metal salts.",
+ "sky": "Orange, thick as soup, no sun.",
+ "life": null,
+ "people": null,
+ "see": "Orange murk, and far up in it something that shines like foil.",
+ "later": "The snow line is as sharp as on Earth, but it is lead and bismuth you would slide on.",
+ "stand": {
+  "where": "a pass at four km, half in the bright",
+  "when": "any time; there is hardly a day"
+ },
+ "look": {
+  "land": { "kind": "peaks", "size": 7, "n": 1 },
+  "ground": "metalcap",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze",
+   "orange"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-surfaces",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "metal snowline",
+  "oven haze"
+ ],
+ "broken": []
+}

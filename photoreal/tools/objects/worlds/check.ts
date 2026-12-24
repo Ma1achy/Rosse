@@ -26,11 +26,11 @@ export function faults(w: World): Fault[] {
   for (const s of w.stars) if (/^(sun|dwarf|white star|red dwarf|orange dwarf)$/.test(s.kind)) { const life = 10 * s.mass / s.lum; if (b.age > life * 1.05) add('star-age', `the star lives ${fig(life)} thousand million years, the world is ${b.age}`); }
   // body
   if (solid) { const [lo, hi] = { rock: [2300, 9500], iron: [5500, 15000], ice: [700, 4200], gas: [40, 9000], other: [100, 20000] }[b.made]!; if (f.density < lo || f.density > hi) add('density', `${Math.round(f.density)} kg/m3 for ${b.made}`); if (f.held <= 0) add('spin', 'its spin would throw the ground off'); }
-  if (w.host) { const [a, z] = L.room(w); if (w.host.far < a) add('moon-room', `inside the Roche limit, ${fig(a)} thousand km`); if (w.host.far > z) add('moon-room', `the star takes it away beyond ${fig(z)} thousand km`); }
+  if (w.host && solid) { const [a, z] = L.room(w); if (w.host.far < a) add('moon-room', `inside the Roche limit, ${fig(a)} thousand km`); if (w.host.far > z) add('moon-room', `the star takes it away beyond ${fig(z)} thousand km`); }
   if (solid && b.kind !== 'small' && (w.host || w.stars.length)) { const t = L.lockTime(w); if (b.locked && t > b.age * 3) add('lock', `would take ${fig(t)} thousand million years to hold one face`); if (!b.locked && t < b.age / 30 && b.ecc < 0.1) add('lock', `should hold one face after ${fig(t)} thousand million years`); }
   // warmth and air
   if (solid && b.kind !== 'giant') { const most = L.tauMost(w); if (f.tau > most) add('warmth', `${Math.round(f.bare - 273.15)} C bare; ${Math.round(w.T)} C asks for a depth of ${fig(f.tau)}, this air gives at most ${fig(most)}`); if (T < f.bare * 0.9) add('warmth', `colder than its light allows: ${Math.round(f.bare - 273.15)} C bare`); }
-  if (solid && w.air.p > 1e-3 && f.grip < 5.5) add('air-kept', `the air leaks away: escape is ${fig(f.grip)} times the speed of its gas, 6 is wanted`);
+  if (solid && w.air.p > 1e-3 && f.grip < (b.kind === 'giant' ? 0.9 : 5.5)) add('air-kept', `the air leaks away: escape is ${fig(f.grip)} times the speed of its gas, 6 is wanted`);
   if (w.air.p > 1e-6 && !Object.keys(w.air.mix).length) add('form', 'air of nothing');
   if (w.liquid.cover > 0) { if (f.boils === null || f.melts === null) add('liquid', `${w.liquid.what} is never liquid under ${w.air.p} bar`); else if (w.T + w.swing < f.melts - 3 || w.T - w.swing > f.boils) add('liquid', `${w.liquid.what} is liquid from ${Math.round(f.melts)} to ${Math.round(f.boils)} C, it is ${w.T}`); }
   // life

@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "peal",
+ "name": "Peal",
+ "title": "Seven in step",
+ "seed": 63660,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Seven planets go round in step like a ring of bells, and each time two of them meet, both are squeezed and the ice sings.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 244,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "red dwarf",
+   "mass": 0.11,
+   "lum": 0.00144,
+   "teff": 2760,
+   "far": 0.04397
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.9,
+   "CO2": 0.1
+  }
+ },
+ "T": -4,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Sea ice cracked in long arcs; dark isles.",
+ "weather": "Steady wind from the night side.",
+ "sky": "A dim orange sun and, crossing it or beside it, six other worlds with faces you can make out.",
+ "life": null,
+ "people": null,
+ "see": "Three crescents in a row over the ice, one as big as our moon.",
+ "later": "The cracks are a record: long, short, short, long, the same pattern for seven thousand million years.",
+ "stand": {
+  "where": "an isle in the sea ice near the line of dusk",
+  "when": "a triple meeting, every twelve days"
+ },
+ "look": {
+  "land": { "kind": "floes", "size": 3, "n": 1 },
+  "ground": "ice",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "moons",
+   "bigsun",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "planets as moons in the sky",
+  "cracked ice record"
+ ],
+ "broken": []
+}

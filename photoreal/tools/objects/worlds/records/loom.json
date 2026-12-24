@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "id": "loom",
+ "name": "Loom",
+ "title": "The land curls up",
+ "seed": 65134,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The thick still air bends light so strongly that the horizon goes up: you stand in a bowl and see lands a thousand km off.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 2.2,
+  "radius": 1.237,
+  "day": 50,
+  "locked": false,
+  "tilt": 4,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.82,
+   "lum": 0.452,
+   "teff": 5080,
+   "far": 0.9147
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 24,
+  "mix": {
+   "CO2": 0.75,
+   "N2": 0.25
+  }
+ },
+ "T": 92,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.05
+ },
+ "ground": "Flat stone plains and long shallow lakes.",
+ "weather": "Still, cold air lying under warm.",
+ "sky": "The ground rises on all sides like a dish, with far lakes hanging in it, squeezed flat.",
+ "life": null,
+ "people": null,
+ "see": "A dish of land with yourself always at the bottom.",
+ "later": "Walk, and the bottom comes with you. On a clear morning you may see your own back as a dot.",
+ "stand": {
+  "where": "any flat place",
+  "when": "a still dawn"
+ },
+ "look": {
+  "land": { "kind": "bowl", "size": 5, "n": 1 },
+  "ground": "slate",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze",
+   "mirage"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "terrain-shared"
+ ],
+ "needs": [
+  "curved light paths over a whole landscape"
+ ],
+ "lends": [
+  "upcurled horizon"
+ ],
+ "broken": []
+}

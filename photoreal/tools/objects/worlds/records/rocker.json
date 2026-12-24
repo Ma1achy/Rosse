@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "rocker",
+ "name": "Rocker",
+ "title": "The sun that rocks",
+ "seed": 861209,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It keeps one face to its star, but not quite: at the edge the sun rises, stands a hand high for a week, and sets where it rose.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 608,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.12,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "red dwarf",
+   "mass": 0.25,
+   "lum": 0.00948,
+   "teff": 3250,
+   "far": 0.1063
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.88,
+   "CO2": 0.1,
+   "O2": 0.02
+  }
+ },
+ "T": 6,
+ "swing": 14,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Scrubbed plain with frost on one side of each stone, then on the other.",
+ "weather": "Wind that turns round every nineteen days.",
+ "sky": "A red sun that comes up, thinks better of it, and goes down where it rose.",
+ "life": null,
+ "people": null,
+ "see": "A low red sun, and beside each stone a white shadow of frost.",
+ "later": "There is a strip only four hundred km wide that has days at all.",
+ "stand": {
+  "where": "the middle of the strip",
+  "when": "the still week at the top of the rock"
+ },
+ "look": {
+  "land": { "kind": "rubble", "size": 3, "n": 1 },
+  "ground": "rust",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "bigsun",
+   "redsun",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "rocking sun",
+  "frost shadows"
+ ],
+ "broken": []
+}

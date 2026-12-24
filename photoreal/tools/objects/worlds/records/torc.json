@@ -1,0 +1,93 @@
+{
+ "v": 1,
+ "id": "torc",
+ "name": "Torc",
+ "title": "The planet with a hole",
+ "seed": 192610,
+ "group": "strange",
+ "honesty": "speculative",
+ "sources": [
+  "torus"
+ ],
+ "idea": "A planet in the shape of a ring: physics allows it if it spins fast enough, though nothing we know would ever make one.",
+ "body": {
+  "kind": "planet",
+  "made": "other",
+  "mass": 6,
+  "radius": 2,
+  "day": 2.9,
+  "locked": false,
+  "tilt": 23,
+  "ecc": 0.01,
+  "age": 1,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.004
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.18,
+   "CO2": 0.02
+  }
+ },
+ "T": 14,
+ "swing": 18,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Land along the outer rim, sea along the inner.",
+ "weather": "Storms spiral through the hole and out again.",
+ "sky": "On the inner side the ground goes up, over, and down again behind you.",
+ "life": null,
+ "people": null,
+ "see": "Sea overhead, with clouds under it, and a strip of stars on each side.",
+ "later": "Weight points to no centre. On the inner shore a plumb line leans, and nobody can agree on down.",
+ "stand": {
+  "where": "the inner shore",
+  "when": "the short noon, when sun comes through the hole"
+ },
+ "look": {
+  "land": { "kind": "isles", "size": 3, "n": 1 },
+  "ground": "clay",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "overland",
+   "stars"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "terrain, sea and gravity on a ring"
+ ],
+ "lends": [
+  "ring-shaped ground",
+  "land overhead"
+ ],
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "how it came to be; it also needs keeping, as small blows would make it bead and break"
+  }
+ ]
+}

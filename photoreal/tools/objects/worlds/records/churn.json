@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "id": "churn",
+ "name": "Churn",
+ "title": "The desert that flows",
+ "seed": 775597,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Gas seeps up through a basin of fine sand and makes it a liquid: it laps, it has a shore, and stones sink in it.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 23,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.3,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.97,
+   "lum": 0.885,
+   "teff": 5660,
+   "far": 0.8318
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.4,
+  "mix": {
+   "CO2": 0.5,
+   "N2": 0.5
+  }
+ },
+ "T": 41,
+ "swing": 14,
+ "wind": 7,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Fine sand kept loose by gas from below; it has waves, and a level.",
+ "weather": "Hot; mirages.",
+ "sky": "Whitish.",
+ "life": null,
+ "people": null,
+ "see": "A tan sea, with slow bubbles, lapping a stone beach without a drop of water.",
+ "later": "On cold nights the gas slackens and it sets, with whatever is in it. At noon it lets go again.",
+ "stand": {
+  "where": "the stone beach",
+  "when": "mid morning, the first bubbles"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 2, "n": 1 },
+  "ground": "sand",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze",
+   "bubbles"
+  ]
+ },
+ "uses": [
+  "landforms-dry",
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [
+  "sand as a fluid with a shore"
+ ],
+ "lends": [
+  "liquid sand sea"
+ ],
+ "broken": []
+}

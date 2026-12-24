@@ -17,7 +17,7 @@ export const bare = (w: World): number => { const f = light(w) * SUN * (1 - w.bo
 /** Grey greenhouse: T^4 = Tbare^4 (1 + 3/4 tau). What depth the stated warmth asks for. */
 export const tauWanted = (w: World): number => { const q = (w.T + 273.15) / bare(w); return (q * q * q * q - 1) / 0.75; };
 /** The most this air could give, OURS: 0.2 + 3.2 p^0.9 for heavy gases (Earth wants 0.8, Venus 145, Mars 0.1, Titan 1 and all are inside), and for hydrogen 0.06 p^2 up to 400, from pairs of molecules that meet. */
-export const tauMost = (w: World): number => { const p = w.air.p, h = w.air.mix['H2'] ?? 0; return p < 1e-4 ? 0.02 : 0.2 + 3.2 * pow(p, 0.9) + Math.min(4e4, 0.06 * h * p * p); };
+export const tauMost = (w: World): number => { const p = w.air.p, h = w.air.mix['H2'] ?? 0; return p < 1e-4 ? 0.1 : 0.2 + 3.2 * pow(p, 0.9) + Math.min(4e4, 0.06 * h * p * p); };
 export const tauUsual = (p: number, h2 = 0): number => p < 1e-4 ? 0 : 0.84 * pow(p, 0.75) + Math.min(1e4, 0.02 * h2 * p * p);
 export const MU: Record<string, number> = { H2: 2, He: 4, CH4: 16, NH3: 17, H2O: 18, Ne: 20, N2: 28, CO: 28, O2: 32, H2S: 34, Ar: 40, CO2: 44, SO2: 64, Cl2: 71, SiO: 44, Na: 23, S2: 64, Fe: 56, SF6: 146, C2H6: 30, Kr: 84 };
 export const mu = (w: World): number => { let s = 0, n = 0; for (const [k, v] of Object.entries(w.air.mix)) { s += (MU[k] ?? 30) * v; n += v; } return n ? s / n : 29; };

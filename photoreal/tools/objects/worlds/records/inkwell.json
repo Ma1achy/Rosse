@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "inkwell",
+ "name": "Inkwell",
+ "title": "The cold sun",
+ "seed": 516530,
+ "group": "strange",
+ "honesty": "speculative",
+ "sources": [
+  "miller",
+  "blacksun2",
+  "blacksun"
+ ],
+ "idea": "It circles a vast spinning black hole so close that the faint glow of all space, squeezed by speed and gravity, warms it like a sun.",
+ "body": {
+  "kind": "planet",
+  "made": "other",
+  "mass": 1,
+  "radius": 1,
+  "day": 2.02,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 6,
+  "inner": 240,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "black hole",
+   "mass": 200000000,
+   "lum": 3e-9,
+   "teff": 3,
+   "far": 2.2
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.9,
+   "CO2": 0.1
+  }
+ },
+ "T": 12,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.7
+ },
+ "ground": "Dark sand and dark sea.",
+ "weather": "Mild; air rises on the side of travel.",
+ "sky": "A black circle covering a third of the sky; opposite, a hard small patch of blue-white: the whole sky squeezed.",
+ "life": null,
+ "people": null,
+ "see": "A perfectly black round sun, and daylight coming from the other way.",
+ "later": "While you eat lunch here, a year goes by at home. More than a year.",
+ "stand": {
+  "where": "a west beach, the black sun low over the sea",
+  "when": "when the bright patch is behind you"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 2, "n": 1 },
+  "ground": "basalt",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "blacksun",
+   "lensring"
+  ]
+ },
+ "uses": [
+  "compact-objects",
+  "metrics",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "daylight from a bent and shifted sky"
+ ],
+ "lends": [
+  "black sun",
+  "sky lamp"
+ ],
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "a hole spun to within a hair of the limit, and a planet that came there whole; the energy sum is published, the history is ours; the light of the squeezed sky, 240 W/m2, is entered as heat from within"
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "v": 1,
+ "id": "tumbler",
+ "name": "Tumbler",
+ "title": "No two days alike",
+ "seed": 826883,
+ "group": "strange",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "It tumbles without a rhythm: nobody, not even with all the laws in hand, can say where the sun will rise next month.",
+ "body": {
+  "kind": "small",
+  "made": "ice",
+  "mass": 0.000001387,
+  "radius": 0.0204,
+  "day": 310,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 9.535
+  }
+ ],
+ "host": {
+  "mass": 95,
+  "radius": 9.4,
+  "far": 1480,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -187,
+ "swing": 8,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Sponge: pits so close that only walls are left.",
+ "weather": "None.",
+ "sky": "A giant that rises somewhere, some time.",
+ "life": null,
+ "people": null,
+ "see": "A land like a wasp nest, with light sliding over it in a new direction.",
+ "later": "You make a calendar; it is right for a while.",
+ "stand": {
+  "where": "a pit rim",
+  "when": "whenever it happens"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 7, "n": 1 },
+  "ground": "tholin",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "host",
+   "ringfar"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-giants",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a tumbling spin that is still a fixed function of time"
+ ],
+ "lends": [
+  "tumbling days",
+  "sponge ground"
+ ],
+ "broken": []
+}

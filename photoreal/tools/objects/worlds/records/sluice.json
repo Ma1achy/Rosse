@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "sluice",
+ "name": "Sluice",
+ "title": "One gate for a sea",
+ "seed": 674047,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Two seas joined by one gap: as the moon's orbit breathes, the higher sea pours into the lower, then back, a falls that reverses.",
+ "body": {
+  "kind": "moon",
+  "made": "rock",
+  "mass": 0.4,
+  "radius": 0.7527,
+  "day": 114,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.03,
+  "age": 4,
+  "inner": 0.8,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.9255
+  }
+ ],
+ "host": {
+  "mass": 500,
+  "radius": 11.2,
+  "far": 950,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.3,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.13,
+   "O2": 0.02
+  }
+ },
+ "T": 17,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Two basins with a rock wall between, and one gap in it nine km wide.",
+ "weather": "Salt wind out of the gap.",
+ "sky": "A giant that grows and shrinks a little each round.",
+ "life": null,
+ "people": null,
+ "see": "A white step in the sea, from cliff to cliff, roaring to the left.",
+ "later": "Wait twenty hours. There is a minute of flat calm. Then it begins to the right.",
+ "stand": {
+  "where": "the wall beside the gap",
+  "when": "the turn"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 6, "n": 1 },
+  "ground": "basalt",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "host",
+   "spray",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "ocean-2",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "planet-ocean",
+  "rivers-lakes",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a sea at two levels with a falls between"
+ ],
+ "lends": [
+  "reversing sea falls"
+ ],
+ "broken": []
+}

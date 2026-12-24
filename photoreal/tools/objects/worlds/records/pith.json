@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "pith",
+ "name": "Pith",
+ "title": "What is left of a giant",
+ "seed": 277618,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "This was once a giant; its star has blown all the air away and left the bare core, still hot, with three times our weight.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 14,
+  "radius": 2.1,
+  "day": 66,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 3.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.05,
+   "lum": 1.22,
+   "teff": 5890,
+   "far": 0.03905
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.4,
+  "mix": {
+   "SiO": 0.5,
+   "Na": 0.5
+  }
+ },
+ "T": 1180,
+ "swing": 200,
+ "wind": 6,
+ "liquid": {
+  "what": "rock",
+  "cover": 0.7
+ },
+ "ground": "Heavy dark rock, iron-rich; low ground everywhere melted.",
+ "weather": "Metal fog at the edge of night.",
+ "sky": "Black at the top, a wall of sun.",
+ "life": null,
+ "people": null,
+ "see": "Low black hills in a red glow, wide and heavy, with nothing taller than a house.",
+ "later": "Far overhead a thin blue tail still streams off: the last of the giant.",
+ "stand": {
+  "where": "the dark edge",
+  "when": "by the glow of the melt alone"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 1, "n": 1 },
+  "ground": "blackred",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "hugesun",
+   "tail",
+   "glow"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-lava",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "stripped core",
+  "gas tail"
+ ],
+ "broken": []
+}

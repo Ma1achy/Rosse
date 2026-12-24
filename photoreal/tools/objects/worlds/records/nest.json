@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "id": "nest",
+ "name": "Nest",
+ "title": "Moon of a moon of a planet",
+ "seed": 234088,
+ "group": "strange",
+ "honesty": "speculative",
+ "sources": [
+  "submoon"
+ ],
+ "idea": "A moon has a moon, and from its ground you see three worlds one behind the other, each lit by the next.",
+ "body": {
+  "kind": "small",
+  "made": "rock",
+  "mass": 2.241e-9,
+  "radius": 0.001727,
+  "day": 17,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.826
+  }
+ ],
+ "host": {
+  "mass": 0.09,
+  "radius": 0.522,
+  "far": 44,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -75,
+ "swing": 60,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Grey rubble, one deep dent.",
+ "weather": "None.",
+ "sky": "A brown and white moon as wide as two hands; behind it, a striped giant; behind that, the sun.",
+ "life": null,
+ "people": null,
+ "see": "Three discs of three sizes in one line.",
+ "later": "It cannot last: the middle one is drawing it in, a finger's width a year.",
+ "stand": {
+  "where": "the rim of the dent",
+  "when": "the hour when all three line up"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 4, "n": 1 },
+  "ground": "ash",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "host",
+   "moons"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-giants",
+  "terrain-shared"
+ ],
+ "needs": [
+  "nested frames four deep"
+ ],
+ "lends": [
+  "three worlds in a row"
+ ],
+ "broken": []
+}
