@@ -233,7 +233,14 @@ def light(path, rho, gam, z, e, cells=24, near=3., stats=None):
     far = np.clip(np.minimum(dist / rho - near, 2 - 1e3 * np.abs(A4) / A0), 0, 1); far = far * far * (3 - 2 * far); todo = np.where(far < 1)[0]; used = 0   # smooth change-over
     for i in todo:
         if mov: X, Y = critical(z[i], e, 4000)
-        for b, g in enumerate(gs): v, c = fill(path[i], rho, g, z[i if mov else 0], e, rho / cells, X, Y); out[b, i] = far[i] * out[b, i] + (1 - far[i]) * v; used += c if b == 0 else 0
+        # at a high peak the ring holds A pi cells^2 cells: coarser ones there, or fill() would stop at its limit and lose light
+        n = min(cells, max(np.sqrt(4e5 / (np.pi * min(A0[i], 3 / rho))), 3.))
+        for b, g in enumerate(gs):
+            while True:
+                v, c = fill(path[i], rho, g, z[i if mov else 0], e, rho / n, X, Y)
+                if c <= (1 << 22) * 6 // 10 or n < 1: break
+                n /= 2
+            out[b, i] = far[i] * out[b, i] + (1 - far[i]) * v; used += c if b == 0 else 0
     if stats is not None: stats.update(filled=len(todo), cells=used, points=len(path))
     return out
 
