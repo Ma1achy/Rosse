@@ -4,7 +4,7 @@ use rosse_motion::m::*;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct T(pub i128);
 pub const SECOND: i128 = 1 << 32;
-/// Group steps and body steps a second. 1/30 s is no whole number of parts, so a step is a number and its time is found from it, never the other way round.
+/// Group steps and body steps a second. Step numbers are 64 bits, which reach 9.7 billion years each way at 30 a second. 1/30 s is no whole number of parts, so a step is a number and its time is found from it, never the other way round.
 pub const GROUP_HZ: i64 = 30;
 pub const BODY_HZ: i64 = 120;
 
@@ -39,7 +39,7 @@ mod tests {
     use super::*;
     #[test]
     fn steps_far_from_now_are_as_sharp_as_near_ones() {
-        for far in [0i64, 1_000_000_000 * 31_557_600, -13_787_000_000 * 31_557_600] {
+        for far in [0i64, 1_000_000_000 * 31_557_600, -9_000_000_000 * 31_557_600] {
             let t = T::secs(far);
             for n in 0..240i64 {
                 let q = T(t.0 + (n as i128 * SECOND + 29) / 30);
