@@ -168,4 +168,6 @@ Plainly, by place, as the judges and we see it:
 - **Water people:** each globe carries the same window-shaped highlight, from its flutes and growth bands.
 - **Swarm:** far orbits in the 2 % view look like scratches on black.
 
+The flight (`approach.mp4`, 7 s) was checked by us on twelve frames and for jumps of light, and was not shown to a judge. `inside.png` was drawn again after the last round, when its pipe was given true sunlight.
+
 Not done: ultraviolet, radio and X-ray; people of other bodies outside their homes, but for climbers a few pixels high; motion other than the flight; time as a clock (the drum's turn is a formula of time, the rest stand still); a mass driver, tethers from the ground and ships under way; relatives and mixes of anything but the four stations; a hook in the engine, so 'byte for byte' is tested only on our own dial function.
