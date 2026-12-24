@@ -11,4 +11,4 @@ OLD left, NEW right, the thing unchanged. Text: `photoreal/docs/objects/light-ev
 | engine/haze-shadows.png | live renderer's body pass, three times the usual dust | the difference is slight; no subject |
 | engine/chosen-place.png | a place and hour the engine's chooser found | bare ground, small |
 | engine/town-at-night.png | 2,500 street lamps on the ground | the middle burns out; lamps have no bodies |
-| rounds/ | small pictures of each round of judging: viaduct, canal, wheel in rounds 1 and 3; canal, viaduct, wheel, engine in round 4 | |
+| rounds/ | small pictures of each round of judging: viaduct, canal, wheel in round 1; canal, wheel, viaduct (and engine) in 2 and 3; canal, viaduct, wheel, engine in 4 | |
