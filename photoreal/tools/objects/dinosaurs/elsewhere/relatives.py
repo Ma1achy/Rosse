@@ -4,7 +4,7 @@ import os, random, re, subprocess, sys
 src = open('elsewhere/draft.py').read(); exec(src[:src.index('# 1. spanneck')].replace('os.path.abspath(__file__)', "'elsewhere/draft.py'"))
 SHOWN = 1.6
 BASE = dict(trunk=1.55, up=.27, deep=.60, wide=.37, neck=1.10, thick=1, head=.72, tail=2.3, leg=1, fore=1, shank=1, pipe=1, fan=1, taper=1, mel=1.8, yel=.16, red=.72, belly=.14, spots=.13, band=.42)
-TALL = dict(BASE, trunk=1.50, up=.24, deep=.52, wide=.33, neck=2.0, thick=.80, head=.56, tail=1.5, leg=1.75, fore=1.95, shank=1.18, pipe=.35, fan=.5, mel=1.4, yel=.06, red=.35, belly=.4, spots=.3, band=.9)
+TALL = dict(BASE, trunk=1.50, up=.24, deep=.52, wide=.33, neck=2.0, thick=.80, head=.56, tail=1.5, leg=1.75, fore=1.38, shank=1.18, pipe=.35, fan=.5, mel=1.4, yel=.06, red=.35, belly=.4, spots=.3, band=.9)
 def kin(seed):
     r = random.Random(seed * 7919); o = dict(BASE); sd = dict(trunk=.07, up=.08, deep=.10, wide=.09, neck=.20, thick=.12, head=.10, tail=.18, leg=.12, fore=.05, shank=.10, pipe=.45, fan=.45, taper=.15, mel=.35, yel=.7, red=.45, belly=.6, spots=.5, band=.35)
     for k, s in sd.items(): o[k] *= math.exp(max(-1.8, min(1.8, r.gauss(0, 1))) * s)
