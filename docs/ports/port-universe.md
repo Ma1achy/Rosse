@@ -85,6 +85,8 @@ All from the engine in a software browser, 320 x 256, one to three of the march'
 5. Spheroids' share of each band comes from two average spectra, not from the record.
 6. Light has the catalogue's own faults: too few bright spirals, 0.6 of the measured counts at magnitude 17.8 (`universe-catalogue.md`).
 7. The glow is even over the sky; `density` of the catalogue is not used.
+8. **Not tried:** a graphics card; a click, a double click and a link in the page itself (their logic is tested without a page, and the flights in the pictures were started from a tool); any picture in microwaves or far infrared (first light is checked by number only: 384 MJy/sr at its peak).
+9. A preset's row against its full galaxy was not compared.
 
 ## Next
 
