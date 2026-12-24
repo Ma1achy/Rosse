@@ -107,7 +107,9 @@ The record and its use are in `life-core/README.md`. One operator makes every le
 
 **Coats** grow by two substances that feed and spread (Gray-Scott) on a map round the body. The band where spots, mazes and nets live was found by a scan of 42 pairs of numbers. Colours are three pigments: melanin, warm pigment and pale tissue, with fine layers that send back blue.
 
-**Thrown out by measure** (`score()`): falls over, cannot reach the ground to feed, legs cut through each other while walking, or no clear outline on 64 cells.
+**Thrown out by measure** (`score()`): falls over, cannot reach the ground to feed, legs cut through each other while walking, or no clear outline on 64 cells. Of seeds 1 to 51, 3 were thrown out (6 %): two for legs that cut through each other, one that could not reach the ground (COUNTED). The sheet shows the 48 that stayed, in seed order; no plant was thrown out.
+
+**Great caps** are calm: a wide sheet has to carry itself, so waves, lobes and splits that stand in a thumb-sized cap shrink with size (OURS). **Spores** leave ripe caps as a plume that drifts level, widens and thins by its cross-section, because a spore sinks only millimetres a second (PRIOR).
 
 **Trees** are kinds that `invent.ts` of `plant-kinds` makes from climate and star. This job adds one giant for wet worlds with weak pull: 118 m on `holm`, with plank roots, gardens on its limbs and lianas between trunks.
 
@@ -174,7 +176,28 @@ This branch holds `living-ground` and `plant-kinds` merged. Two late fixes of `l
 | far | under 40 pixels: 24 shared shapes | 2: few faces, to 2 pixels | 11, no eyes or crest | one for 4 to 12 plants, light added up |
 | from orbit | too small to see | mean colour of the crown from the same pigments | - | - |
 
-COST_TABLE
+Counted by `cost.ts` at 3024 x 1890. "In view" is a cone round the frame, with nothing removed for being hidden.
+
+| View | `err` | Objects in view | Triangles, M | Leaf-cell boxes | Shapes | Shape memory, MB | Lamps | Fog bodies | Fog steps a pixel, at most |
+|---|---|---|---|---|---|---|---|---|---|
+| dawn | 1 | 28034 | 23.35 | 27915 | 124 | 120.3 | 0 | 118 | 106.9 |
+| falls | 1 | 12938 | 4.1 | 12017 | 85 | 84.3 | 0 | 50 | 94.2 |
+| fungus | 1 | 11717 | 15.9 | 0 | 107 | 47.2 | 0 | 88 | 225.8 |
+| patch | 1 | 169 | 5.86 | 0 | 48 | 28.9 | 94 | 0 | 0 |
+| world-sel | 1 | 7419 | 2.56 | 0 | 76 | 10.1 | 0 | 0 | 0 |
+| world-rove | 1 | 8268 | 42.39 | 0 | 46 | 16.5 | 0 | 0 | 0 |
+| world-pane | 1 | 1012 | 9.93 | 0 | 80 | 57.9 | 0 | 0 | 0 |
+| world-keel | 1 | 11367 | 66.61 | 824 | 506 | 98.6 | 0 | 0 | 0 |
+| stand | 1 | 30254 | 41.64 | 24554 | 605 | 212 | 0 | 112 | 243.3 |
+| below | 1 | 863 | 21.19 | 33 | 147 | 44.6 | 0 | 23 | 51.8 |
+| dawn | 2 | 25520 | 21.49 | 25478 | 90 | 93.9 | 0 | 118 | 106.9 |
+COST_MORE
+
+- *Reads.* The skin of rock, soft tissue and glass is worked out in space and reads no texture. A mapped bark reads one 512 x 512 skin.
+- *Lamps.* Up to 25 are weighed for each point lit; one gets a shadow ray.
+- *Fog* is the dearest part. A pixel that looks along several bodies at once takes the steps of them all; the marcher stops at 220. At half height and width, with reuse over time, the count falls by four or more (DERIVED).
+- *Triangles* are far above what a frame should hold. Hiding what is behind rock and trees, and levels by pages, are needed before this runs live.
+- *The knob* does little for the dawn view (23.4 to 21.5 M triangles at `err` 2), because the tree levels of `living-ground` still go by distance. That is a fault against the rule of one knob.
 
 ## 10. Rounds
 
@@ -185,7 +208,9 @@ COST_TABLE
 | 3 | one lonely mountain at dawn; forest hiding the view from the rim; drifters like potatoes; mats like one hedge; stray shelf over the lens | hilltops searched for six pieces in frame; a gap where the rim slipped; bags as thin ribbed film; higher eye and wider water; a log without shelves |
 | 4 | glow flat and burnt out; plank tips in the air; fungus wood of crumpled cloth; eclipse meadow inside a wood, with neither flowers nor giant in sight | glow uneven by age and thread, less where skin turns away; the foot of a giant set by the lowest ground under its planks; great caps calmer, because a wide sheet cannot carry small waves; trees kept out of the meadow; spores under ripe caps |
 
-ROUND5
+| 5 | under-side with neither trees nor vines; gliders too near and like planks; gas bags like loaves; far trees as smoke; a sun seen through boxes; moss as floating plates | a smaller piece, where a tree is a fair share of it; curtains of vines; gliders at 200 m, wings on rays; bags as clear film; leaves kept to 235 m in two worlds; moss laid along the log |
+
+Round 5 was drawn at full size, and the pictures with faults were drawn again. Small sheets of every round are on the images branch.
 
 ## 11. What we must build
 
@@ -205,3 +230,37 @@ Order is by picture gained for work spent. Memory and counts are at 3024 x 1890.
 
 **Cheapest version that still reads as the place:** 1, 2, 3 with one mesh a piece, 6 with still falls. Glow, animals and plans on the card can follow in any order.
 
+
+## 12. What still gives each picture away
+
+| Picture | Tell |
+|---|---|
+| dawn, both | trees over 140 m are soft clouds of cells; cloud by the rock is cotton with no fine edge; far hills lack single trees |
+| below | open joints are black slits with straight sides; some vine leaves seem to hang without a stem; the grey rock is one stone everywhere |
+| below-wall | small square holes where thin blocks met; hardly a plant for scale |
+| stand | plants of one family repeat a shape; the turf ends in bare patches with no roots or litter |
+| falls | the top of the fall is grain, not water; it has no wet rock beside it |
+| floor by day | bare soil is too smooth and too clean of leaves; one slung stem ends in the air by the trunk |
+| floor by night | the glow is one pure green, and the brightest gills are nearly flat; real skin would vary more |
+| fungus wood | stems have broad soft mottling and no fine skin; gills stop in a saw edge at the rim |
+| hand-sized patch | caps are lumpy like clay; moss is one repeated frond |
+| `sel` | all crystals have the same six sides and clean edges; few are broken |
+| `vesper` | leaves of the fan plants fold in straight facets |
+| `lyre` | cords are smooth wires at a distance; the floor has little fallen rock |
+| `rove` | the edge of a mat is a row of steps; bags are all of one build |
+| `pane` | plates of glass are too even in size; sand lacks ripples |
+| `keel` | stumps are all of one kind and stand too evenly; bags have no wear |
+| `umbra` | the ring is even all round, with no cloud bands in it; flower lamps are too weak to matter |
+| animals | bodies are lumpy, with no hair, wrinkle at the joint or weight in the foot; heads are small and alike |
+| from orbit | coasts are stepped; forest and sea are close in tone |
+
+**Bands.** The forest floor is drawn in visible light, near infrared and thermal infrared. In near infrared leaves are bright and bark dark, as they should be. The thermal picture has one air temperature and a guess of heating by sun; it is a sketch.
+
+## 13. Weakest points
+
+1. No part of this has run in the engine or on a graphics card.
+2. Tree levels still change by distance, not by the knob.
+3. Falls and fog are too dear as marched here.
+4. Animals are plausible from far and weak within ten metres.
+5. Most sources were seen as search summaries only. The numbers for growth, wind load and brightness of glow are ours.
+6. Weather on the islands is a balance of water, not a flow of air: cloud is placed by rule.
