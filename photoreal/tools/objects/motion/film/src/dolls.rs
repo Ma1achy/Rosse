@@ -1,0 +1,9 @@
+//! Plain bodies: bones as round pieces, so every fault of motion shows.
+use crate::ras::*; use rosse_motion::{m::*, walk::*};
+pub const CLAY: [f32; 3] = [0.62, 0.42, 0.27]; pub const DARK: [f32; 3] = [0.20, 0.16, 0.14]; pub const BLUE: [f32; 3] = [0.20, 0.36, 0.52];
+pub fn walker(b: &Build, f: &Frame, c: [f32; 3]) -> Mesh {
+    let mut m = Mesh::default(); let n = 8; let th = |s: f64| b.wide * (1.0 - 0.25 * (s.abs() * 1.1).powi(3)).max(0.3); for i in 0..n { let (s0, s1) = (-1.25 + 2.5 * i as f64 / n as f64, -1.25 + 2.5 * (i + 1) as f64 / n as f64); let (p, r) = f.back(s0); let (q, _) = f.back(s1); let g = 1.0 + 0.03 * f.breath * (1.0 - s0.abs()).max(0.0); let _ = r; m.bone(p, q, th(s0) * g, th(s1) * g, c); }
+    for (i, j) in f.legs.iter().enumerate() { let l = f.trunk.2 - f.feet[i].p.2; let r = 0.055 * l.max(0.2 * b.belly * 2.0) + 0.01 * b.belly; let k = j.len() - 1; let col = if i % 2 == 0 { c } else { [c[0] * 0.75, c[1] * 0.75, c[2] * 0.75] }; for q in 0..k { let t = q as f64 / k as f64; m.bone(j[q], j[q + 1], r * mix(1.5, 0.6, t), r * mix(1.5, 0.6, t + 1.0 / k as f64), col); } let foot = f.feet[i]; m.egg(foot.p + Z * (0.4 * r), R::ONE, V(r * 0.9, r * 0.9, r * 0.6), if foot.down { [0.75, 0.12, 0.08] } else { [0.15, 0.3, 0.7] }); }
+    m.path(&f.neck, b.wide * 0.55, b.wide * 0.35, c); let h = b.head; m.egg(f.head + f.face.of(V(h * 0.42, 0.0, 0.0)), f.face, V(h * 0.60, h * 0.20, h * 0.24), c); for s in [1.0, -1.0] { m.egg(f.head + f.face.of(V(h * 0.32, s * h * 0.185, h * 0.10)), f.face, V(h * 0.05, h * 0.03, h * 0.05 * (1.0 - 0.9 * f.lid)), [0.02, 0.02, 0.02]); let e = f.ears[if s > 0.0 { 0 } else { 1 }]; let a = f.head + f.face.of(V(h * 0.02, s * h * 0.16, h * 0.18)); m.bone(a, a + f.face.of(V(-0.8 * e + 0.15, s * (0.75 - 0.3 * e), 0.6)).unit() * (h * 0.42), h * 0.05, h * 0.015, c); }
+    if f.tail.len() > 1 { m.path(&f.tail, b.wide * 0.32, b.wide * 0.08, c); } m
+}

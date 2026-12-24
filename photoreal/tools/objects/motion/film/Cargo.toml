@@ -1,0 +1,17 @@
+[package]
+name = "motion-film"
+version = "0.1.0"
+edition = "2021"
+[features]
+others = ["rosse-animals", "rosse-birds", "planet-water"]
+[dependencies]
+rosse-motion = { path = ".." }
+rosse-animals = { path = "others/animals", optional = true }
+rosse-birds = { path = "others/birds", optional = true }
+planet-water = { path = "others/planet-water", optional = true }
+[profile.release]
+opt-level = 3
+debug = false
+panic = "abort"
+codegen-units = 8
+[workspace]
