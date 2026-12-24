@@ -96,9 +96,9 @@ pub fn build(pl: &Plan, q: &Pose, care: &Care, drape: &(dyn Fn(V, V, f32, f32) -
             let bone = if f < np as f32 - 0.5 { hand } else { arm };
             let lead = -(if f < np as f32 - 0.5 { trail_h } else { trail_a });
             let _ = bone; let r = r + lead * back * (1.0 + 0.10 * jit(i + (rownum * 53.0) as usize, 7));
-            let taper = 1.0 - 0.25 * smooth(0.75, 1.0, u) * (tract != GREATER) as u32 as f32;
+            let taper = (1.0 - 0.25 * smooth(0.75, 1.0, u) * (tract != GREATER) as u32 as f32) * if below { 1.0 - 0.45 * smooth(0.25, 0.0, u) } else { 1.0 };
             let sgn = if below { -1.0 } else { 1.0 };
-            slots.push(Slot { root: r, dir: (d + lead * (-0.10 * rownum.min(3.0) + 0.10 * jit(i + (rownum * 71.0) as usize, 8))).unit(), up, len: len * taper * (1.0 + 0.10 * jit(i + (rownum * 90.0) as usize + tract as usize * 1000, 3)), half: half * taper, layer: sgn * (base + i as f32 / n as f32 * 2.0), tract, index: i, u, row: rownum, c0: pl.arm * 1.2 - back, sin: s.abs().max(0.3), below });
+            slots.push(Slot { root: r, dir: (d + lead * (-0.10 * rownum.min(3.0) + 0.10 * jit(i + (rownum * 71.0) as usize, 8))).unit(), up, len: len * taper * (1.0 + if below { 0.30 } else { 0.12 } * jit(i + (rownum * 90.0) as usize + tract as usize * 1000, 3)), half: half * taper, layer: sgn * (base + i as f32 / n as f32 * 2.0), tract, index: i, u, row: rownum, c0: pl.arm * 1.2 - back, sin: s.abs().max(0.3), below });
         }
     };
     let (a0, a1) = (np as f32 - 0.6, total as f32 - 0.6);
@@ -111,7 +111,7 @@ pub fn build(pl: &Plan, q: &Pose, care: &Care, drape: &(dyn Fn(V, V, f32, f32) -
     for r in 0..pl.rows { let t = (r as f32 + 1.0) / pl.rows as f32; let k = 1.0 - 0.55 * t; row(LESSER, a0 - 1.2 - 1.2 * t, a1, ((ns + nt) as f32 * (1.2 + 0.7 * t)) as usize, g * 0.44 * k, hb * 0.80 * k, pl.arm * 0.6 + front * t, total as f32 + 8.0 + 2.0 * r as f32, 2.0 + r as f32, false); }
     // a shut wing hides the hand's small coverts and the thumb under the flank
     if !care.shut { for r in 0..3 { let t = r as f32 / 2.0; row(LESSER, 0.6 + 0.5 * t, a0 - 0.5, np + 2 * r, pl.primaries[np / 2] * (0.15 - 0.05 * t), hb * (0.40 - 0.1 * t), pl.arm * (0.35 + 0.45 * t), total as f32 * o + 1.0 + (4.0 + 2.0 * r as f32) * (0.3 + 0.7 * o), 2.0 + r as f32, false); } }
-    if !care.shut { for r in 0..4 { let t = r as f32 / 3.0; let k = 1.0 - 0.45 * t; row(UNDER, a0 - 0.6, a1, ns + nt + 2 * r, g * 0.80 * k, hb * 0.85 * k, pl.arm * 0.2 + (front + pl.arm * 0.3) * t, 3.0 + 2.0 * r as f32, r as f32, true); row(UNDER, 0.3, a0, np + r, pl.primaries[np / 2] * 0.30 * k, hb * 0.6 * k, pl.arm * (0.1 + 0.6 * t), 3.0 + 2.0 * r as f32, r as f32, true); } }
+    if !care.shut { for r in 0..4 { let t = r as f32 / 3.0; let k = 1.0 - 0.45 * t; row(UNDER, a0 - 0.6, a1, ns + nt + 3 * r, g * (0.66 - 0.05 * t) * k, hb * 0.80 * k, pl.arm * 0.2 + (front + pl.arm * 0.3) * t, 3.0 + 2.0 * r as f32, r as f32, true); row(UNDER, 0.3, a0, np + r, pl.primaries[np / 2] * 0.30 * k, hb * 0.6 * k, pl.arm * (0.1 + 0.6 * t), 3.0 + 2.0 * r as f32, r as f32, true); } }
     // alula: three small quills on the thumb
     if !care.shut { for i in 0..3 { let t = i as f32 / 2.0; let root = mix(q.wrist, q.tip, 0.10 + 0.08 * t) - trail_h * (pl.arm * 0.9); let a = l(0.05 + 0.03 * t, 0.16 + 0.12 * t); slots.push(Slot { root, dir: turn(hand, trail_h, a), up: q.up_hand, len: pl.hand * (0.75 - 0.18 * t), half: hb * 0.42, layer: total as f32 * (0.4 + 0.6 * o) + 4.0 * o + i as f32, tract: ALULA, index: i, u: t, row: 0.0, c0: 0.0, sin: 0.3, below: false }); } }
     let chord = sec + pl.arm * 1.2;

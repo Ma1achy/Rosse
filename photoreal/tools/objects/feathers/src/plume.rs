@@ -48,7 +48,7 @@ impl Barb {
 #[derive(Clone, Copy, Debug)]
 pub struct Pt { pub p: V, /** Half width, as a vector across the strip. */ pub s: V }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Plume { pub feathers: Vec<Feather>, pub barbs: Vec<Barb>, pub pts: Vec<Pt> }
 impl Plume {
     pub fn join(&mut self, o: Plume) {

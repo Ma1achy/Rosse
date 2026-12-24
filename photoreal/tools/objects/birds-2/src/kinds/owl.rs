@@ -19,10 +19,11 @@ impl Species for Owl {
         foot: leg::Foot { r: 0.0024, toes: [0.024, 0.028, 0.024, 0.016], spread: [-0.48, 0.05, 0.75, 3.0], claw: 0.017, curve: 1.2, web: 0.0, plates: 10.0, toe_r: 0.0030, joined: 0.0 },
         thigh: (V(0.36, 0.13, -0.04), V(0.52, 0.18, -0.15), [0.018, 0.014, 0.0062]),
         press: 0.0040, gap: 0.00020, tailbase: V(0.01, 0.0, 0.03), disc: 0.62, boot: 0.86, necks: 14 } }
-    fn posture(&self, _how: &str) -> Posture { let pitch = 1.18f32;
-        Posture { at: V(-0.028, 0.0, 0.030), yaw: 0.0, pitch, roll: 0.0, neck: vec![V(1.04, 0.0, 0.08)], head: V(1.40, 0.0, 0.17), look: (0.55, -0.04, 0.0),
+    fn posture(&self, how: &str) -> Posture { let pitch = 1.18f32;
+        let q = Posture { at: V(-0.028, 0.0, 0.030), yaw: 0.0, pitch, roll: 0.0, neck: vec![V(1.04, 0.0, 0.08)], head: V(1.40, 0.0, 0.17), look: (0.55, -0.04, 0.0),
             legs: [(V(-0.004, 0.022, 0.050), V(0.006, 0.023, 0.003)), (V(-0.004, -0.022, 0.050), V(0.006, -0.024, 0.003))], ahead: V(1.0, 0.0, 0.0), perch: Some((V(0.0, 0.0, -0.014), V(0.10, 1.0, 0.03), 0.014)), curl: 0.0, feet: true,
-            wing: shut(V(0.86, 0.22, 0.08), V(0.36, 0.30, 0.16), V(0.86, 0.29, 0.01), V(0.46, 0.31, -0.02)), fan: 0.05, tail: 0.02, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, ..Default::default() }, moult: None, bare: false, shared: true } }
+            wing: shut(V(0.86, 0.22, 0.08), V(0.36, 0.30, 0.16), V(0.86, 0.29, 0.01), V(0.46, 0.31, -0.02)), fan: 0.05, tail: 0.02, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, ..Default::default() }, moult: None, bare: false, shared: true, core: false };
+        if how == "fly" { aloft(q, vec![V(1.03, 0.0, 0.03)], V(1.36, 0.0, 0.05)) } else { q } }
     fn tract(&self, _r: &Record, s: &Site) -> Option<Tract> {
         let c = Rule { len: 0.038, space: 0.0056, coat: 0.0110, head: (0.0190, 0.0024, 0.0060), neck: (0.026, 0.0031, 0.0095), barb: 0.00048, slim: 0.34, zip: 0.45, loose: 0.62, mess: 0.30, flank: 0.1, scap: 0.70, shaft: 0.00010 };
         let mut t = rule(&c, s)?; if s.tag[2] > 0.5 { let h = s.head; let d = dish(h);

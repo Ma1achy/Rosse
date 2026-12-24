@@ -18,6 +18,7 @@ pub fn stuff(k: Kind, uv: [f32; 2], p: V, n: V, who: usize, b: Bands) -> (Look, 
         Kind::Reed => { let v = noise(V(uv[0] * 260.0, own * 9.0, 0.0)); let dead = smooth(0.62, 0.95, uv[1] + 0.35 * own); let d = Dose { eu: 0.35 + 0.15 * v, yellow: 0.75, ph: 0.10, ..Default::default() }.mix(Dose { eu: 0.25, ph: 0.22, yellow: 0.12, ..Default::default() }, dead); (l(d), 0.5, 0.5, true, n) }
         Kind::Dry => { let v = noise(V(uv[0] * 200.0, uv[1] * 9.0, own * 9.0)); (l(Dose { eu: 0.16 + 0.12 * v + 0.2 * own, ph: 0.20 + 0.15 * own, yellow: 0.12, ..Default::default() }), 0.5, 0.45, true, n) }
         Kind::Leaf => (l(Dose { eu: 0.35 + 0.3 * own, yellow: 0.9, ..Default::default() }), 0.42, 0.7, true, n),
+        Kind::Far => { let a = fbm(p * 0.35, 4); (l(Dose { eu: 2.6 - 2.2 * a, yellow: 1.5, ph: 0.2, ..Default::default() }), 0.8, 0.1, false, bump(V::all(0.9), 0.5, 3)) }
         Kind::Mud => (l(Dose::mel(2.4, 0.6)), 0.5, 0.6, false, bump(V::all(60.0), 0.004, 5)),
         Kind::Stone => { let a = fbm(p * 40.0, 4); (l(Dose::mel(0.9 + a, 0.15)), 0.7, 0.4, false, bump(V::all(90.0), 0.002, 4)) }
         _ => (l(Dose::eu(1.0)), 0.6, 0.3, false, n),

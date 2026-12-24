@@ -13,3 +13,4 @@ pub mod kinds;
 pub mod trace;
 pub mod place;
 pub mod scenes;
+pub mod flight;

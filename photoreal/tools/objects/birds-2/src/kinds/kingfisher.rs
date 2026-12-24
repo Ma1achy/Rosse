@@ -14,7 +14,7 @@ impl Species for Kingfisher {
         melt: [0.0065, 0.0050, 0.0026], neck: vec![0.0150, 0.0135, 0.0125, 0.0115], root: V(0.80, 0.0, 0.06), occiput: V(-0.26, 0.0, -0.06),
         eye: [0.40, 0.108, 0.26, 0.02, 0.93, 0.62, 0.80, 0.05],
         bill: face::Bill { len: 1.20, base: (0.42, -0.060), ridge: vec![0.118, 0.100, 0.084, 0.063, 0.036, -0.008], edge: vec![-0.004, -0.004, -0.004, -0.004, -0.005, -0.012], keel: vec![-0.118, -0.108, -0.096, -0.074, -0.044, -0.014], wide: vec![0.128, 0.094, 0.072, 0.050, 0.027, 0.003], section: 1.65, nostril: (0.075, 0.42, 0.045, 0.16), gap: 0.0035 },
-        wing: Plan { humerus: 0.026, ulna: 0.030, hand: 0.021, primaries: row(&[0.051, 0.057, 0.0565, 0.053, 0.048, 0.044], 10), secondaries: row(&[0.043, 0.041, 0.039], 11), tertials: vec![0.036, 0.031, 0.026], slim: 0.110, lead: 0.34, cover: 0.46, rows: 5, barb: 0.00030, arm: 0.0058, fringe: 0.01, blunt: 0.3 },
+        wing: Plan { humerus: 0.026, ulna: 0.030, hand: 0.021, primaries: row(&[0.055, 0.0625, 0.062, 0.058, 0.052, 0.047], 10), secondaries: row(&[0.043, 0.041, 0.039], 11), tertials: vec![0.036, 0.031, 0.026], slim: 0.110, lead: 0.34, cover: 0.46, rows: 5, barb: 0.00030, arm: 0.0058, fringe: 0.01, blunt: 0.3 },
         tail: Tail { quills: row(&[0.036, 0.036, 0.034, 0.031], 6), slim: 0.115, barb: 0.00030, blunt: 0.45, zip: 0.94 },
         foot: leg::Foot { r: 0.0010, toes: [0.0070, 0.0125, 0.0110, 0.0060], spread: [-0.30, 0.02, 0.16, 3.14], claw: 0.0042, curve: 1.1, web: 0.0, plates: 6.0, toe_r: 0.00095, joined: 0.6 },
         thigh: (V(0.40, 0.11, -0.05), V(0.52, 0.16, -0.17), [0.0065, 0.0045, 0.0014]),
@@ -22,7 +22,7 @@ impl Species for Kingfisher {
     fn posture(&self, how: &str) -> Posture { let pitch = 0.88f32;
         let mut q = Posture { at: V(-0.0190, 0.0, 0.0030), yaw: 0.0, pitch, roll: 0.0, neck: vec![V(0.96, 0.0, 0.18)], head: V(1.18, 0.0, 0.42), look: (0.22, -0.10, 0.0),
             legs: [(V(-0.0030, 0.0085, 0.0100), V(0.0020, 0.0090, 0.0012)), (V(-0.0030, -0.0085, 0.0100), V(0.0020, -0.0090, 0.0012))], ahead: V(1.0, 0.0, 0.0), perch: Some((V(0.0, 0.0, -0.0062), V(0.10, 1.0, 0.03), 0.0062)), curl: 0.0, feet: true,
-            wing: shut(V(0.80, 0.24, 0.08), V(0.40, 0.31, 0.13), V(0.86, 0.32, -0.03), V(0.53, 0.32, -0.07)), fan: 0.05, tail: -0.10, gape: 0.0, lids: 1.0, mood: Mood { fluff: 0.92, ..Default::default() }, moult: None, bare: false, shared: true };
+            wing: shut(V(0.80, 0.24, 0.08), V(0.40, 0.31, 0.13), V(0.86, 0.32, -0.03), V(0.53, 0.32, -0.07)), fan: 0.05, tail: -0.10, gape: 0.0, lids: 1.0, mood: Mood { fluff: 0.92, ..Default::default() }, moult: None, bare: false, shared: true, core: false };
         if how == "rise" { rise(&mut q); } q }
     fn tract(&self, _r: &Record, s: &Site) -> Option<Tract> {
         let c = Rule { len: 0.0165, space: 0.0026, coat: 0.0036, head: (0.0080, 0.00095, 0.0019), neck: (0.0115, 0.0014, 0.0032), barb: 0.00028, slim: 0.34, zip: 0.58, loose: 0.60, mess: 0.38, flank: 0.0, scap: 0.70, shaft: 0.00005 };

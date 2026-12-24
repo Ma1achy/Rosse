@@ -47,6 +47,8 @@ pub struct Posture {
     pub moult: Option<(usize, f32)>, /** Only flesh, for the grey model. */ pub bare: bool,
     /// Flesh from the shared body builder (default); without it, our own outline volumes alone.
     pub shared: bool,
+    /// Without wings and tail: they are grown apart, frame by frame.
+    pub core: bool,
 }
 /// Horn, skin and eye colours.
 #[derive(Clone, Copy, Debug)]
@@ -60,6 +62,7 @@ pub trait Species: Sync + Send {
     fn bare(&self, k: Kind, uv: [f32; 2], at: V) -> Bare;
     fn iris(&self) -> Dose;
 }
+#[derive(Clone)]
 pub struct Bird { pub plume: Plume, pub mesh: Mesh, pub eyes: Vec<face::Eye>, pub body: Body, pub who: u16, /** Tint of the skin under the coat, by point: down of the feathers that grow there. */ pub under: Vec<Dose> }
 
 fn lump(l: &Lump, f: &Frame, s: f32, tag: Tag, flow: V, melt: f32, out: &mut Vec<Vol>) {
@@ -95,6 +98,7 @@ pub fn build(s: &dyn Species, r: &Record, q: &Posture, who: u16) -> Bird {
     let whole = mesh.clone(); if !q.bare { mesh = no_tail(mesh, &b); }
     if !q.bare {
         for (i, side) in [1.0f32, -1.0].iter().enumerate() {
+            if q.core { break; }
             let w = &q.wing[i]; let p = wing_pose(r, &b, w, *side); let shut = 1.0 - w.open; let trunk = b.trunk; let reach = 0.16 * r.L;
             let drape = |flat: V, up: V, h: f32, a: f32| -> V {
                 // the bend of the wing sinks into the breast's coat
@@ -109,11 +113,11 @@ pub fn build(s: &dyn Species, r: &Record, q: &Posture, who: u16) -> Bird {
             let care = wing::Care { coarse: q.mood.coarse, seed: q.mood.seed * 2 + i as u64 + who as u64 * 1000, wet: q.mood.wet, wear: q.mood.wear, moult: q.moult, gap: r.gap, shut: w.open < 0.3 };
             let mut pl = wing::build(&r.wing, &p, &care, &drape); for f in &mut pl.feathers { f.tract += who * 100; } plume.join(pl);
         }
-        let n = r.wing.primaries.len() + r.wing.secondaries.len(); let cover = if q.wing[0].open < 0.3 { let mut f = feet.into_inner().unwrap(); let k = (f.len() / 30000).max(1); f = f.into_iter().step_by(k).collect(); Cover::new(f, 0.11 * r.L, r.gap * (n as f32 + 10.0) + r.press + r.wing.arm * 0.12) } else { Cover::none() };
+        let n = r.wing.primaries.len() + r.wing.secondaries.len(); let cover = if q.wing[0].open < 0.3 && !q.core { let mut f = feet.into_inner().unwrap(); let k = (f.len() / 30000).max(1); f = f.into_iter().step_by(k).collect(); Cover::new(f, 0.11 * r.L, r.gap * (n as f32 + 10.0) + r.press + r.wing.arm * 0.12) } else { Cover::none() };
         let hb = r.bill.base; let bill = |p: V| { let h = b.head.local(p) * (1.0 / r.H); let u = (h.0 - hb.0) / r.bill.len; if u < -0.02 { return false; } let u = u.max(0.0); let (t, k) = (face::curve(&r.bill.ridge, u) + hb.1, face::curve(&r.bill.keel, u) + hb.1); h.2 < t && h.2 > k && h.1.abs() < face::curve(&r.bill.wide, u) };
         let rule = |x: &Site| s.tract(r, x);
         plume.join(sow(&b, &whole, &cover, &bill, &q.mood, &rule, who));
-        let root = Frame::new(b.trunk.out(r.tailbase * r.L), q.yaw, q.pitch + q.tail, q.roll); plume.join(tail(&r.tail, &root, q.fan, &q.mood, r.gap * 1.4, 0.03, who));
+        let root = Frame::new(b.trunk.out(r.tailbase * r.L), q.yaw, q.pitch + q.tail, q.roll); if !q.core { plume.join(tail(&r.tail, &root, q.fan, &q.mood, r.gap * 1.4, 0.03, who)); }
     }
     let under: Vec<Dose> = par(mesh.p.len(), |i| { let x = site(&b, mesh.p[i], mesh.n[i], 0.0); let id = s.tract(r, &x).map(|t| t.id).unwrap_or(BELLY); let mut f = Feather { tract: id, side: x.side, seed: 1 + i as u32, at: x.body, head: x.head, ..Default::default() }; if x.tag[1] + x.tag[2] > 0.5 { f.at = V(1.0 + x.neck.0, x.neck.1, x.body.2); } let mut d = s.paint(&f, 0.85, 0.3); d.film = 0.0; d.blue *= 0.5; d.eu = d.eu * 2.2 + 0.8; d.ph *= 1.3; d });
     for (i, q) in mesh.uv.iter_mut().enumerate() { q[0] = i as f32; }
@@ -123,6 +127,13 @@ pub fn build(s: &dyn Species, r: &Record, q: &Posture, who: u16) -> Bird {
     if q.feet { for (i, side) in [1.0f32, -1.0].iter().enumerate() { leg::leg(&r.foot, &leg::Stance { ankle: q.legs[i].0, foot: q.legs[i].1, ahead: q.ahead, perch: q.perch, curl: q.curl, side: *side }, &mut hm); } }
     mesh.join(hm); mesh.mark(0, who); Bird { plume, mesh, eyes, body: b, who, under }
 }
+/// Wings and tail alone, for a bird in the air: the body's own coat is grown once and kept.
+pub fn plumes(r: &Record, q: &Posture, b: &Body, who: u16) -> Plume { let mut out = Plume::default(); for (i, side) in [1.0f32, -1.0].iter().enumerate() { let w = &q.wing[i]; let p = wing_pose(r, b, w, *side); let care = wing::Care { coarse: q.mood.coarse, seed: q.mood.seed * 2 + i as u64 + who as u64 * 1000, wet: q.mood.wet, wear: q.mood.wear, moult: q.moult, gap: r.gap, shut: false }; let mut pl = wing::build(&r.wing, &p, &care, &|f, u, h, _| f + u * h); for f in &mut pl.feathers { f.tract += who * 100; } out.join(pl); }
+    let root = Frame::new(b.trunk.out(r.tailbase * r.L), q.yaw, q.pitch + q.tail, q.roll); out.join(tail(&r.tail, &root, q.fan, &q.mood, r.gap * 1.4, 0.03, who)); out }
+impl Bird { /// Carries everything from one trunk frame to another.
+    pub fn carry(&mut self, to: Frame) { let a = self.body.trunk; let d = |v: V| to.dir(a.back(v)); let p = |v: V| to.out(a.local(v)); for x in &mut self.plume.pts { x.p = p(x.p); x.s = d(x.s); } for x in &mut self.mesh.p { *x = p(*x); } for x in &mut self.mesh.n { *x = d(*x); } for e in &mut self.eyes { e.c = p(e.c); e.axis = d(e.axis); e.up = d(e.up); } let h = self.body.head; self.body.head = Frame { o: p(h.o), x: d(h.x), y: d(h.y), z: d(h.z) }; self.body.trunk = to; } }
+/// Posture of a bird in the air, trunk level at the origin: feet drawn up, neck as given.
+pub fn aloft(mut q: Posture, neck: Vec<V>, head: V) -> Posture { q.at = V::all(0.0); q.yaw = 0.0; q.pitch = 0.0; q.roll = 0.0; q.neck = neck; q.head = head; q.look = (0.0, -0.05, 0.0); q.feet = false; q.perch = None; q.mood.fluff = 0.85; q }
 /// The common rule for a coat: tracts from place, numbers from the kind.
 #[derive(Clone, Copy, Debug)]
 pub struct Rule { /** Belly feather length, m; spacing of roots; height of the coat. */ pub len: f32, pub space: f32, pub coat: f32, /** The same on the crown. */ pub head: (f32, f32, f32), /** And on the neck. */ pub neck: (f32, f32, f32), /** Spacing of barbs, m. */ pub barb: f32, pub slim: f32, pub zip: f32, pub loose: f32, pub mess: f32, /** Flank and scapulars pass over the wing by this share. */ pub flank: f32, /** Lowest place round the body where scapulars root (0 belly .. 1 back). */ pub scap: f32, pub shaft: f32 }

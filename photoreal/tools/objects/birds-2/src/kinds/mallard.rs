@@ -26,7 +26,7 @@ impl Species for Mallard {
         let wing = shut(V(0.80, 0.13, 0.110), V(0.44, 0.190, 0.130), V(0.76, 0.220, 0.050), V(0.48, 0.210, 0.045));
         let mut q = Posture { at: V(-0.138, 0.0, 0.016), yaw: 0.0, pitch: 0.035, roll: 0.0, neck: vec![V(0.965, 0.0, 0.130), V(0.945, 0.0, 0.265)], head: V(1.04, 0.0, 0.410), look: (0.12, -0.05, 0.0),
             legs: [(V(-0.030, 0.052, -0.055), V(-0.045, 0.056, -0.095)), (V(-0.030, -0.052, -0.055), V(0.010, -0.056, -0.092))], ahead: V(0.85, 0.0, -0.5), perch: None, curl: 0.0, feet: true,
-            wing, fan: 0.12, tail: -0.10, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, coarse: 1.0, ..Default::default() }, moult: None, bare: false, shared: true };
+            wing, fan: 0.12, tail: -0.10, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, coarse: 1.0, ..Default::default() }, moult: None, bare: false, shared: true, core: false };
         if self.hen { q.look = (-0.25, -0.03, 0.0); q.head = V(1.03, 0.0, 0.375); }
         if how == "stand" { q.at = V(-0.140, 0.0, 0.125); q.pitch = 0.20; q.legs = [(V(-0.022, 0.050, 0.052), V(0.0, 0.050, 0.004)), (V(-0.022, -0.050, 0.052), V(0.0, -0.050, 0.004))]; q.ahead = V(1.0, 0.0, 0.0); q.head = V(1.02, 0.0, 0.42); }
         q }

@@ -2,7 +2,7 @@
 use rosse_feathers::lie::Skin;
 use crate::{body::*, m::*};
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Kind { /** Skin under the coat. */ Skin, Bill, Mouth, Lid, Eye, Leg, Claw, Web, Bark, Reed, Dry, Leaf, Drop, Mud, Stone }
+pub enum Kind { /** Skin under the coat. */ Skin, Bill, Mouth, Lid, Eye, Leg, Claw, Web, Bark, Reed, Dry, Leaf, Drop, Mud, Stone, /** Trees and hedges far out of focus. */ Far }
 #[derive(Default, Clone)]
 pub struct Mesh { pub p: Vec<V>, pub n: Vec<V>, /** Two numbers for the surface's own pattern. */ pub uv: Vec<[f32; 2]>, pub f: Vec<[u32; 3]>, pub kind: Vec<Kind>, /** Which bird, or which stem. */ pub who: Vec<u16> }
 impl Mesh {

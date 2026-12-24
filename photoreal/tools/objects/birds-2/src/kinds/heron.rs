@@ -24,14 +24,14 @@ impl Species for Heron {
         let s = |v: &[(f32, f32)]| v.iter().map(|p| V(p.0, 0.0, p.1)).collect::<Vec<V>>();
         let mut q = Posture { at: V(-0.130, 0.0, 0.330), yaw: 0.0, pitch, roll: 0.0, neck: s(&[(1.06, -0.02), (1.20, 0.10), (1.17, 0.28), (1.13, 0.44), (1.20, 0.63), (1.34, 0.84), (1.46, 1.00)]), head: V(1.56, 0.0, 1.03), look: (0.0, -0.06, 0.0),
             legs: [(V(-0.050, 0.036, 0.158), V(0.0, 0.040, 0.005)), (V(-0.050, -0.036, 0.158), V(-0.020, -0.040, 0.005))], ahead: V(1.0, 0.0, 0.0), perch: None, curl: 0.0, feet: true,
-            wing: shut(V(0.84, 0.105, 0.075), V(0.24, 0.150, 0.120), V(0.90, 0.165, -0.010), V(0.48, 0.160, -0.030)), fan: 0.03, tail: 0.0, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, coarse: 1.0, ..Default::default() }, moult: None, bare: false, shared: true };
+            wing: shut(V(0.84, 0.105, 0.075), V(0.24, 0.150, 0.120), V(0.90, 0.165, -0.010), V(0.48, 0.160, -0.030)), fan: 0.03, tail: 0.0, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, coarse: 1.0, ..Default::default() }, moult: None, bare: false, shared: true, core: false };
         if how == "hunt" { q.pitch = 0.42; q.neck = s(&[(1.06, -0.02), (1.21, 0.08), (1.22, 0.25), (1.16, 0.40), (1.18, 0.57), (1.34, 0.72), (1.50, 0.80)]); q.head = V(1.62, 0.0, 0.80); q.look = (0.06, -0.38, 0.0); q.at = V(-0.140, 0.0, 0.345); q.legs = [(V(-0.030, 0.036, 0.160), V(0.040, 0.040, 0.005)), (V(-0.080, -0.036, 0.150), V(-0.075, -0.040, 0.005))]; }
         q }
     fn tract(&self, _r: &Record, s: &Site) -> Option<Tract> {
         let c = Rule { len: 0.052, space: 0.0078, coat: 0.0105, head: (0.0145, 0.0021, 0.0024), neck: (0.0260, 0.0033, 0.0032), barb: 0.00052, slim: 0.26, zip: 0.58, loose: 0.58, mess: 0.30, flank: 0.15, scap: 0.70, shaft: 0.00012 };
         let mut t = rule(&c, s)?;
         if t.id == NAPE || t.id == FORENECK { let low = smooth(0.42, 0.05, s.neck.0); t.len *= 1.0 + 1.3 * low; t.slim *= 1.0 - 0.35 * low; if t.id == FORENECK && s.neck.0 < 0.16 { t.id = PLUME; t.len *= 1.75; t.slim = 0.055; t.make.blunt = 0.0; t.make.widest = 0.35; t.make.zip = 0.2; t.tip = 0.06; } }
-        if t.id == CROWN && s.head.0 < -0.28 && s.head.1 < 0.12 { t.id = PLUME; t.len = 0.120; t.slim = 0.020; t.space = 0.006; t.make.blunt = 0.0; t.follow = 0.10; t.make.widest = 0.3; }
+        if s.tag[2] > 0.5 && s.head.0 < -0.34 && s.head.2 > -0.02 && s.head.1 < 0.10 { t.id = PLUME; t.len = 0.125; t.slim = 0.020; t.space = 0.0075; t.coat = 0.030; t.make.blunt = 0.0; t.follow = 0.10; t.make.widest = 0.3; }
         if t.id == SCAPULAR { t.len *= 1.8; t.slim *= 0.42; t.make.blunt = 0.0; t.make.widest = 0.40; t.make.zip = 0.45; }
         if s.tag[3] > 0.4 && s.body.2 < -0.52 { return None; } Some(t) }
     fn paint(&self, f: &Feather, a: f32, y: f32) -> Dose {
@@ -39,7 +39,7 @@ impl Species for Heron {
         match f.tract {
             PRIMARY | PRIMARY_COVERT => slate.mix(black(), 0.4), ALULA => slate, SECONDARY => slate.mix(grey(1.2), smooth(5.0, 14.0, f.index as f32) * 0.9), TERTIAL => grey(1.1), TAIL => grey(1.25),
             GREATER | MEDIAN | LESSER => { let front = f.tract == LESSER && f.at.1 >= 6.0; let d = grey(0.85 + 0.3 * n).mix(grey(0.55), smooth(0.75, 1.0, y.abs().max(a)) * 0.7); if front { d.mix(white(), 0.6) } else { d } } UNDER => grey(1.0),
-            PLUME if f.head.0.abs() < 0.8 && f.head.2 > -0.4 => black(),
+            PLUME if f.half < 0.030 * f.len => black(),
             _ if headed => { let h = f.head; let t = b.0 - 1.0; if h.0.abs() < 0.62 && h.2 > -0.45 && t > 0.85 { // white head with the black band from over the eye to the nape
                     let band = smooth(0.030, 0.075, h.2 + 0.03 * n) * smooth(0.16, 0.05, h.0 + 0.04 * n) * smooth(0.045, 0.080, h.1 + 0.03 * n + 0.10 * smooth(-0.25, -0.45, h.0)); return white().mix(black(), smooth(0.35, 0.65, band)); }
                 let low = smooth(0.30, 0.05, t); let side = smooth(-0.90, -0.55, b.1); let tint = grey(0.42).mix(Dose { eu: 0.22, ph: 0.12, ..Default::default() }, 0.4);

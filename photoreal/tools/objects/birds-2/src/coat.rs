@@ -40,7 +40,7 @@ pub fn sow(b: &Body, skin: &Mesh, cover: &Cover, bill: &(dyn Fn(V) -> bool + Syn
         for (c, r) in b.eyes { let mut q = p; let st = f.len / 6.0; let mut was = (p - c).len(); for a in 0..6 { let fl = b.flow(q); let n = b.normal(q); q = b.settle(q + (fl - n * fl.dot(n)).unit() * st).0; let now = (q - c).len(); let nearer = now < was; was = now; if nearer && now < 1.06 * r + 0.65 * f.half { let cut = ((a as f32 + 0.6) / 6.0).max(0.2); f.len *= cut; f.half *= cut.sqrt(); break; } } }
         let loose = mood.fluff * (1.0 - 0.45 * mood.wet);
         let lift = t.coat * loose / t.len.max(1e-6);
-        let set = Set { len: f.len, half: f.half, bed: t.bed, lift: lift * (1.0 + 0.10 * z(3)), yaw: t.mess * 0.30 * z(4) * z(5).abs().sqrt(), roll: 0.07 * z(6) * (1.0 + t.mess), camber: t.camber, follow: t.follow, tip: t.tip * (0.6 + 0.8 * f.own(7)) + 0.05 * (mood.fluff - 1.0).max(0.0) * f.own(8) };
+        let set = Set { len: f.len, half: f.half, bed: t.bed, lift: lift * (1.0 + 0.10 * z(3)), yaw: t.mess * 0.30 * z(4) * z(5).abs().sqrt(), roll: s.side * 0.09 + 0.03 * z(6) * (1.0 + t.mess), camber: 0.45 * t.camber, follow: t.follow, tip: t.tip * (0.6 + 0.8 * f.own(7)) + 0.05 * (mood.fluff - 1.0).max(0.0) * f.own(8) };
         let mut sh = lay(b, p, &set);
         // under the shut wing the coat is pressed flat; scapulars and flank pass over it
         if cover.thick > 0.0 { for (q, n) in sh.p.iter_mut().zip(&sh.n) { let c = cover.at(*q - *n * (t.coat * 0.5)); if c > 0.0 { let d = b.dist(*q); if t.over > 0.0 { let front = 1.0 - 0.80 * smooth(0.60, 0.88, b.trunk.local(*q).0 / b.L); *q += *n * (c * t.over * (cover.thick * front - 0.55 * d).max(-0.5 * d)); } else { *q += *n * (-0.85 * c * d); } } } }
