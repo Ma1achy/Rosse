@@ -43,6 +43,7 @@
    "vary": 1,
    "p": {"L": "=r*0.17", "fan": 44, "dome": 0.03, "ribs": [7,0.008], "t": 0.008, "wavy": 0.05, "tip": 0.8}
   },
+  "thought": {"kind": "dew", "stuff": "glowskin", "at": [0,0, "=r*0.42"], "p": {"count": 230, "size": ["=r*0.985", "=r*0.90", "=r*0.78"], "bead": [0.012,0.04]}},
   "bud": {
    "kind": "lathe",
    "stuff": "glowskin",

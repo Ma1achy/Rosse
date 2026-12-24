@@ -113,8 +113,8 @@
  ],
  "hold": {
   "pose": "work",
-  "at": ["=far+0.62",0.3,0],
-  "yaw": 200
+  "at": ["=far+0.86",0.42,0],
+  "yaw": 205
  },
  "sound": [{"what": "hum", "per": 3, "f": 90, "long": 3, "loud": 0.12}],
  "wear": "scales fall and are patched with newer, brighter ones; the pot has a black cheek on one side only",
