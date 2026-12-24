@@ -10,7 +10,7 @@ from PIL import Image
 LUM = np.array([.2126, .7152, .0722])
 GREY = .18
 # White of each tracer: its own light of home's clear day, sun 45 degrees up, on open level ground (MEASURED: sky and sun at 45 degrees, haze .12 to .13, read from the tracers themselves). FIXED: never taken from the scene, so evening stays warm.
-WHITE = dict(living=(1.029, 1.001, .901), photo=(1.055, .990, .935), space=(1., 1., 1.), orbit=(1., 1., 1.))
+WHITE = dict(living=(1.040, .999, .890), photo=(1.055, .990, .935), space=(1., 1., 1.), orbit=(1., 1., 1.))
 
 @dataclasses.dataclass
 class Film:
@@ -22,7 +22,7 @@ class Film:
     latitude: float = 5.5        # stops above middle grey that reach white
     toe: float = .0012           # light lost at the foot, so that the deepest shade is black
     glare: float = .012          # share of all light the lens throws over the frame (good modern lens 1 to 3 %)
-    halation: float = .006       # share that goes back through the film and returns red, close round the brightest parts
+    halation: float = .003       # share that goes back through the film and returns red, close round the brightest parts
     lens: float = 0.             # focal length on 36 mm; > 0 gives the lens's own fall-off
     white: str = 'living'
     warm: float = 0.             # 0 daylight film; 1 would take the colour of `light` out altogether. For a second picture only
