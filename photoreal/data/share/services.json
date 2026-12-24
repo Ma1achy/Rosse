@@ -1,0 +1,666 @@
+{
+ "about": "What services do to a picture, as steps that a script can imitate. evidence.size and evidence.quality: official, measured (by others, from few files), reported (a claim without a method) or guess (ours). Nothing was uploaded by us. Sources were read as search summaries, not as full pages: see docs/objects/share-links.md.",
+ "dated": "2026-12-24",
+ "sources": {
+  "ict": {
+   "what": "imagecompressor.tools guides: one 4032x3024 phone photo and one 1240x930 PNG with transparency, sent once per service",
+   "kind": "measured by a vendor of a compressor, one file, one path",
+   "dated": "2026-07-18",
+   "at": "https://imagecompressor.tools/guides/app-compression"
+  },
+  "acc": {
+   "what": "AccioPix blog: one 26-megapixel photo sent ten ways through WhatsApp",
+   "kind": "measured by a vendor of photo delivery",
+   "dated": "2026-09-07",
+   "at": "https://acciopix.com/blog/stop-whatsapp-compression-wedding-photos"
+  },
+  "pha": {
+   "what": "Phasm blog: fifteen platforms, quality and size",
+   "kind": "vendor of hidden messages; own estimates mixed with a study of 2022 that it cites",
+   "dated": "read 2026-12-24",
+   "at": "https://phasm.app/blog/how-15-platforms-process-your-photos"
+  },
+  "tgm": {
+   "what": "Copy of Telegram's own table of photo sizes: y is 1280x1280, w is 2560x2560",
+   "kind": "official text on a third-party copy",
+   "dated": "read 2026-12-24",
+   "at": "https://github.com/wfjsw/telegram-core-docs/blob/master/constructor/photoSize.md"
+  },
+  "apo": {
+   "what": "Android Police: 6944x9248 arrived as 3075x4096 in Signal's high quality",
+   "kind": "measured by a journalist, one file",
+   "dated": "2021-05-12",
+   "at": "https://androidpolice.com/2021/05/12/signal-now-also-beats-whatsapp-in-the-image-sharing-department/"
+  },
+  "piu": {
+   "what": "Piunika Web: Google Messages keeps to 2048x2048 even at original quality",
+   "kind": "measured by a journalist",
+   "dated": "2025-01-13",
+   "at": "https://piunikaweb.com/2025/01/13/how-to-send-high-resolution-images-in-rcs-chats-on-google-messages/"
+  },
+  "htg": {
+   "what": "How-To Geek: 2592x4608 arrived as 1152x2048 in Messenger",
+   "kind": "measured by a journalist, one file",
+   "dated": "read 2026-12-24",
+   "at": "https://www.howtogeek.com/psa-messaging-apps-are-lowering-the-quality-of-your-photos-and-videos/"
+  },
+  "twi": {
+   "what": "TechCrunch and others on X keeping uploaded JPEGs; TechRadar adds 5 MB and 4096 px",
+   "kind": "announcement by an engineer of the service, reported",
+   "dated": "2019-12-11",
+   "at": "https://techcrunch.com/2019/12/11/twitter-will-now-preserve-jpeg-quality-for-photo-uploads-on-web"
+  },
+  "tws": {
+   "what": "twitterapi.io: small 680, medium 1200, large 2048, orig",
+   "kind": "community guide",
+   "dated": "read 2026-12-24",
+   "at": "https://twitterapi.io/blog/twimg"
+  },
+  "bsk": {
+   "what": "TechCrunch: Bluesky now 2 MB and 4000 px",
+   "kind": "announcement, reported",
+   "dated": "2026-04-23",
+   "at": "https://techcrunch.com/2026/04/23/bluesky-now-supports-better-quality-photos/"
+  },
+  "red": {
+   "what": "The Next Web on Reddit's uploader: originals kept, metadata removed",
+   "kind": "statement by the service, reported; ten years old",
+   "dated": "2016-05-26",
+   "at": "https://thenextweb.com/news/reddit-lets-upload-pics"
+  },
+  "thr": {
+   "what": "Threads API limits: width 320 to 1440, wider is scaled down",
+   "kind": "official limits, quoted by aggregators",
+   "dated": "read 2026-12-24",
+   "at": "https://docs.upload-post.com/api/photo-requirements/"
+  },
+  "idb": {
+   "what": "iDownloadBlog: low quality mode of Messages gives about 100 KB",
+   "kind": "measured by a journalist",
+   "dated": "2016",
+   "at": "https://www.idownloadblog.com/?p=432703"
+  },
+  "app": {
+   "what": "Apple forum: 3000x2250 became 1024x768 in low quality mode",
+   "kind": "one user's report",
+   "dated": "read 2026-12-24",
+   "at": "https://discussions.apple.com/thread/254132931"
+  }
+ },
+ "profiles": [
+  {
+   "id": "file",
+   "name": "Sent as a file or document (WhatsApp, Telegram, Signal, mail)",
+   "steps": [],
+   "evidence": {
+    "size": "measured",
+    "quality": "measured",
+    "sources": [
+     "ict",
+     "acc"
+    ]
+   },
+   "keeps": [
+    "metadata",
+    "transparency"
+   ],
+   "note": "WhatsApp: same bytes. Slack, mail and Telegram files are assumed to behave alike."
+  },
+  {
+   "id": "discord",
+   "name": "Discord, the original behind the picture",
+   "steps": [],
+   "evidence": {
+    "size": "measured",
+    "quality": "measured",
+    "sources": [
+     "ict"
+    ]
+   },
+   "keeps": [
+    "transparency"
+   ],
+   "note": "A PNG came back byte for byte, a JPEG 0.3 % smaller. The small view in the chat is another file: discord-view."
+  },
+  {
+   "id": "discord-view",
+   "name": "Discord, view in the chat",
+   "steps": [
+    {
+     "longest": 1100,
+     "format": "webp",
+     "quality": 75
+    }
+   ],
+   "evidence": {
+    "size": "guess",
+    "quality": "guess",
+    "sources": []
+   }
+  },
+  {
+   "id": "whatsapp",
+   "name": "WhatsApp photo, standard",
+   "steps": [
+    {
+     "longest": 1600,
+     "format": "jpeg",
+     "quality": 65,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "guess",
+    "sources": [
+     "acc",
+     "pha"
+    ]
+   },
+   "note": "Long side 1280 to 1600; quality reported from 50 to 80, never read from a file by a source we could open."
+  },
+  {
+   "id": "whatsapp-low",
+   "name": "WhatsApp photo, standard, the low end",
+   "steps": [
+    {
+     "longest": 1280,
+     "format": "jpeg",
+     "quality": 50,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "guess",
+    "sources": [
+     "acc",
+     "pha"
+    ]
+   }
+  },
+  {
+   "id": "whatsapp-hd",
+   "name": "WhatsApp photo, HD, from the web app",
+   "steps": [
+    {
+     "longest": 2560,
+     "format": "jpeg",
+     "quality": 75,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "guess",
+    "sources": [
+     "acc",
+     "pha"
+    ]
+   },
+   "note": "5120 from an iPhone, 4160 from a Mac, 3120 from two Android phones, 2560 from the web."
+  },
+  {
+   "id": "whatsapp-twice",
+   "name": "WhatsApp photo, standard, forwarded as a new photo",
+   "steps": [
+    {
+     "longest": 1600,
+     "format": "jpeg",
+     "quality": 65,
+     "chroma": "4:2:0"
+    },
+    {
+     "longest": 1280,
+     "format": "jpeg",
+     "quality": 60,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "guess",
+    "quality": "guess",
+    "sources": []
+   }
+  },
+  {
+   "id": "telegram",
+   "name": "Telegram photo",
+   "steps": [
+    {
+     "longest": 1280,
+     "format": "jpeg",
+     "quality": 82,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "official",
+    "quality": "reported",
+    "sources": [
+     "tgm",
+     "pha"
+    ]
+   },
+   "keepsSmall": true
+  },
+  {
+   "id": "telegram-hd",
+   "name": "Telegram photo, HD",
+   "steps": [
+    {
+     "longest": 2560,
+     "format": "jpeg",
+     "quality": 82,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "official",
+    "quality": "reported",
+    "sources": [
+     "tgm",
+     "pha"
+    ]
+   }
+  },
+  {
+   "id": "signal",
+   "name": "Signal, standard",
+   "steps": [
+    {
+     "longest": 1600,
+     "format": "jpeg",
+     "quality": 70,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "reported",
+    "quality": "guess",
+    "sources": [
+     "pha"
+    ]
+   }
+  },
+  {
+   "id": "signal-high",
+   "name": "Signal, high",
+   "steps": [
+    {
+     "longest": 4096,
+     "format": "jpeg",
+     "quality": 75,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "reported",
+    "sources": [
+     "apo",
+     "pha"
+    ]
+   }
+  },
+  {
+   "id": "imessage-low",
+   "name": "iPhone Messages, low quality mode",
+   "steps": [
+    {
+     "longest": 1024,
+     "format": "jpeg",
+     "quality": 55,
+     "chroma": "4:2:0",
+     "bytes": 100000
+    }
+   ],
+   "evidence": {
+    "size": "reported",
+    "quality": "reported",
+    "sources": [
+     "idb",
+     "app"
+    ]
+   },
+   "note": "In its normal mode the picture usually arrives whole."
+  },
+  {
+   "id": "google-messages",
+   "name": "Google Messages (RCS)",
+   "steps": [
+    {
+     "longest": 2048,
+     "format": "jpeg",
+     "quality": 75,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "guess",
+    "sources": [
+     "piu"
+    ]
+   }
+  },
+  {
+   "id": "mms",
+   "name": "Picture message (MMS)",
+   "steps": [
+    {
+     "longest": 1024,
+     "format": "jpeg",
+     "quality": 50,
+     "chroma": "4:2:0",
+     "bytes": 300000
+    }
+   ],
+   "evidence": {
+    "size": "guess",
+    "quality": "guess",
+    "sources": []
+   },
+   "note": "Limits differ by carrier; no source with numbers was found."
+  },
+  {
+   "id": "messenger",
+   "name": "Facebook Messenger",
+   "steps": [
+    {
+     "longest": 2048,
+     "format": "jpeg",
+     "quality": 75,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "guess",
+    "sources": [
+     "htg"
+    ]
+   }
+  },
+  {
+   "id": "facebook",
+   "name": "Facebook post",
+   "steps": [
+    {
+     "longest": 2048,
+     "format": "jpeg",
+     "quality": 75,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "reported",
+    "sources": [
+     "ict",
+     "pha"
+    ]
+   },
+   "note": "A 4.13 MB photo became 0.57 MB at 2048x1536; a PNG became a JPEG."
+  },
+  {
+   "id": "instagram",
+   "name": "Instagram post",
+   "steps": [
+    {
+     "longest": 1080,
+     "format": "jpeg",
+     "quality": 75,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "reported",
+    "quality": "reported",
+    "sources": [
+     "pha",
+     "ict"
+    ]
+   },
+   "crop": [
+    0.8,
+    1.91
+   ],
+   "note": "1080 across the width. The stored copy measured by one tester was whole; what a viewer can save from the feed is the small one. Wide pictures may be cropped by the sender's app."
+  },
+  {
+   "id": "threads",
+   "name": "Threads post",
+   "steps": [
+    {
+     "longest": 1440,
+     "format": "jpeg",
+     "quality": 75,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "official",
+    "quality": "guess",
+    "sources": [
+     "thr"
+    ]
+   }
+  },
+  {
+   "id": "x",
+   "name": "X post, the stored original",
+   "steps": [
+    {
+     "longest": 4096,
+     "format": "jpeg",
+     "quality": 85,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "reported",
+    "sources": [
+     "ict",
+     "twi"
+    ]
+   },
+   "note": "8.5 % smaller at full size. JPEG kept as sent under 5 MB and 4096 px according to the 2019 statement."
+  },
+  {
+   "id": "x-view",
+   "name": "X post, picture in the timeline",
+   "steps": [
+    {
+     "longest": 1200,
+     "format": "jpeg",
+     "quality": 85,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "reported",
+    "quality": "reported",
+    "sources": [
+     "tws",
+     "ict"
+    ]
+   },
+   "note": "A tester captured a 2048 copy; phones may show 1200 or 680."
+  },
+  {
+   "id": "bluesky",
+   "name": "Bluesky post",
+   "steps": [
+    {
+     "longest": 4000,
+     "format": "jpeg",
+     "quality": 80,
+     "chroma": "4:2:0",
+     "bytes": 2000000
+    },
+    {
+     "longest": 4000,
+     "format": "webp",
+     "quality": 75
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "guess",
+    "sources": [
+     "ict",
+     "bsk"
+    ]
+   }
+  },
+  {
+   "id": "reddit",
+   "name": "Reddit post, the original",
+   "steps": [],
+   "evidence": {
+    "size": "reported",
+    "quality": "reported",
+    "sources": [
+     "red"
+    ]
+   }
+  },
+  {
+   "id": "reddit-view",
+   "name": "Reddit post, view in the page",
+   "steps": [
+    {
+     "longest": 1080,
+     "format": "webp",
+     "quality": 75
+    }
+   ],
+   "evidence": {
+    "size": "guess",
+    "quality": "guess",
+    "sources": []
+   }
+  },
+  {
+   "id": "mastodon",
+   "name": "Mastodon post",
+   "steps": [
+    {
+     "area": 8294400,
+     "format": "jpeg",
+     "quality": 80,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "reported",
+    "quality": "guess",
+    "sources": []
+   },
+   "note": "Each server decides for itself."
+  },
+  {
+   "id": "pinterest",
+   "name": "Pinterest, view in the page",
+   "steps": [
+    {
+     "longest": 736,
+     "format": "jpeg",
+     "quality": 80,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "guess",
+    "sources": [
+     "ict"
+    ]
+   },
+   "note": "The stored copy kept its full size."
+  },
+  {
+   "id": "linkedin",
+   "name": "LinkedIn post, the file one tester was served",
+   "steps": [
+    {
+     "longest": 480,
+     "format": "jpeg",
+     "quality": 75,
+     "chroma": "4:2:0",
+     "bytes": 22000
+    }
+   ],
+   "evidence": {
+    "size": "measured",
+    "quality": "measured",
+    "sources": [
+     "ict"
+    ]
+   },
+   "note": "480x360 and 22 KB. Larger copies may exist."
+  },
+  {
+   "id": "wechat",
+   "name": "WeChat photo",
+   "steps": [
+    {
+     "shortest": 1080,
+     "format": "jpeg",
+     "quality": 60,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "reported",
+    "quality": "reported",
+    "sources": [
+     "pha"
+    ]
+   },
+   "note": "The source gives 1440 on the short side and quality 53 to 75; the lower size is ours, for safety."
+  },
+  {
+   "id": "line",
+   "name": "LINE photo",
+   "steps": [
+    {
+     "longest": 1200,
+     "format": "jpeg",
+     "quality": 70,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "reported",
+    "quality": "guess",
+    "sources": [
+     "pha"
+    ]
+   }
+  },
+  {
+   "id": "screenshot",
+   "name": "Screenshot of a page that shows it 1170 px wide, sent as a photo",
+   "steps": [
+    {
+     "longest": 1170,
+     "format": "png"
+    },
+    {
+     "longest": 1600,
+     "format": "jpeg",
+     "quality": 65,
+     "chroma": "4:2:0"
+    }
+   ],
+   "evidence": {
+    "size": "guess",
+    "quality": "guess",
+    "sources": []
+   }
+  }
+ ]
+}
