@@ -1,0 +1,8 @@
+[package]
+name = "green-engineers"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+body = { path = "../little-system/shared/body" }
+[profile.release]
+opt-level = 3
