@@ -216,7 +216,7 @@ The tracer, the kit and the developing step are those of living-ground, other-pe
 
 ## What can be remixed
 
-`remix.ts`: `kin(people, seed, far)` gives another town of the same people (ranges moved, stuffs lighter, darker, warmer); `lend(from, thing, to, instead)` sets a thing of one people where another's stood and brings all it needs; `between(a, b, t)` runs two tongues together; `towns(a, b, t)` does the same for the settlements record. The sheets `relatives.png` and `loans.png` show both, unpicked.
+`remix.ts`: `kin(people, seed, far)` gives another town of the same people (ranges moved, stuffs lighter, darker, warmer); `lend(from, thing, to, instead)` sets a thing of one people where another's stood and brings all it needs; `between(a, b, t)` runs two tongues together; `towns(a, b, t)` does the same for the settlements record. The sheets `relatives.png` and `loans.png` show both, unpicked. All eight relatives of `tether` hold, but they stay close to the designed town, since camera and light do not change. In the loans, cords stay fixed at the height of the old chimney, and a lent home can be too large for its new footing (`shuck` on the caps of `vault`): footprints are not checked.
 
 <!-- parts -->
 Parts: `quilt`, `carved`, `roof`, `turned`, `box`, `wall`, `tube`, `cord`, `cloth`, `fan`, `heap`, `slab`, `loft`, `light`, `net`, `blades`, `ball`, `tree`, `folk`, `body`. Things anyone may use (`common.json`): `person`, `sitter`, `tuft`, `drytuft`, `pebble`, `boulder`, `ladder`, `broadtree`.
@@ -260,6 +260,7 @@ Parts: `quilt`, `carved`, `roof`, `turned`, `box`, `wall`, `tube`, `cord`, `clot
 - Ground is plain: noise, two colours, tufts. Places of studio-worlds should take its place.
 - The peoples `shuck` and `noon` have bodies that a creature maker should do properly.
 - Many skies are the same: an Earth-like air under an orange or yellow star. The stranger said about half of the small pictures could be one planet.
+- One stranger judged the drafts; the twelve finished pictures were looked at by their author only.
 - Star and system scale is thin in pictures: `pile` and `washline` only. `share`, `log` and others are words.
 - The science was judged from memory and by rough sums, not from papers read.
 - Some ideas have relatives in known works, kept because the cause is ours: a city seen upside down in water, emptied Earth as a park, an old one floating on a line.
