@@ -46,12 +46,12 @@ def heat(p):
     a = specks(specks(load(p + '.f32')))[..., 0]; k = 1.19104e8 / 2.3 ** 5; t = 14387.8 / 2.3 / np.log(k / np.maximum(a, 1e-12) + 1); f = lambda t: np.where(t < 500, .34 * (t - 480) / 20, np.where(t < 700, .34 + .33 * (t - 500) / 200, .67 + .33 * (t - 700) / 700)); im = ramp(f(t)); im = im + .0; return im, f
 # keys of the sound view: what came back at each pitch
 KEY = np.array([[.80, .30, .12], [.34, .50, .30], [.08, .30, .72]])
-def sound(p, wide=24., tan=None, fov=58., gain=0., seed=1, c=385.):
+def sound(p, wide=24., tan=None, fov=58., gain=0., seed=1, c=385., old=1., span=42.):
     a = load(p + '.f32'); h, w = a.shape[:2]; f, m = specks(a[..., :3]), specks(a[..., 3:]); pix = 2 * np.tan(np.radians(fov / 2)) / w; out = []
     for b, hz in enumerate((400., 3000., 20000.)): s = 1.22 * c / hz / wide / pix / 2.35; out.append(blur(np.dstack([f[..., b], m[..., b]]), s))
-    return tone(np.stack([o[..., 0] for o in out], 2), np.stack([o[..., 1] for o in out], 2), gain)
-def tone(front, mem, gain=0.):
-    e = front * 14 + mem; e = e * np.array([.55, 1.0, 1.7]); L = e.sum(2, keepdims=True); db = 10 * np.log10(np.maximum(L * 10 ** (gain / 10), 1e-12)); y = np.clip((db + 42) / 42, 0, 1.15); hue = (e / np.maximum(L, 1e-20)) @ KEY; hue = hue / np.maximum(hue.max(2, keepdims=True), 1e-20); y = y ** 2.2; return srgb(np.clip(y * (hue * (1 - .55 * np.clip(y - .55, 0, 1)) + .55 * np.clip(y - .55, 0, 1)), 0, 1))
+    return tone(np.stack([o[..., 0] for o in out], 2), np.stack([o[..., 1] for o in out], 2) * old, gain, span)
+def tone(front, mem, gain=0., span=42.):
+    e = front * 14 + mem; e = e * np.array([.55, 1.0, 1.7]); L = e.sum(2, keepdims=True); db = 10 * np.log10(np.maximum(L * 10 ** (gain / 10), 1e-12)); y = np.clip((db + span) / span, 0, 1.15); hue = (e / np.maximum(L, 1e-20)) @ KEY; hue = hue / np.maximum(hue.max(2, keepdims=True), 1e-20); y = y ** 2.2; return srgb(np.clip(y * (hue * (1 - .55 * np.clip(y - .55, 0, 1)) + .55 * np.clip(y - .55, 0, 1)), 0, 1))
 def key_sound(im, note=''):
     d = ImageDraw.Draw(im, 'RGBA'); w, h = im.size; s = max(w / 1600, .67); x, y = 24 * s, h - 118 * s; d.rectangle([x - 10 * s, y - 34 * s, x + 670 * s, h - 14 * s], fill=(0, 0, 0, 150)); d.text((x, y - 28 * s), 'HEARD, NOT SEEN: colour is a key, not light', fill=(225, 225, 225), font=font(15 * s, True))
     for i, (n, q) in enumerate((('400 Hz came back: far, large shapes', KEY[0]), ('3 kHz: middle distance, broken faces', KEY[1]), ('20 kHz: near, fine and smooth faces', KEY[2]))):

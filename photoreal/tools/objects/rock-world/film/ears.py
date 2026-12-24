@@ -32,15 +32,15 @@ def push(ms):
     n = max(4, int(ms * FS / 1000)); return np.sin(np.pi * np.arange(n) / n) ** 1.5 / n
 def stone(rng, size, hollow=False):
     """Tones of a body of a given half width, m. Solid parts bend at c h / l^2 (5600 m/s, plates a third as thick as wide); the veins sound as pipes shut at one end, 382 m/s."""
-    plate = .9 * 5600 * .33 / (2 * size) * np.array([1, 1.59, 2.14, 2.65, 3.5, 4.6]); v = [(f * (1 + .04 * rng.standard_normal()), .5 / (i + 1), (.05 if not hollow else .11) / (1 + .5 * i), 0) for i, f in enumerate(plate)]
+    plate = .9 * 5600 * .33 / (2 * size) * np.array([1, 1.59, 2.14, 2.65, 3.5, 4.6]); v = [(f * (1 + .04 * rng.standard_normal()), 1.5 / (i + 1) ** .8, (.05 if not hollow else .12) / (1 + .5 * i), 0) for i, f in enumerate(plate)]
     pipe = 382 / (4 * size * 1.3); v += [(pipe * m * (1 + .01 * rng.standard_normal()), a, .16 if hollow else .07, 0) for m, a in ((1, .9), (3, .45), (5, .22))]; return v
 def conv(a, b): n = len(a) + len(b); k = 1 << int(np.ceil(np.log2(n))); return np.fft.irfft(np.fft.rfft(a, k) * np.fft.rfft(b, k), k)[:n]
 def main():
     p, o, kind = sys.argv[1:4]; kv = {k: float(v) for k, v in (x.split('=') for x in sys.argv[4:])}; secs, slow, start = kv.get('seconds', 11), kv.get('slow', 1), kv.get('from', 0); N = int(secs * FS); mix = np.zeros((2, N + 4 * FS)); src = read(p); rng = np.random.default_rng(5)
     for j, (t, rows) in enumerate(src):
         r = np.random.default_rng(100 + j)
-        if kind == 'step': dry = conv(push(2.6 + r.random()), ring(stone(r, .30 + .1 * r.random()) + [(74 + 9 * r.random(), 5.0, .05, 0)], .5)) * (.7 + .5 * r.random()); grit = r.standard_normal(int(.10 * FS)) * np.exp(-np.arange(int(.10 * FS)) / (.022 * FS)); dry[:len(grit)] += .010 * grit
-        else: dry = conv(push([1.4, 1.0, 3.2][j % 3]), ring(stone(r, [.62, .30, 1.5][j % 3], True), 1.1))
+        if kind == 'step': dry = conv(push(.9 + .5 * r.random()), ring(stone(r, .30 + .1 * r.random()) + [(74 + 9 * r.random(), 5.0, .05, 0)], .5)) * (.7 + .5 * r.random()); grit = r.standard_normal(int(.10 * FS)) * np.exp(-np.arange(int(.10 * FS)) / (.022 * FS)); dry[:len(grit)] += .010 * grit
+        else: dry = conv(push([.34, .26, .8][j % 3]), ring(stone(r, [.62, .30, 1.5][j % 3], True), 1.1))
         parts = bands(np.concatenate([dry, np.zeros(2048)]))
         if slow != 1: rows = rows.copy()
         for ear in (0, 1):

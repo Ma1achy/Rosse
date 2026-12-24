@@ -8,4 +8,6 @@ for (const [n, d] of [['plain', 0], ['slope', 2500], ['basin', 4500], ['deep', 9
 // plans 0..15 blocks for the ground: some never lived, some did, some do. 16.. people of four lines, by age.
 const all: Lith[] = []; for (let i = 0; i < 16; i++) { const b = lith(home, i % 4, i, 90 + 60 * i); all.push(i % 3 === 0 ? { ...b, plan: { ...b.plan, limbs: [], open: 0 } } : i % 3 === 1 ? dead(b, 900) : b); }
 for (let i = 0; i < 16; i++) all.push(lith(home, i % 4, 100 + i, [620, 260, 980, 420, 150, 1400, 330, 760][i % 8]));
+// 32.. pebble grazers: the same plan kept small, a line that stops growing at a hand's width
+for (let i = 0; i < 6; i++) all.push(lith(home, 4 + i % 2, 200 + i, 9 + 5 * i));
 for (const b of all) out.push('plan ' + line(b)); const to = process.argv[2] ?? 'out/nums.txt'; mkdirSync(dirname(to), { recursive: true }); writeFileSync(to, out.join('\n') + '\n');
