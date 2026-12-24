@@ -17,7 +17,7 @@ export interface View {
   sun: V3; width: number; height: number; spp: number; time: number; seed: number;
   um?: number[]; clouds: boolean; stars: boolean;
   extra?: { dir: V3; radius: number; lux: number; T: number }[];         // moons, parent planet: share of starlight, colour temperature
-  day?: number; subsolar?: boolean; detail?: number; airless?: boolean; seaSeed?: number; heatOnly?: boolean;
+  /** Other spectra for some materials, at the twelve wavelengths of SPECTRA: plants of another world. Left out: nothing changes. */ cover?: Partial<Record<Material, readonly number[]>>; day?: number; subsolar?: boolean; detail?: number; airless?: boolean; seaSeed?: number; heatOnly?: boolean;
 }
 export const STATS = { steps: 0, rays: 0, shadow: 0, hits: 0 };
 const PIXEL = { fp: 0 };
@@ -31,7 +31,7 @@ export class Scene {
     this.lights.push({ dir: v.sun, E: Float64Array.from(this.um, one), radius: star.radius });
     for (const e of v.extra ?? []) { const m = planck(0.55, e.T); this.lights.push({ dir: e.dir, radius: e.radius, E: Float64Array.from(this.um, x => one(0.55) * e.lux * planck(x, e.T) / m) }); }
     this.M = eye(one);
-    for (const k of Object.keys(SPECTRA) as Material[]) this.mats[k] = Float64Array.from(this.um, x => sample(SPECTRA[k], x));
+    for (const k of Object.keys(SPECTRA) as Material[]) this.mats[k] = Float64Array.from(this.um, x => sample(v.cover?.[k] ?? SPECTRA[k], x));
     const kind = AIR[v.world.kind]; this.air = kind && !v.airless ? new Air(kind, v.world.R, this.um) : null;
     if (this.w.sea) {
       this.sea = S.makeSea(this.w.wind, { ...S.WATER, g: this.w.g }); this.waves = S.waves(this.sea, v.seaSeed ?? 5, 110);

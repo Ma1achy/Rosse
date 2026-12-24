@@ -4,12 +4,14 @@ import { type V3, type Volume, at, sat } from './kit.ts';
 import { type Kit, type Tree } from './tree.ts';
 import { leafArea } from './grow.ts';
 import { fill } from './leaf.ts';
+import { kept, print } from './store.ts';
 import { existsSync, readFileSync } from 'node:fs';
 
 /** Measured by calibrate.py for each kind: how much body and how much light the cells need to look like the whole tree. First pair 64 cells, second 20. */
 const G0: Record<string, [number, number, number, number]> = existsSync(`${import.meta.dirname}/gains.json`) && !process.env.NOGAIN ? JSON.parse(readFileSync(`${import.meta.dirname}/gains.json`, 'utf8')) : {}, MID = ((v: number[][]) => v.length ? [0, 1, 2, 3].map(i => v.reduce((a, b) => a + b[i]!, 0) / v.length) : [1, 1, 1, 1])(Object.values(G0));
 /** n: cells along the longest side. */
-export function volume(k: Kit, T: Tree, n = 20, bare = 0): Volume {
+export function volume(k: Kit, T: Tree, n = 20, bare = 0): Volume { const v = kept('vol', () => print([k.S, k.look, T.K.H, T.K.R, T.K.n, T.K.at.length, T.K.P[T.K.n >> 1], n, bare]), () => cellsOf(k, T, n, bare)); return { ...v, leaf: k.leaf, wood: k.plain }; }
+function cellsOf(k: Kit, T: Tree, n: number, bare: number): Volume {
   const Q = n > 40 ? 2 : 3, K = T.K, S = k.S, lo: V3 = [1e9, 1e9, 0], hi: V3 = [-1e9, -1e9, 0], pad = S.shoot.len * 0.7; for (let i = 0; i < K.n; i++) { const p = K.P[i]!; for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a]!, p[a]! - pad); hi[a] = Math.max(hi[a]!, p[a]! + pad); } } if (S.form === 'palm') { const p = K.P[K.n - 1]!; for (let a = 0; a < 2; a++) { lo[a] = Math.min(lo[a]!, p[a]! - 4); hi[a] = Math.max(hi[a]!, p[a]! + 4); } hi[2] += 2.5; } lo[2] = 0;
   const size = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2]) / n, N = [0, 1, 2].map(a => Math.max(2, Math.ceil((hi[a]! - lo[a]!) / size))) as V3, W = N.map(x => x * Q) as V3, F = new Float64Array(W[0] * W[1] * W[2]), D = new Float64Array(F.length), h = size / Q, cell = N[0] * N[1] * N[2], dens = new Float32Array(cell), col = new Uint8Array(4 * cell), G: V3 = [lo[0], lo[1], 0];
   const drop = (A: Float64Array, p: V3, a: number) => { const x = Math.floor((p[0] - G[0]) / h), y = Math.floor((p[1] - G[1]) / h), z = Math.floor(p[2] / h); if (x < 0 || y < 0 || z < 0 || x >= W[0] || y >= W[1] || z >= W[2]) return; A[(z * W[1] + y) * W[0] + x]! += a; };

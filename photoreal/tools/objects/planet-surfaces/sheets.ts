@@ -76,6 +76,8 @@ export const SHEETS: Record<string, Sheet> = {
   'ice-ridges': { view: () => stand('ice', chaosEdge(), 26e3, 250, -30, 50, 150, 13), note: '' },
   'moon-mare': { view: () => stand('moon', shore(), 24e3, 200, -16, 50, 110, 9), note: '' },
   'land-canyon': { view: () => stand('earth', at(101.2, 23.45), 4000, 25, -20, 50, 290, 26), note: '' },
+  /** Worlds of alien-lands from orbit: same planet model, plants by their own pigments and star. */
+  'holm-globe': { view: () => orbit('holm', 6, 42), note: '' }, 'vesper-globe': { view: () => orbit('vesper', 8, 55), note: '' },
   'earth-globe': { view: () => globe('earth', 22, 185, 32, { clouds: true }), note: '' },
   'mars-globe': { view: () => globe('mars', 2, 252, 62), note: '' },
   'moon-globe': { view: () => globe('moon', 8, -35, 55), note: '' },
@@ -110,3 +112,4 @@ export const SHEETS: Record<string, Sheet> = {
   'lava-ground': { view: () => { const q = byLake(); return stand('lava', q.u, 1100, q.az + 6, -14, 38, 270, -4, { stars: true }); }, pct: 0.99, note: '' },
   'ocean-ground': { view: () => stand('ocean', heading([0.8, 0.5, 0.35], 0, 0), 9, 75, -4, 60, 78, 12), note: '' },
 };
+import { orbit } from '../alien-lands/orbit.ts';

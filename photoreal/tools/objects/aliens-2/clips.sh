@@ -1,0 +1,2 @@
+# All clips, a slice of frames at a time so that memory stays small: sh clips.sh "names" [options]. Then developed with one exposure for the whole clip and joined.
+n="$1"; shift; for c in $n; do rm -rf out/clip-$c; for a in 0 24 48 72 96 120 144 168 192 216; do node clip.ts $c $a $((a+24)) "$@" >> out/clips.log 2>&1; done; python3 film.py $c >> out/clips.log 2>&1; done; echo "clips done: $n" >> out/clips.log

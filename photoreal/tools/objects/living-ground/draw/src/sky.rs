@@ -20,6 +20,8 @@ impl Sky {
     pub fn parts(&self, z: f32) -> (V, V) { (self.beta * (-z / 8000.0).exp(), V(0.86, 1.0, 1.22) * (self.haze / 1300.0 * (-z / 1300.0).exp())) }
     /// Gas and haze alone over a straight stretch.
     pub fn part_thru(&self, d: V, t: f32, z0: f32) -> (V, V) { self.air(d, t, z0) }
+    /// Share of light from beyond the air that comes down a way.
+    pub fn fade(&self, d: V) -> V { self.thru(V(0.0, 0.0, R + 2.0), V(d.0, d.1, d.2.max(0.002)).unit()) }
     pub fn phase(&self, c: f32) -> (f32, f32) { let g: f32 = 0.76; let hg = |g: f32| (1.0 - g * g) / (12.566 * (1.0 + g * g - 2.0 * g * c).powf(1.5)); (0.0596831 * (1.0 + c * c), 0.8 * hg(g) + 0.2 * hg(-0.2)) }
     fn one(&self, d: V) -> V { let p = V(0.0, 0.0, R + 2.0); let l = depth(p, d); let (pr, pm) = self.phase(d.dot(self.sun)); let mut o = V::all(0.0); let mut s = V::all(0.0); let n = 40; let mut last = 0.0; for i in 0..n { let t = l * ((i + 1) as f32 / n as f32).powi(2); let q = p + d * (0.5 * (t + last)); let z = q.len() - R; let ds = t - last; last = t; let a = self.beta * (-z / 8000.0).exp(); let m = V(0.86, 1.0, 1.22) * (self.haze / 1300.0 * (-z / 1300.0).exp()); let e = (a + m) * ds; o += e; s += (a * pr + m * (0.93 * pm)) * ds * (-(o - e * 0.5)).exp() * self.thru(q, self.sun); } s * self.star }
     pub fn plain(&self, d: V) -> V { let el = d.2.max(0.0).asin(); let y = (el / 1.5707).sqrt() * H as f32 - 0.5; let x = d.1.atan2(d.0) / 6.2831853 * W as f32 - 0.5; let (i, j) = (x.floor(), y.floor().max(0.0)); let (p, q) = (x - i, sat(y - j)); let g = |a: i32, b: i32| self.tab[(b.min(H as i32 - 1) as usize) * W + a.rem_euclid(W as i32) as usize]; let (i, j) = (i as i32, j as i32); mix(mix(g(i, j), g(i + 1, j), p), mix(g(i, j + 1), g(i + 1, j + 1), p), q) }

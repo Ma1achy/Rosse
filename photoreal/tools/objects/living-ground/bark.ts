@@ -1,5 +1,6 @@
 // Skins of trunks: relief and colour in one square that repeats both ways, made once per species. The same relief moves the near trunk's surface and tilts the light further off.
 import { type V3, mix, sat, smooth } from './kit.ts';
+import { kept } from './store.ts';
 import type { Skin } from './kit.ts';
 export interface BarkSpec { kind: 'ridge' | 'plate' | 'paper' | 'flake' | 'fibre' | 'peel' | 'ring' | 'hide' | 'rib'; /** Side of the square, m; depth of the relief, m. */ cell: number; depth: number; /** High ground, cracks, and a third tone for patches; reflectance. */ top: V3; low: V3; odd: V3; moss?: number; /** Crusts of lichen, 0..1. */ lichen?: number; rough?: number }
 const h2 = (x: number, y: number, s: number) => { let h = (Math.imul(x, 0x8da6b343) ^ Math.imul(y, 0xd8163841) ^ Math.imul(s, 0x165667b1)) | 0; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }, md = (a: number, n: number) => ((a % n) + n) % n;
@@ -30,7 +31,7 @@ export function relief(b: BarkSpec, u: number, v: number): { h: number; c: V3 } 
 }
 /** The square as bytes: colour as square roots, relief in the fourth. */
 const made = new Map<string, Skin>();
-export function skin(b: BarkSpec, n = 1024): Skin { const key = JSON.stringify([n, b.kind, b.top, b.low, b.odd]), old = made.get(key); if (old) return old; const s = bake(b, n); made.set(key, s); return s; }
+export function skin(b: BarkSpec, n = 1024): Skin { const key = JSON.stringify([n, b.kind, b.top, b.low, b.odd]), old = made.get(key); if (old) return old; const s = kept('skin', () => key, () => bake(b, n)); made.set(key, s); return s; }
 function bake(b: BarkSpec, n: number): Skin { const d = new Uint8Array(4 * n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = relief(b, x / n, y / n), o = 4 * (y * n + x); for (let i = 0; i < 3; i++) d[o + i] = Math.round(255 * Math.sqrt(sat(r.c[i]!))); d[o + 3] = Math.round(255 * r.h); } return { w: n, h: n, d }; }
 /** Relief read back from a skin, for moving surfaces. */
 export const reader = (s: Skin) => (u: number, v: number): number => { const x = md(u, 1) * s.w, y = md(v, 1) * s.h, i = Math.floor(x), j = Math.floor(y), p = x - i, q = y - j, g = (a: number, b: number) => s.d[4 * (md(b, s.h) * s.w + md(a, s.w)) + 3]! / 255; return mix(mix(g(i, j), g(i + 1, j), p), mix(g(i, j + 1), g(i + 1, j + 1), p), q); };

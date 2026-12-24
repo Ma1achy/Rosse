@@ -75,7 +75,7 @@ function tectonics(w: World, d: V3): void {
 }
 /** The plate under a place, near enough: the one whose middle is closest. */
 export const plateAt = (w: World, d: V3): Plate => { let b = w.plates![0]!; for (const p of w.plates!) if (dot(p.c, d) > dot(b.c, d)) b = p; return b; };
-const continent = (w: World, d: V3) => {
+export const continent = (w: World, d: V3) => {
   tectonics(w, d);
   return 0.9 * (tect.land - 0.45) + 0.55 * fbm(d, 1.1, 1, 0.72, 0.002, w.seed + 60);
 };
@@ -99,7 +99,7 @@ export function prepare(w: World): World {
   w.plates = makePlates(w);
   const r = new Rand(99), v: number[] = [];
   for (let i = 0; i < 6000; i++) v.push(continent(w, r.dir()));
-  v.sort((a, b) => a - b); w.shift = v[Math.floor((w.seaShare ?? 0.71) * v.length)]!; if (w.given) return w;
+  v.sort((a, b) => a - b); w.shift = v[Math.floor((w.seaShare ?? w.climate?.ocean ?? 0.71) * v.length)]!; if (w.given) return w;
   const hm: Float32Array[] = [], P: Float32Array[] = [];
   for (let f = 0; f < 6; f++) { const m = new Float32Array(N * N); for (let k = 0; k < N * N; k++) m[k] = earthHeight(w, faceDir(f, k)).h; hm.push(m); }
   const H = (d: V3) => mapAt(hm, d);
