@@ -124,7 +124,7 @@ Read from `cloud/settlements` version 1 without change: `body`, `senses`, `stand
 
 ### What can be remixed
 
-Every record in `records/index.json` with what it is good for. Safe ranges: `piece` 2 to 16 m, `crew` 3 to 200 for stations, `trad` 200 to 900 K, `radius` 250 to 4 000 m for a drum (below 250 m the turn passes 2 a minute), ring `radius` up to stress / (density x g). Bound together: stress and density with radius; body size with hatch, rail and step. Parts lent by name from `parts.rs`: hull, port, window, wing, radiator, beam, arm, tank, craft, suit, box. One-offs still: the four kinds of station have a plan each in code; the bells of the strand; the layout of pole and sea base. A mix of `station-now` with another `join` keeps its plan and changes its skin only.
+Every record in `records/index.json` with what it is good for. Safe ranges: `piece` 2 to 16 m, `crew` 3 to 200 for stations, `trad` 200 to 900 K, `radius` 250 to 4 000 m for a drum (below 250 m the turn passes 2 a minute), ring `radius` up to stress / (density x g). Bound together: stress and density with radius; body size with hatch, rail and step. Parts lent by name from `parts.rs`: hull, port, window, wing, radiator, beam, arm, tank, craft, suit, box. One-offs still: the four kinds of station have a plan each in code; the bells of the strand; the layout of pole and sea base. `Rec::relative` gives cousins from other seeds and `Rec::mix` a record between two; `relatives.sh` draws the four stations, two unpicked relatives of each and one mix of each (two, not the eight the brief asks for). Limit: a mix keeps the plan of the first design and takes sizes, stuff and joints between the two, so a truly new plan never comes out of it.
 
 ## 10. Judged rounds
 
@@ -159,9 +159,9 @@ Plainly, by place, as the judges and we see it:
 - **Ring:** trees of one kind; the arch is read by some as a slot of sky. Its wall is seen only as a dim slope of haze.
 - **Belts:** seen as dots along drawn lines. Light by towns on the night side is nearly lost at this exposure, as it would be.
 - **Swarm, 35 %:** nearer orbits are read as dashed lines. That is what trains of plates look like, but nobody guesses it.
-- **Strand:** taken for shells or lamps; use is not guessed. Two of three judges could not tell the size.
+- **Strand:** taken for shells or lamps; use is not guessed. Most judges could not tell the size.
 - **Pole:** ground is soft in the foreground; no wheel tracks lead to the rover.
 - **Sea:** growth has one texture; tufts are alike; the outpost stands in no particular alien sea (`cloud/alien-seas-2` was read, not joined).
 - **Station:** boxes on the beam are too plain.
 
-Not done: ultraviolet, radio and X-ray; people of other bodies outside their homes, but for climbers a few pixels high; motion other than the flight; time as a clock (the drum's turn is a formula of time, the rest stand still); a mass driver, tethers from the ground and ships under way; mixing two builders' records in one call; eight relatives of each design from other seeds, which the brief asks for; a hook in the engine, so 'byte for byte' is tested only on our own dial function.
+Not done: ultraviolet, radio and X-ray; people of other bodies outside their homes, but for climbers a few pixels high; motion other than the flight; time as a clock (the drum's turn is a formula of time, the rest stand still); a mass driver, tethers from the ground and ships under way; relatives and mixes of anything but the four stations; a hook in the engine, so 'byte for byte' is tested only on our own dial function.
