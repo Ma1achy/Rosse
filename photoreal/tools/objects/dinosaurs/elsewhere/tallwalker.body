@@ -20,7 +20,7 @@ loft bulk k=0.18
   tail6 0.5 0.0884 0.104 0.078
   tail7 0.5 0.0442 0.052 0.039
   tail8 0.96 0.017 0.02 0.015
-chain neck trunk5 n=12 len=6.6 dir=40,60,72,76,72,60,40,18 range=-16,16,-18,18,-9,9
+chain neck trunk5 n=12 len=4.7 dir=40,60,72,76,72,60,40,18 range=-16,16,-18,18,-9,9
 loft neckflesh k=0.1
   trunk5 0.55 0.38 0.66 0.44
   neck2 0.44 0.356 0.4595 0.3215
@@ -54,38 +54,38 @@ cut nostril~ k=0.0044
 groove lipline~ head 1.0 -0.1562 0.0066 : head 0.88 -0.1606 0.0495 : head 0.7 -0.1628 0.077 : head 0.5 -0.1716 0.1078 : head 0.32 -0.1738 0.154  w=0.0132 t=0.0154 roll=90 tend=0,.1 k=0.0055
 fine face~ head .5 0 0.11 r=0.682 edge=0.0176
 fine eyes~ head 0.3 0.066 0.165 r=0.088 edge=0.00638
-bone hinda~ loin1 from=.5,-.20,.52 len=3.05 dir=-80 splay=9 r=0.225,0.162,0.1875 front=1,0,0 k=0.105 range=-60,60,-14,24,-10,10
-bone hindb~ hinda~ len=4.05 dir=-99 splay=-9 r=0.1875,0.129,0.135 front=1,0,0 k=0.075 range=-75,75,-3,3,-4,4
-bone hindc~ hindb~ len=1.95 dir=-82 splay=4 r=0.138,0.126,0.168 front=1,0,0 k=0.0675 range=-60,60,-3,3,-4,4
-bone hindd~ hindc~ len=0.36 dir=-9 splay=4 r=0.1425,0.1275,0.108 front=.2,0,1 k=0.0525 range=-60,50
-mark foot-hind~ hindd~ .5 -0.153 0
-ball hindpad~ hindd .15 -0.0825 0 r=0.255,0.093,0.2025 k=0.0525
-muscle hindm1~ loin1 .5 0.061 0.5304 : hinda .42 0.105 0.075 : hindb .07 0.12 0  w=0.5673,0.4727,0.15 t=0.2458 k=0.15
-muscle hindm2~ loin1 .5 -0.366 0.4472 : hinda .48 -0.18 0.045 : hindb .18 -0.105 0  w=0.3782,0.416,0.135 t=0.208 k=0.15
-muscle hindm3~ hinda .90 -0.09 0.015 : hindb .30 -0.15 0.015 : hindc .04 -0.09 0  w=0.18,0.24,0.105 t=0.2025 tend=0,.35 k=0.09
-ball hindknee~ hindb .02 0.06 0 r=0.1725,0.2025,0.165 k=0.09
-chain hindtoe0~ hindd~ n=2 len=0.4845 from=.35,0,-0.08236 dir=-7,-5 splay=-20 r=0.09,0.078,0.06 k=0.0375 range=-20,40
-claw hindk0~ hindtoe02~ .82 0.0075 0 len=0.2025 r=0.051 dir=2 curve=-30 flat=.75
-chain hindtoe1~ hindd~ n=2 len=0.5712 from=.35,0,0 dir=-7,-5 splay=4 r=0.09,0.078,0.06 k=0.0375 range=-20,40
-claw hindk1~ hindtoe12~ .82 0.0075 0 len=0.2025 r=0.051 dir=2 curve=-30 flat=.75
-chain hindtoe2~ hindd~ n=2 len=0.4845 from=.35,0,0.08236 dir=-7,-5 splay=28 r=0.09,0.078,0.06 k=0.0375 range=-20,40
-claw hindk2~ hindtoe22~ .82 0.0075 0 len=0.2025 r=0.051 dir=2 curve=-30 flat=.75
-bone forea~ trunk5 from=.5,-1.0050,.56 len=3.05 dir=-98 splay=9 r=0.2025,0.1458,0.1688 front=1,0,0 k=0.0945 range=-60,60,-14,24,-10,10
-bone foreb~ forea~ len=4.35 dir=-84 splay=-9 r=0.1688,0.1161,0.1215 front=1,0,0 k=0.0675 range=-75,75,-3,3,-4,4
-bone forec~ foreb~ len=1.75 dir=-84 splay=4 r=0.1242,0.1134,0.1512 front=1,0,0 k=0.06075 range=-60,60,-3,3,-4,4
-bone fored~ forec~ len=0.324 dir=-9 splay=4 r=0.1283,0.1148,0.0972 front=.2,0,1 k=0.04725 range=-60,50
-mark foot-fore~ fored~ .5 -0.1377 0
-ball forepad~ fored .15 -0.07425 0 r=0.2295,0.0837,0.1823 k=0.04725
-muscle forem1~ trunk5 .5 0.061 0.5712 : forea .42 0.0945 0.0675 : foreb .07 0.108 0  w=0.5032,0.4194,0.135 t=0.2181 k=0.135
-muscle forem2~ trunk5 .5 -0.366 0.4816 : forea .48 -0.162 0.0405 : foreb .18 -0.0945 0  w=0.3355,0.369,0.1215 t=0.1845 k=0.135
-muscle forem3~ forea .90 -0.081 0.0135 : foreb .30 -0.135 0.0135 : forec .04 -0.081 0  w=0.162,0.216,0.0945 t=0.1823 tend=0,.35 k=0.081
-ball foreknee~ foreb .02 0.054 0 r=0.1552,0.1823,0.1485 k=0.081
-chain foretoe0~ fored~ n=2 len=0.436 from=.35,0,-0.07413 dir=-7,-5 splay=-20 r=0.081,0.0702,0.054 k=0.03375 range=-20,40
-claw forek0~ foretoe02~ .82 0.00675 0 len=0.1823 r=0.0459 dir=2 curve=-30 flat=.75
-chain foretoe1~ fored~ n=2 len=0.5141 from=.35,0,0 dir=-7,-5 splay=4 r=0.081,0.0702,0.054 k=0.03375 range=-20,40
-claw forek1~ foretoe12~ .82 0.00675 0 len=0.1823 r=0.0459 dir=2 curve=-30 flat=.75
-chain foretoe2~ fored~ n=2 len=0.436 from=.35,0,0.07413 dir=-7,-5 splay=28 r=0.081,0.0702,0.054 k=0.03375 range=-20,40
-claw forek2~ foretoe22~ .82 0.00675 0 len=0.1823 r=0.0459 dir=2 curve=-30 flat=.75
+bone hinda~ loin1 from=.5,-.20,.52 len=3.05 dir=-80 splay=9 r=0.264,0.1901,0.22 front=1,0,0 k=0.1232 range=-60,60,-14,24,-10,10
+bone hindb~ hinda~ len=4.05 dir=-99 splay=-9 r=0.22,0.1514,0.1584 front=1,0,0 k=0.088 range=-75,75,-3,3,-4,4
+bone hindc~ hindb~ len=1.95 dir=-82 splay=4 r=0.1619,0.1478,0.1971 front=1,0,0 k=0.0792 range=-60,60,-3,3,-4,4
+bone hindd~ hindc~ len=0.4224 dir=-9 splay=4 r=0.1672,0.1496,0.1267 front=.2,0,1 k=0.0616 range=-60,50
+mark foot-hind~ hindd~ .5 -0.1795 0
+ball hindpad~ hindd .15 -0.0968 0 r=0.2992,0.1091,0.2376 k=0.0616
+muscle hindm1~ loin1 .5 0.061 0.5304 : hinda .42 0.1232 0.088 : hindb .07 0.1408 0  w=0.5673,0.4727,0.176 t=0.2458 k=0.176
+muscle hindm2~ loin1 .5 -0.366 0.4472 : hinda .48 -0.2112 0.0528 : hindb .18 -0.1232 0  w=0.3782,0.416,0.1584 t=0.208 k=0.176
+muscle hindm3~ hinda .90 -0.1056 0.0176 : hindb .30 -0.176 0.0176 : hindc .04 -0.1056 0  w=0.2112,0.2816,0.1232 t=0.2376 tend=0,.35 k=0.1056
+ball hindknee~ hindb .02 0.0704 0 r=0.2024,0.2376,0.1936 k=0.1056
+chain hindtoe0~ hindd~ n=2 len=0.5685 from=.35,0,-0.09664 dir=-7,-5 splay=-20 r=0.1056,0.09152,0.0704 k=0.044 range=-20,40
+claw hindk0~ hindtoe02~ .82 0.0088 0 len=0.2376 r=0.05984 dir=2 curve=-30 flat=.75
+chain hindtoe1~ hindd~ n=2 len=0.6702 from=.35,0,0 dir=-7,-5 splay=4 r=0.1056,0.09152,0.0704 k=0.044 range=-20,40
+claw hindk1~ hindtoe12~ .82 0.0088 0 len=0.2376 r=0.05984 dir=2 curve=-30 flat=.75
+chain hindtoe2~ hindd~ n=2 len=0.5685 from=.35,0,0.09664 dir=-7,-5 splay=28 r=0.1056,0.09152,0.0704 k=0.044 range=-20,40
+claw hindk2~ hindtoe22~ .82 0.0088 0 len=0.2376 r=0.05984 dir=2 curve=-30 flat=.75
+bone forea~ trunk5 from=.5,-1.0040,.56 len=3.05 dir=-98 splay=9 r=0.243,0.175,0.2025 front=1,0,0 k=0.1134 range=-60,60,-14,24,-10,10
+bone foreb~ forea~ len=4.35 dir=-84 splay=-9 r=0.2025,0.1393,0.1458 front=1,0,0 k=0.081 range=-75,75,-3,3,-4,4
+bone forec~ foreb~ len=1.75 dir=-84 splay=4 r=0.149,0.1361,0.1814 front=1,0,0 k=0.0729 range=-60,60,-3,3,-4,4
+bone fored~ forec~ len=0.3888 dir=-9 splay=4 r=0.1539,0.1377,0.1166 front=.2,0,1 k=0.0567 range=-60,50
+mark foot-fore~ fored~ .5 -0.1652 0
+ball forepad~ fored .15 -0.0891 0 r=0.2754,0.1004,0.2187 k=0.0567
+muscle forem1~ trunk5 .5 0.061 0.5712 : forea .42 0.1134 0.081 : foreb .07 0.1296 0  w=0.5032,0.4194,0.162 t=0.2181 k=0.162
+muscle forem2~ trunk5 .5 -0.366 0.4816 : forea .48 -0.1944 0.0486 : foreb .18 -0.1134 0  w=0.3355,0.369,0.1458 t=0.1845 k=0.162
+muscle forem3~ forea .90 -0.0972 0.0162 : foreb .30 -0.162 0.0162 : forec .04 -0.0972 0  w=0.1944,0.2592,0.1134 t=0.2187 tend=0,.35 k=0.0972
+ball foreknee~ foreb .02 0.0648 0 r=0.1863,0.2187,0.1782 k=0.0972
+chain foretoe0~ fored~ n=2 len=0.5233 from=.35,0,-0.08895 dir=-7,-5 splay=-20 r=0.0972,0.08424,0.0648 k=0.0405 range=-20,40
+claw forek0~ foretoe02~ .82 0.0081 0 len=0.2187 r=0.05508 dir=2 curve=-30 flat=.75
+chain foretoe1~ fored~ n=2 len=0.6169 from=.35,0,0 dir=-7,-5 splay=4 r=0.0972,0.08424,0.0648 k=0.0405 range=-20,40
+claw forek1~ foretoe12~ .82 0.0081 0 len=0.2187 r=0.05508 dir=2 curve=-30 flat=.75
+chain foretoe2~ fored~ n=2 len=0.5233 from=.35,0,0.08895 dir=-7,-5 splay=28 r=0.0972,0.08424,0.0648 k=0.0405 range=-20,40
+claw forek2~ foretoe22~ .82 0.0081 0 len=0.2187 r=0.05508 dir=2 curve=-30 flat=.75
 skin * thick=0.0171 gap=0.057 slide=.6 edge=0.095
 skin trunk*,loin* thick=0.0209 gap=0.152 slide=.85 edge=0.114
 skin neck* thick=0.0171 gap=0.095 slide=.8 edge=0.076

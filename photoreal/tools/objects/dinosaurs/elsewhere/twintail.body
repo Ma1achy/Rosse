@@ -58,22 +58,22 @@ cut nostril~ k=0.00368
 groove lipline~ head 1.01 -0.1582 0.00552 : head 0.94 -0.1638 0.05888 : head 0.74 -0.173 0.08648 : head 0.52 -0.1822 0.1086 : head 0.34 -0.1858 0.1656 : head 0.22 -0.1748 0.2006  w=0.01104 t=0.01288 roll=90 tend=0,.1 k=0.0046
 fine face~ head .5 0 0.092 r=0.5704 edge=0.01472
 fine eyes~ head 0.34 0.0782 0.161 r=0.06992 edge=0.005336
-bone hinda~ root from=0,-.12,.21 len=1.05 dir=-50 splay=4 r=0.102,0.07344,0.085 front=1,0,0 k=0.0476 range=-60,60,-14,24,-10,10
-bone hindb~ hinda~ len=1.18 dir=-118 splay=-4 r=0.085,0.05848,0.0612 front=1,0,0 k=0.034 range=-75,75,-3,3,-4,4
-bone hindc~ hindb~ len=0.72 dir=-62 splay=0.0 r=0.06256,0.05712,0.07616 front=1,0,0 k=0.0306 range=-60,60,-3,3,-4,4
-bone hindd~ hindc~ len=0.1632 dir=-9 splay=0.0 r=0.0646,0.0578,0.04896 front=.2,0,1 k=0.0238 range=-60,50
-mark foot-hind~ hindd~ .5 -0.06936 0
-ball hindpad~ hindd .15 -0.0374 0 r=0.1156,0.04216,0.0918 k=0.0238
-muscle hindm1~ root 0 0.021 0.2142 : hinda .42 0.0476 0.034 : hindb .07 0.0544 0  w=0.4253,0.3544,0.068 t=0.1843 k=0.068
-muscle hindm2~ root 0 -0.126 0.1806 : hinda .48 -0.0816 0.0204 : hindb .18 -0.0476 0  w=0.2835,0.3119,0.0612 t=0.1559 k=0.068
-muscle hindm3~ hinda .90 -0.0408 0.0068 : hindb .30 -0.068 0.0068 : hindc .04 -0.0408 0  w=0.0816,0.1088,0.0476 t=0.0918 tend=0,.35 k=0.0408
-ball hindknee~ hindb .02 0.0272 0 r=0.0782,0.0918,0.0748 k=0.0408
-chain hindtoe0~ hindd~ n=2 len=0.2196 from=.35,0,-0.03734 dir=-7,-5 splay=-24.0 r=0.0408,0.03536,0.0272 k=0.017 range=-20,40
-claw hindk0~ hindtoe02~ .82 0.0034 0 len=0.0918 r=0.02312 dir=2 curve=-30 flat=.75
-chain hindtoe1~ hindd~ n=2 len=0.2589 from=.35,0,0 dir=-7,-5 splay=0.0 r=0.0408,0.03536,0.0272 k=0.017 range=-20,40
-claw hindk1~ hindtoe12~ .82 0.0034 0 len=0.0918 r=0.02312 dir=2 curve=-30 flat=.75
-chain hindtoe2~ hindd~ n=2 len=0.2196 from=.35,0,0.03734 dir=-7,-5 splay=24.0 r=0.0408,0.03536,0.0272 k=0.017 range=-20,40
-claw hindk2~ hindtoe22~ .82 0.0034 0 len=0.0918 r=0.02312 dir=2 curve=-30 flat=.75
+bone hinda~ root from=0,-.12,.21 len=1.05 dir=-50 splay=4 r=0.117,0.08424,0.0975 front=1,0,0 k=0.0546 range=-60,60,-14,24,-10,10
+bone hindb~ hinda~ len=1.18 dir=-118 splay=-4 r=0.0975,0.06708,0.0702 front=1,0,0 k=0.039 range=-75,75,-3,3,-4,4
+bone hindc~ hindb~ len=0.72 dir=-62 splay=0.0 r=0.07176,0.06552,0.08736 front=1,0,0 k=0.0351 range=-60,60,-3,3,-4,4
+bone hindd~ hindc~ len=0.1872 dir=-9 splay=0.0 r=0.0741,0.0663,0.05616 front=.2,0,1 k=0.0273 range=-60,50
+mark foot-hind~ hindd~ .5 -0.07956 0
+ball hindpad~ hindd .15 -0.0429 0 r=0.1326,0.04836,0.1053 k=0.0273
+muscle hindm1~ root 0 0.021 0.2142 : hinda .42 0.0546 0.039 : hindb .07 0.0624 0  w=0.4253,0.3544,0.078 t=0.1843 k=0.078
+muscle hindm2~ root 0 -0.126 0.1806 : hinda .48 -0.0936 0.0234 : hindb .18 -0.0546 0  w=0.2835,0.3119,0.0702 t=0.1559 k=0.078
+muscle hindm3~ hinda .90 -0.0468 0.0078 : hindb .30 -0.078 0.0078 : hindc .04 -0.0468 0  w=0.0936,0.1248,0.0546 t=0.1053 tend=0,.35 k=0.0468
+ball hindknee~ hindb .02 0.0312 0 r=0.0897,0.1053,0.0858 k=0.0468
+chain hindtoe0~ hindd~ n=2 len=0.2519 from=.35,0,-0.04283 dir=-7,-5 splay=-24.0 r=0.0468,0.04056,0.0312 k=0.0195 range=-20,40
+claw hindk0~ hindtoe02~ .82 0.0039 0 len=0.1053 r=0.02652 dir=2 curve=-30 flat=.75
+chain hindtoe1~ hindd~ n=2 len=0.297 from=.35,0,0 dir=-7,-5 splay=0.0 r=0.0468,0.04056,0.0312 k=0.0195 range=-20,40
+claw hindk1~ hindtoe12~ .82 0.0039 0 len=0.1053 r=0.02652 dir=2 curve=-30 flat=.75
+chain hindtoe2~ hindd~ n=2 len=0.2519 from=.35,0,0.04283 dir=-7,-5 splay=24.0 r=0.0468,0.04056,0.0312 k=0.0195 range=-20,40
+claw hindk2~ hindtoe22~ .82 0.0039 0 len=0.1053 r=0.02652 dir=2 curve=-30 flat=.75
 bone arma~ trunk5 from=.35,-.33,.19 len=.40 dir=-118 splay=16 r=.050,.036,.036 front=1,0,0 k=.02 range=-60,60
 bone armb~ arma~ len=.38 dir=-34 splay=-8 r=.036,.026,.024 front=1,0,0 k=.015 range=-60,60
 chain finga~ armb~ n=3 len=.26 dir=-44,-62 splay=-10 r=.019,.016,.012 k=.008

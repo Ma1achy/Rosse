@@ -78,7 +78,7 @@ t, q = tail('whip~', 11, 3.9, '176,166,160,166,180', (.165, .18, .125), 'splay=2
 write('twintail', 'Twintail. INVENTED. Home as spanneck (w34, seed 17). Bold idea: two tails, grown from the third pair of limbs its kin still walk on, thrown apart to turn where feet grip little.', .0105,
   spine(2.62, 5, 1.55, '6,12,14,8', .45, 178), t, barrel(5, .27, .66, .37, (.95, .60, .66), [], .09), 'loft whipflesh~ k=.05\n' + cuts([('loin2', .1, .18, .24, .15, 'o=.12')] + q),
   neck(6, 1.15, '40,60,48,24,4', (.25, .34, .22), (.17, .22, .15), [('trunk5', .55, .20, .40, .22)], 'trunk5', .07), head(.92, -8, *SNOUT[:2], (.34, .085, .175, .038, 48), 'neck6', SNOUT[2]),
-  leg('hind', 'root', '0,-.12,.21', (1.05, 1.18, .72), (-50, -118, -62), .068, 3, 0, 4, 1.35),
+  leg('hind', 'root', '0,-.12,.21', (1.05, 1.18, .72), (-50, -118, -62), .078, 3, 0, 4, 1.35),
   '''bone arma~ trunk5 from=.35,-.33,.19 len=.40 dir=-118 splay=16 r=.050,.036,.036 front=1,0,0 k=.02 range=-60,60
 bone armb~ arma~ len=.38 dir=-34 splay=-8 r=.036,.026,.024 front=1,0,0 k=.015 range=-60,60
 chain finga~ armb~ n=3 len=.26 dir=-44,-62 splay=-10 r=.019,.016,.012 k=.008
@@ -101,12 +101,12 @@ for i, (L, o, p) in enumerate([(1.55, 0, 0), (1.25, .055, 5), (.98, .105, 11), (
     n = f'pipe{i}' + ('~' if o else ''); pipes += f'chain {n} head n=4 len={L} from={f(.22-.075*i)},{f(.105-.20*o)},{o} dir={118+6*i},{134+4*i},{150+2*i},162 splay={p} range=-3,3\nloft {n.replace("pipe","pf")} kind=bone k=.022\n' + cuts([(f'pipe{i}1', -.15, .05, .05, .05)] + [(f'pipe{i}{k+1}', .5, r, r, r) for k, r in enumerate((.050 - .004 * i, .046 - .004 * i, .044 - .004 * i, .046 - .004 * i))] + [(f'pipe{i}4', .97, .055 - .004 * i, .055 - .004 * i, .055 - .004 * i)])
 write('reedhorn', 'Reedhorn. INVENTED. Home as spanneck (w34, seed 12). Bold idea: a crest of seven air pipes joined to the nose, each with its own note; a herd sounds chords through forest where nothing is seen beyond thirty metres.', .0095,
   spine(1.98, 6, 1.55, '2,8,12,10', .40, 180), t, barrel(6, .27, .60, .37, (.95, .64, .68), q, .08), neck(6, 1.10, '38,58,60,44,24,8', (.22, .30, .20), (.125, .16, .12), [('trunk6', .55, .19, .36, .22)], 'trunk6', .06),
-  head(.72, -20, *BEAK[:2], (.26, .055, .152, .040, 78), 'neck6', BEAK[2]), pipes, leg('hind', 'root', '0,-.10,.22', (.82, .92, .50), (-62, -112, -72), .046, 2, 1, 4, 1.15), leg('fore', 'trunk6', '.2,-.36,.24', (.66, .74, .42), (-112, -80, -84), .040, 2, 1, 4, .8), hide(.036))
+  head(.72, -20, *BEAK[:2], (.26, .055, .152, .040, 78), 'neck6', BEAK[2]), pipes, leg('hind', 'root', '0,-.10,.22', (.82, .92, .50), (-62, -112, -72), .057, 2, 1, 4, 1.15), leg('fore', 'trunk6', '.2,-.36,.24', (.66, .74, .42), (-112, -80, -84), .050, 2, 1, 4, .8), hide(.036))
 # 5. tallwalker: a giant on stilts. Seed 23 of w30's kin line at w34's pull: hollow bones and air sacs, wading through the crowns.
 t, q = tail('tail', 8, 2.6, '196,204,200,192', (.34, .40, .30))
 write('tallwalker', 'Tallwalker. INVENTED. Home as spanneck (w34; outline of seed 23 of w30). Bold idea: height without weight. Air-filled bones and weak pull let a body of nine tonnes stand on legs of nine metres and feed at the top of the wood.', .024,
-  spine(9.3, 5, 3.4, '12,18,20,16', .8, 188), t, barrel(5, .52, 1.18, .74, (.95, .62, .66), q, .18), neck(12, 6.6, '40,60,72,76,72,60,40,18', (.40, .52, .36), (.16, .19, .15), [('trunk5', .55, .38, .66, .44)], 'trunk5', .10),
-  head(1.10, -18, *BEAK[:2], (.30, .06, .150, .040, 78), 'neck12', BEAK[2]), leg('hind', 'loin1', '.5,-.20,.52', (3.05, 4.05, 1.95), (-80, -99, -82), .150, 3, 0, 9, .62, 4), leg('fore', 'trunk5', '.5,-.72,.56', (3.05, 4.35, 1.75), (-98, -84, -84), .135, 3, 0, 9, .55, 4), hide(.095))
+  spine(9.3, 5, 3.4, '12,18,20,16', .8, 188), t, barrel(5, .52, 1.18, .74, (.95, .62, .66), q, .18), neck(12, 4.7, '40,60,72,76,72,60,40,18', (.40, .52, .36), (.16, .19, .15), [('trunk5', .55, .38, .66, .44)], 'trunk5', .10),
+  head(1.10, -18, *BEAK[:2], (.30, .06, .150, .040, 78), 'neck12', BEAK[2]), leg('hind', 'loin1', '.5,-.20,.52', (3.05, 4.05, 1.95), (-80, -99, -82), .176, 3, 0, 9, .62, 4), leg('fore', 'trunk5', '.5,-.72,.56', (3.05, 4.35, 1.75), (-98, -84, -84), .162, 3, 0, 9, .55, 4), hide(.095))
 # 6. ossar: the thinking ones. Seed 6 of w34, a maker.
 t, q = tail('tail', 12, 1.35, '182,186,188,186,182', (.082, .098, .075))
 write('ossar', 'Ossar, the thinking people. INVENTED. Home as spanneck (w34, seed 6), where no great dying came. Level back, long tail as counterweight and seat, two strong arms to carry and hold, two slight ones by the throat for fine work: the middle and the first pair of the six limbs all its kin have.', .0062,

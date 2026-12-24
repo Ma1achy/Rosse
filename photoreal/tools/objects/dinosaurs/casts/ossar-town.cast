@@ -1,0 +1,4 @@
+# The settlement of the Ossar at evening
+place ossar-town
+camera eye=0,14,7 look=0,40,1 size=1600,900 fov=60
+view spp 6
