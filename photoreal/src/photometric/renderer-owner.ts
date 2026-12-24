@@ -1,4 +1,5 @@
 import { GpuContext, viewport } from './gpu/context';
+import type { BodyScene } from './body/scene';
 import type { RenderResources } from './renderer';
 import { graphicsStatus, showStatus } from '../status-banner';
 import { makeDefaultObs } from '../session/defaults';
@@ -60,6 +61,19 @@ export class RendererOwner {
   get submittedTimings() { return this.resources?.submittedTimings; }
   get lastGpuPassTimings() { return this.resources?.lastGpuPassTimings; }
   get splatBuffers() { return this.catalogue.data ?? null; }
+  /** The star system in the scene, or none (the default). It outlives the device. */
+  get bodies() { return this.gpu.bodies; }
+  set bodies(scene: BodyScene | null) {
+    this.gpu.bodies = scene;
+    this.resources?.showBodies(scene);
+  }
+  /** Layers of the store of ground pages, 1 to 4, 66 MB each: with fewer the ground is coarser where more is seen than fits. */
+  get landLayers(): number | undefined { return this.gpu.landLayers; }
+  set landLayers(layers: number | undefined) { this.gpu.landLayers = layers; }
+  /** How far exposure and display levels go towards the next frame's light (1: all the way). Readbacks always go all the way. */
+  set lightShare(share: number) { if (this.resources) this.resources.lightShare = share; }
+  /** Since the last frame, endless after a cut. */
+  set frameSeconds(seconds: number) { if (this.resources) this.resources.frameSeconds = seconds; }
   getHierarchy() { return this.hierarchy; }
   getDebugSnapshot() { return this.hierarchy.getDebugSnapshot(); }
   getDebugOctreeBoxes() { return this.resources?.getDebugOctreeBoxes() ?? []; }

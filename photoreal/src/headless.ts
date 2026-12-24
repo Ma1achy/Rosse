@@ -7,6 +7,7 @@ import { runFrameLoop } from './session/frame-loop';
 
 import type { CameraControlMode, CameraState } from './rosse-core/camera';
 import type { ObsState, ProceduralGalaxyParams, SurveyPresetId } from './photometric/types';
+import type { BodyScene } from './photometric/body/scene';
 import { INITIAL_SCENARIO } from './photometric/generated/config';
 import {
   NO_FLY_INPUT,
@@ -31,7 +32,17 @@ export interface HeadlessSessionApi {
   setInstrument: (instrument: { surveyPreset?: SurveyPresetId; obs?: Partial<ObsState> }) => void;
   setCameraMode: (mode: CameraControlMode) => void;
   setCamera: (patch: Partial<CameraState>) => void;
+  /** Put a star system in the scene (photometric/body/scene.ts), or take it out. */
+  setBodies: (scene: BodyScene | null) => void;
+  /** Seconds a changed frame stands for, for films drawn slower than they play; undefined: the clock's. */
+  frameSeconds: (seconds?: number) => void;
+  /** Keep the exposure the meter chose for the picture shown, for comparisons: [seconds, f-number]. */
+  holdExposure: () => Promise<[number, number]>;
+  /** Seconds, f-number, metered light, ISO, frames, and the black, white and stretch the picture is shown with. */
+  exposure: () => Promise<number[]>;
   readback: (options?: LinearReadbackOptions) => Promise<EncodedReadback>;
+  /** The renderer itself, for tools that must reach inside it. */
+  renderer: RendererSession['renderer'];
   state: () => SessionState;
   telemetry: () => RendererSession['telemetry'];
 }
@@ -39,6 +50,8 @@ export interface HeadlessSessionApi {
 declare global {
   interface Window {
     __galaxySession?: HeadlessSessionApi;
+    /** Set by a tool before the page loads: called once with the session, before its first frame. */
+    __beforeFrames?: (session: HeadlessSessionApi) => void;
   }
 }
 
@@ -73,10 +86,21 @@ async function boot(): Promise<void> {
       session.setCameraMode(mode);
     },
     setCamera: (patch) => session.setCamera(patch),
+    setBodies: (scene) => session.setBodies(scene),
+    frameSeconds: (seconds) => { session.frameSeconds = seconds; },
+    holdExposure: async () => {
+      const [exposureTimeSec, fNumber, , iso, stackCount] = await session.renderer.readExposurePlan();
+      session.setObs({ exposureProgram: 'M', exposureTimeSec, iso, stackCount: Math.max(1, Math.round(stackCount)) });
+      return [exposureTimeSec, fNumber];
+    },
+    exposure: () => session.renderer.readExposurePlan(),
     readback: async (options) => encodeReadback(await session.readback(options)),
+    renderer: session.renderer,
     state: () => ({ params: session.params, camera: session.camera, obs: session.obs }),
     telemetry: () => session.telemetry,
   };
+
+  window.__beforeFrames?.(window.__galaxySession);
 
   let lastFrameTime = performance.now();
   const tick = (now: number): void => {

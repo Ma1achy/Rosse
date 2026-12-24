@@ -1,4 +1,5 @@
 import type { CameraState } from '../rosse-core/camera';
+import type { LookId } from '../graph/looks';
 
 import {
   RADIATIVE_SPLAT_3D_FLOATS, SHIFT_FLAGS, SplatFlags, SplatEmitterFamily, withClassId, withComponent, withProvenance,
@@ -320,6 +321,8 @@ export interface ObsState {
   dustStepsPerSlab?: number;
   /** Presentation Lupton brightness gain multiplier (default 1.0). */
   displayGainMult?: number;
+  /** Meter a view with a star system in it for the galaxy, and let its suns and sunlit ground burn out. */
+  exposeForGalaxy?: boolean;
   /** Optional rest-frame narrowband H-alpha line weight blended into R. */
   halphaNarrowbandWeight?: number;
   /** GPU false-colour shader inspection mode (0 = normal photometric). */
@@ -469,6 +472,11 @@ export interface ObsState {
   enableSaturationBleed?: boolean;
   /** Unset follows the instrument. Keep the saved filmic_aces ID for ACES 2. */
   displayGamut?: 'srgb' | 'display-p3';
+  /** Developed look (src/graph/looks.ts) that replaces the camera's own tone curve. */
+  look?: LookId;
+  /** With a look: colour the scene's galaxies as if at rest with the viewer, as they are for anyone near them.
+   *  Background galaxies, brightness and scale keep the true redshift. */
+  showAtRest?: boolean;
   tonemapMode?: 'cinematic_asinh' | 'lupton_asinh' | 'filmic_aces';
   /** Enable GPU log2-luminance histogram auto-exposure. */
   autoExposure?: boolean;

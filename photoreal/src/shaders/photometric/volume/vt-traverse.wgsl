@@ -20,6 +20,8 @@ const VT_SLOT_MASK: u32 = 0xFFFFFu;
 const VT_FLAT: u32 = 0x400000u;
 const VT_RESIDENT: u32 = 0x800000u;
 const VT_EMPTY: u32 = 0x1000000u;
+const VT_BOUNDED: u32 = 0x4000000u;
+const VT_BOUND_FP: f32 = 0.5;
 const VT_NONE: u32 = 0xFFFFFFFFu;
 // Rows of vt_tables (volume/layout.ts).
 const VT_FRAME_ROWS: u32 = 8u;
@@ -29,6 +31,10 @@ const VT_SYS_GAS: u32 = 17u;  // first gas row
 const VT_SYS_COMP: u32 = 145u; // preimage components (VT_COMP_ROWS each, up to VT_MAX_COMP)
 const VT_COMP_ROWS_SYS: u32 = 6u;
 const VT_MAX_COMP: u32 = 4u;
+const VT_SYS_ANCHOR: u32 = 169u; // the camera origin: DUST_ANCHOR_ROWS rows (dust-field.wgsl), then VT_SYS_CELL
+const VT_SYS_CELL: u32 = 196u;   // origin's lattice cell at VT_ANCHOR_LEVEL (biased ints), then the remainder
+const VT_ANCHOR_LEVEL: i32 = 20;
+const VT_CELL_BIAS: i32 = 0x40000000;
 const VT_GAS_BLOCK: u32 = 133u; // rows of one gas layer's GasMapParams in vt_tables
 // vt_frame.epoch.w bits.
 const VT_FLAG_COUNT: u32 = 0x80000000u;  // count spans and samples (telemetry runs only)
@@ -88,9 +94,8 @@ struct NebFrame {
 }
 @group(1) @binding(5) var<uniform> vt_comp: array<vec4f, VT_COMP_ROWS>;
 @group(1) @binding(6) var<uniform> vt_frame: VtFrame;
-// Binding 7 (C0, sheet amplitudes) is fill-side only: the sampler reads the gas maps directly.
+// Bindings 7 (C0) and 9 (C2) are unused: the sampler reads the gas maps directly; C1 holds halo-only r16float.
 @group(1) @binding(8) var t_c1: texture_3d<f32>;
-@group(1) @binding(9) var t_c2: texture_3d<f32>;
 @group(1) @binding(10) var t_s0: texture_3d<f32>;
 @group(1) @binding(11) var t_s1: texture_3d<f32>;
 @group(1) @binding(12) var t_s2: texture_3d<f32>;
@@ -118,6 +123,20 @@ fn vt_box_lo(n: VtNode) -> vec3f { return vec3f(n.cell.xyz) * vt_edge(vt_node_le
 fn vt_local_per_world(sys: u32) -> f32 { return length(vt_systems[sys].local_from_view[0]); }
 fn vt_to_local(sys: u32, p: vec3f) -> vec3f { return vt_systems[sys].local_from_view * vec4f(p, 1.0); }
 fn vt_dir_to_local(sys: u32, d: vec3f) -> vec3f { return vt_systems[sys].local_from_view * vec4f(d, 0.0); }
+// The camera origin in the system's frame (f32: smooth fields only).
+fn vt_origin(sys: u32) -> vec3f { return vt_systems[sys].local_from_view[3]; }
+// A node's low corner less the camera origin. Integer cells cancel first, so
+// the result is precise for a node beside the camera at any depth down to
+// VT_ANCHOR_LEVEL.
+fn vt_box_rel(sys: u32, n: VtNode) -> vec3f {
+  let r = vt_systems[sys].tables.x + VT_SYS_CELL;
+  let cell = bitcast<vec3i>(vt_tables[r].xyz) - VT_CELL_BIAS;
+  let level = vt_node_level(n);
+  let shift = vec3u(u32(VT_ANCHOR_LEVEL - level));
+  let up = cell >> shift;
+  let rest = vec3f(cell - (up << shift)) * vt_edge(VT_ANCHOR_LEVEL) + vt_tables[r + 1u].xyz;
+  return vec3f(n.cell.xyz - up) * vt_edge(level) - rest;
+}
 fn vt_max_level(sys: u32) -> i32 { return i32(vt_systems[sys].tables.w & 0xFFu) - VT_LEVEL_BIAS; }
 
 // Fractional read level for a footprint in local units (volume/lattice.ts vtLevel).
@@ -141,6 +160,19 @@ fn vt_root_node(sys: u32, p: vec3f) -> u32 {
   if (any(c < vec3i(0)) || any(c >= vec3i(s.root.yzw))) { return VT_NONE; }
   let u = vec3u(c);
   return s.root.x + u.x + s.root.y * (u.y + s.root.z * u.z);
+}
+
+// Where a local point's line to the system's centre enters the root grid (the point
+// itself inside it). A system's dust ends there, so what shadows its light on the
+// way to a point beyond is what shadows it here.
+fn vt_root_entry(sys: u32, p: vec3f) -> vec3f {
+  let s = vt_systems[sys];
+  let e = vt_edge(s.root_lo.w);
+  let lo = vec3f(s.root_lo.xyz) * e;
+  let hi = lo + vec3f(s.root.yzw) * e;
+  let k = max(p / hi, p / lo);
+  let m = max(k.x, max(k.y, k.z));
+  return p * select(1.0, 0.99999 / m, m > 0.99999);
 }
 
 // Deepest node holding p no finer than `level`, starting from `start` (any

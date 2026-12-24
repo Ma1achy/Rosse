@@ -17,7 +17,7 @@ import { VT_FILL_COMP_FLOATS, type VtIsm, vtFillComp, vtFillData, vtFillRows, vt
 import { VT_FILL_WGSL, VtFill } from './fill';
 import { VtGasMaps } from './gas';
 import { VT_LIGHT_STORED, vtCellSize, vtLevel, vtRootLevel } from './lattice';
-import { VT_EMPTY, VT_FRAME_ROWS, VT_GAS_BLOCK_ROWS, VT_LIGHT_GROUPS, VT_LIGHT_ROWS, VT_NODE_WORDS, VT_SYSTEM_ROWS, VtNodeWord } from './layout';
+import { VT_EMPTY, VT_FRAME_ROWS, VT_GAS_BLOCK_ROWS, VT_LIGHT_GROUPS, VT_LIGHT_ROWS, VT_NODE_WORDS, VT_SYSTEM_ROWS, VtNodeWord, VtSysRow } from './layout';
 import { VtPool, type VtPoolBudget } from './pool';
 import { attachPrims, cavityPrim, cloudPrims, type VtPrimSource } from './prims';
 import { VtResidency, discContent, type V3, type VtContent, type VtEye, type VtFillJob } from './residency';
@@ -26,6 +26,9 @@ import { GAS_PARAM_VEC4 } from '../physics/dust/gas-maps';
 import { localCavity } from '../subsystems/local-ism';
 import { SUN_POSITION } from '../milky-way';
 import type { VtPlace } from './placement';
+import { originIn, placedFrame, systemAnchor, viewSystems } from './origin';
+import type { Frame } from '../../rosse-core/frames';
+import { sceneFrame } from '../scene/frames';
 import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
 import { clusterPrims } from './cluster';
 import { reviveGas } from './revive';
@@ -70,7 +73,7 @@ export function vtBindGroupLayout(device: GPUDevice): GPUBindGroupLayout {
   const t3 = (binding: number): GPUBindGroupLayoutEntry => ({ binding, visibility: C, texture: { viewDimension: '3d' } });
   return device.createBindGroupLayout({ label: 'vt group', entries: [
     ro(B.systems), ro(B.nodes), ro(B.prims), ro(B.tables), un(B.comp), un(B.frame),
-    t3(B.c1), t3(B.c2), t3(B.l0), t3(B.l1), t3(B.gamerLut),
+    t3(B.c1), t3(B.l0), t3(B.l1), t3(B.gamerLut),
     { binding: B.sampler, visibility: C, sampler: { type: 'filtering' } },
     { binding: B.stats, visibility: C, buffer: { type: 'storage' } },
     un(B.neb), un(B.nebFrame), un(B.dustIr),
@@ -105,12 +108,17 @@ interface VtScene {
   tree: VtTree; pool: VtPool; res: VtResidency; fill: VtFill; gas: VtGasMaps;
   content: VtContent[]; prims: VtPrimSource[][]; fillData: GPUBuffer; kpcPerUnit: number; lBol: number;
   lightRow: number; lightsFrozen: boolean; pendingLight: VtFillJob[]; primsAt: number; maxLevel: number;
-  bg?: GPUBindGroup;
+  /** The scene's frame, each galaxy's in it, and where they are placed. */
+  frame: Frame; frames: Frame[]; places: VtPlace[]; tables: Float32Array;
+  /** Group VT_GROUP for the march (origin-relative transforms) and for the fills (the tree's own). */
+  bg?: GPUBindGroup; fillBg?: GPUBindGroup;
+  /** Writes this scene's rows into the buffers every scene shares. Only for the scene that is shown. */
+  commit: () => void;
 }
 
 export class VtHost {
   readonly layout: GPUBindGroupLayout;
-  private systems: GPUBuffer; private nodes: GPUBuffer; private prims: GPUBuffer; private tables: GPUBuffer;
+  private systems: GPUBuffer; private viewSystems: GPUBuffer; private nodes: GPUBuffer; private prims: GPUBuffer; private tables: GPUBuffer;
   private comp: GPUBuffer; private frame: GPUBuffer; private stats: GPUBuffer; private neb: GPUBuffer; private nebFrame: GPUBuffer;
   private dustIr: GPUBuffer; private dustIrAll: GPUBuffer; private lgParams: GPUBuffer[]; private lightStaging: GPUBuffer;
   private sampler: GPUSampler; private gasSampler: GPUSampler;
@@ -123,12 +131,17 @@ export class VtHost {
   /** Fill jobs encoded for the current scene (the march's mean restarts when content changes). */
   private fills = 0;
   private frameIndex = 0;
+  /** The camera origin (scene units, doubles). */
+  private origin: V3 = [0, 0, 0];
   private flatMaps: GPUTexture;
   private flatAtlas: GPUTexture;
   private lastIr = '';
   private irBlocks = 0;
   private readonly lightBindings = new WeakMap<GPUBuffer, GPUBindGroup[]>();
   private tableRows = new Float32Array(4 * VT_FRAME_ROWS);
+  /** Exact footprint-banded GAMER LUT upper bounds [all4, 1band, 2bands, 3bands] in vt_tables[5]. Fail closed until LUT arrives. */
+  private gamerBounds: [number, number, number, number] = [1e30, 1e30, 1e30, 1e30];
+  setGamerBounds(b: readonly [number, number, number, number]) { this.gamerBounds = [b[0], b[1], b[2], b[3]]; }
   /** CPU-side misses: content a view wanted that could not get a brick (with the GPU counter: contentMiss). */
   get missed(): number { return this.scene?.res.missed ?? 0; }
   readonly ready: Promise<void>;
@@ -140,6 +153,7 @@ export class VtHost {
     const buf = (label: string, size: number, usage: number) => device.createBuffer({ label, size, usage });
     this.layout = vtBindGroupLayout(device);
     this.systems = buf('vt systems', 256 * 4, S | CD);
+    this.viewSystems = buf('vt systems (view)', 256 * 4, S | CD);
     this.nodes = buf('vt nodes', MAX_NODES * VT_NODE_WORDS * 4, S | CD | CS);
     this.prims = buf('vt prims', 96 * 4096, S | CD);
     this.tables = buf('vt tables', 16 * (VT_FRAME_ROWS + 4 * (VT_SYSTEM_ROWS + VT_LIGHT_ROWS + VT_GAS_BLOCK_ROWS)), S | CD);
@@ -195,6 +209,9 @@ export class VtHost {
     this.built = this.build(inp).then(sc => {
       if (this.building !== inp.key) { if (sc) this.destroyScene(sc); return; }
       if (this.scene) this.destroyScene(this.scene);
+      // Builds overlap and can finish out of order, and the previous scene
+      // renders meanwhile: the shared buffers change with the swap, not before.
+      sc?.commit();
       this.scene = sc;
       this.emptyKey = sc ? '' : inp.key;
       this.fills = 0;
@@ -286,22 +303,47 @@ export class VtHost {
         cone:[vol[24]??0,vol[25]??0,vol[26]??1,vol[27]??1],bound:hr},wisp:{frequency:.34,on:true}});
       return {rows,comps:comp};
     });
-    Q.writeBuffer(this.tables,0,tables);
     const packed = vtFillData(fills,gals.map((_,i)=>gas.layers[i]!.params));
     const fillData = dev.createBuffer({label:'vt fill data',size:packed.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
     Q.writeBuffer(fillData,0,packed as Float32Array<ArrayBuffer>);
-    Q.writeBuffer(this.systems, 0, tree.systemBuffer() as Float32Array<ArrayBuffer>);
     const pool = new VtPool(dev, VT_BUDGET);
     const res = new VtResidency(tree, pool, maxLevel);
     const fill = new VtFill(dev, pool);
     await fill.ready;
-    Q.writeBuffer(this.stats, 0, new Uint32Array(4));
-    for (const [i, b] of this.lgParams.entries()) {
-      Q.writeBuffer(b, 0, new Uint32Array([lightRow, gals.length, VT_LIGHT_GROUPS, i]));
-      Q.writeBuffer(b, 16, new Float32Array([inp.lBol, 0, 0, 0]));
-    }
-    return { key: inp.key, tree, pool, res, fill, gas, content, prims, fillData, kpcPerUnit: k, lBol: inp.lBol,
-      lightRow, lightsFrozen: false, pendingLight: [], primsAt: -1, maxLevel };
+    const commit = () => {
+      Q.writeBuffer(this.tables, 0, tables);
+      Q.writeBuffer(this.systems, 0, tree.systemBuffer() as Float32Array<ArrayBuffer>);
+      Q.writeBuffer(this.stats, 0, new Uint32Array(4));
+      for (const [i, b] of this.lgParams.entries()) {
+        Q.writeBuffer(b, 0, new Uint32Array([lightRow, gals.length, VT_LIGHT_GROUPS, i]));
+        Q.writeBuffer(b, 16, new Float32Array([inp.lBol, 0, 0, 0]));
+      }
+      this.writeOrigin(scene);
+    };
+    const frame = sceneFrame(k);
+    const places = gals.map(g => g.place);
+    const scene: VtScene = { key: inp.key, frame, places, tables, frames: places.map((p, i) => placedFrame(frame, p, `scene/${i}`)), tree, pool, res, fill, gas, content, prims, fillData, kpcPerUnit: k, lBol: inp.lBol,
+      lightRow, lightsFrozen: false, pendingLight: [], primsAt: -1, maxLevel, commit };
+    return scene;
+  }
+
+  /**
+   * Move the camera origin. Only the march's transforms and the anchor rows
+   * change: no tree, table, page or key depends on the origin.
+   */
+  setOrigin(origin: V3) {
+    if (origin.every((x, i) => x === this.origin[i])) return;
+    this.origin = [...origin];
+    if (this.scene) this.writeOrigin(this.scene);
+  }
+  private writeOrigin(sc: VtScene) {
+    const Q = this.device.queue, local = sc.frames.map(f => originIn(sc.frame, f, this.origin));
+    Q.writeBuffer(this.viewSystems, 0, viewSystems(sc.tree.systemBuffer(), sc.places, local, this.origin) as Float32Array<ArrayBuffer>);
+    local.forEach((l, i) => {
+      const row = VT_FRAME_ROWS + VT_SYSTEM_ROWS * i;
+      const anchor = systemAnchor(sc.tables.subarray(4 * row, 4 * (row + VT_SYSTEM_ROWS)), l);
+      Q.writeBuffer(this.tables, 16 * (row + VtSysRow.anchor), anchor as Float32Array<ArrayBuffer>);
+    });
   }
 
   private destroyScene(sc: VtScene) {
@@ -320,6 +362,7 @@ export class VtHost {
     r.set([vol[8] ?? 0, vol[9] ?? 0, vol[10] ?? 0, VT_LIGHT_GROUPS], 8);
     r.set([DUST_ABS_BOL_OVER_V, dustIrFluxScale(this.scene?.kpcPerUnit ?? 1), DUST_Q_PAH_DEFAULT, dustOn > 0 ? 1 : 0], 12);
     r.set([vol[2] ?? 0, 0, 0, 0], 16);
+    r.set(this.gamerBounds, 20);
     this.device.queue.writeBuffer(this.tables, 0, r as Float32Array<ArrayBuffer>);
   }
 
@@ -369,7 +412,7 @@ export class VtHost {
     sc.pendingLight.push(...jobs.filter(j => j.kind === 2));
     if (dust.length) {
       sc.fill.encode(enc, dust, { systems: this.systems, tables: this.tables, data: sc.fillData, gasMaps: sc.gas.maps,
-        wisp: this.wisp, wispSampler: this.wispSampler, nodes: this.nodes });
+        gasBounds: sc.gas.bounds, wisp: this.wisp, wispSampler: this.wispSampler, nodes: this.nodes });
     }
     // Every deposit rewrites the groups' band flux (each filter deposits its
     // own bands); the first also places them, and they then hold (the light
@@ -418,7 +461,7 @@ export class VtHost {
         this.prims.destroy();
         this.prims = this.device.createBuffer({ label: 'vt prims', size: pr.byteLength,
           usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
-        sc.bg = undefined;
+        sc.bg = sc.fillBg = undefined;
       }
       if (pr.byteLength) Q.writeBuffer(this.prims, 0, pr as Float32Array<ArrayBuffer>);
       // attachPrims wrote prim words on nodes the GPU already holds.
@@ -437,7 +480,7 @@ export class VtHost {
       p.setPipeline(this.fillLightPipe);
       p.setBindGroup(0, d.createBindGroup({ layout: this.flLayout, entries: [
         { binding: 0, resource: { buffer: jb } }, { binding: 1, resource: { buffer: this.lightStaging } }] }));
-      p.setBindGroup(1, this.bindGroup()!);
+      p.setBindGroup(1, this.bindGroup(true)!);
       p.dispatchWorkgroups(batch.length);
       p.end();
       batch.forEach((j, i) => {
@@ -450,18 +493,18 @@ export class VtHost {
     }
   }
 
-  /** Group VT_GROUP for this scene (or the empty tree before the first build). */
-  bindGroup(): GPUBindGroup | null {
-    const sc = this.scene;
-    if (sc?.bg) return sc.bg;
+  /** Group VT_GROUP for this scene (or the empty tree before the first build). `fill`: points in the scene frame, not relative to the camera origin. */
+  bindGroup(fill = false): GPUBindGroup | null {
+    const sc = this.scene, held = fill ? sc?.fillBg : sc?.bg;
+    if (held) return held;
     const B = VT_BINDINGS, v3 = (t: GPUTexture) => t.createView({ dimension: '3d' });
     const atlas = sc ? sc.pool : null;
     const bg = this.device.createBindGroup({ label: 'vt', layout: this.layout, entries: [
-      { binding: B.systems, resource: { buffer: this.systems } }, { binding: B.nodes, resource: { buffer: this.nodes } },
+      { binding: B.systems, resource: { buffer: fill ? this.systems : this.viewSystems } }, { binding: B.nodes, resource: { buffer: this.nodes } },
       { binding: B.prims, resource: { buffer: this.prims } }, { binding: B.tables, resource: { buffer: this.tables } },
       { binding: B.comp, resource: { buffer: this.comp } }, { binding: B.frame, resource: { buffer: this.frame } },
       { binding: B.c1, resource: v3(atlas?.c1 ?? this.flatAtlas) },
-      { binding: B.c2, resource: v3(atlas?.c2 ?? this.flatAtlas) }, { binding: B.l0, resource: v3(atlas?.l0 ?? this.flatAtlas) },
+      { binding: B.l0, resource: v3(atlas?.l0 ?? this.flatAtlas) },
       { binding: B.l1, resource: v3(atlas?.l1 ?? this.flatAtlas) }, { binding: B.gamerLut, resource: v3(this.lut) },
       { binding: B.sampler, resource: this.sampler }, { binding: B.stats, resource: { buffer: this.stats } },
       { binding: B.neb, resource: { buffer: this.neb } }, { binding: B.nebFrame, resource: { buffer: this.nebFrame } },
@@ -469,7 +512,7 @@ export class VtHost {
       { binding: B.gas, resource: (sc?.gas.maps ?? this.flatMaps).createView({ dimension: '2d-array' }) },
       { binding: B.gasSampler, resource: this.gasSampler },
     ] });
-    if (sc) sc.bg = bg;
+    if (sc) sc[fill ? 'fillBg' : 'bg'] = bg;
     return bg;
   }
 
@@ -574,7 +617,7 @@ export class VtHost {
 
   destroy() {
     if (this.scene) this.destroyScene(this.scene);
-    for (const b of [this.systems, this.nodes, this.prims, this.tables, this.comp, this.frame, this.stats, this.neb, this.nebFrame, this.dustIr, this.dustIrAll, ...this.lgParams, this.lightStaging]) b.destroy();
+    for (const b of [this.systems, this.viewSystems, this.nodes, this.prims, this.tables, this.comp, this.frame, this.stats, this.neb, this.nebFrame, this.dustIr, this.dustIrAll, ...this.lgParams, this.lightStaging]) b.destroy();
   }
 }
 
