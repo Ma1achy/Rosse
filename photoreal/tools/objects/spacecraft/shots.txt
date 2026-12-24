@@ -1,15 +1,26 @@
 # name | scene | render keys | develop keys
 launch-dawn|launch|id=three-to-the-moon t=9.5 az=25 dist=5.4 lz=1.05 sunaz=-130 sunup=4 res=150 bounces=2|ev=1.0
-pad-dawn|launch|id=three-to-the-moon t=-50 az=28 dist=2.6 lz=.5 sunaz=-118 sunup=2.5|ev=2.2
+pad-dawn|launch|id=three-to-the-moon t=-50 az=28 dist=2.7 lz=.58 sunaz=-118 sunup=3|ev=2.0
 coast|over|id=winged-carrier az=36 el=30 far=1.35 pitch=88 yaw=24 roll=-12 sunup=24 sunaz=80 turn=3.45 wet=-0.02 cloud=.35 lens=32|ev=0.7
-moon|moon|id=moon-lander rover=moon-car sunaz=-105 sunup=12 rx=8.5 ry=1.5 hx=.05 hz=.42 ex=11 ey=-17 px=5.5 py=-9.5 lens=30 lz=3.2|ev=0.9
+moon|moon|id=moon-lander rover=moon-car sunaz=-125 sunup=14 rx=8.5 ry=1.5 hx=-.25 hz=.42 ex=8 ey=-13.5 px=4.6 py=-8.2 lens=30 lz=3.3|ev=1.6
 yard|yard|id=torch done=.9 az=-28 el=26 far=.72 sunaz=-150 sunup=30 turn=3.4 high=700|ev=.8
 others-1|launch|id=squat-hammer t=-40 az=30 dist=2.9 lz=.55 sunaz=-120 sunup=3|ev=2.2
-others-2|moon|id=five-down rover=five-car sunaz=-105 sunup=9 land=9 rx=7.5 ry=0 hx=.3 hz=.4 hsize=3 ex=9 ey=-13 lens=30 lz=2.6|ev=0.9
-beyond-1|over|id=seed-of-many fire=1 kind=ice az=30 el=24 lens=30 pitch=80 yaw=20 high=2600 sunup=12 sunaz=100 far=1.1|ev=.8
-beyond-2|over|id=grown-shell kind=living world=7 pitch=35 az=20 el=20 lens=30 high=3000 far=1.25 sunup=20 sunaz=80|ev=.8
-entry|enter||ev=1.5
+others-2|moon|id=five-down rover=five-car sunaz=-130 sunup=12 land=9 rx=6.5 ry=1 hx=-.3 hz=.4 hsize=3 ex=6 ey=-11 lens=30 lz=2.6|ev=1.6
+beyond-1|over|id=seed-of-many fire=1 kind=ice az=16 el=12 lens=30 pitch=90 yaw=68 high=420 sunup=24 sunaz=140 far=.86|ev=.6
+beyond-2|over|id=grown-shell kind=living world=7 turn=2.1 pitch=62 yaw=50 az=20 el=9 lens=30 high=420 far=1.3 sunup=26 sunaz=130 with=seed-of-many wx=900 wy=-900 wz=-500|ev=.6
+entry|enter|far=10 lx=2.6|ev=.6
 part|part|t=3|ev=0.8
 landed|stand|id=comes-back only=stage0+inter0 set.state.legs=1 set.state.fins=1.35 ex=34 ey=-70 lz=21 lens=34 px=9 py=-14|ev=1.5
-wreck|stand|id=three-to-the-moon ruin=.8 dunes=9 ex=34 ey=-46 lz=5 lens=24 sunup=6 sunaz=-60|ev=1.6
+wreck|stand|id=three-to-the-moon ruin=.8 dunes=7 ex=6 ey=-34 lx=2 lz=3 lens=26 sunup=8 sunaz=-125 px=-3 py=-12|ev=1.6
 dock|dock|t=35 sunaz=205 sunup=28|ev=.6
+sea-rise|launch|id=float-up t=4.3 az=22 dist=5.6 lz=1.25 sunaz=-140 sunup=6 res=120|ev=1.2
+long-home|over|id=long-home az=158 el=16 lens=30 pitch=80 yaw=60 world=0 sunup=20 sunaz=20 far=1.15 stars=1|ev=.8
+sail|over|id=sun-sail az=24 el=24 lens=30 pitch=-38 yaw=20 high=420 turn=3.45 wet=-0.02 sunup=35 sunaz=160 far=1.05|ev=.6
+winged-up|launch|id=winged-carrier t=9 az=205 dist=9 lz=2.1 sunaz=30 sunup=9 res=130|ev=.4
+methane-dusk|launch|id=methane-seven t=5.6 az=22 dist=5 lz=1.0 sunaz=60 sunup=-3 res=130|ev=2.6
+traffic|over|id=yard-tug high=30000 pitch=90 far=30 el=84 az=20 lens=40 sunup=-8 sunaz=70 traffic=14000 lamp=5e6 towns=.05 turn=2.0|ev=1.6
+row-ours|row|ids=tall-fins+first-round+three-to-the-moon+winged-carrier+comes-back+whole-ship+moon-lander|ev=.7
+row-ours-grey|row|ids=tall-fins+first-round+three-to-the-moon+winged-carrier+comes-back+whole-ship+moon-lander grey=1|ev=.7
+row-theirs|row|ids=reed-hop+float-up+five-round+squat-hammer+snow-lantern+kite-home+ice-return+five-down|ev=.7
+row-theirs-grey|row|ids=reed-hop+float-up+five-round+squat-hammer+snow-lantern+kite-home+ice-return+five-down grey=1|ev=.7
+row-space|row|ids=mars-atom+mars-spin+kiln-barge+hung-reef+torch|ev=.7

@@ -4,8 +4,8 @@ pub const KNOTS: [f64; 8] = [0.35, 0.47, 0.55, 0.64, 0.85, 1.65, 2.2, 10.6]; // 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Pat { Plain, Blanket, Cells, Panel, Radiator, Regolith, Printed, Rock, Grass, Water, Fouled, Tank, Cloth, Windows, Glass, Lamp, Mirror, Leaf, Bark, Roof, Wall, Road, Weave, Shell, Foil, /** fitted squares */ Tiles, /** rolled sheet with weld lines */ Weld, /** ribs along the hull */ Ribs, /** cooling tubes of a bell */ Tubes, /** wound tape */ Wound, /** grown plates that overlap */ Scales, /** veins under a skin */ Veins }
 /// What use has left on a surface, by place in the craft's own frame (z along the thrust): soot thick at z.0 and gone at z.1, frost between two heights, char on the side that met the air.
-#[derive(Clone, Copy, Debug)] pub struct Wear { pub soot: f64, pub sz: (f64, f64), pub frost: f64, pub fz: (f64, f64), pub char_: f64, pub wind: V, /** pits and dust of years */ pub age: f64, /** blued by heat, bells */ pub blue: f64 }
-pub const CLEAN: Wear = Wear { soot: 0.0, sz: (0.0, 1.0), frost: 0.0, fz: (0.0, 0.0), char_: 0.0, wind: V(0., -1., 0.), age: 0.0, blue: 0.0 };
+#[derive(Clone, Copy, Debug)] pub struct Wear { pub soot: f64, pub sz: (f64, f64), pub frost: f64, pub fz: (f64, f64), pub char_: f64, pub wind: V, /** pits and dust of years */ pub age: f64, /** blued by heat, bells */ pub blue: f64, /** radius at which its own heat has fallen by a quarter: a shield glows most in the middle */ pub hot: f64 }
+pub const CLEAN: Wear = Wear { soot: 0.0, sz: (0.0, 1.0), frost: 0.0, fz: (0.0, 0.0), char_: 0.0, wind: V(0., -1., 0.), age: 0.0, blue: 0.0, hot: 0.0 };
 #[derive(Clone, Copy, Debug)]
 pub struct Mat { pub name: &'static str, pub rho: [f64; 8], /** light turned back at once at normal incidence; for metals the whole */ pub f0: f64, pub metal: bool, pub rough: f64, pub pat: Pat, /** size of the pattern, m */ pub size: f64, /** K; 0: from the light it takes in */ pub temp: f64, /** light given out, klm/m2, and its colour temperature */ pub glow: f64, pub kelvin: f64, /** drawn as a lamp in the light list, so not counted twice */ pub listed: bool, /** 0 new .. 1 worn out */ pub worn: f64, pub wear: Wear }
 pub const fn m(name: &'static str, rho: [f64; 8], f0: f64, metal: bool, rough: f64, pat: Pat, size: f64) -> Mat { Mat { name, rho, f0, metal, rough, pat, size, temp: 0.0, glow: 0.0, kelvin: 4000.0, listed: false, worn: 0.35, wear: CLEAN } }
@@ -85,8 +85,9 @@ mats! {
     BLUEM = m("oxide-blue plate", [0.16, 0.26, 0.22, 0.17, 0.2, 0.4, 0.5, 0.6], 0.3, true, 0.3, Pat::Panel, 1.4);
     TOWERG = m("pad steel, red lead", [0.03, 0.05, 0.065, 0.26, 0.33, 0.3, 0.25, 0.08], 0.04, false, 0.6, Pat::Plain, 1.0);
     TOWERS = m("pad steel, grey", [0.15, 0.24, 0.27, 0.28, 0.3, 0.3, 0.28, 0.1], 0.04, false, 0.6, Pat::Plain, 1.0);
-    SAILF = m("sail film", [0.88, 0.90, 0.90, 0.89, 0.86, 0.94, 0.96, 0.6], 0.88, true, 0.10, Pat::Cloth, 14.0);
+    SAILF = m("sail film", [0.88, 0.90, 0.90, 0.89, 0.86, 0.94, 0.96, 0.6], 0.88, true, 0.24, Pat::Cloth, 14.0);
     CHUTE = m("orange and white cloth", [0.10, 0.12, 0.25, 0.62, 0.66, 0.6, 0.5, 0.1], 0.03, false, 0.8, Pat::Cloth, 0.8);
+    FLOOR = m("floor", [0.30; 8], 0.03, false, 0.8, Pat::Plain, 1.0);
     DUNE = m("dry dune sand", [0.09, 0.17, 0.25, 0.34, 0.42, 0.47, 0.42, 0.06], 0.0, false, 1.0, Pat::Regolith, 1.0);
     GLOWRAD = Mat { temp: 1500.0, ..m("carbon cooler, glowing", [0.05, 0.05, 0.05, 0.055, 0.06, 0.07, 0.08, 0.10], 0.04, false, 0.6, Pat::Radiator, 0.8) };
     SPARK = Mat { glow: 3000.0, kelvin: 20000.0, listed: true, ..m("the point itself", [0.8; 8], 0.04, false, 0.5, Pat::Lamp, 1.0) };
