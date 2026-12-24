@@ -119,6 +119,8 @@ The sliding is that of the end of the foot bone, which the method pins to its pr
 
 Nine ways of life (canopy, understorey, herb, reed, water keeper, wind-eater, trap, lamp, floater) and ten habits of growth, three families to a world. The leaf is the one sheet of `life-core`: blade, cup, cap or sheath by three numbers. Under Vesper's red sun leaves are near black with red rims; under Sel's white sun pale gold and rose; under Lyre's green. `lamp` plants do not glow yet. Leaves are fewer and larger than life would have them, because they stand for the whole crown.
 
+Sheets of seeds 1 to 64: `sheets/plants-*.jpg`. Plants pass no filter yet; they were only looked at. Too many of Lyre's are round-headed trees that could stand in a park.
+
 ## 7. What can be remixed
 
 - **Records:** `Family` (animals, some thirty numbers and choices), `Flora` (plants, 6), `World` (17), and the body record that `record` prints. All come from a seed; a `Family` can also be given by hand in Rust. There is no text file for a family yet.
@@ -142,7 +144,11 @@ Measured on four cores of a cloud machine, one 70 kg grazer (COUNTED, `cost sel`
 - **Fifty animals in a frame:** poses 2.5 ms on one core. Two near at 56 000 triangles and 48 at 4 800 come to 0.34 million triangles and 2 300 bone frames.
 - **A plant:** 0.1 ms to grow, 91 000 triangles, 5 ms to lay out in the wind on one core; it too needs coarser levels.
 
-## 9. What we must build in the engine
+## 9. Three taken further
+
+`finals/`: the sailed grazer of Lyre, the four-horned tank of Vesper and the furred grazer of Sel, each with its kin among the plants of its own world, under its own sun. Each had some six to nine rounds of look, mend and draw again, not the twelve `POLISH.md` asks for, and no fresh judge: the mending went into the shared makers (skulls, coverings, folds, feet, ground, grass), so every other animal has it too. Still missing on all three: a wet edge and iris in the eye, ears and horns that grow out of the skin rather than stand on it, dirt, scars, age, a wet coat, and something they are doing besides walking.
+
+## 10. What we must build in the engine
 
 | Piece | Have | Missing | Cost |
 |---|---|---|---|
@@ -155,13 +161,13 @@ Measured on four cores of a cloud machine, one 70 kg grazer (COUNTED, `cost sel`
 
 Build order: skinned bodies near, plants through the existing plant path, coarser levels, then placing by food.
 
-## 10. What still gives it away
+## 11. What still gives it away
 
 1. Six kinds of skull are not enough, and many bodies still read as horse, wading bird or small dinosaur.
 2. Fur is relief on a skin except on a near animal in a place, where it is short strands; feathers do not exist; down looks like pebbles. The shared coats of `animals-2` are not joined.
 3. Thin legs have no knuckles, tendons or proper toes; hooves on small animals are lost at sheet scale.
 4. One way of life in one family gives one animal with small differences.
-5. Three-legged walkers cross their legs when they are tall.
+5. Three-legged walkers cross their legs when they are tall, and a giant with an outside skeleton stands on legs like clubs (Vesper, family 1).
 6. Muscles do not swell in clips (the quick skin is used), and nothing looks about for a reason.
 7. Shares of food, sizes and the likelihood of each idea are ours, not measured.
 8. Colours are three numbers, so the infrared and ultraviolet views asked for in the common rules do not exist yet.
