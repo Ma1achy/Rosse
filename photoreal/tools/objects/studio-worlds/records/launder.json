@@ -1,0 +1,401 @@
+{
+ "id": "launder",
+ "name": "Launder",
+ "v": 1,
+ "title": "The river on top of a wall",
+ "seed": 813045,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The water is so full of lime that it sets stone wherever it splashes, so bed and banks rise together until the river runs along the top of its own wall.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.7,
+  "radius": 0.9,
+  "day": 27,
+  "locked": false,
+  "tilt": 18,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.046
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.004,
+   "radius": 0.178,
+   "far": 260
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 1.6,
+  "mix": {
+   "N2": 0.7,
+   "CO2": 0.3
+  }
+ },
+ "T": 19,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Flat meadow; one wall of pale lime with ledges and hanging stone.",
+ "weather": "Mild, damp, small clouds.",
+ "sky": "Soft blue, warm at evening.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.2,
+  "plans": "grass, reeds on the rim, moulds of old beasts",
+  "web": "grass, grazers, few hunters",
+  "moves": "walks, wades"
+ },
+ "people": null,
+ "see": "A pale wall as high as a church winds over a green plain, with a river brimming along its top.",
+ "later": "Every leaf that ever fell in is there in the wall, as a cast. Old breaks show as cones of stone where the river once fell out.",
+ "stand": {
+  "where": "a mound beside the wall, eye level with the water",
+  "when": "evening, with the sun along the wall"
+ },
+ "look": {
+  "land": {
+   "kind": "plain",
+   "size": 3,
+   "n": 1
+  },
+  "ground": "leaf",
+  "grow": [
+   {
+    "kind": "grass",
+    "size": 2,
+    "n": 9
+   }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "living-ground",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "a river held above its land, for the water system",
+  "stone that grows by splash"
+ ],
+ "lends": [
+  "raised river"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.2,
+    12.8
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the hour when low sun lights the wall and the water carries the sky",
+ "smell": "wet chalk, mint",
+ "sound": "water overhead, drips all along the wall",
+ "compose": "The wall as one line from near corner to horizon; the water only a thin bright edge.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 8,
+  "seed": 12,
+  "air": {
+   "p": 1.6,
+   "mix": {
+    "N2": 0.7,
+    "CO2": 0.3
+   },
+   "T": 292,
+   "haze": [
+    [
+     "damp",
+     0.14,
+     900
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ground": [
+    0.08,
+    0.1,
+    0.05
+   ]
+  },
+  "suns": [
+   {
+    "az": 160,
+    "el": 13,
+    "teff": 5700,
+    "half": 0.27,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 1600,
+     "rough": 0.42
+    },
+    "amp": 3
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 8000
+    },
+    "amp": 900,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 7000,
+     "hi": 20000
+    }
+   },
+   {
+    "do": "set",
+    "to": 24,
+    "q": {
+     "f": "patch",
+     "w": 30
+    },
+    "amp": 0.4,
+    "on": {
+     "f": "off",
+     "w": 10,
+     "az": 78,
+     "at": [
+      -40,
+      0
+     ],
+     "wob": 130,
+     "wobw": 900,
+     "lo": 1.42,
+     "hi": 0.95
+    }
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "heap",
+     "w": 120,
+     "at": [
+      110,
+      -170
+     ],
+     "sharp": 1.2
+    },
+    "amp": 34
+   },
+   {
+    "do": "add",
+    "amp": 9,
+    "on": {
+     "f": "off",
+     "w": 10,
+     "az": 78,
+     "at": [
+      -40,
+      0
+     ],
+     "wob": 130,
+     "wobw": 900,
+     "lo": 3.4,
+     "hi": 1.2,
+     "pow": 2
+    }
+   },
+   {
+    "do": "min",
+    "to": 21,
+    "on": {
+     "f": "off",
+     "w": 6.4,
+     "az": 78,
+     "at": [
+      -40,
+      0
+     ],
+     "wob": 130,
+     "wobw": 900,
+     "lo": 1,
+     "hi": 0.85
+    }
+   }
+  ],
+  "base": [
+   0.085,
+   0.115,
+   0.04
+  ],
+  "tint": [
+   1.3,
+   1.1,
+   0.8
+  ],
+  "stone": {
+   "a": [
+    0.66,
+    0.62,
+    0.53
+   ],
+   "b": [
+    0.5,
+    0.45,
+    0.37
+   ],
+   "bed": 1.2,
+   "stain": 0.7,
+   "slope": 0.75
+  },
+  "coats": [
+   {
+    "c": [
+     0.13,
+     0.14,
+     0.055
+    ],
+    "q": {
+     "f": "patch",
+     "w": 160,
+     "lo": -0.3,
+     "hi": 0.5
+    }
+   },
+   {
+    "c": [
+     0.62,
+     0.58,
+     0.49
+    ],
+    "q": {
+     "f": "off",
+     "w": 10,
+     "az": 78,
+     "at": [
+      -40,
+      0
+     ],
+     "wob": 130,
+     "wobw": 900,
+     "lo": 2.1,
+     "hi": 1.5
+    }
+   }
+  ],
+  "canal": {
+   "q": {
+    "f": "off",
+    "w": 6.6,
+    "az": 78,
+    "at": [
+     -40,
+     0
+    ],
+    "wob": 130,
+    "wobw": 900
+   },
+   "level": [
+    {
+     "do": "add",
+     "amp": 32.4
+    }
+   ],
+   "deep": [
+    0.5,
+    0.12,
+    0.09
+   ],
+   "rip": 0.02
+  },
+  "tufts": [
+   {
+    "h": 0.5,
+    "n": 5,
+    "c": [
+     0.12,
+     0.17,
+     0.045
+    ],
+    "t": [
+     0.16,
+     0.2,
+     0.04
+    ],
+    "lean": [
+     0.3,
+     200
+    ],
+    "on": {
+     "f": "off",
+     "w": 10,
+     "az": 78,
+     "at": [
+      -40,
+      0
+     ],
+     "wob": 130,
+     "wobw": 900,
+     "lo": 2,
+     "hi": 2.6
+    },
+    "reach": 300
+   }
+  ],
+  "cam": {
+   "at": [
+    95,
+    -150
+   ],
+   "up": 5,
+   "az": 97,
+   "el": 1,
+   "fov": 58
+  }
+ }
+}

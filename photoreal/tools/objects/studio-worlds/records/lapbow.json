@@ -1,0 +1,242 @@
+{
+ "id": "lapbow",
+ "name": "Lapbow",
+ "v": 1,
+ "title": "The rainbow lies on the ground",
+ "seed": 46646,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "An impact threw up melted rock that rained back as clear glass beads, and each bead bends sunlight as a drop does, so the bow lies on the floor and goes where you go.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.2,
+  "radius": 0.63,
+  "day": 31,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 3.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.1,
+   "lum": 1.46,
+   "teff": 6000,
+   "far": 1.134
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.3,
+  "mix": {
+   "CO2": 0.6,
+   "N2": 0.4
+  }
+ },
+ "T": 5,
+ "swing": 14,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Dark plain under a skin of clear glass beads.",
+ "weather": "Dry, light wind.",
+ "sky": "Dark blue.",
+ "life": null,
+ "people": null,
+ "see": "A bright curve of colours lies flat on dark ground, bending away on both sides of your own shadow to the horizon.",
+ "later": "Two people standing side by side each have their own bow. It is narrower than ours: glass bends light more than water.",
+ "stand": {
+  "where": "any low rise, back to the sun",
+  "when": "sun at ten to fifteen degrees"
+ },
+ "look": {
+  "land": {
+   "kind": "plain",
+   "size": 2,
+   "n": 1
+  },
+  "ground": "blackred",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "a coat whose colour depends on the eye and the sun, offered here as `bow`"
+ ],
+ "lends": [
+  "ground bow"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    0,
+    9999
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the quarter hour when the bow just reaches the horizon and stands open",
+ "smell": "dust",
+ "sound": "beads creaking underfoot, like snow",
+ "compose": "Symmetry on purpose: the bow is built round the eye.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 4.9,
+  "seed": 123,
+  "air": {
+   "p": 0.3,
+   "mix": {
+    "CO2": 0.6,
+    "N2": 0.4
+   },
+   "T": 278,
+   "haze": [
+    [
+     "dust",
+     0.03,
+     3000
+    ]
+   ],
+   "ground": [
+    0.07,
+    0.07,
+    0.07
+   ]
+  },
+  "suns": [
+   {
+    "az": 270,
+    "el": 13,
+    "teff": 6000,
+    "half": 0.24,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 1200,
+     "rough": 0.3
+    },
+    "amp": 3
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "dunes",
+     "w": 24,
+     "az": 20
+    },
+    "amp": 0.3
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "heap",
+     "w": 60,
+     "at": [
+      0,
+      -14
+     ]
+    },
+    "amp": 14
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 6000
+    },
+    "amp": 1000,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 6000,
+     "hi": 19000
+    }
+   }
+  ],
+  "base": [
+   0.055,
+   0.052,
+   0.052
+  ],
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "deep": 0.35,
+  "coats": [
+   {
+    "c": [
+     0.55,
+     0.55,
+     0.55
+    ],
+    "bow": [
+     22,
+     1.5
+    ]
+   }
+  ],
+  "sets": [
+   {
+    "shape": "block",
+    "arg": [
+     1.2
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.09,
+      0.08,
+      0.075
+     ],
+     "bed": 1
+    },
+    "size": [
+     0.3,
+     1.6
+    ],
+    "d": 34,
+    "share": 0.4,
+    "r": [
+     20,
+     900
+    ]
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 9,
+   "az": 90,
+   "el": -8,
+   "fov": 74
+  }
+ }
+}

@@ -1,0 +1,456 @@
+{
+ "id": "druse",
+ "name": "Druse",
+ "v": 1,
+ "title": "A hillside of broken geodes",
+ "seed": 234526,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Gas in thick lava under weak weight left bubbles as large as halls, hot water lined them with violet quartz, and the hill has worn back and cut hundreds of them open.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.012,
+  "radius": 0.28,
+  "day": 21,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 3.3,
+  "inner": 0.02,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.15,
+   "lum": 1.75,
+   "teff": 6110,
+   "far": 1.336
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.0004,
+   "radius": 0.0825,
+   "far": 60
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 0.3,
+  "mix": {
+   "N2": 0.7,
+   "CO2": 0.3
+  }
+ },
+ "T": -5,
+ "swing": 20,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Dull black lava, pitted, each pit lined with violet quartz.",
+ "weather": "Thin, dry.",
+ "sky": "Pale to dark blue.",
+ "life": null,
+ "people": null,
+ "see": "A dull black hillside pitted with great round hollows, and every hollow blazing violet inside.",
+ "later": "In the sealed ones there is still the water of that time. You can hear it if you roll a small one.",
+ "stand": {
+  "where": "the foot of the slope, sun behind you",
+  "when": "the half hour when low sun goes straight in"
+ },
+ "look": {
+  "land": {
+   "kind": "hills",
+   "size": 6,
+   "n": 1
+  },
+  "ground": "blackred",
+  "grow": [
+   {
+    "kind": "crystals",
+    "size": 4,
+    "n": 9
+   }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "hollows lined with crystals as a kind of rock in the terrain system"
+ ],
+ "lends": [
+  "lined hollows"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -10,
+    9999
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "air-kept",
+   "why": "a world this light holds air for a short age only; the lava gave it"
+  }
+ ],
+ "moment": "sunrise, for the hollows that face it",
+ "smell": "cold stone",
+ "sound": "your own voice, back from each hollow in turn",
+ "compose": "Dark ground nearly without detail, so that the only colour is inside.",
+ "stage": {
+  "v": 1,
+  "R": 3000000,
+  "g": 1.5,
+  "seed": 189,
+  "air": {
+   "p": 0.3,
+   "mix": {
+    "N2": 0.7,
+    "CO2": 0.3
+   },
+   "T": 268,
+   "haze": [
+    [
+     "dust",
+     0.03,
+     5000
+    ]
+   ],
+   "ground": [
+    0.05,
+    0.05,
+    0.05
+   ]
+  },
+  "suns": [
+   {
+    "az": 285,
+    "el": 9,
+    "teff": 6200,
+    "half": 0.24,
+    "flux": 0.9
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "step",
+     "w": 210,
+     "az": 90,
+     "at": [
+      0,
+      130
+     ],
+     "wob": 30,
+     "wobw": 160
+    },
+    "amp": 130
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 90
+    },
+    "amp": 14,
+    "on": {
+     "f": "step",
+     "w": 80,
+     "az": 90,
+     "at": [
+      0,
+      60
+     ]
+    }
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 50
+    },
+    "amp": 2.2
+   }
+  ],
+  "base": [
+   0.055,
+   0.047,
+   0.043
+  ],
+  "stone": {
+   "a": [
+    0.062,
+    0.052,
+    0.047
+   ],
+   "b": [
+    0.04,
+    0.034,
+    0.032
+   ],
+   "bed": 5,
+   "slope": 0.7
+  },
+  "coats": [
+   {
+    "c": [
+     0.09,
+     0.072,
+     0.06
+    ],
+    "q": {
+     "f": "patch",
+     "w": 14,
+     "lo": 0,
+     "hi": 0.5
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "bubble",
+    "arg": [
+     0.13
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.1,
+      0.085,
+      0.078
+     ],
+     "c2": [
+      0.07,
+      0.06,
+      0.055
+     ],
+     "bed": 0.6,
+     "crust": 0
+    },
+    "size": [
+     1,
+     1
+    ],
+    "at": [
+     [
+      -13,
+      34,
+      8,
+      -75,
+      0
+     ],
+     [
+      15,
+      52,
+      11,
+      -100,
+      1
+     ],
+     [
+      2,
+      84,
+      13,
+      -88,
+      2
+     ],
+     [
+      -36,
+      78,
+      11,
+      -70,
+      3
+     ],
+     [
+      44,
+      96,
+      14,
+      -110,
+      4
+     ],
+     [
+      -20,
+      122,
+      12,
+      -80,
+      0
+     ],
+     [
+      22,
+      140,
+      13,
+      -95,
+      1
+     ],
+     [
+      -62,
+      128,
+      15,
+      -70,
+      2
+     ],
+     [
+      72,
+      150,
+      12,
+      -115,
+      3
+     ],
+     [
+      9,
+      22,
+      2.4,
+      -100,
+      3
+     ],
+     [
+      -5,
+      16,
+      1.2,
+      -70,
+      4
+     ]
+    ],
+    "sink": 0.35
+   },
+   {
+    "shape": "lining",
+    "arg": [
+     0.24,
+     10
+    ],
+    "mat": {
+     "of": "glass",
+     "c": [
+      0.42,
+      0.2,
+      0.62
+     ],
+     "c2": [
+      0.55,
+      1.5,
+      0.28
+     ],
+     "cloudy": 0.45,
+     "bump": 0.6
+    },
+    "size": [
+     1,
+     1
+    ],
+    "at": [
+     [
+      -13,
+      34,
+      8,
+      -75,
+      0
+     ],
+     [
+      15,
+      52,
+      11,
+      -100,
+      1
+     ],
+     [
+      2,
+      84,
+      13,
+      -88,
+      2
+     ],
+     [
+      -36,
+      78,
+      11,
+      -70,
+      3
+     ],
+     [
+      44,
+      96,
+      14,
+      -110,
+      4
+     ],
+     [
+      -20,
+      122,
+      12,
+      -80,
+      0
+     ],
+     [
+      22,
+      140,
+      13,
+      -95,
+      1
+     ],
+     [
+      -62,
+      128,
+      15,
+      -70,
+      2
+     ],
+     [
+      72,
+      150,
+      12,
+      -115,
+      3
+     ],
+     [
+      9,
+      22,
+      2.4,
+      -100,
+      3
+     ],
+     [
+      -5,
+      16,
+      1.2,
+      -70,
+      4
+     ]
+    ],
+    "sink": 0.35,
+    "fine": 150
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 1.8,
+   "az": 90,
+   "el": 12,
+   "fov": 62
+  },
+  "film": {
+   "zone": -1.1
+  }
+ }
+}

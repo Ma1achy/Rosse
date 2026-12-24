@@ -1,0 +1,222 @@
+{
+ "id": "sizzle",
+ "name": "Sizzle",
+ "v": 1,
+ "title": "Dunes that light like shop signs",
+ "seed": 241004,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It is so cold that every gas but neon has frozen, and the wind rubs the ice sand until the thin neon breaks down along each crest and glows as in a lamp.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.6,
+  "radius": 0.93,
+  "day": 70,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.12,
+  "albedo": 0.6
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 44
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.02,
+  "mix": {
+   "Ne": 1
+  }
+ },
+ "T": -235,
+ "swing": 1,
+ "wind": 7,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Dunes of water ice sand, white, hard and dry.",
+ "weather": "A steady thin wind of neon.",
+ "sky": "Black, all the stars, the sun one of them.",
+ "life": null,
+ "people": null,
+ "see": "Orange red light runs along the crest of every dune, line behind line, under a sky full of stars.",
+ "later": "Each grain that leaps carries charge up. The light runs downwind at the speed of the gusts, and goes out all at once.",
+ "stand": {
+  "where": "a crest that is not lit, for your own sake",
+  "when": "any gust"
+ },
+ "look": {
+  "land": {
+   "kind": "dunes",
+   "size": 5,
+   "n": 1
+  },
+  "ground": "pinksnow",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "light given off by blowing sand, tied to the wind field"
+ ],
+ "lends": [
+  "crest light"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the few minutes of a long gust, when the lines join up",
+ "smell": "none; there is no air to carry it",
+ "sound": "a crackle in the suit's radio",
+ "compose": "Lines of light only: the land is read from its crests.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 6.9,
+  "seed": 89,
+  "air": {
+   "p": 0.02,
+   "mix": {
+    "N2": 1
+   },
+   "T": 38,
+   "haze": [
+    [
+     "clear",
+     0.002,
+     2000
+    ]
+   ],
+   "ground": [
+    0.4,
+    0.4,
+    0.42
+   ]
+  },
+  "suns": [
+   {
+    "az": 190,
+    "el": 24,
+    "teff": 5600,
+    "half": 0.02,
+    "flux": 0.0004
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "dunes",
+     "w": 95,
+     "az": 82,
+     "wob": 0.8,
+     "wobw": 300,
+     "seed": 4
+    },
+    "amp": 15
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 900,
+     "rough": 0.3
+    },
+    "amp": 7
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "waves",
+     "w": 0.9,
+     "az": 70,
+     "wob": 0.5,
+     "wobw": 6
+    },
+    "amp": 0.05
+   }
+  ],
+  "base": [
+   0.52,
+   0.54,
+   0.6
+  ],
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "deep": 0.4,
+  "coats": [],
+  "glow": [
+   {
+    "q": {
+     "f": "dunes",
+     "w": 95,
+     "az": 82,
+     "wob": 0.8,
+     "wobw": 300,
+     "seed": 4,
+     "lo": 0.8,
+     "hi": 1.02,
+     "pow": 1.5
+    },
+    "c": [
+     0.055,
+     0.0105,
+     0.0022
+    ],
+    "lamp": 1.2
+   }
+  ],
+  "view": {
+   "stars": 0.05,
+   "clamp": 0.3
+  },
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 26,
+   "az": 90,
+   "el": -1,
+   "fov": 60,
+   "far": 9000
+  },
+  "film": {
+   "zone": 0.4
+  }
+ }
+}

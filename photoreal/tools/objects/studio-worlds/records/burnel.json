@@ -1,0 +1,348 @@
+{
+ "id": "burnel",
+ "name": "Burnel",
+ "v": 1,
+ "title": "The sun writes its diary",
+ "seed": 339178,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "An old impact splashed out balls of clear glass that came to rest on peat, and each gathers the sun to a point behind it and scorches a curve through the day, broken wherever a cloud went over.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 23,
+  "locked": false,
+  "tilt": 21,
+  "ecc": 0.01,
+  "age": 4.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.05,
+   "lum": 1.22,
+   "teff": 5890,
+   "far": 1.093
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.001,
+   "radius": 0.112,
+   "far": 150
+  },
+  {
+   "mass": 0.002,
+   "radius": 0.141,
+   "far": 260
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 16,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Brown moor strewn with clear glass balls the size of a head.",
+ "weather": "Broken cloud.",
+ "sky": "Blue and white.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.1,
+  "plans": "heath, grass, small burrowers",
+  "web": "plants, grazers",
+  "moves": "walks"
+ },
+ "people": null,
+ "see": "Clear glass balls lie on a brown moor, each holding the land upside down, and behind each a fan of black curved lines.",
+ "later": "The lines are a record: every clear noon for a century, and one summer without any.",
+ "stand": {
+  "where": "kneeling",
+  "when": "noon of a clear day after cloud"
+ },
+ "look": {
+  "land": {
+   "kind": "plain",
+   "size": 2,
+   "n": 1
+  },
+  "ground": "soil",
+  "grow": [
+   {
+    "kind": "grass",
+    "size": 2,
+    "n": 9
+   }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clouds"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "living-ground",
+  "motion",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "light gathered by glass onto the ground (caustics) and what it burns"
+ ],
+ "lends": [
+  "sun diary"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the second a cloud clears the sun and every ball begins to smoke",
+ "smell": "peat smoke",
+ "sound": "larks of a sort, a hiss",
+ "compose": "Close and low; one ball holds the whole landscape, the rest repeat it.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 8.8,
+  "seed": 145,
+  "air": {
+   "p": 1,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 289,
+   "haze": [
+    [
+     "damp",
+     0.1,
+     1200
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ground": [
+    0.08,
+    0.07,
+    0.04
+   ]
+  },
+  "suns": [
+   {
+    "az": 58,
+    "el": 27,
+    "teff": 6100,
+    "half": 0.25,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 90,
+     "rough": 0.42
+    },
+    "amp": 2.2
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 1.1
+    },
+    "amp": 0.02
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 6000
+    },
+    "amp": 700,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 4000,
+     "hi": 15000
+    }
+   }
+  ],
+  "base": [
+   0.15,
+   0.105,
+   0.055
+  ],
+  "tint": [
+   1.25,
+   1,
+   0.75
+  ],
+  "coats": [
+   {
+    "c": [
+     0.19,
+     0.15,
+     0.065
+    ],
+    "q": {
+     "f": "patch",
+     "w": 1.3,
+     "lo": -0.2,
+     "hi": 0.5
+    }
+   },
+   {
+    "c": [
+     0.008,
+     0.007,
+     0.006
+    ],
+    "mark": {
+     "of": "fan",
+     "set": 0,
+     "az": 58,
+     "r": 4.4,
+     "n": 6
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "ball",
+    "arg": [
+     0.93,
+     0
+    ],
+    "mat": {
+     "of": "glass",
+     "c": [
+      0.75,
+      0.77,
+      0.76
+     ],
+     "c2": [
+      0.5,
+      0.2,
+      0.35
+     ],
+     "cloudy": 0,
+     "bump": 0.12
+    },
+    "size": [
+     0.06,
+     0.2
+    ],
+    "pow": 1.3,
+    "d": 1.5,
+    "share": 0.42,
+    "r": [
+     2.4,
+     90
+    ],
+    "sink": -0.18,
+    "fine": 230,
+    "at": [
+     [
+      0.22,
+      1.35,
+      0.17,
+      10
+     ],
+     [
+      -0.75,
+      1.95,
+      0.21,
+      60
+     ]
+    ]
+   }
+  ],
+  "tufts": [
+   {
+    "h": 0.16,
+    "n": 26,
+    "w": 0.0018,
+    "c": [
+     0.24,
+     0.17,
+     0.07
+    ],
+    "t": [
+     0.3,
+     0.2,
+     0.07
+    ],
+    "lean": [
+     0.35,
+     0
+    ],
+    "reach": 30,
+    "on": {
+     "f": "patch",
+     "w": 0.9,
+     "lo": -0.1,
+     "hi": 0.4
+    },
+    "mark": {
+     "of": "fan",
+     "set": 0,
+     "az": 58,
+     "r": 4.4,
+     "n": 6
+    },
+    "not": true
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 0.72,
+   "az": 90,
+   "el": -17,
+   "fov": 58
+  }
+ }
+}

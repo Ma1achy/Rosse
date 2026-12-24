@@ -1,0 +1,322 @@
+{
+ "id": "roundel",
+ "name": "Roundel",
+ "v": 1,
+ "title": "Rings that grew into lakes",
+ "seed": 117547,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "One creeping turf grows outward and dies behind, its live rim catches dust and becomes a bank, the bare middle holds rain, and rings that meet stop each other.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.88,
+  "radius": 0.98,
+  "day": 29,
+  "locked": false,
+  "tilt": 17,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.004
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.002,
+   "radius": 0.141,
+   "far": 180
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 14,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.35
+ },
+ "ground": "Clay plain under turf, divided into round lakes by narrow green banks.",
+ "weather": "Showers and long clear evenings.",
+ "sky": "Blue, gold late.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.6,
+  "plans": "one turf, each ring a single plant",
+  "web": "turf, snails, waders",
+  "moves": "grows, wades"
+ },
+ "people": null,
+ "see": "A plain covered in round lakes of every size, each with a raised green bank, touching but never crossing.",
+ "later": "Every lake is one plant. The largest are older than the hills round them.",
+ "stand": {
+  "where": "the only hill",
+  "when": "evening, facing the light"
+ },
+ "look": {
+  "land": {
+   "kind": "lakes",
+   "size": 5,
+   "n": 1
+  },
+  "ground": "leaf",
+  "grow": [
+   {
+    "kind": "grass",
+    "size": 3,
+    "n": 9
+   }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "life-core",
+  "living-ground",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "ground shaped by the age and meeting of plants"
+ ],
+ "lends": [
+  "ring banks"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "sundown after rain, every lake brim full and gold",
+ "smell": "cut grass, mud",
+ "sound": "frogs of a sort, lake answering lake",
+ "compose": "From high enough that the lakes close up to scales of light.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 8.8,
+  "seed": 78,
+  "air": {
+   "p": 1,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 287,
+   "haze": [
+    [
+     "damp",
+     0.09,
+     1200
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ground": [
+    0.1,
+    0.1,
+    0.05
+   ]
+  },
+  "suns": [
+   {
+    "az": 128,
+    "el": 11,
+    "teff": 5600,
+    "half": 0.27,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "plates",
+     "w": 210,
+     "keep": 0.95,
+     "wob": 0.03,
+     "lo": 0.03,
+     "hi": 0.13
+    },
+    "amp": -7
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "plates",
+     "w": 210,
+     "keep": 0.95,
+     "wob": 0.03,
+     "lo": 0,
+     "hi": 0.03
+    },
+    "amp": 2.5
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 1400,
+     "rough": 0.4
+    },
+    "amp": 1.6
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 20
+    },
+    "amp": 0.25
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "heap",
+     "w": 300,
+     "at": [
+      0,
+      -210
+     ],
+     "sharp": 1.1
+    },
+    "amp": 95
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 7000
+    },
+    "amp": 900,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 8000,
+     "hi": 22000
+    }
+   }
+  ],
+  "base": [
+   0.1,
+   0.12,
+   0.045
+  ],
+  "tint": [
+   1.3,
+   1.05,
+   0.8
+  ],
+  "water": {
+   "z": -0.6,
+   "deep": [
+    0.7,
+    0.3,
+    0.3
+   ],
+   "rip": 0.012
+  },
+  "coats": [
+   {
+    "c": [
+     0.17,
+     0.155,
+     0.065
+    ],
+    "q": {
+     "f": "plates",
+     "w": 210,
+     "keep": 0.95,
+     "wob": 0.03,
+     "lo": 0.1,
+     "hi": 0.04
+    }
+   },
+   {
+    "c": [
+     0.2,
+     0.16,
+     0.1
+    ],
+    "by": "z",
+    "lo": 0.4,
+    "hi": -0.3
+   }
+  ],
+  "tufts": [
+   {
+    "h": 0.5,
+    "n": 6,
+    "c": [
+     0.15,
+     0.17,
+     0.05
+    ],
+    "t": [
+     0.2,
+     0.2,
+     0.05
+    ],
+    "lean": [
+     0.3,
+     0
+    ],
+    "reach": 160
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    -130
+   ],
+   "up": 3,
+   "az": 90,
+   "el": -8,
+   "fov": 60,
+   "far": 40000
+  }
+ }
+}

@@ -1,0 +1,290 @@
+{
+ "id": "lampstone",
+ "name": "Lampstone",
+ "v": 1,
+ "title": "Hills you can see the sun through",
+ "seed": 586132,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "An old salt lake left beds of clear gypsum, and wind that comes only from north and south has cut them to standing leaves so thin that low sun shines through the stone.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.32,
+  "radius": 0.73,
+  "day": 25,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.82,
+   "lum": 0.452,
+   "teff": 5080,
+   "far": 0.6236
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.001,
+   "radius": 0.112,
+   "far": 90
+  },
+  {
+   "mass": 0.0006,
+   "radius": 0.0945,
+   "far": 140
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 21,
+ "swing": 9,
+ "wind": 5,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Clear and milky gypsum in upright leaves a few cm thick, over pale sand.",
+ "weather": "Almost never rains.",
+ "sky": "Clear, warm low down.",
+ "life": null,
+ "people": null,
+ "see": "Rows of tall thin stone leaves glow honey and rose from inside.",
+ "later": "Each layer is one summer of the lake. With your ear on a leaf you hear the wind on all the others.",
+ "stand": {
+  "where": "on the shaded side, sun beyond the stones",
+  "when": "the first and last half hour of day"
+ },
+ "look": {
+  "land": {
+   "kind": "blades",
+   "size": 5,
+   "n": 1
+  },
+  "ground": "cream",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "stone that lets light through, offered here as `sheet`"
+ ],
+ "lends": [
+  "lit stone"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    26
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the half hour when the sun stands behind the rows",
+ "smell": "nothing, then dust",
+ "sound": "a low hum, one note for each leaf",
+ "compose": "Straight into the light; the stone is the lamp and the ground stays dark.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 5.9,
+  "seed": 45,
+  "air": {
+   "p": 0.8,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 294,
+   "haze": [
+    [
+     "dust",
+     0.07,
+     1500
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ground": [
+    0.4,
+    0.34,
+    0.27
+   ]
+  },
+  "suns": [
+   {
+    "az": 74,
+    "el": 6.5,
+    "teff": 4900,
+    "half": 0.34,
+    "flux": 0.95
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 300,
+     "rough": 0.42
+    },
+    "amp": 3
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "dunes",
+     "w": 16,
+     "az": 0,
+     "wob": 0.8
+    },
+    "amp": 0.35
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 5000
+    },
+    "amp": 420,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 3500,
+     "hi": 12000
+    }
+   }
+  ],
+  "base": [
+   0.5,
+   0.42,
+   0.33
+  ],
+  "tint": [
+   1.1,
+   1,
+   0.9
+  ],
+  "coats": [
+   {
+    "c": [
+     0.62,
+     0.55,
+     0.47
+    ],
+    "q": {
+     "f": "patch",
+     "w": 18,
+     "lo": -0.1,
+     "hi": 0.5
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "sheet",
+    "arg": [
+     1.25
+    ],
+    "mat": {
+     "of": "leaf",
+     "c": [
+      0.42,
+      0.37,
+      0.31
+     ],
+     "c2": [
+      0.52,
+      0.36,
+      0.22
+     ],
+     "rough": 0.5
+    },
+    "size": [
+     1.6,
+     6
+    ],
+    "pow": 1.8,
+    "d": 8.5,
+    "share": 0.6,
+    "r": [
+     11,
+     900
+    ],
+    "sink": 0.02,
+    "yaw": 0,
+    "loose": 0.16,
+    "kinds": 6,
+    "on": {
+     "f": "patch",
+     "w": 90,
+     "lo": -0.4,
+     "hi": 0.15
+    }
+   },
+   {
+    "shape": "block",
+    "arg": [
+     0.5
+    ],
+    "mat": {
+     "of": "plain",
+     "c": [
+      0.62,
+      0.55,
+      0.46
+     ],
+     "stain": 0.3
+    },
+    "size": [
+     0.1,
+     0.5
+    ],
+    "d": 3.5,
+    "share": 0.4,
+    "r": [
+     3,
+     90
+    ]
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 1.7,
+   "az": 90,
+   "el": 7,
+   "fov": 60
+  }
+ }
+}

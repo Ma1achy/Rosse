@@ -1,0 +1,257 @@
+{
+ "id": "rowel",
+ "name": "Rowel",
+ "v": 1,
+ "title": "The sun with rings",
+ "seed": 553684,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "whitedwarf"
+ ],
+ "idea": "The sun is a cinder no bigger than a planet that tore up an asteroid, and the dust still circles it, red hot at the inside, wider across the sky than two spread hands.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.04,
+  "day": 8.35,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white dwarf",
+   "mass": 0.6,
+   "lum": 0.00004,
+   "teff": 7000,
+   "far": 0.008165
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.2
+  }
+ },
+ "T": 5,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.2
+ },
+ "ground": "Black hills, a cold lake.",
+ "weather": "Steady wind toward the warm side.",
+ "sky": "Deep blue with a red ring standing in it.",
+ "life": null,
+ "people": null,
+ "see": "A small white sun hangs over black hills inside a vast tilted ring, bright red at the inner edge and brown at the outer.",
+ "later": "The ring turns: a clump passes in front of the sun every five hours, and all shadows go soft and red for a minute.",
+ "stand": {
+  "where": "the lake shore",
+  "when": "always; the sun never moves"
+ },
+ "look": {
+  "land": {
+   "kind": "hills",
+   "size": 5,
+   "n": 1
+  },
+  "ground": "blackred",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "a hot disc round a star as sky and as lamp, offered here as `hoop`"
+ ],
+ "lends": [
+  "ringed sun"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    0,
+    9999
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the red minute when a clump crosses the sun",
+ "smell": "cold water",
+ "sound": "wind that never changes its note",
+ "compose": "The ring is tilted and the hills are level; the lake sets the one under the other.",
+ "stage": {
+  "v": 1,
+  "R": 6600000,
+  "g": 10.8,
+  "seed": 156,
+  "air": {
+   "p": 0.35,
+   "mix": {
+    "N2": 0.8,
+    "CO2": 0.2
+   },
+   "T": 278,
+   "haze": [
+    [
+     "clear",
+     0.012,
+     7000
+    ]
+   ],
+   "ground": [
+    0.06,
+    0.055,
+    0.05
+   ]
+  },
+  "suns": [
+   {
+    "az": 96,
+    "el": 22,
+    "teff": 7000,
+    "half": 0.25,
+    "flux": 0.35
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 2600,
+     "seed": 4
+    },
+    "amp": 520,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 250,
+     "hi": 3500
+    }
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 200
+    },
+    "amp": 9
+   },
+   {
+    "do": "min",
+    "to": -4,
+    "on": {
+     "f": "off",
+     "w": 170,
+     "az": 82,
+     "at": [
+      60,
+      0
+     ],
+     "wob": 160,
+     "wobw": 900,
+     "lo": 1.5,
+     "hi": 0.7
+    }
+   }
+  ],
+  "base": [
+   0.055,
+   0.047,
+   0.043
+  ],
+  "stone": {
+   "a": [
+    0.07,
+    0.058,
+    0.05
+   ],
+   "b": [
+    0.045,
+    0.038,
+    0.035
+   ],
+   "bed": 8,
+   "slope": 0.75
+  },
+  "water": {
+   "z": -1,
+   "deep": [
+    0.5,
+    0.3,
+    0.3
+   ],
+   "rip": 0.02
+  },
+  "coats": [
+   {
+    "c": [
+     0.1,
+     0.075,
+     0.055
+    ],
+    "q": {
+     "f": "patch",
+     "w": 80,
+     "lo": 0,
+     "hi": 0.6
+    }
+   }
+  ],
+  "sky": [
+   {
+    "of": "hoop",
+    "in": 2.6,
+    "out": 25,
+    "open": 24,
+    "tilt": 24,
+    "gain": 0.42,
+    "c": [
+     1.3,
+     0.3,
+     0.07
+    ],
+    "c2": [
+     0.42,
+     0.21,
+     0.11
+    ],
+    "vaz": 96,
+    "vel": 22,
+    "span": 34
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 3,
+   "az": 90,
+   "el": 15,
+   "fov": 66
+  }
+ }
+}

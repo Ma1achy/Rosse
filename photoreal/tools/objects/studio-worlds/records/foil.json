@@ -1,0 +1,312 @@
+{
+ "id": "foil",
+ "name": "Foil",
+ "v": 1,
+ "title": "Metal out of thin air",
+ "seed": 278407,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Air of carbon monoxide picks nickel out of warm rock as an unseen vapour and lets it go wherever the ground is really hot, so every vent has plated itself with bright metal.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1.05,
+  "day": 28,
+  "locked": false,
+  "tilt": 14,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.3,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.9399
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.003,
+   "radius": 0.162,
+   "far": 200
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 3,
+  "mix": {
+   "CO": 0.8,
+   "N2": 0.2
+  }
+ },
+ "T": 55,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Brown plain with domes of bright nickel over old vents.",
+ "weather": "Dry, a poison without a smell.",
+ "sky": "Tan, orange low down.",
+ "life": null,
+ "people": null,
+ "see": "Mirror bright domes stand on a dull brown plain, holding bent pictures of the sky and of each other.",
+ "later": "A dome is in thousands of thin coats like an onion. The dull ones have gone cold.",
+ "stand": {
+  "where": "between two domes, where you see yourself in both",
+  "when": "sunset"
+ },
+ "look": {
+  "land": {
+   "kind": "domes",
+   "size": 4,
+   "n": 1
+  },
+  "ground": "soil",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "mirrors on the ground in the live engine"
+ ],
+ "lends": [
+  "plated vents"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "sunset, when each dome holds the whole evening once more",
+ "smell": "none, which is the danger",
+ "sound": "metal ticking as it cools",
+ "compose": "One dome near, cut by the frame, the rest as beads of light to the hills.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 8.8,
+  "seed": 112,
+  "air": {
+   "p": 3,
+   "mix": {
+    "N2": 1
+   },
+   "T": 328,
+   "haze": [
+    [
+     "dust",
+     0.12,
+     2500
+    ]
+   ],
+   "ground": [
+    0.2,
+    0.15,
+    0.1
+   ]
+  },
+  "suns": [
+   {
+    "az": 135,
+    "el": 6,
+    "teff": 5600,
+    "half": 0.28,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 400,
+     "rough": 0.45
+    },
+    "amp": 5
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 6000
+    },
+    "amp": 800,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 4000,
+     "hi": 16000
+    }
+   }
+  ],
+  "base": [
+   0.2,
+   0.14,
+   0.09
+  ],
+  "tint": [
+   1.2,
+   1,
+   0.85
+  ],
+  "coats": [
+   {
+    "c": [
+     0.12,
+     0.085,
+     0.06
+    ],
+    "q": {
+     "f": "patch",
+     "w": 40,
+     "lo": -0.1,
+     "hi": 0.5
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "ball",
+    "arg": [
+     0.8,
+     0.012
+    ],
+    "mat": {
+     "of": "metal",
+     "c": [
+      0.16,
+      0.15,
+      0.135
+     ],
+     "rough": 0.09
+    },
+    "size": [
+     2,
+     17
+    ],
+    "pow": 2.4,
+    "d": 34,
+    "share": 0.5,
+    "r": [
+     24,
+     900
+    ],
+    "sink": 0.55,
+    "fine": 190,
+    "on": {
+     "f": "patch",
+     "w": 160,
+     "lo": -0.3,
+     "hi": 0.2
+    }
+   },
+   {
+    "shape": "ball",
+    "arg": [
+     0.8,
+     0.02
+    ],
+    "mat": {
+     "of": "metal",
+     "c": [
+      0.16,
+      0.15,
+      0.135
+     ],
+     "rough": 0.1
+    },
+    "size": [
+     0.15,
+     1.1
+    ],
+    "pow": 2,
+    "d": 6,
+    "share": 0.35,
+    "r": [
+     4,
+     150
+    ],
+    "sink": 0.5
+   },
+   {
+    "shape": "block",
+    "arg": [
+     0.8
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.17,
+      0.12,
+      0.08
+     ],
+     "bed": 1
+    },
+    "size": [
+     0.1,
+     0.5
+    ],
+    "d": 4,
+    "share": 0.3,
+    "r": [
+     3,
+     90
+    ]
+   }
+  ],
+  "fog": [
+   {
+    "kind": 0,
+    "at": [
+     70,
+     210,
+     14
+    ],
+    "r": [
+     22,
+     22,
+     34
+    ],
+    "dens": 0.03,
+    "size": 16
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 2.2,
+   "az": 90,
+   "el": 4,
+   "fov": 58
+  }
+ }
+}

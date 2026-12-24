@@ -1,0 +1,237 @@
+{
+ "id": "rondel",
+ "name": "Rondel",
+ "v": 1,
+ "title": "Hills cut like agate",
+ "seed": 684383,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Iron crept into wet sandstone from many points and dropped out in rings, and wind has since cut round hills straight through the rings.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.45,
+  "radius": 0.8,
+  "day": 31,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.5912
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.2
+  }
+ },
+ "T": 24,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Bare round hills of banded stone in cream, rust and plum.",
+ "weather": "Dry; showers once a season.",
+ "sky": "Pale, dusty at the edge.",
+ "life": null,
+ "people": null,
+ "see": "Round bare hills banded in rust, cream and plum, with rings inside rings.",
+ "later": "Each set of rings closes round one cracked pebble, the point it all started from.",
+ "stand": {
+  "where": "a saddle between two hills",
+  "when": "side light, an hour before sunset"
+ },
+ "look": {
+  "land": {
+   "kind": "hills",
+   "size": 4,
+   "n": 1
+  },
+  "ground": "ochre",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "colour by distance in three dimensions, offered here as `shells`"
+ ],
+ "lends": [
+  "ringed rock"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": [],
+ "moment": "the ten minutes after a shower, when wet stone doubles its colour",
+ "smell": "rain on dust",
+ "sound": "wind, sand hissing",
+ "compose": "A long lens, hill behind hill, so the bands answer each other; little sky.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 6.9,
+  "seed": 23,
+  "air": {
+   "p": 0.9,
+   "mix": {
+    "N2": 0.8,
+    "CO2": 0.2
+   },
+   "T": 297,
+   "haze": [
+    [
+     "dust",
+     0.1,
+     1800
+    ]
+   ],
+   "ground": [
+    0.35,
+    0.24,
+    0.17
+   ]
+  },
+  "suns": [
+   {
+    "az": 25,
+    "el": 14,
+    "teff": 4900,
+    "half": 0.35,
+    "flux": 0.95
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "plates",
+     "w": 230,
+     "out": "dome",
+     "seed": 2,
+     "pow": 0.7
+    },
+    "amp": 62
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 700,
+     "rough": 0.4
+    },
+    "amp": 16
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rills",
+     "w": 34,
+     "long": 5,
+     "soft": 0.3
+    },
+    "amp": -1.6
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "heap",
+     "w": 1500,
+     "at": [
+      0,
+      2600
+     ]
+    },
+    "amp": 260
+   }
+  ],
+  "base": [
+   0.6,
+   0.47,
+   0.33
+  ],
+  "tint": [
+   1.1,
+   0.98,
+   0.88
+  ],
+  "deep": 0.5,
+  "coats": [
+   {
+    "c": [
+     0.36,
+     0.11,
+     0.055
+    ],
+    "shells": [
+     300,
+     15
+    ],
+    "lo": 0.35,
+    "hi": 0.6
+   },
+   {
+    "c": [
+     0.19,
+     0.075,
+     0.085
+    ],
+    "shells": [
+     300,
+     15
+    ],
+    "lo": 0.8,
+    "hi": 0.93
+   },
+   {
+    "c": [
+     0.72,
+     0.62,
+     0.48
+    ],
+    "shells": [
+     300,
+     15
+    ],
+    "lo": 0.12,
+    "hi": 0.02
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    -60
+   ],
+   "up": 30,
+   "az": 90,
+   "el": -3,
+   "fov": 52
+  }
+ }
+}

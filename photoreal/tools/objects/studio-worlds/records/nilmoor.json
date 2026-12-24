@@ -1,0 +1,271 @@
+{
+ "id": "nilmoor",
+ "name": "Nilmoor",
+ "v": 1,
+ "title": "Hills with no surface",
+ "seed": 910723,
+ "group": "strange",
+ "honesty": "speculative",
+ "sources": [
+  "umwelt"
+ ],
+ "idea": "A moss of upright hairs so fine that light goes in between them and does not come out covers the whole land, so the hills have no shading and only streams and edges show where they are.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.5,
+  "radius": 0.84,
+  "day": 26,
+  "locked": false,
+  "tilt": 13,
+  "ecc": 0.01,
+  "age": 3.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.1,
+   "lum": 1.46,
+   "teff": 6000,
+   "far": 1.232
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.4,
+  "mix": {
+   "CO2": 0.9,
+   "N2": 0.1
+  }
+ },
+ "T": -3,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.1
+ },
+ "ground": "Hills under black velvet; streams; frost on the edges.",
+ "weather": "Cold thin mist in the hollows.",
+ "sky": "Pale, white sun.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.5,
+  "plans": "one velvet moss",
+  "web": "moss, blind mites",
+  "moves": "grows"
+ },
+ "people": null,
+ "see": "Under a pale sky there is flat black shaped like hills, with one bright stream that seems to hang in it.",
+ "later": "Hold out a hand to find the slope. The moss is warm: it keeps all the light it gets.",
+ "stand": {
+  "where": "the stream",
+  "when": "low sun, mist behind the hills"
+ },
+ "look": {
+  "land": {
+   "kind": "hills",
+   "size": 4,
+   "n": 1
+  },
+  "ground": "blackred",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "living-ground",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "surfaces of almost no reflectance beside a very bright sky: exposure must hold both"
+ ],
+ "lends": [
+  "black velvet"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -8,
+    9999
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.05,
+    3.2
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "mist between the hills, when they part into sheets of cut paper",
+ "smell": "damp wool",
+ "sound": "the stream, and nothing else comes back",
+ "compose": "Cut paper: shapes, no modelling, and one line of light.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 6.9,
+  "seed": 234,
+  "air": {
+   "p": 0.4,
+   "mix": {
+    "CO2": 1
+   },
+   "T": 270,
+   "haze": [
+    [
+     "ice",
+     0.1,
+     1500
+    ]
+   ],
+   "ground": [
+    0.01,
+    0.01,
+    0.01
+   ]
+  },
+  "suns": [
+   {
+    "az": 58,
+    "el": 9,
+    "teff": 6000,
+    "half": 0.24,
+    "flux": 0.9
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 1100,
+     "rough": 0.33
+    },
+    "amp": 70
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "heap",
+     "w": 700,
+     "at": [
+      330,
+      1300
+     ]
+    },
+    "amp": 230
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "heap",
+     "w": 900,
+     "at": [
+      -700,
+      1900
+     ]
+    },
+    "amp": 300
+   },
+   {
+    "do": "min",
+    "to": -6,
+    "on": {
+     "f": "off",
+     "w": 9,
+     "az": 96,
+     "at": [
+      0,
+      0
+     ],
+     "wob": 190,
+     "wobw": 420,
+     "lo": 1.7,
+     "hi": 0.6
+    }
+   },
+   {
+    "do": "roof",
+    "to": 60,
+    "soft": 20,
+    "on": {
+     "f": "off",
+     "w": 120,
+     "az": 96,
+     "at": [
+      0,
+      0
+     ],
+     "wob": 190,
+     "wobw": 420,
+     "lo": 1,
+     "hi": 0.2
+    }
+   }
+  ],
+  "base": [
+   0.0012,
+   0.0012,
+   0.0013
+  ],
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "deep": 0,
+  "coats": [],
+  "canal": {
+   "q": {
+    "f": "off",
+    "w": 11,
+    "az": 96,
+    "at": [
+     0,
+     0
+    ],
+    "wob": 190,
+    "wobw": 420
+   },
+   "level": [
+    {
+     "do": "add",
+     "amp": -3.2
+    }
+   ],
+   "deep": [
+    0.3,
+    0.2,
+    0.2
+   ],
+   "rip": 0.02,
+   "reach": 2500
+  },
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 16,
+   "az": 90,
+   "el": 1,
+   "fov": 60
+  }
+ }
+}

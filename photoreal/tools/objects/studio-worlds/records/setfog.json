@@ -1,0 +1,329 @@
+{
+ "id": "setfog",
+ "name": "Setfog",
+ "v": 1,
+ "title": "The fog that set",
+ "seed": 903049,
+ "group": "strange",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "Silica drifts from hot springs as fog, thickens to jelly and dries in air so dense that drying cannot crush it, and what is left is stone foam in the very shape of the fog.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.35,
+  "radius": 0.76,
+  "day": 44,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.75,
+   "lum": 0.316,
+   "teff": 4750,
+   "far": 1.577
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 78,
+  "mix": {
+   "CO2": 1
+  }
+ },
+ "T": 38,
+ "swing": 2,
+ "wind": 1,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "A valley half filled with pale stone foam.",
+ "weather": "Thick, still, warm.",
+ "sky": "Orange haze.",
+ "life": null,
+ "people": null,
+ "see": "A bank of pale fog fills a valley and does not move, and there are holes and doorways broken through it.",
+ "later": "It weighs almost nothing; a wall as thick as a house can be pushed over by one person, who should not.",
+ "stand": {
+  "where": "the valley floor, at a doorway",
+  "when": "low sun from the side"
+ },
+ "look": {
+  "land": {
+   "kind": "canyon",
+   "size": 4,
+   "n": 1
+  },
+  "ground": "cream",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "light deep inside foam: blue when seen against the dark, amber against the sun"
+ ],
+ "lends": [
+  "solid cloud"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    43
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "fog falls as drops and never joins into one gel; water does not mix with dense CO2, so drying should still crush it"
+  }
+ ],
+ "moment": "low sun from the side, when the foam is amber on one face and blue on the other",
+ "smell": "none; the air is not for breathing",
+ "sound": "none; it swallows every sound",
+ "compose": "Let it pass for weather at first look. The doorway gives it away.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 5.9,
+  "seed": 190,
+  "air": {
+   "p": 6,
+   "mix": {
+    "CO2": 1
+   },
+   "T": 311,
+   "haze": [
+    [
+     "damp",
+     0.12,
+     1500
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ground": [
+    0.2,
+    0.18,
+    0.14
+   ]
+  },
+  "suns": [
+   {
+    "az": 38,
+    "el": 9,
+    "teff": 4900,
+    "half": 0.33,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "off",
+     "w": 260,
+     "az": 90,
+     "wob": 60,
+     "wobw": 700,
+     "lo": 0.7,
+     "hi": 2.4
+    },
+    "amp": 230
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 700
+    },
+    "amp": 90,
+    "on": {
+     "f": "off",
+     "w": 260,
+     "az": 90,
+     "wob": 60,
+     "wobw": 700,
+     "lo": 0.6,
+     "hi": 2
+    }
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 80
+    },
+    "amp": 2
+   }
+  ],
+  "base": [
+   0.13,
+   0.115,
+   0.075
+  ],
+  "stone": {
+   "a": [
+    0.17,
+    0.14,
+    0.11
+   ],
+   "b": [
+    0.11,
+    0.09,
+    0.075
+   ],
+   "bed": 7,
+   "slope": 0.8
+  },
+  "coats": [
+   {
+    "c": [
+     0.17,
+     0.15,
+     0.07
+    ],
+    "q": {
+     "f": "patch",
+     "w": 60,
+     "lo": -0.1,
+     "hi": 0.5
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "billow",
+    "arg": [
+     0.55,
+     0.62
+    ],
+    "mat": {
+     "of": "soft",
+     "c": [
+      0.62,
+      0.7,
+      0.78
+     ],
+     "c2": [
+      0.3,
+      0.26,
+      0.2
+     ],
+     "stain": 0,
+     "bump": 0.05,
+     "bed": 9,
+     "rough": 0.8
+    },
+    "size": [
+     1,
+     1
+    ],
+    "at": [
+     [
+      -62,
+      150,
+      78,
+      20,
+      0
+     ],
+     [
+      50,
+      178,
+      88,
+      200,
+      1
+     ],
+     [
+      -10,
+      275,
+      120,
+      90,
+      2
+     ],
+     [
+      120,
+      300,
+      110,
+      10,
+      3
+     ],
+     [
+      -140,
+      330,
+      120,
+      140,
+      4
+     ],
+     [
+      20,
+      440,
+      150,
+      60,
+      0
+     ],
+     [
+      -60,
+      620,
+      170,
+      30,
+      1
+     ],
+     [
+      90,
+      700,
+      180,
+      80,
+      2
+     ]
+    ],
+    "sink": 0.03,
+    "fine": 170
+   }
+  ],
+  "tufts": [
+   {
+    "h": 0.4,
+    "n": 4,
+    "c": [
+     0.16,
+     0.15,
+     0.06
+    ],
+    "reach": 160
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 2.2,
+   "az": 90,
+   "el": 7,
+   "fov": 60
+  }
+ }
+}

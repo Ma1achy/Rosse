@@ -1,0 +1,256 @@
+{
+ "id": "foreday",
+ "name": "Foreday",
+ "v": 1,
+ "title": "The mountain has its own morning",
+ "seed": 132518,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Weak weight and one patient volcano made a cone so high that the sun strikes its head almost two hours before the land below has day.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.055,
+  "radius": 0.47,
+  "day": 90,
+  "locked": false,
+  "tilt": 6,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.05,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.75,
+   "lum": 0.316,
+   "teff": 4750,
+   "far": 0.542
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.35,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 3,
+ "swing": 10,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Flat brown steppe and one cone twenty-four km high.",
+ "weather": "Dry, clear, windless before dawn.",
+ "sky": "Stars until the ground is lit.",
+ "life": null,
+ "people": null,
+ "see": "In a sky with stars in it hangs one small rose triangle of rock with nothing under it.",
+ "later": "The light comes down the mountain at walking pace. There is a path that keeps up with it.",
+ "stand": {
+  "where": "the steppe, seventy km from the summit",
+  "when": "an hour before sunrise"
+ },
+ "look": {
+  "land": {
+   "kind": "volcano",
+   "size": 9,
+   "n": 1
+  },
+  "ground": "soil",
+  "grow": [
+   {
+    "kind": "grass",
+    "size": 2,
+    "n": 6
+   }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "far mountains lit by a sun under the horizon, in the engine's air"
+ ],
+ "lends": [
+  "early peak"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "air-kept",
+   "why": "a small world this warm loses such air in some hundred million years; the volcano must keep giving it back"
+  }
+ ],
+ "moment": "the first minute, when only the tip has light",
+ "smell": "frost, wormwood",
+ "sound": "nothing",
+ "compose": "Almost all sky; one lit thing, small, off the middle.",
+ "stage": {
+  "v": 1,
+  "R": 3000000,
+  "g": 3.4,
+  "seed": 67,
+  "air": {
+   "p": 0.35,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 276,
+   "haze": [
+    [
+     "clear",
+     0.01,
+     7000
+    ]
+   ],
+   "ozone": 150,
+   "ground": [
+    0.1,
+    0.09,
+    0.08
+   ]
+  },
+  "suns": [
+   {
+    "az": 255,
+    "el": -6.3,
+    "teff": 4700,
+    "half": 0.35,
+    "flux": 0.8
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 9000,
+     "rough": 0.42
+    },
+    "amp": 60
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 300,
+     "rough": 0.4
+    },
+    "amp": 2.5
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "heap",
+     "w": 42000,
+     "at": [
+      6000,
+      76000
+     ],
+     "sharp": 1,
+     "pow": 1.9,
+     "wob": 0.1
+    },
+    "amp": 24000
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 7000
+    },
+    "amp": 1700,
+    "on": {
+     "f": "away",
+     "w": 42000,
+     "at": [
+      6000,
+      76000
+     ],
+     "lo": 0.95,
+     "hi": 0.4
+    }
+   }
+  ],
+  "base": [
+   0.13,
+   0.1,
+   0.085
+  ],
+  "coats": [
+   {
+    "c": [
+     0.8,
+     0.81,
+     0.83
+    ],
+    "by": "z",
+    "lo": 5500,
+    "hi": 9000
+   }
+  ],
+  "tufts": [
+   {
+    "h": 0.6,
+    "n": 3,
+    "c": [
+     0.15,
+     0.13,
+     0.07
+    ],
+    "reach": 120
+   }
+  ],
+  "view": {
+   "stars": 0.02
+  },
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 2,
+   "az": 90,
+   "el": 10,
+   "fov": 56,
+   "far": 160000
+  },
+  "film": {
+   "meter": [
+    0.4,
+    0.2,
+    0.7,
+    0.45
+   ],
+   "zone": -0.8
+  }
+ }
+}

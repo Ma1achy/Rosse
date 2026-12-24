@@ -1,0 +1,311 @@
+{
+ "id": "rimesun",
+ "name": "Rimesun",
+ "v": 1,
+ "title": "A sun that gives cold",
+ "seed": 427616,
+ "group": "strange",
+ "honesty": "invented",
+ "sources": [
+  "blacksun"
+ ],
+ "idea": "An old even glow of hot gas fills the sky and warms the land from all sides, and the one dark thing in it is a black hole, so ground that faces the disc freezes and ground behind a stone stays thawed.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1.05,
+  "day": 40,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 3,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Stony moor under white frost.",
+ "weather": "Mild all round, cold from one side.",
+ "sky": "Pearl grey light from everywhere, and one black disc.",
+ "life": null,
+ "people": null,
+ "see": "A black sun hangs in a bright sky over white frost, and behind each rock lies a dark thawed shadow.",
+ "later": "At its rising it freezes and at its setting it thaws. Beasts, if there were any, would sleep by day.",
+ "stand": {
+  "where": "the moor, facing the disc",
+  "when": "the disc fifteen to twenty-five degrees up"
+ },
+ "look": {
+  "land": {
+   "kind": "plain",
+   "size": 3,
+   "n": 1
+  },
+  "ground": "cream",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "light and warmth from a whole sky with one hole in it; here a lit shell stands in"
+ ],
+ "lends": [
+  "cold shade"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    8
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "no known gas glows this evenly and mildly for long enough to make land"
+  },
+  {
+   "rule": "warmth",
+   "why": "its warmth comes from the sky all round, which the record cannot hold"
+  }
+ ],
+ "moment": "an hour after black sunrise, when the frost has just reached the stones",
+ "smell": "snow",
+ "sound": "ground cracking softly on one side of you",
+ "compose": "Every habit of landscape light turned over: bright sky, black sun, shadows darker for being warm.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 8.8,
+  "seed": 212,
+  "air": {
+   "p": 0.9,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 276,
+   "haze": [
+    [
+     "damp",
+     0.05,
+     1200
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ]
+  },
+  "suns": [],
+  "dome": {
+   "c": [
+    1.02,
+    0.96,
+    0.88
+   ],
+   "c2": [
+    0.86,
+    0.92,
+    1.04
+   ],
+   "grain": 0.1,
+   "gain": 1,
+   "hole": {
+    "az": 82,
+    "el": 21,
+    "half": 15
+   },
+   "haze": 26000
+  },
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 700,
+     "rough": 0.42
+    },
+    "amp": 10
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 14
+    },
+    "amp": 0.3
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 5000
+    },
+    "amp": 700,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 3000,
+     "hi": 14000
+    }
+   }
+  ],
+  "base": [
+   0.8,
+   0.83,
+   0.87
+  ],
+  "tint": [
+   0.95,
+   1,
+   1.05
+  ],
+  "coats": [
+   {
+    "c": [
+     0.62,
+     0.66,
+     0.7
+    ],
+    "q": {
+     "f": "patch",
+     "w": 7,
+     "lo": 0,
+     "hi": 0.6
+    },
+    "k": 0.5
+   },
+   {
+    "c": [
+     0.055,
+     0.05,
+     0.03
+    ],
+    "mark": {
+     "of": "shade",
+     "set": 0,
+     "az": 82,
+     "el": 17,
+     "soft": 0.25,
+     "wide": 1.25
+    }
+   },
+   {
+    "c": [
+     0.055,
+     0.05,
+     0.03
+    ],
+    "mark": {
+     "of": "shade",
+     "set": 1,
+     "az": 82,
+     "el": 17,
+     "soft": 0.25,
+     "wide": 1.25
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "blade",
+    "arg": [
+     2.8,
+     0.5,
+     0.3
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.12,
+      0.1,
+      0.09
+     ],
+     "c2": [
+      0.075,
+      0.062,
+      0.058
+     ],
+     "bed": 2
+    },
+    "size": [
+     0.9,
+     3.6
+    ],
+    "pow": 1.8,
+    "d": 34,
+    "share": 0.5,
+    "r": [
+     15,
+     1200
+    ],
+    "sink": 0.1
+   },
+   {
+    "shape": "block",
+    "arg": [
+     1
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.11,
+      0.095,
+      0.085
+     ],
+     "bed": 1.5
+    },
+    "size": [
+     0.25,
+     1
+    ],
+    "d": 10,
+    "share": 0.4,
+    "r": [
+     6,
+     380
+    ],
+    "sink": 0.2
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 7,
+   "az": 90,
+   "el": 3,
+   "fov": 66
+  }
+ }
+}

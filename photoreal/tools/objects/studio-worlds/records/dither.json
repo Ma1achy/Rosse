@@ -1,0 +1,265 @@
+{
+ "id": "dither",
+ "name": "Dither",
+ "v": 1,
+ "title": "Pools that change their minds",
+ "seed": 354640,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Springs feed the pools iodine salts, peroxide and a weak acid, a mixture that swings between amber and blue black, and the change spreads in rings and turning spirals.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.58,
+  "radius": 0.88,
+  "day": 24,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 3.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.15,
+   "lum": 1.75,
+   "teff": 6110,
+   "far": 1.275
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 22,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "White terraces of ankle-deep pools, a few metres wide.",
+ "weather": "Fair and still.",
+ "sky": "Blue.",
+ "life": null,
+ "people": null,
+ "see": "Shallow pools covered with slow spirals of amber and blue black, sharp as ink.",
+ "later": "Two waves that meet put each other out. Drag a finger through and you leave two new spirals that turn against each other.",
+ "stand": {
+  "where": "the rim of a pool, looking down",
+  "when": "a windless morning"
+ },
+ "look": {
+  "land": {
+   "kind": "terraces",
+   "size": 3,
+   "n": 1
+  },
+  "ground": "ochre",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "a two-state wave pattern run from seed and clock, offered here as a still field `swirl`"
+ ],
+ "lends": [
+  "turning waves"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": [],
+ "moment": "the first minute after the wind drops, when the first ring starts from one grain",
+ "smell": "iodine, wet stone",
+ "sound": "fizz",
+ "compose": "Look down; the pools are the picture and the sky is only in the water.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 7.4,
+  "seed": 101,
+  "air": {
+   "p": 1.1,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 295,
+   "haze": [
+    [
+     "damp",
+     0.08,
+     1200
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ground": [
+    0.3,
+    0.27,
+    0.22
+   ]
+  },
+  "suns": [
+   {
+    "az": 150,
+    "el": 26,
+    "teff": 6100,
+    "half": 0.25,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "plates",
+     "w": 5.2,
+     "wob": 0.14,
+     "lo": 0.02,
+     "hi": 0.11
+    },
+    "amp": -0.42
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 3,
+     "rough": 0.5
+    },
+    "amp": 0.05
+   },
+   {
+    "do": "add",
+    "amp": 0.27
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "step",
+     "w": 260,
+     "az": 90,
+     "at": [
+      0,
+      190
+     ],
+     "wob": 30,
+     "wobw": 160
+    },
+    "amp": 80
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 900
+    },
+    "amp": 120,
+    "on": {
+     "f": "step",
+     "w": 300,
+     "az": 90,
+     "at": [
+      0,
+      260
+     ]
+    }
+   }
+  ],
+  "base": [
+   0.62,
+   0.57,
+   0.48
+  ],
+  "stone": {
+   "a": [
+    0.44,
+    0.38,
+    0.3
+   ],
+   "b": [
+    0.32,
+    0.27,
+    0.21
+   ],
+   "bed": 4,
+   "slope": 1.1,
+   "z": 3
+  },
+  "water": {
+   "z": 0,
+   "deep": [
+    0.15,
+    0.1,
+    0.1
+   ],
+   "rip": 0.002
+  },
+  "coats": [
+   {
+    "c": [
+     0.7,
+     0.29,
+     0.02
+    ],
+    "by": "z",
+    "lo": 0.08,
+    "hi": -0.02
+   },
+   {
+    "c": [
+     0.005,
+     0.007,
+     0.03
+    ],
+    "by": "z",
+    "lo": 0.06,
+    "hi": -0.03,
+    "on": {
+     "f": "swirl",
+     "w": 0.3,
+     "long": 1.7,
+     "lo": 0.42,
+     "hi": 0.62,
+     "wob": 0.1
+    }
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 1.7,
+   "az": 90,
+   "el": -24,
+   "fov": 62
+  }
+ }
+}

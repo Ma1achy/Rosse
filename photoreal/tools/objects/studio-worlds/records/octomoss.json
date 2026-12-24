@@ -1,0 +1,280 @@
+{
+ "id": "octomoss",
+ "name": "Octomoss",
+ "v": 1,
+ "title": "A green figure of eight",
+ "seed": 552294,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "One face is held to a red sun but the axis leans, so in each year the sun draws a figure of eight, and every needle's shadow draws it on the ground, where alone it stays damp.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1.05,
+  "day": 1010,
+  "locked": true,
+  "tilt": 40,
+  "ecc": 0.02,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "red dwarf",
+   "mass": 0.45,
+   "lum": 0.041,
+   "teff": 3600,
+   "far": 0.181
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.7,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.2
+  }
+ },
+ "T": 24,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Tan plain with stone needles.",
+ "weather": "Hot, dry, no night.",
+ "sky": "Pale, one large red sun, high.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.02,
+  "plans": "moss in the path of the shadow",
+  "web": "moss, mites",
+  "moves": "grows"
+ },
+ "people": null,
+ "see": "A tan plain with stone needles, and round the foot of each a thin green figure of eight.",
+ "later": "The eights grow larger and lie further over as you walk away from the middle of the day side; the moss is a map of where you are.",
+ "stand": {
+  "where": "a cliff over the plain",
+  "when": "any time: there is only one"
+ },
+ "look": {
+  "land": {
+   "kind": "needles",
+   "size": 5,
+   "n": 1
+  },
+  "ground": "ochre",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "ground marked by the year's path of shade, offered here as mark `eight`"
+ ],
+ "lends": [
+  "eight of shade"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0875,
+    5.6
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "twice in twenty-six days, when the shadow crosses its own path",
+ "smell": "hot stone, a little green",
+ "sound": "steady wind on the needles",
+ "compose": "From above; near eights large and whole, far ones as marks in a script.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 8.8,
+  "seed": 134,
+  "air": {
+   "p": 0.7,
+   "mix": {
+    "N2": 0.8,
+    "CO2": 0.2
+   },
+   "T": 297,
+   "haze": [
+    [
+     "dust",
+     0.1,
+     1500
+    ]
+   ],
+   "ground": [
+    0.4,
+    0.3,
+    0.2
+   ]
+  },
+  "suns": [
+   {
+    "az": 60,
+    "el": 47,
+    "teff": 3300,
+    "half": 1,
+    "flux": 0.95
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 900,
+     "rough": 0.35
+    },
+    "amp": 4
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "step",
+     "w": 26,
+     "az": 270,
+     "at": [
+      0,
+      22
+     ],
+     "wob": 14,
+     "wobw": 80
+    },
+    "amp": 150
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 5000
+    },
+    "amp": 600,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 4000,
+     "hi": 15000
+    }
+   }
+  ],
+  "base": [
+   0.44,
+   0.33,
+   0.22
+  ],
+  "tint": [
+   1.15,
+   1,
+   0.85
+  ],
+  "stone": {
+   "a": [
+    0.38,
+    0.26,
+    0.17
+   ],
+   "b": [
+    0.28,
+    0.18,
+    0.12
+   ],
+   "bed": 6,
+   "slope": 1
+  },
+  "coats": [
+   {
+    "c": [
+     0.055,
+     0.085,
+     0.022
+    ],
+    "mark": {
+     "of": "eight",
+     "set": 0,
+     "az": 60,
+     "el": 47,
+     "tilt": 27,
+     "wide": 0.055
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "spire",
+    "arg": [
+     7,
+     0.8,
+     0.7
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.36,
+      0.25,
+      0.16
+     ],
+     "c2": [
+      0.27,
+      0.18,
+      0.12
+     ],
+     "bed": 5
+    },
+    "size": [
+     5,
+     8
+    ],
+    "pow": 1,
+    "d": 150,
+    "share": 0.75,
+    "r": [
+     90,
+     2600
+    ],
+    "sink": 0.03,
+    "z": [
+     -20,
+     12
+    ]
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 5,
+   "az": 90,
+   "el": -17,
+   "fov": 62
+  },
+  "film": {
+   "zone": -0.2
+  }
+ }
+}

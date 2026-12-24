@@ -1,0 +1,355 @@
+{
+ "id": "sift",
+ "name": "Sift",
+ "v": 1,
+ "title": "The road of snow under the ring",
+ "seed": 824893,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Charged dust slides from the inner edge of the ring down the planet's magnetic lines, which all come to ground at one latitude, and there it seeds a fine snow that never stops.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1.02,
+  "day": 15,
+  "locked": false,
+  "tilt": 19,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.142
+  }
+ ],
+ "moons": [],
+ "rings": true,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": -4,
+ "swing": 5,
+ "wind": 3,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Green-brown moss hills with one straight white band.",
+ "weather": "Dry; fine snow falls on one strip, day and night.",
+ "sky": "Blue, a pale ring across the south.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.7,
+  "plans": "moss, a grass that grows only at the edge of the band",
+  "web": "moss, grazers",
+  "moves": "walks"
+ },
+ "people": null,
+ "see": "A dead straight band of snow runs over the hills to the horizon, and a great thin arch of ring stands above it.",
+ "later": "The band moves a hand's width in a century, with the magnetic pole, and leaves a paler stripe behind.",
+ "stand": {
+  "where": "a hill beside the band",
+  "when": "late sun along the hills"
+ },
+ "look": {
+  "land": {
+   "kind": "hills",
+   "size": 4,
+   "n": 1
+  },
+  "ground": "moss",
+  "grow": [
+   {
+    "kind": "grass",
+    "size": 2,
+    "n": 6
+   }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "ring"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "living-ground",
+  "motion",
+  "planet-air",
+  "rings-ice-2",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "ground marked by the magnetic field; a ring picture in the live sky"
+ ],
+ "lends": [
+  "snow line"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "sunset, when band and ring go the same rose together",
+ "smell": "snow",
+ "sound": "a very fine hiss, only over the band",
+ "compose": "Two long lines, one straight on the land and one bent in the sky, that meet at the horizon.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 9.3,
+  "seed": 167,
+  "air": {
+   "p": 1,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 269,
+   "haze": [
+    [
+     "damp",
+     0.05,
+     1200
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ozone": 200,
+   "ground": [
+    0.08,
+    0.1,
+    0.05
+   ]
+  },
+  "suns": [
+   {
+    "az": 172,
+    "el": 11,
+    "teff": 5700,
+    "half": 0.27,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 1100,
+     "rough": 0.4
+    },
+    "amp": 48
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 90
+    },
+    "amp": 1.2
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 7000
+    },
+    "amp": 900,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 5000,
+     "hi": 18000
+    }
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "heap",
+     "w": 420,
+     "at": [
+      -300,
+      -100
+     ]
+    },
+    "amp": 90
+   },
+   {
+    "do": "add",
+    "amp": 0.8,
+    "on": {
+     "f": "off",
+     "w": 60,
+     "az": 84,
+     "at": [
+      30,
+      0
+     ],
+     "lo": 1.05,
+     "hi": 0.9
+    }
+   }
+  ],
+  "base": [
+   0.085,
+   0.125,
+   0.038
+  ],
+  "tint": [
+   1.35,
+   1.1,
+   0.8
+  ],
+  "coats": [
+   {
+    "c": [
+     0.13,
+     0.15,
+     0.05
+    ],
+    "q": {
+     "f": "patch",
+     "w": 130,
+     "lo": -0.3,
+     "hi": 0.5
+    }
+   },
+   {
+    "c": [
+     0.87,
+     0.89,
+     0.92
+    ],
+    "q": {
+     "f": "off",
+     "w": 60,
+     "az": 84,
+     "at": [
+      30,
+      0
+     ],
+     "lo": 1.06,
+     "hi": 0.94
+    }
+   },
+   {
+    "c": [
+     0.7,
+     0.75,
+     0.7
+    ],
+    "q": {
+     "f": "off",
+     "w": 60,
+     "az": 84,
+     "at": [
+      30,
+      0
+     ],
+     "lo": 1.35,
+     "hi": 1
+    },
+    "k": 0.4
+   }
+  ],
+  "sky": [
+   {
+    "of": "ring",
+    "lat": 41,
+    "toward": 90,
+    "in": 1.5,
+    "out": 2.35,
+    "c": [
+     0.95,
+     0.93,
+     0.9
+    ],
+    "gaps": [
+     0.62,
+     0.02,
+     0.35,
+     0.008
+    ],
+    "gain": 1.5,
+    "seed": 5
+   }
+  ],
+  "tufts": [
+   {
+    "h": 0.5,
+    "n": 6,
+    "c": [
+     0.12,
+     0.17,
+     0.045
+    ],
+    "t": [
+     0.17,
+     0.21,
+     0.05
+    ],
+    "lean": [
+     0.3,
+     0
+    ],
+    "reach": 200,
+    "on": {
+     "f": "off",
+     "w": 60,
+     "az": 84,
+     "at": [
+      30,
+      0
+     ],
+     "lo": 1,
+     "hi": 1.3
+    }
+   }
+  ],
+  "cam": {
+   "at": [
+    -150,
+    0
+   ],
+   "up": 4,
+   "az": 84,
+   "el": 6,
+   "fov": 66
+  }
+ }
+}

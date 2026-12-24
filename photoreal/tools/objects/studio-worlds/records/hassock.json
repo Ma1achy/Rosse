@@ -1,0 +1,307 @@
+{
+ "id": "hassock",
+ "name": "Hassock",
+ "v": 1,
+ "title": "The ground used to be up there",
+ "seed": 708457,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Tussock roots and their lime kept a column of earth standing under each clump while wind took the rest, so every tuft still marks the level of the lost plain.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.32,
+  "radius": 0.73,
+  "day": 27,
+  "locked": false,
+  "tilt": 15,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.82,
+   "lum": 0.452,
+   "teff": 5080,
+   "far": 0.6636
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 12,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Buff loess, bare, with thousands of pillars three metres thick.",
+ "weather": "Steady wind, dust at noon.",
+ "sky": "Gold at the edge from dust.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.8,
+  "plans": "one tussock; small fliers that nest in the caps",
+  "web": "grass, seed eaters",
+  "moves": "flies, clings"
+ },
+ "people": null,
+ "see": "Thin earth pillars twice as high as a house, each with a shaggy cap of grass, and every cap at one height.",
+ "later": "The pillars are banded, and the bands run on from one to the next: they are one plain. When a cap dies its pillar is gone in thirty years.",
+ "stand": {
+  "where": "on the floor, looking up between them",
+  "when": "just before sunset, sun behind the caps"
+ },
+ "look": {
+  "land": {
+   "kind": "plain",
+   "size": 2,
+   "n": 1
+  },
+  "ground": "ochre",
+  "grow": [
+   {
+    "kind": "grass",
+    "size": 5,
+    "n": 9
+   }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dust"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "tufts on the tops of solids, offered here as `top`"
+ ],
+ "lends": [
+  "level tops"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.1,
+    6.4
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the last quarter hour of day, when only the caps are still lit",
+ "smell": "hay, dry clay",
+ "sound": "wind combing grass far overhead",
+ "compose": "Stand low: the caps draw a second horizon, and the eye completes the ground that is gone.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 5.9,
+  "seed": 34,
+  "air": {
+   "p": 0.8,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 285,
+   "haze": [
+    [
+     "dust",
+     0.12,
+     900
+    ],
+    [
+     "clear",
+     0.02,
+     8000
+    ]
+   ],
+   "ground": [
+    0.3,
+    0.22,
+    0.14
+   ]
+  },
+  "suns": [
+   {
+    "az": 63,
+    "el": 7.5,
+    "teff": 4900,
+    "half": 0.33,
+    "flux": 0.9
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 260,
+     "rough": 0.45
+    },
+    "amp": 1.7
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rills",
+     "w": 60,
+     "long": 6,
+     "az": 70
+    },
+    "amp": -0.7
+   }
+  ],
+  "base": [
+   0.4,
+   0.29,
+   0.18
+  ],
+  "tint": [
+   1.12,
+   1,
+   0.86
+  ],
+  "coats": [
+   {
+    "c": [
+     0.3,
+     0.21,
+     0.13
+    ],
+    "q": {
+     "f": "rills",
+     "w": 60,
+     "long": 6,
+     "az": 70
+    }
+   },
+   {
+    "c": [
+     0.47,
+     0.36,
+     0.24
+    ],
+    "q": {
+     "f": "patch",
+     "w": 25,
+     "lo": 0,
+     "hi": 0.5
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "spire",
+    "arg": [
+     11,
+     0.95,
+     0.12,
+     0.05,
+     0.05
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.44,
+      0.32,
+      0.2
+     ],
+     "c2": [
+      0.34,
+      0.24,
+      0.15
+     ],
+     "bed": 1.4,
+     "crust": 0,
+     "stain": 0.3
+    },
+    "size": [
+     0.6,
+     1.5
+    ],
+    "pow": 1.2,
+    "d": 9.5,
+    "share": 0.62,
+    "r": [
+     9,
+     700
+    ],
+    "sink": 0.02,
+    "level": 11.5,
+    "on": {
+     "f": "patch",
+     "w": 70,
+     "lo": -0.45,
+     "hi": 0.1
+    }
+   }
+  ],
+  "tufts": [
+   {
+    "h": 1.5,
+    "n": 1,
+    "blades": 70,
+    "w": 0.016,
+    "c": [
+     0.33,
+     0.26,
+     0.09
+    ],
+    "t": [
+     0.42,
+     0.32,
+     0.1
+    ],
+    "lean": [
+     0.55,
+     200
+    ],
+    "top": 0,
+    "each": 10
+   },
+   {
+    "h": 0.25,
+    "n": 0.7,
+    "c": [
+     0.34,
+     0.28,
+     0.12
+    ],
+    "reach": 60
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 1.7,
+   "az": 90,
+   "el": 9,
+   "fov": 60
+  }
+ }
+}

@@ -1,0 +1,248 @@
+{
+ "id": "staylight",
+ "name": "Staylight",
+ "v": 1,
+ "title": "The shadows stay after sunset",
+ "seed": 309534,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The plain drinks sunlight and gives it back slowly as a green glow, so ground lit to the last minute shines and ground that was in shade does not, and the evening's shadows stay.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.48,
+  "radius": 0.83,
+  "day": 150,
+  "locked": false,
+  "tilt": 4,
+  "ecc": 0.01,
+  "age": 2.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.3,
+   "lum": 2.86,
+   "teff": 6450,
+   "far": 1.601
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.6,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 13,
+ "swing": 18,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "White mineral dust, deep and fine.",
+ "weather": "Dry and still.",
+ "sky": "Black with stars, soon after sunset.",
+ "life": null,
+ "people": null,
+ "see": "A softly shining green plain under stars, and on it, long and black, the shadows of stones that no light is throwing.",
+ "later": "Lie down for a while before sunset and get up after it.",
+ "stand": {
+  "where": "a low rise",
+  "when": "the first ten minutes of night"
+ },
+ "look": {
+  "land": {
+   "kind": "plain",
+   "size": 2,
+   "n": 1
+  },
+  "ground": "cream",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "ground that remembers the light of the last hour"
+ ],
+ "lends": [
+  "kept shadows"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    18
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the first ten minutes of a night that lasts seventy hours",
+ "smell": "dust, ozone",
+ "sound": "none",
+ "compose": "The picture is its own negative: ground light, sky dark, shadows with no sun.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 6.9,
+  "seed": 178,
+  "air": {
+   "p": 0.6,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 286,
+   "haze": [
+    [
+     "clear",
+     0.02,
+     7000
+    ]
+   ],
+   "ground": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "suns": [
+   {
+    "az": 60,
+    "el": -13,
+    "teff": 7600,
+    "half": 0.2,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 500,
+     "rough": 0.3
+    },
+    "amp": 5
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 5000
+    },
+    "amp": 500,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 4000,
+     "hi": 12000
+    }
+   }
+  ],
+  "base": [
+   0.72,
+   0.74,
+   0.7
+  ],
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "deep": 0.4,
+  "coats": [],
+  "glow": [
+   {
+    "q": {
+     "f": "away",
+     "w": 1,
+     "lo": 3600,
+     "hi": 1500
+    },
+    "c": [
+     0.0009,
+     0.0036,
+     0.0016
+    ],
+    "lamp": 0.5,
+    "from": [
+     60,
+     7
+    ],
+    "mark": {
+     "of": "shade",
+     "set": 0,
+     "az": 60,
+     "el": 7,
+     "soft": 0.05
+    },
+    "not": true
+   }
+  ],
+  "sets": [
+   {
+    "shape": "blade",
+    "arg": [
+     3.4,
+     0.4,
+     0.3
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.14,
+      0.12,
+      0.11
+     ],
+     "bed": 2
+    },
+    "size": [
+     0.7,
+     3
+    ],
+    "pow": 2,
+    "d": 42,
+    "share": 0.5,
+    "r": [
+     14,
+     1200
+    ],
+    "sink": 0.1
+   }
+  ],
+  "view": {
+   "stars": 0.0004,
+   "clamp": 0.05
+  },
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 9,
+   "az": 90,
+   "el": -7,
+   "fov": 58
+  },
+  "film": {
+   "zone": -1.1
+  }
+ }
+}

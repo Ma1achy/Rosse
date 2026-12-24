@@ -1,0 +1,313 @@
+{
+ "id": "blanch",
+ "name": "Blanch",
+ "v": 1,
+ "title": "The shadows are white",
+ "seed": 913932,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The sun strips the night frost in minutes wherever it touches, so frost stays only where light has not come, and every shadow lies white on black ground.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.21,
+  "radius": 0.68,
+  "day": 40,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 3.3,
+  "inner": 0.06,
+  "albedo": 0.12
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.15,
+   "lum": 1.75,
+   "teff": 6110,
+   "far": 1.68
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.3,
+  "mix": {
+   "CO2": 0.9,
+   "N2": 0.1
+  }
+ },
+ "T": -48,
+ "swing": 22,
+ "wind": 2,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Black gravel plain set with standing stones.",
+ "weather": "Still. Frost forms each night to the depth of a coat of paint.",
+ "sky": "Dark blue, pale round the sun.",
+ "life": null,
+ "people": null,
+ "see": "A black plain full of stones, each with a sharp white shadow pointing away from the sun.",
+ "later": "The white is about six times as bright as the sunlit ground beside it. Walk round a stone at noon and the frost has a bare edge exactly one stone wide.",
+ "stand": {
+  "where": "a low rise, the sun behind your left shoulder",
+  "when": "the first two hours after sunrise"
+ },
+ "look": {
+  "land": {
+   "kind": "plain",
+   "size": 2,
+   "n": 1
+  },
+  "ground": "blackred",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "frost that knows the sun's path, as a map kept for the day"
+ ],
+ "lends": [
+  "white shade"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -53,
+    9999
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "forty minutes after sunrise, when the shadows are longest and complete",
+ "smell": "cold iron, struck flint",
+ "sound": "a faint tick as the stones warm",
+ "compose": "From above and behind, so all shadows run into the picture and give it its lines; no sun in frame.",
+ "stage": {
+  "v": 1,
+  "R": 5200000,
+  "g": 4.4,
+  "seed": 41,
+  "air": {
+   "p": 0.3,
+   "mix": {
+    "CO2": 0.9,
+    "N2": 0.1
+   },
+   "T": 225,
+   "haze": [
+    [
+     "dust",
+     0.1,
+     6000
+    ]
+   ],
+   "ground": [
+    0.1,
+    0.09,
+    0.08
+   ]
+  },
+  "suns": [
+   {
+    "az": 228,
+    "el": 9,
+    "teff": 6100,
+    "half": 0.2,
+    "flux": 0.7
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 1100,
+     "rough": 0.35
+    },
+    "amp": 7
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 30,
+     "rough": 0.45
+    },
+    "amp": 0.1
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 9000
+    },
+    "amp": 900,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 6000,
+     "hi": 26000
+    }
+   }
+  ],
+  "base": [
+   0.058,
+   0.046,
+   0.042
+  ],
+  "tint": [
+   1.1,
+   1,
+   0.95
+  ],
+  "deep": 0.4,
+  "coats": [
+   {
+    "c": [
+     0.085,
+     0.068,
+     0.06
+    ],
+    "q": {
+     "f": "patch",
+     "w": 60,
+     "lo": -0.2,
+     "hi": 0.5
+    }
+   },
+   {
+    "c": [
+     0.9,
+     0.92,
+     0.95
+    ],
+    "mark": {
+     "of": "shade",
+     "set": 0,
+     "az": 228,
+     "el": 8.6,
+     "soft": 0.05
+    }
+   },
+   {
+    "c": [
+     0.9,
+     0.92,
+     0.95
+    ],
+    "mark": {
+     "of": "shade",
+     "set": 1,
+     "az": 228,
+     "el": 8.6,
+     "soft": 0.06
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "blade",
+    "arg": [
+     3.6,
+     0.42,
+     0.3
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.14,
+      0.105,
+      0.085
+     ],
+     "c2": [
+      0.09,
+      0.07,
+      0.06
+     ],
+     "bed": 2,
+     "crust": 0
+    },
+    "size": [
+     0.8,
+     3
+    ],
+    "pow": 2,
+    "d": 36,
+    "share": 0.55,
+    "r": [
+     18,
+     1800
+    ],
+    "sink": 0.12,
+    "yaw": 318,
+    "loose": 1.2
+   },
+   {
+    "shape": "block",
+    "arg": [
+     1
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.13,
+      0.1,
+      0.08
+     ],
+     "c2": [
+      0.08,
+      0.06,
+      0.055
+     ],
+     "bed": 1.5,
+     "crust": 0
+    },
+    "size": [
+     0.25,
+     0.9
+    ],
+    "d": 13,
+    "share": 0.35,
+    "r": [
+     6,
+     420
+    ],
+    "sink": 0.2
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 9,
+   "az": 90,
+   "el": -7,
+   "fov": 56
+  },
+  "film": {
+   "meter": [
+    0,
+    0.35,
+    1,
+    1
+   ],
+   "zone": -0.9
+  }
+ }
+}

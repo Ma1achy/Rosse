@@ -1,0 +1,325 @@
+{
+ "id": "dangle",
+ "name": "Dangle",
+ "v": 1,
+ "title": "The drop of salt",
+ "seed": 470029,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Salt flows if you wait, and under a great arch thirty metres of it have been sagging for forty thousand years into one clear drop on a neck, which will fall this century or the next.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.04,
+  "radius": 0.41,
+  "day": 52,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.03,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.6,
+   "lum": 0.13,
+   "teff": 4050,
+   "far": 0.2978
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.0003,
+   "radius": 0.075,
+   "far": 50
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 1
+  }
+ },
+ "T": 41,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Salt flat under an arch of salt and clay.",
+ "weather": "Dry heat.",
+ "sky": "Tan, large orange sun.",
+ "life": null,
+ "people": null,
+ "see": "From a dark arch hangs a smooth drop as big as a church, on a narrow neck, over a flat plain, with the sun behind it.",
+ "later": "Older drops lie sunk in the plain below, each the shape of a coin. There are nine.",
+ "stand": {
+  "where": "the plain, where the sun stands behind the drop",
+  "when": "an hour before sunset"
+ },
+ "look": {
+  "land": {
+   "kind": "arches",
+   "size": 6,
+   "n": 1
+  },
+  "ground": "cream",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "living-ground",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "slow flow of salt over a long clock"
+ ],
+ "lends": [
+  "hanging drop"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    46
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "air-kept",
+   "why": "nitrogen leaves so small and warm a world in a hundred million years; seepage keeps it up"
+  }
+ ],
+ "moment": "one second in forty thousand years",
+ "smell": "salt",
+ "sound": "a groan, some evenings",
+ "compose": "One dark frame, one lit thing in it, and a great deal of empty floor for it to fall on.",
+ "stage": {
+  "v": 1,
+  "R": 4000000,
+  "g": 2.5,
+  "seed": 201,
+  "air": {
+   "p": 0.9,
+   "mix": {
+    "N2": 1
+   },
+   "T": 314,
+   "haze": [
+    [
+     "salt",
+     0.1,
+     1500
+    ]
+   ],
+   "ground": [
+    0.4,
+    0.36,
+    0.3
+   ]
+  },
+  "suns": [
+   {
+    "az": 82,
+    "el": 8,
+    "teff": 3900,
+    "half": 0.7,
+    "flux": 0.85
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 500,
+     "rough": 0.38
+    },
+    "amp": 1.6
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "cracks",
+     "w": 7,
+     "soft": 0.25
+    },
+    "amp": 0.1
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 8000
+    },
+    "amp": 900,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 5000,
+     "hi": 20000
+    }
+   }
+  ],
+  "base": [
+   0.56,
+   0.5,
+   0.43
+  ],
+  "tint": [
+   1.1,
+   1,
+   0.9
+  ],
+  "deep": 0.5,
+  "coats": [
+   {
+    "c": [
+     0.42,
+     0.34,
+     0.27
+    ],
+    "q": {
+     "f": "patch",
+     "w": 40,
+     "lo": -0.1,
+     "hi": 0.5
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "arch",
+    "arg": [
+     0.95,
+     0.24,
+     0.2
+    ],
+    "mat": {
+     "of": "rock",
+     "c": [
+      0.5,
+      0.4,
+      0.33
+     ],
+     "c2": [
+      0.36,
+      0.26,
+      0.21
+     ],
+     "bed": 5,
+     "crust": 0
+    },
+    "size": [
+     1,
+     1
+    ],
+    "at": [
+     [
+      4,
+      150,
+      84,
+      6,
+      1
+     ]
+    ],
+    "sink": 0.04,
+    "fine": 200
+   },
+   {
+    "shape": "drop",
+    "arg": [
+     4.4,
+     0.2
+    ],
+    "mat": {
+     "of": "glass",
+     "c": [
+      0.7,
+      0.62,
+      0.54
+     ],
+     "c2": [
+      0.05,
+      0.085,
+      0.13
+     ],
+     "cloudy": 0.3,
+     "bump": 1.6
+    },
+    "size": [
+     1,
+     1
+    ],
+    "at": [
+     [
+      -1,
+      150,
+      10,
+      0,
+      0
+     ]
+    ],
+    "up": 63,
+    "sink": 0,
+    "fine": 170
+   },
+   {
+    "shape": "block",
+    "arg": [
+     0.7
+    ],
+    "mat": {
+     "of": "glass",
+     "c": [
+      0.66,
+      0.6,
+      0.52
+     ],
+     "c2": [
+      0.3,
+      0.5,
+      0.8
+     ],
+     "cloudy": 0.5,
+     "bump": 2
+    },
+    "size": [
+     0.2,
+     1.6
+    ],
+    "pow": 3,
+    "d": 9,
+    "share": 0.4,
+    "r": [
+     6,
+     260
+    ]
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 1.8,
+   "az": 90,
+   "el": 14,
+   "fov": 58
+  }
+ }
+}

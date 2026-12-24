@@ -1,0 +1,457 @@
+{
+ "id": "clerel",
+ "name": "Clerel",
+ "v": 1,
+ "title": "A pillar of day for each lake",
+ "seed": 727298,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Over each cold lake the air sinks and dries and keeps one hole open in the low cloud, so daylight comes down only there and slides off its lake as the sun moves.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 30,
+  "locked": false,
+  "tilt": 23,
+  "ecc": 0.01,
+  "age": 3.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.1,
+   "lum": 1.46,
+   "teff": 6000,
+   "far": 1.291
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 9,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Dark moor of peat and sedge with cold round lakes.",
+ "weather": "One low grey cloud, all year, with a hole over each lake.",
+ "sky": "Grey floor of cloud at six hundred metres.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1,
+  "plans": "sedge, moss, waders that follow the light",
+  "web": "plants, grazers",
+  "moves": "wades, flies"
+ },
+ "people": null,
+ "see": "A dark flat moor under grey cloud, with separate shafts of sunlight standing on it into the distance.",
+ "later": "Each lake has a green crescent on one shore, where its light spends the afternoon.",
+ "stand": {
+  "where": "a hill at the moor's edge",
+  "when": "mid morning"
+ },
+ "look": {
+  "land": {
+   "kind": "lakes",
+   "size": 4,
+   "n": 1
+  },
+  "ground": "soil",
+  "grow": [
+   {
+    "kind": "grass",
+    "size": 2,
+    "n": 9
+   }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "overcast"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "living-ground",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "holes in a cloud floor tied to what lies beneath; here a made ceiling stands in for planet-clouds"
+ ],
+ "lends": [
+  "light by lakes"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.15,
+    9.6
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "when the light first touches the far shore",
+ "smell": "peat, cold water",
+ "sound": "birds, but only from the lit places",
+ "compose": "Low horizon, the shafts as columns of a hall, each paler than the one before.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 9.6,
+  "seed": 56,
+  "air": {
+   "p": 1.2,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 282,
+   "haze": [
+    [
+     "damp",
+     0.08,
+     900
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ground": [
+    0.06,
+    0.07,
+    0.04
+   ]
+  },
+  "suns": [
+   {
+    "az": 25,
+    "el": 33,
+    "teff": 6000,
+    "half": 0.26,
+    "flux": 1.05
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 2600,
+     "rough": 0.42
+    },
+    "amp": 34
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 60
+    },
+    "amp": 1
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "heap",
+     "w": 500,
+     "at": [
+      0,
+      -120
+     ]
+    },
+    "amp": 60
+   },
+   {
+    "do": "min",
+    "to": -7,
+    "on": {
+     "f": "away",
+     "w": 420,
+     "at": [
+      -300,
+      1900
+     ],
+     "lo": 1.25,
+     "hi": 0.85,
+     "wob": 0.2
+    }
+   },
+   {
+    "do": "min",
+    "to": -7,
+    "on": {
+     "f": "away",
+     "w": 520,
+     "at": [
+      900,
+      3300
+     ],
+     "lo": 1.25,
+     "hi": 0.85,
+     "wob": 0.2
+    }
+   },
+   {
+    "do": "min",
+    "to": -7,
+    "on": {
+     "f": "away",
+     "w": 560,
+     "at": [
+      -1900,
+      4000
+     ],
+     "lo": 1.25,
+     "hi": 0.85,
+     "wob": 0.2
+    }
+   },
+   {
+    "do": "min",
+    "to": -7,
+    "on": {
+     "f": "away",
+     "w": 700,
+     "at": [
+      300,
+      5600
+     ],
+     "lo": 1.25,
+     "hi": 0.85,
+     "wob": 0.2
+    }
+   },
+   {
+    "do": "min",
+    "to": -7,
+    "on": {
+     "f": "away",
+     "w": 760,
+     "at": [
+      2900,
+      6200
+     ],
+     "lo": 1.25,
+     "hi": 0.85,
+     "wob": 0.2
+    }
+   },
+   {
+    "do": "min",
+    "to": -7,
+    "on": {
+     "f": "away",
+     "w": 900,
+     "at": [
+      -2600,
+      8000
+     ],
+     "lo": 1.25,
+     "hi": 0.85,
+     "wob": 0.2
+    }
+   },
+   {
+    "do": "min",
+    "to": -7,
+    "on": {
+     "f": "away",
+     "w": 1100,
+     "at": [
+      900,
+      10500
+     ],
+     "lo": 1.25,
+     "hi": 0.85,
+     "wob": 0.2
+    }
+   }
+  ],
+  "base": [
+   0.075,
+   0.07,
+   0.042
+  ],
+  "tint": [
+   1.35,
+   1,
+   0.8
+  ],
+  "water": {
+   "z": -3,
+   "deep": [
+    0.6,
+    0.25,
+    0.22
+   ],
+   "rip": 0.02
+  },
+  "coats": [
+   {
+    "c": [
+     0.1,
+     0.1,
+     0.045
+    ],
+    "q": {
+     "f": "patch",
+     "w": 120,
+     "lo": -0.2,
+     "hi": 0.5
+    }
+   },
+   {
+    "c": [
+     0.15,
+     0.09,
+     0.055
+    ],
+    "q": {
+     "f": "patch",
+     "w": 45,
+     "seed": 3,
+     "lo": 0.1,
+     "hi": 0.5
+    }
+   }
+  ],
+  "ceiling": {
+   "z": 640,
+   "holes": [
+    [
+     143.44096844324463,
+     2000,
+     336
+    ],
+    [
+     1343.4409684432446,
+     3400,
+     416
+    ],
+    [
+     -1456.5590315567554,
+     4100,
+     448
+    ],
+    [
+     743.4409684432446,
+     5700,
+     560
+    ],
+    [
+     3343.440968443245,
+     6300,
+     608
+    ],
+    [
+     -2156.559031556755,
+     8100,
+     720
+    ],
+    [
+     1343.4409684432446,
+     10600,
+     880
+    ]
+   ],
+   "c": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "t": [
+    0.15,
+    0.155,
+    0.165
+   ],
+   "bump": 16,
+   "size": 900,
+   "far": 24000
+  },
+  "fog": [
+   {
+    "kind": 2,
+    "at": [
+     0,
+     6000,
+     300
+    ],
+    "r": [
+     12000,
+     12000,
+     430
+    ],
+    "dens": 0.00013,
+    "size": 6000,
+    "abs": true
+   }
+  ],
+  "tufts": [
+   {
+    "h": 0.45,
+    "n": 5,
+    "c": [
+     0.13,
+     0.11,
+     0.045
+    ],
+    "t": [
+     0.15,
+     0.12,
+     0.04
+    ],
+    "lean": [
+     0.4,
+     0
+    ],
+    "reach": 200
+   }
+  ],
+  "view": {
+   "bounces": 4
+  },
+  "cam": {
+   "at": [
+    0,
+    -60
+   ],
+   "up": 3,
+   "az": 90,
+   "el": 3.5,
+   "fov": 62,
+   "far": 26000
+  }
+ }
+}

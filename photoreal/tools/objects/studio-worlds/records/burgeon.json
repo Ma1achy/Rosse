@@ -1,0 +1,398 @@
+{
+ "id": "burgeon",
+ "name": "Burgeon",
+ "v": 1,
+ "title": "A forest grown from salt",
+ "seed": 960783,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Springs of metal brine rise through a lake thick with silica, grow a skin at once, burst it and set again as a tube, higher and higher.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.14,
+  "radius": 0.6,
+  "day": 38,
+  "locked": false,
+  "tilt": 11,
+  "ecc": 0.01,
+  "age": 3.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.15,
+   "lum": 1.75,
+   "teff": 6110,
+   "far": 1.16
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.9,
+   "CO2": 0.1
+  }
+ },
+ "T": 34,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 0.2
+ },
+ "ground": "Pale silica crust round shallow lakes of water glass.",
+ "weather": "Warm haze.",
+ "sky": "White haze, low sun a disc.",
+ "life": null,
+ "people": null,
+ "see": "Thin crooked trunks of blue, green, rust and white stand by the thousand out of a glassy lake.",
+ "later": "They are hollow and still wet inside. When the lake sinks they stop, and the tallest ring like pipes.",
+ "stand": {
+  "where": "the shore, wading depth",
+  "when": "morning, haze and side light"
+ },
+ "look": {
+  "land": {
+   "kind": "forest",
+   "size": 5,
+   "n": 1
+  },
+  "ground": "cream",
+  "grow": [
+   {
+    "kind": "spires",
+    "size": 5,
+    "n": 9
+   }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "growth of tubes from a spring, over time"
+ ],
+ "lends": [
+  "salt trunks"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    39
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "air-kept",
+   "why": "a small warm world like this keeps nitrogen for some hundred million years only; it is young"
+  }
+ ],
+ "moment": "the hour a new spring opens and a trunk climbs a hand a minute",
+ "smell": "swimming bath, copper",
+ "sound": "small cracks, then trickling",
+ "compose": "Verticals against haze, each colour kept to its own stand.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 3.9,
+  "seed": 90,
+  "air": {
+   "p": 1,
+   "mix": {
+    "N2": 1
+   },
+   "T": 307,
+   "haze": [
+    [
+     "damp",
+     0.35,
+     500
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ground": [
+    0.4,
+    0.4,
+    0.38
+   ]
+  },
+  "suns": [
+   {
+    "az": 148,
+    "el": 17,
+    "teff": 6200,
+    "half": 0.24,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 120,
+     "rough": 0.5
+    },
+    "amp": 0.8
+   },
+   {
+    "do": "add",
+    "amp": -0.55
+   }
+  ],
+  "base": [
+   0.55,
+   0.53,
+   0.48
+  ],
+  "water": {
+   "z": 0,
+   "deep": [
+    0.5,
+    0.3,
+    0.3
+   ],
+   "rip": 0.006
+  },
+  "coats": [
+   {
+    "c": [
+     0.35,
+     0.42,
+     0.4
+    ],
+    "q": {
+     "f": "patch",
+     "w": 9,
+     "lo": 0,
+     "hi": 0.5
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "stalk",
+    "arg": [
+     7,
+     0.24
+    ],
+    "mat": {
+     "of": "plain",
+     "c": [
+      0.05,
+      0.16,
+      0.42
+     ],
+     "rough": 0.5,
+     "stain": 0.5
+    },
+    "size": [
+     0.4,
+     3.4
+    ],
+    "pow": 2,
+    "d": 9,
+    "share": 0.42,
+    "r": [
+     8,
+     420
+    ],
+    "seed": 1,
+    "sink": 0.1,
+    "kinds": 4,
+    "on": {
+     "f": "patch",
+     "w": 42,
+     "seed": 3,
+     "lo": -0.15,
+     "hi": 0.35
+    }
+   },
+   {
+    "shape": "stalk",
+    "arg": [
+     7,
+     0.24
+    ],
+    "mat": {
+     "of": "plain",
+     "c": [
+      0.07,
+      0.34,
+      0.2
+     ],
+     "rough": 0.5,
+     "stain": 0.5
+    },
+    "size": [
+     0.4,
+     3.4
+    ],
+    "pow": 2,
+    "d": 9,
+    "share": 0.42,
+    "r": [
+     8,
+     420
+    ],
+    "seed": 2,
+    "sink": 0.1,
+    "kinds": 4,
+    "on": {
+     "f": "patch",
+     "w": 42,
+     "seed": 6,
+     "lo": -0.15,
+     "hi": 0.35
+    }
+   },
+   {
+    "shape": "stalk",
+    "arg": [
+     7,
+     0.24
+    ],
+    "mat": {
+     "of": "plain",
+     "c": [
+      0.46,
+      0.16,
+      0.045
+     ],
+     "rough": 0.5,
+     "stain": 0.5
+    },
+    "size": [
+     0.4,
+     3.4
+    ],
+    "pow": 2,
+    "d": 9,
+    "share": 0.42,
+    "r": [
+     8,
+     420
+    ],
+    "seed": 3,
+    "sink": 0.1,
+    "kinds": 4,
+    "on": {
+     "f": "patch",
+     "w": 42,
+     "seed": 9,
+     "lo": -0.15,
+     "hi": 0.35
+    }
+   },
+   {
+    "shape": "stalk",
+    "arg": [
+     7,
+     0.24
+    ],
+    "mat": {
+     "of": "plain",
+     "c": [
+      0.74,
+      0.72,
+      0.66
+     ],
+     "rough": 0.5,
+     "stain": 0.5
+    },
+    "size": [
+     0.4,
+     3.4
+    ],
+    "pow": 2,
+    "d": 9,
+    "share": 0.42,
+    "r": [
+     8,
+     420
+    ],
+    "seed": 4,
+    "sink": 0.1,
+    "kinds": 4,
+    "on": {
+     "f": "patch",
+     "w": 42,
+     "seed": 12,
+     "lo": -0.15,
+     "hi": 0.35
+    }
+   },
+   {
+    "shape": "stalk",
+    "arg": [
+     7,
+     0.24
+    ],
+    "mat": {
+     "of": "plain",
+     "c": [
+      0.42,
+      0.2,
+      0.42
+     ],
+     "rough": 0.5,
+     "stain": 0.5
+    },
+    "size": [
+     0.4,
+     3.4
+    ],
+    "pow": 2,
+    "d": 9,
+    "share": 0.42,
+    "r": [
+     8,
+     420
+    ],
+    "seed": 5,
+    "sink": 0.1,
+    "kinds": 4,
+    "on": {
+     "f": "patch",
+     "w": 42,
+     "seed": 15,
+     "lo": -0.15,
+     "hi": 0.35
+    }
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 1.5,
+   "az": 90,
+   "el": 9,
+   "fov": 60
+  }
+ }
+}
