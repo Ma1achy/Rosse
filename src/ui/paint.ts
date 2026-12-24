@@ -45,8 +45,10 @@ export function paint(d: Dots, m: Digicam): Laid {
     if (m.awake && m.mode === 'time' && !m.page && !m.measure && !e.mapped && e.time().kind !== 'none') d.textEnd(e.time().text, f.edge, f.top, e.time().playing ? GREEN : WHITE);
     if (m.looking) facts(d, e, f, m.further);
   }
+  if (e && m.awake) chosen(d, m, e, laid);
   const begun = laid.zones.length;
   if (m.fresh && m.awake && (!m.page || m.page.id === 'edit') && !e?.mapped) fresh(d, m, f, laid);
+  const shown = !e?.mapped && m.awake ? m.universe?.shown() : null; if (shown && f.H >= 330 && !f.narrow) universe(d, f, shown);
   const listed = laid.zones.length;
   if (m.page && (m.page.id === 'picture' || m.page.id === 'share')) {
     for (const [X, Y, a, b] of [[12, 12, 1, 1], [f.W - 13, 12, -1, 1], [12, f.H - 13, 1, -1], [f.W - 13, f.H - 13, -1, -1]] as const) { d.line(X, Y, X + 10 * a, Y, WHITE); d.line(X, Y, X, Y + 10 * b, WHITE); }
@@ -285,6 +287,13 @@ function album(d: Dots, m: Digicam, rows: Row[], f: Frame, top: number, foot: nu
     });
   });
 }
+/** Of the universe that is lit: its last picture, its name, the last place and how many pictures there are. */
+function universe(d: Dots, f: Frame, u: NonNullable<ReturnType<NonNullable<Digicam['universe']>['shown']>>) {
+  const x = 25, y = f.H - 76, w = 77, h = 48, X = u.small ? x + w + 5 : x, n = u.pictures;
+  if (u.small?.small) { d.insets.push({ image: u.small.small, x: x + 1, y: y + 1, w: w - 2, h: h - 2 }); d.frame(x, y, w, h, WHITE); }
+  d.text(fit(u.made.name, 150), X, y + 27, GREEN);
+  d.text(fit([u.last, n ? n + (n > 1 ? ' pictures' : ' picture') : ''].filter(Boolean).join(', '), 150), X, y + 39);
+}
 /** The picture just taken, small at the lower left with how its light is spread, its number and its time. */
 function fresh(d: Dots, m: Digicam, f: Frame, laid: Laid) {
   const p = m.fresh!, x = f.narrow ? 8 : 25, y = (f.narrow ? f.bottom - 4 : f.H - (f.H < 330 ? 38 : 28)) - 48, w = 77, h = 48, X = x + w + 5;
@@ -358,7 +367,7 @@ export function umAt(h: number): number {
 }
 const RAINBOW = ['#8b0a0a', '#e8261b', '#ff7a1a', '#f7e01e', '#3fc53f', '#19b9d6', '#3560ff', '#6a2be0', '#3a0a70'].map(c => parseInt(c.slice(1), 16));
 function gauge(d: Dots, m: Digicam, e: Engine, f: Frame, laid: Laid) {
-  const w = 20, h = Math.min(230, f.bottom - f.top - 14), x = f.right - w - 20, y = f.top, at = (v: number) => y + Math.round((1 - v) * (h - 1));
+  const w = 20, h = Math.min(230, f.bottom - f.top - 14), x = f.right - w - (f.narrow ? 34 : 6), y = f.top, at = (v: number) => y + Math.round((1 - v) * (h - 1));
   for (let j = 0; j < h; j++) {
     const v = 1 - j / (h - 1), t = (v - .45) / .17;
     if (t > -.15 && t < 1.15) {
@@ -368,21 +377,26 @@ function gauge(d: Dots, m: Digicam, e: Engine, f: Frame, laid: Laid) {
     } else d.rect(x, y + j, w, 1, BLACK);
   }
   // Its wave grows shorter towards gamma rays.
-  let turn = 0;
-  for (let j = h - 1; j >= 0; j--) { turn += 4 * Math.PI / (56 * .15 ** ((h - 1 - j) / h)); d.dot(x + w / 2 + (w / 2 - 4) * Math.sin(turn), y + j, WHITE); }
+  let turn = 0, was = x + w / 2 + 3;
+  for (let j = h - 1; j >= 0; j--) {
+    turn += 4 * Math.PI / (56 * .15 ** ((h - 1 - j) / h));
+    // One unbroken line, in the right half: the left one is for the colours.
+    const now = Math.round(x + w / 2 + 3 + 4 * Math.sin(turn)); d.rect(Math.min(was, now), y + j, Math.abs(now - was) + 1, 1, WHITE); was = now;
+  }
   d.frame(x - 1, y - 1, w + 2, h + 2, WHITE);
   const film = e.session.obs.filmDevice && e.session.obs.filmDevice !== 'telescope', seen = e.channels();
-  // Which colour of the picture stands for which light.
-  if (!film) seen.forEach((c, i) => {
-    const colour = [RED, LEAF, BLUE][i]!, a = at(height(c.um * Math.exp(-c.width / 2))), b = at(height(c.um * Math.exp(c.width / 2)));
-    d.rect(x + w + 3 + i * 4, Math.min(a, b), 3, Math.max(2, Math.abs(b - a) + 1), colour);
-  });
-  const um = seen[1]!.um, needle = at(height(um));
-  if (!film) { d.rect(x - 5, needle, w + 7, 1, WHITE); d.icon('tri-right', x - 9, needle - 2); }
-  const name = say.region(um);
-  if (film) d.textEnd('Film', x - 14, needle - 3);
-  else { d.textEnd(name, x - 14, needle - 8); d.textEnd(say.wavelength(um), x - 14, needle + 3, GREY); }
-  for (const [v, t] of [[.98, 'Gamma'], [.02, 'Radio']] as const) if (Math.abs(at(v) - needle) > 22) d.textEnd(t, x - 5, at(v) - 3, DIM);
+  const um = seen[1]!.um, needle = at(height(um)), ends = seen.map(c => [c.um * Math.exp(-c.width / 2), c.um * Math.exp(c.width / 2)] as const);
+  d.textEnd(film ? 'Film' : say.region(um) + ' ' + say.wavelength(um), f.right, y - 20);
+  d.text('Gamma', x + w + 5, y + 1); d.text('Radio', x + w + 5, y + h - 8);
+  if (!film) {
+    // Inside, at the left: which colour of the picture stands for which light.
+    const from = Math.min(...ends.map(v => at(height(v[0])))), to = Math.max(...ends.map(v => at(height(v[1])))); d.rect(x, from - 1, 8, to - from + 3, BLACK);
+    seen.forEach((_, i) => { const a = at(height(ends[i]![0])), b = at(height(ends[i]![1])); d.rect(x + 1 + i * 2, Math.min(a, b), 2, Math.max(2, Math.abs(b - a) + 1), [RED, LEAF, BLUE][i]!); });
+    d.rect(x - 5, needle, w + 10, 1, WHITE); d.rect(x + w + 4, needle - 1, 1, 3, WHITE);
+    // The shortest and the longest light that is seen, clear of each other.
+    const least = Math.min(...ends.map(v => v[0])), most = Math.max(...ends.map(v => v[1])), a = Math.min(at(height(least)), needle - 8), b = Math.max(at(height(most)), needle + 8);
+    d.textEnd(say.wavelength(least), x - 9, a - 3); d.textEnd(say.wavelength(most), x - 9, b - 3);
+  }
   let last = -1;
   laid.zones.push({ id: 'gauge', label: 'Wavelength', x: x - 6, y, w: w + 22, h, act: () => {}, slide: (_x, v) => { const to = umAt(1 - v); if (Math.abs(1 - v - last) < .002) return; last = 1 - v; e.sweep(Math.log(to / e.session.obs.bandWavelengthsUm[1])); m.stirred(); } });
   e.missing().slice(0, 2).forEach((t, i) => d.textEnd(fit(t, f.right - 12), f.right, y + h + 6 + i * 11, AMBER));
@@ -468,7 +482,7 @@ function marks(d: Dots, m: Digicam, e: Engine, f: Frame) {
 }
 /** The goal of a flight, or what lies ahead of the middle: green brackets, name, distance and how long at this pace. */
 function aimed(d: Dots, m: Digicam, e: Engine) {
-  if (!e.system || m.mode === 'walk') return;
+  if (!e.system || m.mode === 'walk' || m.aimed()) return;
   const near = e.targets().filter(t => t.at).map(t => ({ t, p: toDots(d, e, t.at!) })), goal = e.trip ? near.find(x => x.t.name === e.trip!.name) : near.filter(x => Math.hypot(x.p[0] - d.w / 2, x.p[1] - d.h / 2) < 40).sort((a, b) => Math.hypot(a.p[0] - d.w / 2, a.p[1] - d.h / 2) - Math.hypot(b.p[0] - d.w / 2, b.p[1] - d.h / 2))[0];
   if (!goal) return;
   const { t, p } = goal, s = Math.min(d.h * .4, Math.max(11, e.size(t.id) * d.h + 5)), pace = e.speed(), time = pace > 0 && !e.trip ? t.distance / pace : 0;
@@ -476,6 +490,16 @@ function aimed(d: Dots, m: Digicam, e: Engine) {
   if (s >= d.h * .4) return;
   brackets(d, p[0], p[1], s, s * .8, Math.min(7, s * .5));
   const y = p[1] + s * .8 + 6; d.text(t.name, p[0] - s, y, GREEN); d.text(say.length(t.distance) + (time > 0 && time < 1e7 ? '  ' + say.duration(time) : ''), p[0] - s, y + 12);
+}
+/** The ball chosen by a click: its brackets, name, distance, and Go. */
+function chosen(d: Dots, m: Digicam, e: Engine, laid: Laid) {
+  const t = m.aimed(); if (!t) return;
+  const [x, y] = toDots(d, e, t.at!), s = Math.min(d.h * .4, Math.max(11, e.size(t.id) * d.h + 5)), far = say.length(t.distance), w = Math.max(measure(t.name), measure(far)) + 4;
+  brackets(d, x, y, s, s * .8, Math.min(7, s * .5));
+  // Beside it, on the side where there is room.
+  const X = Math.round(x + s + 6 + w < d.w - 4 ? x + s + 6 : Math.max(4, x - s - 6 - w)), Y = Math.round(Math.min(d.h - 40, Math.max(4, y - s * .8)));
+  d.text(t.name, X, Y, GREEN); d.text(far, X, Y + 11); d.icon('tri-set', X, Y + 25, GREEN); d.text('Go', X + 8, Y + 23, GREEN);
+  const z: Zone = { id: 'aim-go', label: 'Go to ' + t.name, x: X - 3, y: Y + 18, w: measure('Go') + 14, h: 17, act: () => m.goAim() }; laid.zones.push(z); laid.areas.push(room(z));
 }
 /** [sky, sky at the rim, lines in it, ground, ground at the rim, lines in it]. The second set is the brighter ball. */
 const BALLS = [['#1b2730', '#131c23', '#8fa3ad', '#6b5442', '#4c3b2e', '#c9b39d'], ['#2c7bc8', '#1f5896', '#a1ccfa', '#865735', '#5e3b22', '#d2ad92']].map(s => s.map(c => ink(c)));
