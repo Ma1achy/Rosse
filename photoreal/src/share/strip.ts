@@ -6,7 +6,7 @@
 import { Damaged, crc32c } from './bits';
 import type { Matrix } from './qr';
 import { GF256, checks, mend } from './rs';
-import { sample, targets, type Grey, type Target } from './see';
+import { sample, sizes, targets, type Grey, type Target } from './see';
 import { readShortBits, shortBits, type ShortPlace } from './short';
 
 const ROWS = 7, PARITY = 24;
@@ -44,8 +44,8 @@ function between(g: Grey, a: Target, b: Target, columns: number, on: 0 | 1): Ret
   try { return readShortBits(body.slice(1, 1 + n8)); } catch (e) { if (e instanceof Damaged) return null; throw e; }
 }
 /** The place on a strip somewhere in the picture, any way up, or null. */
-export function readStrip(g: Grey): ReturnType<typeof readShortBits> | null {
-  for (const block of [12, 24, 6]) for (const on of [1, 0] as const) {
+export function readStrip(all: Grey): ReturnType<typeof readShortBits> | null {
+  for (const block of [12, 24, 6]) for (const g of sizes(all)) for (const on of [1, 0] as const) {
     const t = targets(g, on, block);
     for (const a of t) for (const b of t) {
       if (a === b || a.m > 1.5 * b.m || b.m > 1.5 * a.m) continue;

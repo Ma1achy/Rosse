@@ -10,6 +10,16 @@ export function grey(data: ArrayLike<number>, w: number, h: number): Grey {
   for (let i = 0; i < v.length; i++) v[i] = (data[4 * i]! * 77 + data[4 * i + 1]! * 150 + data[4 * i + 2]! * 29) >> 8;
   return { w, h, v };
 }
+/** The picture and its halves and quarters: a big print is found in a small copy. */
+export function sizes(g: Grey): Grey[] {
+  const out = [g];
+  for (let k = 0; k < 2 && Math.min(g.w, g.h) > 200; k++) {
+    const w = g.w >> 1, h = g.h >> 1, v = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = 2 * y * g.w + 2 * x; v[y * w + x] = (g.v[i]! + g.v[i + 1]! + g.v[i + g.w]! + g.v[i + g.w + 1]! + 2) >> 2; }
+    out.push(g = { w, h, v });
+  }
+  return out;
+}
 /** 1 where brighter than the middle of the brightest and darkest nearby (blocks of `b`, 5 x 5 of them). */
 function threshold(g: Grey, b: number): Uint8Array {
   const { w, h, v } = g, nx = Math.ceil(w / b), ny = Math.ceil(h / b), lo = new Uint8Array(nx * ny).fill(255), hi = new Uint8Array(nx * ny);
