@@ -6,7 +6,7 @@ pub struct Inst { pub mesh: usize, pub t: T, inv: M, pub seed: u64 }
 /// Something thin that fills the space: sea or haze. Along a depth axis its own daylight dies away.
 #[derive(Clone, Copy)] pub struct Murk { pub scat: V, pub take: V, pub g: f64, /** light from all round at depth 0 */ pub day: V, pub fade: V, pub up: V, /** height where the medium ends */ pub top: f64, pub reach: f64, /** bodies of the sea: none are drawn */ pub sea: bool }
 pub struct Scene { pub meshes: Vec<Blas>, pub inst: Vec<Inst>, pub tree: Tree, pub mats: Vec<Mat>, pub suns: Vec<Sun>, pub lamps: Vec<Lamp>, pub far: Vec<Box<dyn Far>>, pub murk: Option<Murk>, pub stars: f64, pub warm: f64, /** far things under a pixel: place and light sent this way, Mcd per channel */ pub points: Vec<(V, V)> }
-#[derive(Clone, Copy)] pub struct Hit { pub t: f64, pub p: V, pub ng: V, pub n: V, pub mat: u16, pub inst: u32, pub uv: (f64, f64), pub tu: V, pub tv: V, pub local: V }
+#[derive(Clone, Copy)] pub struct Hit { pub t: f64, pub p: V, pub ng: V, pub n: V, pub mat: u16, pub inst: u32, pub uv: (f64, f64), pub tu: V, pub tv: V, pub local: V, /** width of the face, m */ pub slim: f64 }
 #[derive(Clone, Copy)] pub struct Cam { pub eye: V, pub look: V, pub up: V, pub lens: f64, /** f-stop as mm opening, and distance sharp */ pub open: f64, pub sharp: f64 }
 pub struct Shot { pub w: usize, pub h: usize, pub spp: usize, pub bounces: usize, pub cap: f64, pub band: BandKind }
 const S3: fn(V) -> [f32; 3] = |p| [p.0 as f32, p.1 as f32, p.2 as f32];
@@ -32,7 +32,7 @@ impl Scene {
     }
     pub fn hit(&self, o: V, d: V, far: f64) -> Option<Hit> { let (t, ii, k, u, w) = self.cross(o, d, far, false)?; let i = &self.inst[ii as usize]; let q = &self.meshes[i.mesh].t[k as usize]; let p = [0, 1, 2].map(|j| d3(q.p[j])); let local = p[0] * (1.0 - u - w) + p[1] * u + p[2] * w; let (e1, e2) = (p[1] - p[0], p[2] - p[0]); let up = |n: V| v(i.inv.0.dot(n), i.inv.1.dot(n), i.inv.2.dot(n)).norm(); let mut ng = up(e1.cross(e2)); let mut n = up(d3(q.n[0]) * (1.0 - u - w) + d3(q.n[1]) * u + d3(q.n[2]) * w); if ng.dot(d) > 0.0 { ng = -ng } if n.dot(ng) < 0.0 { n = -n }
         let g = |j: usize| (q.uv[j][0] as f64, q.uv[j][1] as f64); let (a, b, c) = (g(0), g(1), g(2)); let (du1, dv1, du2, dv2) = (b.0 - a.0, b.1 - a.1, c.0 - a.0, c.1 - a.1); let det = du1 * dv2 - du2 * dv1; let (tu, tv) = if det.abs() > 1e-20 { ((e1 * dv2 - e2 * dv1) / det, (e2 * du1 - e1 * du2) / det) } else { frame(ng) }; let k = i.t.m.0.len(); let tu = i.t.m.ap(tu).norm(); let tv = i.t.m.ap(tv).norm();
-        Some(Hit { t, p: i.t.ap(local), ng, n, mat: q.mat, inst: ii, uv: ((a.0 * (1.0 - u - w) + b.0 * u + c.0 * w) * k, (a.1 * (1.0 - u - w) + b.1 * u + c.1 * w) * k), tu, tv, local: local * k }) }
+        Some(Hit { t, p: i.t.ap(local), ng, n, mat: q.mat, inst: ii, uv: ((a.0 * (1.0 - u - w) + b.0 * u + c.0 * w) * k, (a.1 * (1.0 - u - w) + b.1 * u + c.1 * w) * k), tu, tv, local: local * k, slim: { let e3 = p[2] - p[1]; let l = e1.dot(e1).max(e2.dot(e2)).max(e3.dot(e3)).sqrt(); e1.cross(e2).len() / l * k } }) }
     fn lift(&self, h: &Hit) -> f64 { let m = &self.meshes[self.inst[h.inst as usize].mesh]; 1e-4 + (m.hi - m.lo).len() * 3e-7 + h.p.len() * 1e-13 }
     /// Share of light that comes along d from as far as `far`.
     fn clear(&self, b: &Band, o: V, d: V, far: f64) -> V { if self.cross(o, d, far, true).is_some() { return V::default() } let mut t = V::all(1.0); for f in &self.far { t = t * f.shade(b, o, d) } t }
@@ -54,7 +54,7 @@ impl Scene {
         for deep in 0..=shot.bounces + 6 {
             let h = self.hit(o, d, 1e30); let far = h.as_ref().map_or(1e30, |h| h.t);
             if let Some(m) = &self.murk { // light scattered toward the eye along this stretch
-                let s = m.scat + m.take; let end = far.min(m.reach); let end = { let u = d.dot(m.up); let z = o.dot(m.up); if u > 1e-9 { end.min(((m.top - z) / u).max(0.0)) } else { end } }; let n = if first { 10 } else { 2 }; let mean = s.lum();
+                let s = m.scat + m.take; let end = far.min(m.reach); let end = { let u = d.dot(m.up); let z = o.dot(m.up); if u > 1e-9 { end.min(((m.top - z) / u).max(0.0)) } else { end } }; let n = if first { 4 } else { 1 }; let mean = s.lum();
                 let whole = 1.0 - (-mean * end).exp(); for i in 0..n { let x = (i as f64 + r.u()) / n as f64; let t = -(1.0 - x * whole).ln() / mean; let pd = mean * (-mean * t).exp() / whole; let q = o + d * t; let tr = s.map(|k| (-k * t).exp()) * (1.0 / (pd * n as f64)); let z = m.top - q.dot(m.up); let mut l = m.day * m.fade.map(|k| (-k * z).exp()) * (1.0 / (4.0 * PI)) * (1.0 + 0.9 * d.dot(m.up));
                     if let Some((ld, dist, e)) = self.pick(b, q, None, r) { if self.cross(q, ld, dist - 0.0, true).map_or(true, |x| x.0 > dist * 0.985 - 0.4) { let g = m.g; let c = d.dot(ld); let ph = (1.0 - g * g) / (4.0 * PI * (1.0 + g * g - 2.0 * g * c).powf(1.5)); l += e * self.murky(dist) * ph } }
                     if !m.sea { for q2 in &self.suns { let (sd, _, e) = q2.see(q, b); let t = self.clear(b, q, sd, 1e30); if t.lum() > 0.0 { let g = m.g; let c = d.dot(sd); l += e * t * ((1.0 - g * g) / (4.0 * PI * (1.0 + g * g - 2.0 * g * c).powf(1.5))) } } }
@@ -63,6 +63,8 @@ impl Scene {
             let (l, t) = self.beyond(b, o, d, far, wide, eye, r.u()); got += cap(w * l, eye); w = w * t; if w.max() < 1e-7 { break }
             let Some(h) = h else { let mut l = self.stars(d, wide.max(angle), b); if eye { for s in &self.suns { let (sd, dist, e) = s.see(o, b); let a = s.rad / dist; let off = (sd.cross(d)).len(); if sd.dot(d) > 0.0 && off < a { let mu = (1.0 - (off / a).powi(2)).sqrt(); l += e * ((0.4 + 0.6 * mu) / 0.8 / (PI * a * a)) } } } got += cap(w * l, eye); break };
             run += h.t; let foot = (run * angle).max(if eye { 0.0 } else { h.t * 0.02 }); let mt = &self.mats[h.mat as usize]; let n0 = if h.n.dot(d) > -0.02 { h.ng } else { h.n }; let mut s = skin(mt, b, h.local, h.uv, h.tu, h.tv, h.ng, n0, foot / h.ng.dot(-d).max(0.15).sqrt(), self.inst[h.inst as usize].seed);
+            // a rod or edge under a pixel wide shows all its slopes at once: its gloss is spread, which is what the many rays would find
+            let wide_n = foot / (h.slim * 3.0).max(1e-9); if wide_n > 0.3 && !s.clear && (1.0 - h.n.dot(h.ng).abs()) > 1e-9 { s.rough = s.rough.max(0.75 * step(0.3, 1.5, wide_n)) }
             if s.n.dot(d) > -0.01 { s.n = (s.n - d * (s.n.dot(d) + 0.02)).norm() } let nv = s.n.dot(-d).max(0.01); let up = self.lift(&h);
             if first { if let Some(a) = aov { let q = if s.metal { s.f0 } else { s.rho }; *a = [q.0 as f32, q.1 as f32, q.2 as f32, s.n.0 as f32, s.n.1 as f32, s.n.2 as f32, h.t as f32] } } first = first && s.clear;
             if s.clear { let f = 0.08 + 0.92 * (1.0 - nv).powi(5); if b.kind == BandKind::Thermal { got += w * b.body(290.0) * (1.0 - f) } if r.u() < f { d = (d - s.n * (2.0 * d.dot(s.n))).norm(); o = h.p + h.ng * up } else { if b.kind == BandKind::Thermal { break } w *= 0.86; o = h.p - h.ng * up } continue }

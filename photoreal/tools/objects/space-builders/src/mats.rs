@@ -23,7 +23,7 @@ mats! {
     DARK = m("black paint", [0.03, 0.03, 0.03, 0.03, 0.04, 0.05, 0.06, 0.06], 0.04, false, 0.5, Pat::Plain, 1.0);
     RUBBER = m("seal, grey rubber", [0.06, 0.07, 0.075, 0.08, 0.1, 0.1, 0.1, 0.07], 0.04, false, 0.6, Pat::Plain, 1.0);
     GLASS = m("window", [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.15], 0.043, false, 0.02, Pat::Glass, 1.0);
-    ROOM = Mat { glow: 0.55, kelvin: 3600.0, temp: 295.0, ..m("lit room", [0.4, 0.5, 0.52, 0.55, 0.6, 0.6, 0.5, 0.1], 0.04, false, 0.7, Pat::Plain, 1.0) };
+    ROOM = Mat { glow: 1.6, kelvin: 3600.0, temp: 295.0, ..m("lit room", [0.4, 0.5, 0.52, 0.55, 0.6, 0.6, 0.5, 0.1], 0.04, false, 0.7, Pat::Plain, 1.0) };
     LAMP = Mat { glow: 60.0, kelvin: 4800.0, temp: 330.0, listed: true, ..m("lamp", [0.8; 8], 0.04, false, 0.5, Pat::Lamp, 1.0) };
     RED = Mat { glow: 8.0, kelvin: 1000.0, listed: true, ..m("red lamp", [0.5, 0.05, 0.05, 0.5, 0.5, 0.5, 0.5, 0.1], 0.04, false, 0.5, Pat::Lamp, 1.0) };
     YELLOW = m("yellow hand rail", [0.04, 0.06, 0.42, 0.62, 0.68, 0.6, 0.4, 0.1], 0.04, false, 0.4, Pat::Plain, 1.0);
