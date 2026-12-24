@@ -71,6 +71,7 @@ loft haunch~ k=.016
   femur .50 .055 .085 .040
   femur .92 .035 .050 .028
 ball groin-a~ lumbar3 .60 -.135 .076 r=.085,.070,.052 k=.045
+ball elbow-pit~ thorax3 .10 -.215 .100 r=.075,.075,.038 k=.05
 ball groin-b~ femur .30 .042 .006 r=.085,.040,.036 k=.040
 loft neck-pit~ kind=fat k=.035
   neck2 .2 .030 .030 .022 f=-.050 o=.040
@@ -92,7 +93,7 @@ muscle calf-in~ femur .88 -.026 -.014 : tibia .35 -.034 -.008 : tarsus -.02 -.05
 muscle shin~ tibia .02 .014 .022 : tibia .35 .016 .012 : mtars .02 .018 .000  w=.018,.020,.008 t=.016 belly=.30 tend=.02,.42 k=.006
 muscle shin-side~ tibia .06 -.002 .026 : tibia .45 -.006 .018 : tarsus .6 .004 .016  w=.014,.015,.005 t=.012 belly=.35 tend=.02,.45 k=.005
 muscle deep-bender~ tibia .10 -.020 -.002 : tibia .55 -.020 -.002 : tarsus .10 -.022 -.012  w=.016,.014,.007 t=.015 belly=.35 tend=.02,.35 k=.006
-loft hock~ kind=bone k=.007
+loft hock~ kind=bone k=.015
   tibia .90 .0165 .0150 .0170 2.3
   tibia .99 .0195 .0170 .0225 2.6
   tarsus .45 .0190 .0190 .0205 2.6

@@ -9,7 +9,7 @@ bone head neck6 len=.335 dir=-31 range=-60,55,-35,35,-40,40
 bone jaw head from=.16,-.054,0 len=.235 dir=-28.5 range=-25,1,-3,3,-1,1
 chain lumbar root n=3 len=.345 dir=178,174,176 from=0,0,0 range=-12,12,-8,8,-5,5
 bone pelvis lumbar3 len=.325 dir=191 range=-12,25,-6,6,-6,6
-chain tail pelvis n=4 len=.14 dir=214,244,262 from=.84,.048,0 range=-40,90,-40,40,-10,10
+chain tail pelvis n=4 len=.15 dir=214,244,262 from=.84,.048,0 range=-40,90,-40,40,-10,10
 # ---- fore limb
 bone scapula~ thorax4 from=.55,.068,.052 len=.235 dir=-59 splay=9 range=-22,26,-6,10,-6,6
 bone humerus~ scapula~ len=.225 dir=-131 splay=-3 r=.022,.017,.021 k=.006 range=-60,55,-12,18,-12,12
@@ -30,8 +30,8 @@ mark foot-hind~ htoe~ 1 0 0
 bone ear~ head from=.045,.042,.050 len=.19 dir=140 splay=52 front=.62,.60,.05 range=-60,60,-60,60,-80,80
 # ---- trunk: ribs, gut. axis on the spine; up down half-width squareness
 loft chest k=.02
-  thorax6 1.10 .030 .215 .046
-  thorax6 .20 .080 .275 .072 1.7 2.0
+  thorax6 1.05 .030 .165 .046
+  thorax6 .20 .080 .235 .072 1.7 2.0
   thorax5 .20 .115 .275 .086 1.4 2.1
   thorax4 .20 .128 .335 .108 1.3 2.1
   thorax3 .20 .108 .365 .132 1.35 2.2
@@ -46,14 +46,14 @@ loft chest k=.02
   pelvis .95 .036 .090 .052
 loft tailflesh kind=bone k=.02
   pelvis .74 .022 .030 .030 f=.044
-  tail1 .50 .016 .015 .018
-  tail3 .50 .009 .008 .012
-  tail4 1.0 .003 .003 .005
+  tail1 .50 .018 .016 .020
+  tail3 .50 .012 .011 .015
+  tail4 1.0 .005 .005 .008
 # ---- neck: nape muscles above, windpipe and gullet below
 loft neckflesh k=.02
   thorax5 .40 .115 .22 .062 1.6 2
-  thorax6 .50 .112 .215 .070 1.7 2
-  neck1 .50 .094 .180 .069 1.8 2
+  thorax6 .50 .112 .185 .070 1.7 2
+  neck1 .50 .094 .158 .069 1.8 2
   neck2 .70 .072 .136 .062 1.9 2
   neck3 .80 .058 .106 .055
   neck4 .80 .050 .090 .051
@@ -70,8 +70,8 @@ loft skull kind=bone k=.010
   head -.02 .026 .034 .034
   head .07 .046 .042 .044 2 2.2
   head .18 .058 .048 .051 2 2.2
-  head .30 .060 .054 .054 2.2 2.2
-  head .42 .053 .056 .050 2.3 2.2
+  head .30 .060 .054 .052 2.2 2.2
+  head .42 .053 .056 .047 2.3 2.2
   head .54 .043 .050 .040 2.2 2.2
   head .68 .0345 .041 .0325 2.2 2.1
   head .82 .0310 .035 .0310 2.3 2.2
@@ -89,12 +89,12 @@ loft mandible kind=bone k=.010
 muscle chewer~ head .40 -.022 .046 : jaw .06 -.012 .036  w=.036,.030 t=.012 tend=.05,.05 belly=.5 k=.009
 muscle temple~ head .10 .034 .028 : head .30 -.004 .046  w=.026,.018 t=.010 tend=.02,.1 k=.010
 knob cheekbone~ head .47 -.016 .038 r=.040,.0075,.008 k=.014
-knob brow~ head .36 .036 .042 r=.022,.010,.009 k=.014
+knob brow~ head .36 .038 .046 r=.022,.010,.009 k=.014
 knob brow-hind~ head .24 .016 .053 r=.012,.012,.006 k=.014
 ball cheek~ head .60 -.036 .024 r=.052,.020,.012 k=.022
-ball ear-root~ head .050 .030 .046 r=.022,.024,.017 k=.016
-eye eye~ head .365 .017 .0425 r=.0170 yaw=63 pitch=7 tilt=-6 open=.98 h=.56,.42 lid=.0024
-swell lid-top~ head .365 .034 .050 r=.016,.007,.012 amp=.0022
+ball ear-root~ head .055 .030 .040 r=.026,.026,.018 k=.030
+eye eye~ head .365 .016 .0500 r=.0172 yaw=57 pitch=6 tilt=-6 open=1.0 h=.68,.50 lid=.0024
+swell lid-top~ head .365 .034 .056 r=.016,.007,.012 amp=.0022
 dent gland~ head .465 .001 .046 r=.014,.0045,.010 amp=.0050
 dent temple-pit~ head .235 .032 .048 r=.014,.010,.012 amp=.0030
 # nose and mouth
@@ -118,7 +118,7 @@ claw dew-out~ pastern~ .15 -.024 .012 len=.020 r=.0085 dir=10,20 curve=20 flat=.
 claw dew-in~ pastern~ .15 -.024 -.012 len=.020 r=.0085 dir=10,-20 curve=20 flat=.7
 claw hdew-out~ hpastern~ .15 -.024 .012 len=.020 r=.0085 dir=10,20 curve=20 flat=.7
 claw hdew-in~ hpastern~ .15 -.024 -.012 len=.020 r=.0085 dir=10,-20 curve=20 flat=.7
-ear ear~ ear~ 0 0 0 len=.185 wide=.052 roll=140,92,55 bend=.10 tip=1.25
+ear ear~ ear~ 0 0 0 len=.200 wide=.050 roll=160,92,50 bend=.10 tip=1.5 t=.0042
 antler antler~ head .185 .046 .030 len=.92 r=.0225 tines=5 spread=.72 on=1
 # ---- skin and fat
 skin * thick=.0020 gap=.006 slide=.6 edge=.0075

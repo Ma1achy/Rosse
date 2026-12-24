@@ -3,7 +3,7 @@ body horse cell=.0066
 use hoofed scale=1.55
 bone root - from=0,0,1.42 len=.03 dir=0
 chain thorax root n=6 len=.80 dir=0,-6,-16,-24 from=0,0,0 range=-4,4,-5,5,-5,5
-chain neck thorax6 n=6 len=.78 dir=26,44,54,58,50,36 range=-34,34,-28,28,-20,20
+chain neck thorax6 n=6 len=.76 dir=30,46,56,58,50,36 range=-34,34,-28,28,-20,20
 bone head neck6 len=.600 dir=-54 range=-45,60,-35,35,-40,40
 bone jaw head from=.17,-.098,0 len=.400 dir=-49 range=-25,1,-3,3,-1,1
 chain lumbar root n=3 len=.36 dir=178,176,175 from=0,0,0 range=-9,9,-6,6,-4,4
@@ -41,18 +41,18 @@ loft chest k=.03
   pelvis .80 .110 .210 .125 2 2
   pelvis .94 .065 .150 .085
 loft tailflesh kind=bone k=.03
-  pelvis .66 .035 .040 .045 f=.075
-  tail1 .50 .030 .028 .032
-  tail4 .50 .017 .016 .018
-  tail6 1.0 .006 .006 .008
+  pelvis .62 .040 .050 .055 f=.072
+  tail1 .50 .037 .035 .038
+  tail4 .50 .024 .023 .025
+  tail6 1.0 .012 .012 .013
 loft neckflesh k=.03
-  thorax5 .40 .175 .36 .115 1.6 2
-  thorax6 .50 .190 .370 .125 1.6 2
-  neck1 .50 .180 .315 .115 1.6 2
-  neck2 .60 .160 .245 .100 1.6 2
-  neck3 .70 .142 .190 .088 1.6 2
-  neck4 .80 .124 .152 .078 1.6 2
-  neck5 .80 .102 .128 .074 1.7 2
+  thorax5 .40 .195 .36 .115 1.6 2
+  thorax6 .50 .215 .370 .125 1.6 2
+  neck1 .50 .205 .315 .115 1.6 2
+  neck2 .60 .190 .250 .102 1.6 2
+  neck3 .70 .170 .198 .092 1.6 2
+  neck4 .80 .148 .158 .082 1.6 2
+  neck5 .80 .118 .132 .076 1.7 2
   neck6 .80 .076 .110 .074 1.9 2
 loft windpipe k=.03
   neck6 .60 .026 .028 .030 f=-.100
@@ -103,7 +103,7 @@ fine nose head .97 0 0 r=.070 edge=.0024
 fine mouth~ head .88 -.045 .040 r=.045 edge=.0030
 hoof hoof~ toe~ .62 0 0 len=.135 wide=.063 high=.082 slope=51
 hoof hhoof~ htoe~ .62 0 0 len=.128 wide=.057 high=.080 slope=53
-ear ear~ ear~ 0 0 0 len=.165 wide=.036 roll=150,100,60 bend=.05 tip=1.0 t=.003
+ear ear~ ear~ 0 0 0 len=.180 wide=.040 roll=165,105,55 bend=.06 tip=1.45 t=.0045
 skin * thick=.0030 gap=.009 slide=.6 edge=.0110
 skin thorax*,lumbar* thick=.0036 gap=.030 slide=.9 edge=.0130
 skin neck* thick=.0038 gap=.024 slide=.8 edge=.0115
