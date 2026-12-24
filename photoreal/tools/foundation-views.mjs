@@ -32,6 +32,8 @@ try {
   // `var`: a const of a page script is not a property of the window.
   await page.addInitScript(`${code}\n;globalThis.__offscreen = __offscreen; __offscreen.drawOffscreen();
     { const wait = window.setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms === 15000 ? 9e5 : ms, ...a); }
+    // The page's own frames stop while a picture is taken: on a processor they would keep the queue full for ever.
+    { const raf = window.requestAnimationFrame.bind(window), kept = []; window.__hold = false; window.requestAnimationFrame = f => raf(t => window.__hold ? kept.push(f) : f(t)); window.__go = () => { window.__hold = false; for (const f of kept.splice(0)) window.requestAnimationFrame(f); }; }
     window.__faults = [];
     { const ask = GPUAdapter.prototype.requestDevice; GPUAdapter.prototype.requestDevice = async function (...a) { const d = await ask.apply(this, a); d.addEventListener('uncapturederror', e => window.__faults.push(e.error.message.slice(0, 600))); d.lost.then(l => { if (l.reason !== 'destroyed') window.__faults.push('device lost: ' + l.message); }); return d; }; }`);
   const heard = []; page.on('pageerror', e => { heard.push(e.message.slice(0, 400)); say('page error:', e.message.slice(0, 400)); });
@@ -82,11 +84,11 @@ try {
       const r = await page.evaluate(async () => {
         const g = window.__galaxySession, canvas = document.getElementById('galaxy-canvas');
         // `picture` draws one settled frame and asks the canvas for it, which is empty here; the frame itself is off screen.
-        await g.picture(); const p = await __offscreen.readOffscreen(canvas), c = new OffscreenCanvas(p.width, p.height); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.data), p.width, p.height), 0, 0);
+        window.__hold = true; const at = Date.now(); await g.renderer.waitForGpuIdle(); await g.picture(); const p = await __offscreen.readOffscreen(canvas), frameS = (Date.now() - at) / 1000; window.__go(); const c = new OffscreenCanvas(p.width, p.height); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.data), p.width, p.height), 0, 0);
         const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
         const mean = [0, 0, 0]; let lin = 0, black = 0; const f = x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
         for (let i = 0; i < p.data.length; i += 4) { const l = [0, 1, 2].map(k => p.data[i + k]); l.forEach((x, k) => mean[k] += x); lin += .2126 * f(l[0]) + .7152 * f(l[1]) + .0722 * f(l[2]); if (Math.max(...l) < 2) black++; }
-        const n = p.data.length / 4; return { png: btoa(s), mean: mean.map(x => +(x / n).toFixed(2)), linear: +(lin / n).toPrecision(4), black: +(black / n).toFixed(4), exposure: await g.exposure(), telemetry: g.telemetry(), faults: window.__faults.splice(0) };
+        const n = p.data.length / 4; return { png: btoa(s), mean: mean.map(x => +(x / n).toFixed(2)), linear: +(lin / n).toPrecision(4), black: +(black / n).toFixed(4), exposure: await g.exposure(), telemetry: g.telemetry(), faults: window.__faults.splice(0), frameS };
       });
       const { png, telemetry, ...line } = r; writeFileSync(join(out, `${name}-${tag}.png`), Buffer.from(png, 'base64'));
       const row = { name, tag, width, height, settled, seconds: Math.round((Date.now() - began) / 1000), ...line, heard: [...new Set(heard)] };
