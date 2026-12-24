@@ -80,6 +80,8 @@ try {
       const g = window.__galaxySession, d = g.renderer.resources?.dustVolume, held = frames && d?.accFrames >= frames && !d.awaitsCarried && !d.waiting && !d.making;
       const ok = g.telemetry() && (bare || (globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && (held || g.telemetry().dustAccumulating === false))), now = performance.now();
       if (!ok) globalThis.__since = 0; else globalThis.__since ||= now;
+      // Nothing more is drawn behind the frame that is wanted: in software each takes minutes.
+      if (ok && held) g.renderer.isGpuQueueSaturated = () => true;
       return ok && now - globalThis.__since > (held ? 0 : 1500);
     }, [bare, frames], { polling: 500 });
     const png = await page.evaluate(async frames => {
@@ -93,6 +95,7 @@ try {
     writeFileSync(join(out, s.name + '.png'), Buffer.from(png, 'base64'));
     const state = await page.evaluate(async () => { const g = window.__galaxySession, u = g.universe?.(); return { counts: await g.renderer.resources?.dustVolume?.vt?.readStats(), asked: Object.fromEntries(Object.entries(globalThis.__asked).map(([k, v]) => [k, [...v].map(String).sort()])), state: structuredClone(g.state()), sky: u && { counts: u.counts, last: u.last, empty: u.empty, stage: u.stage.key, trouble: u.trouble, targets: u.targets(12) } }; });
     writeFileSync(join(out, s.name + '.json'), JSON.stringify(state, null, 1));
+    await page.evaluate(() => { delete window.__galaxySession.renderer.isGpuQueueSaturated; });
     console.log(s.name, at(), JSON.stringify(state.counts), JSON.stringify(state.sky && { ...state.sky, targets: state.sky.targets.slice(0, 5).map(t => [t.key, t.kind, +t.size.toFixed(2), +t.distance.toFixed(3)]) }));
   } catch (e) { failed++; console.log(s.name, 'FAILED', at(), e.message.slice(0, 600)); }
 } finally { clearInterval(watch); await browser.close(); await server.close(); }
