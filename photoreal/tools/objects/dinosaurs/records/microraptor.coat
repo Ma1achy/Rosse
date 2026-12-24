@@ -17,3 +17,4 @@ wing leg bones=femur,tibia,mtars first=.060,.082,.098,.106,.108,.104,.096,.088,.
 fan tail bones=tail n=21 from=.40 to=1 len=.040,.055,.070,.085,.105,.170 half=.10 spread=40 eu=26 ph=.1 film=.5 peak=470
 horn mel=2.4 yel=.2 red=.3 rough=.3
 eye iris=.07,.03,.012 rim=.03,.014,.007 pupil=1.6
+gait own duty=.72 over=.045

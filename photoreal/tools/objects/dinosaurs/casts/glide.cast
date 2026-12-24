@@ -1,5 +1,5 @@
 # and in its glide, sinking half a metre a second
-camera aim=a,trunk2 off=.75,-1.15,-.10 shift=-.03,0,0 fov=44 size=960,540
+camera aim=a,trunk2 off=1.55,-1.25,-.62 shift=-.03,0,0 fov=44 size=960,540
 view sun 318 24
 view spp 5
 view cloud .4

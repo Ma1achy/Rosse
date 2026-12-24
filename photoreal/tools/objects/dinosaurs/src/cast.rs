@@ -13,7 +13,7 @@ fn u(v: T) -> V { V(v.0, v.1, v.2) }
 fn w(v: V) -> T { T(v.0, v.1, v.2) }
 
 /// One grown animal with its coat and its way of moving. Mass is the volume of the skin times water times `air`, the share left by lungs and air sacs (first word of the coat's `air` line).
-pub struct One { pub beast: Beast, pub hide: Hide, /** Lines of the coat record. */ pub coat: Vec<Line>, pub rig: Rig, pub mass: f64, pub kind: String }
+pub struct One { pub beast: Beast, pub hide: Hide, /** Lines of the coat record. */ pub coat: Vec<Line>, pub rig: Rig, pub mass: f64, pub over: f64, pub kind: String }
 impl One {
     /// `kind` is a record's name, or `NAME:STANCE`: then the lines of `NAME.STANCE` take the place of those of the same name, so a body can be grown lying, sitting on a nest or gliding.
     pub fn new(kind: &str, who: Who, fine: f32, g: f64) -> One {
@@ -29,14 +29,18 @@ impl One {
         let mut rig = Rig::new(&beast.body, c, mass, g, who.seed);
         // legs of the heaviest stand as columns (`straight` line of the coat): the shared walker bends every leg alike before it steps
         if let Some(l) = crate::hide::line_of(&coat, "straight") { rig.low *= l.name.parse::<f64>().unwrap(); }
-        One { beast, hide, rig, mass, kind: kind.into(), coat: parse(&coat, &|_| String::new()) }
+        // `gait NAME duty= over=`: share of the found time on the ground, and least height of a passing sole in m, where trails and films say more than the shared law
+        let own = crate::hide::line_of(&coat, "gait");
+        if let Some(l) = &own { let d = l.or("duty", 1.0) as f64; for k in &mut rig.gaits.all { k.duty = (k.duty * d).max(0.2); } }
+        let over = own.map_or(0.1, |l| l.or("over", 0.1) as f64);
+        One { beast, hide, rig, mass, over, kind: kind.into(), coat: parse(&coat, &|_| String::new()) }
     }
     pub fn body(&self) -> &Body { &self.beast.body }
     /// Bones at a moment of a walk at `speed`, brought back to where the walk began, over ground as seen from there.
     pub fn walk(&self, speed: f64, t: f64, land: &(dyn Fn(f64, f64) -> f64 + Sync)) -> Vec<Fr> {
         let gone = speed * t;
         let l2 = |x: f64, y: f64| land(x - gone, y);
-        let way = self.rig.way(vec![Act { t: -5.0, speed, yaw: 0.0, over: 0.1 }], 0.0, 0.0, t + 1.0, &l2);
+        let way = self.rig.way(vec![Act { t: -5.0, speed, yaw: 0.0, over: self.over }], 0.0, 0.0, t + 1.0, &l2);
         let x = way.place(t).0 .0 as f32;
         self.stride(&way, t, &l2).fr.into_iter().map(|f| Fr { p: f.p - V(x, 0.0, 0.0), ..f }).collect()
     }
@@ -185,7 +189,7 @@ pub fn dress(o: &One, fr: Vec<Fr>, eye: &Eye, inv: &(dyn Fn(V) -> V + Sync), sca
             let own = noise(q.m.p[0] * 3.1);
             let paint = |i: usize| {
                 let p = q.m.p[i];
-                let k = noise(p * 9.0) + 0.5 * noise(p * 31.0);
+                let k = if h.stuff == Part::Plate { noise(p * 5.0) + 0.3 * noise(p * 11.0) } else { noise(p * 9.0) + 0.5 * noise(p * 31.0) };
                 let s = o.hide.horn[0].mix(&o.hide.horn[1], smooth(0.15, 0.95, h.uv[i][0] + 0.12 * k));
                 byte(u(shade::skin3(&Stuff { mel: s.mel * (1.0 + 0.30 * k + 0.25 * own), ..s }, &seen())), (i as f32 * 0.618).fract())
             };
