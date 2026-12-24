@@ -20,7 +20,7 @@ export type Form = 'disc' | 'young' | 'halo';
 interface Law { cell: number; perStar: number; form: Form; mass: [number, number]; light: [number, number]; radius: [number, number] }
 export const LAWS: Record<Family, Law> = {
   'great star': { cell: 512, perStar: 1.4e-4, form: 'young', mass: [40, 120], light: [2e5, 3e6], radius: [9, 900] },
-  'blue giant': { cell: 128, perStar: 3.5e-3, form: 'young', mass: [8, 40], light: [3e3, 4e5], radius: [3, 1100] },
+  'blue giant': { cell: 256, perStar: 3.5e-3, form: 'young', mass: [8, 40], light: [3e3, 4e5], radius: [3, 1100] },
   'giant': { cell: 32, perStar: 4e-3, form: 'disc', mass: [0.9, 8], light: [20, 5e3], radius: [5, 300] },
   'white star': { cell: 32, perStar: 3e-3, form: 'disc', mass: [2, 8], light: [12, 3e3], radius: [1.6, 5] },
   'yellow-white star': { cell: 8, perStar: 0.018, form: 'disc', mass: [1.1, 2], light: [1.4, 14], radius: [1, 2] },
@@ -69,7 +69,7 @@ const SHAPES: Partial<Record<Family, readonly string[]>> = {
 };
 
 export class Contents {
-  private readonly disc: Support; private readonly halo: Support;
+  private readonly disc: Support; private readonly young0: Support; private readonly halo: Support;
   private readonly h: number; private readonly hz: number; private readonly a: number;
   private readonly total: number; private readonly young: number; private readonly bulge: number;
   /** Number per pc^3 in the middle, for a star formed: disc and round part. */ private readonly d0: number; private readonly y0: number; private readonly b0: number; private readonly g0: number; private readonly ga: number;
@@ -77,19 +77,21 @@ export class Contents {
     const g = galaxy;
     this.total = g.stars / 0.5; this.young = g.smoothSfr * 1e7 / 0.5;
     this.bulge = Math.min(1, Math.max(0.01, g.bulge)); this.h = g.discScale * 1000; this.hz = this.h * Math.min(0.6, g.thickness) * 0.8; this.a = Math.max(60, g.bulgeRadius * 1000 * 0.77);
-    this.disc = { R: 6 * this.h, z: 7 * this.hz, r: Math.min(12 * this.a, 12 * this.h) }; this.ga = Math.max(this.h, 2 * this.a); this.halo = { R: 0, z: 0, r: 12 * this.ga };
+    this.disc = { R: 6 * this.h, z: 7 * this.hz, r: Math.min(12 * this.a, 12 * this.h) }; this.young0 = { R: 4.5 * this.h, z: 1.6 * this.hz, r: 0 }; this.ga = Math.max(this.h, 2 * this.a); this.halo = { R: 0, z: 0, r: 12 * this.ga };
     const v = 4 * Math.PI * this.h * this.h * this.hz, plummer = (a: number) => 3 / (4 * Math.PI * a * a * a);
     this.d0 = (1 - this.bulge) / v; this.y0 = 1 / (v * 0.35); this.b0 = this.bulge * plummer(this.a); this.g0 = plummer(this.ga);
   }
+  /** Young things end where stars stop forming, 4.5 scale lengths out. */
+  private edge(form: Form) { return form === 'young' ? this.young0 : this.disc; }
   /** pc: nothing lies further from the centre on any axis. */
-  reach(f: Family) { const s = LAWS[f].form === 'halo' ? this.halo : this.disc; return Math.max(s.R, s.z, s.r); }
+  reach(f: Family) { const s = LAWS[f].form === 'halo' ? this.halo : this.edge(LAWS[f].form); return Math.max(s.R, s.z, s.r); }
   /** Mean number in a cell whose middle is at p. */
   private rate(f: Family, x: number, y: number, z: number) {
     const L = LAWS[f], v = L.cell * L.cell * L.cell, R2 = x * x + y * y, r2 = R2 + z * z, az = Math.abs(z);
     if (L.form === 'halo') { if (r2 > this.halo.r * this.halo.r) return 0; const q = 1 + r2 / (this.ga * this.ga); return v * this.total * L.perStar * this.g0 / (q * q * Math.sqrt(q)); }
     let n = 0;
-    const thin = L.form === 'young' ? 0.35 : 1;
-    if (R2 < this.disc.R * this.disc.R && az < this.disc.z * thin) n += (thin < 1 ? this.y0 : this.d0) * exp(-Math.sqrt(R2) / this.h - az / (this.hz * thin));
+    const thin = L.form === 'young' ? 0.35 : 1, edge = this.edge(L.form);
+    if (R2 < edge.R * edge.R && az < edge.z) n += (thin < 1 ? this.y0 : this.d0) * exp(-Math.sqrt(R2) / this.h - az / (this.hz * thin));
     if (thin === 1 && r2 < this.disc.r * this.disc.r) { const q = 1 + r2 / (this.a * this.a); n += this.b0 / (q * q * Math.sqrt(q)); }
     return n * v * L.perStar * (thin < 1 ? this.young : this.total);
   }
@@ -98,7 +100,8 @@ export class Contents {
     const c = LAWS[f].cell, near = (v: number) => { const a = v * c, b = (v + n - 1) * c; return a > 0 ? a : b < 0 ? -b : 0; };
     const x = near(lo[0]!), y = near(lo[1]!), z = near(lo[2]!), R2 = x * x + y * y;
     if (LAWS[f].form === 'halo') return R2 + z * z <= this.halo.r * this.halo.r;
-    return (R2 <= this.disc.R * this.disc.R && z <= this.disc.z * (LAWS[f].form === 'young' ? 0.35 : 1)) || (LAWS[f].form === 'disc' && R2 + z * z <= this.disc.r * this.disc.r);
+    const edge = this.edge(LAWS[f].form);
+    return (R2 <= edge.R * edge.R && z <= edge.z) || (LAWS[f].form === 'disc' && R2 + z * z <= this.disc.r * this.disc.r);
   }
   /** How many a cell holds. Cell i covers (i - 1/2) to (i + 1/2) cells. */
   count(f: Family, cell: Vec3) { return this.drawn(f, cell).count; }
@@ -120,7 +123,7 @@ export class Contents {
     const mass = drawMass(L.mass, SLOPE[f] ?? 2.3, u(5)), t: Thing = { inner, name, at, mass, light: 0, kelvin: 0, size: 0, age: 0.05 + 10 * u(6) };
     let light = 0, radius = 0;
     switch (f) {
-      case 'great star': case 'blue giant': { light = mainLight(mass) * (1 + u(7)) * (f === 'great star' ? 1.2 : 1); t.age = 0.003 + 0.2 * u(6) / mass; const old = u(8); t.kelvin = old > 0.9 ? 3400 + 1200 * u(9) : old > 0.75 ? 6000 + 9000 * u(9) : 20000 + 24000 * Math.min(1, mass / 60) * (0.7 + 0.3 * u(9)); break; }
+      case 'great star': case 'blue giant': { light = mainLight(mass) * (0.8 + 0.6 * u(7)); t.age = 0.003 + 0.2 * u(6) / mass; const old = u(8); t.kelvin = old > 0.9 ? 3400 + 1200 * u(9) : old > 0.75 ? 6000 + 9000 * u(9) : 20000 + 24000 * Math.min(1, mass / 60) * (0.7 + 0.3 * u(9)); break; }
       case 'giant': light = between(L.light[0], L.light[1], u(7) * u(8)); t.kelvin = 5100 - 480 * (log(light) / Math.LN10); t.age = Math.min(12, 10 * pow(mass, -2.5)); break;
       case 'white star': case 'yellow-white star': case 'sunlike star': case 'red dwarf': { light = mainLight(mass) * (0.75 + 0.6 * u(7)); radius = mass < 1 ? pow(mass, 0.85) : pow(mass, 0.6); t.kelvin = 0; t.age = Math.min(t.age, 9 * pow(Math.max(0.9, mass), -2.5)); break; }
       case 'brown dwarf': light = between(1e-6, 1e-4, u(7)); radius = 0.1; break;

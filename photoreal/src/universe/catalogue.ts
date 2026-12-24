@@ -341,6 +341,12 @@ export class Sky implements Catalogue {
     const g: Region = { from: mpcOf(at), axis: [0, 0, 1], cos: -1, near: 0, far: radius, clock, aCam: 1 }, least = Math.max(leastHalo, LEAST[2]!);
     return this.finish(this.candidates(g, null, {}, least, true, 0), g, null);
   }
+  /** Makes the tiles a question about this ball needs, one for each step, so that a caller can stop between them. Then `around` is quick. */
+  *tilesNear(at: Place, radius: number, clock: Clock, leastHalo: number): Generator<number> {
+    const floor = Math.log10(Math.max(leastHalo, LEAST[2]!)), deepest = () => { let l = 0; for (let q = COARSEST; q <= DEEPEST; q++) if (Math.log10(topOf(q)) > floor) l = q; return l; };
+    let made = this.web.made;
+    for (const _ of this.walk({ from: mpcOf(at), axis: [0, 0, 1], cos: -1, near: 0, far: radius, clock, aCam: 1 }, deepest, true)) if (this.web.made !== made) yield made = this.web.made;
+  }
   async within(at: Place, radius: number, clock: Clock, leastHalo?: number) { return this.around(at, radius, clock, leastHalo); }
   async *ahead(path: Cone[], max = Infinity): AsyncGenerator<FarEntries & { leg: number }> {
     const had = new Set<string>();

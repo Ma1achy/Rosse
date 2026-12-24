@@ -40,7 +40,7 @@ function world(name: Name, mass: number, far: number, flux: number, imagined: Im
   const u = (l: number) => uniform(name, l), water = ice ? 0.3 + 0.7 * u(1) : u(1) < 0.34 ? 0.35 + 0.65 * u(2) : 0.12 * u(2);
   const cold = 278.6 * Math.sqrt(Math.sqrt(flux)), bright0 = mass > 4.5 ? 0.45 : cold < 180 && water > 0.3 ? 0.4 + 0.5 * u(3) : 0.08 + 0.35 * u(3);
   // air warms: more on heavier worlds
-  const held = mass > 0.25 && mass < 4.5 && cold < 700 ? u(4) * u(4) * Math.min(1, mass) : 0, kelvin = Math.max(24, cold * Math.sqrt(Math.sqrt(1 - bright0)) * (1 + 0.9 * held) + (moonOf > 60 ? 25 * u(5) : 0)), kind = kindOf(mass, kelvin, water);
+  const held = mass > 0.25 && mass < 4.5 && cold < 700 ? u(4) * u(4) * Math.min(1, mass) : 0, kelvin = Math.max(3, cold * Math.sqrt(Math.sqrt(1 - bright0)) * (1 + 0.9 * held) + (moonOf > 60 ? 25 * u(5) : 0)), kind = kindOf(mass, kelvin, water);
   const w: World = { name, kind, mass, radius: sizeOf(mass, kind, u(6)), kelvin, far, bright: bright0, water, rings: mass > 9 ? u(7) < 0.34 : u(7) < 0.02 && !moonOf, moons: [], life: false, people: false };
   const mild = kind === 'ocean world' && kelvin < 330 && mass > 0.2;
   w.life = !!imagined.life && mild && u(8) < 0.35; w.people = !!imagined.people && !!imagined.life && w.life && u(9) < 0.06;

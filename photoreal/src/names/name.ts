@@ -40,7 +40,7 @@ const sectorCell = (n: number): Vec3 => { const k = n % 8, m = Math.floor(n / 8)
 
 /** Which stars have a word in which part of space, brightest first. idx: how many of one cell. */
 interface Block { family: Family; idx: number }
-const IN_SECTOR: Block[][] = [[{ family: 'blue giant', idx: 16 }], [{ family: 'giant', idx: 24 }, { family: 'white star', idx: 24 }]];
+const IN_SECTOR: Block[][] = [[{ family: 'blue giant', idx: 64 }], [{ family: 'giant', idx: 24 }, { family: 'white star', idx: 24 }]];
 const IN_WARD: Block[][] = [[{ family: 'yellow-white star', idx: 8 }, { family: 'sunlike star', idx: 8 }, { family: 'black hole', idx: 8 }], [{ family: 'white dwarf', idx: 8 }, { family: 'neutron star', idx: 8 }, { family: 'red dwarf', idx: 24 }, { family: 'brown dwarf', idx: 8 }]];
 const inSector = (f: Family) => IN_SECTOR.some(b => b.some(q => q.family === f));
 /** Its own number in a cube of space: first members of all cells, then second ones, block after block. */
@@ -194,7 +194,7 @@ export class Namer {
     for (let i = 0; i < t.count; i++) if (t.slot[i] === at.path[0] && at.cell.every((c, a) => t.lattice[3 * i + a] === c)) { rank = i; break; }
     if (rank < 0) return null;
     if (at.level > 11) return { words: at.path.map(() => null), region };
-    const lex = this.regionLex(region), n = small ? 4 * (rank * 4096 + serial) + 3 : (m => 4 * Math.floor(m / 3) + m % 3)(rank * 586 + serial), words = [lex.word(n)];
+    const lex = this.regionLex(region), n = (m => 4 * Math.floor(m / 2) + m % 2 + (small ? 2 : 0))(rank * (small ? 4096 : 586) + serial), words = [lex.word(n)];
     let key = mix(this.seed, 14, at.level, ...at.cell, at.path[0]!);
     for (const s of at.path.slice(1)) { words.unshift(lex.as(key).word(satNumber(s))); key = mix(key, s % 4294967296, Math.floor(s / 4294967296)); }
     return { words, region };
@@ -203,7 +203,7 @@ export class Namer {
   galaxyOf(word: string, region: Vec3, make = true): Address | null {
     const n = this.regionLex(region).index(word);
     if (n === null) return null;
-    const small = n % 4 === 3, m = small ? Math.floor(n / 4) : Math.floor(n / 4) * 3 + n % 4, wide = small ? 4096 : 586, rank = Math.floor(m / wide);
+    const small = n % 4 > 1, m = Math.floor(n / 4) * 2 + n % 2, wide = small ? 4096 : 586, rank = Math.floor(m / wide);
     let s = m % wide, level: number;
     if (small) level = 11; else { level = s === 0 ? 6 : s < 2 ? 7 : s < 10 ? 8 : s < 74 ? 9 : 10; s -= [0, 1, 2, 10, 74][level - 6]!; }
     if (rank > 2000) return null;
