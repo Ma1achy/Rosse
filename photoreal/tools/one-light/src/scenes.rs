@@ -205,7 +205,7 @@ pub fn build(name: &str) -> Scene {
             let mut k = 0;
             for i in 0..12000 { if k >= 5000 { break } let u = |k| h3(i, k, 13, 5); let along = u(0) * 392. - 196.; let line = ((u(1) * 12.) as i32 - 6) as f32 * 32. + if u(2) < 0.5 { -4. } else { 4. }; let p = if u(3) < 0.5 { V(along, line, 3.6 + 1.6 * u(4)) } else { V(line, along, 3.6 + 1.6 * u(4)) }; if p.0.abs() > 196. || p.1.abs() > 196. || house(p) < 0.4 { continue } k += 1; let cold = u(5) < 0.12; s.lights.push(Light::new(10 + k, p, 0.16, if cold { V(0.75, 0.9, 1.1) } else { V(1., 0.6, 0.28) } * (6. + 10. * u(6)), false)) }
             s.lights.push(Light::new(1, V(34., -39.5, 30.), 0.5, V(1., 0.85, 0.6) * 900., true));
-            s.anim = |l, t| { let n = l.len(); l[n - 1].on = if t < 0. { 0. } else { 1. } };
+            s.anim = |l, t| { let n = l.len(); l[n - 1].on = if (0. ..4.).contains(&t) { 1. } else { 0. } };
             s.sky = |d| V(0.0010, 0.0016, 0.0032) * (1. + 2. * (-d.2.max(0.) * 4.).exp());
             s.cam = Cam { eye: V(4., -128., 41.), at: V(16., 0., 4.), fov: 54. };
             s.exposure = 5.;

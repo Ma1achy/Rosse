@@ -72,9 +72,14 @@ impl Method for Kept {
                 for &(i, w) in n { let e = self.late[i as usize]; m += w * e[0]; v += w * e[1] }
                 t.reads += 1;
                 if let Curve::Pulse { at, width } = l.curve {
-                    let sd = (v + 0.08 * width * width).max(1e-6).sqrt();
-                    let x = (at - q.ago - m) / sd;
-                    flash = l.on * width * 0.3989 / sd * (-0.5 * x * x).exp();
+                    // Nothing comes before the straight way: a gamma law from there with this mean and spread, over the pulse.
+                    let d0 = dist / sc.c;
+                    let a = (m - d0).max(0.05 * width);
+                    let v = v.max(0.02 * a * a);
+                    let (shape, scale) = ((a * a / v).max(1.), if a * a / v < 1. { a } else { v / a });
+                    let mut s = 0.;
+                    for i in 0..5 { let x = at - q.ago - d0 + (i as f32 - 2.) * 0.32 * width; if x > 0. { s += [0.09, 0.24, 0.34, 0.24, 0.09][i] * ((shape - 1.) * (x / scale).ln() - x / scale - ln_gamma(shape)).exp() / scale } }
+                    flash = l.on * width * s;
                 }
             }
         } } else if !self.f.strong.is_empty() { p[0] = turn(&mix(&self.f.strong, &near, self.nc)) }
@@ -343,3 +348,6 @@ pub fn sampler(sc: &Scene, w: usize, h: usize, n: usize, seed: usize) -> (Vec<Pa
     }
     (v, Tally { reads: 0, sums: 0, rays: w * h * n * 9 })
 }
+
+/// ln of the gamma function above 1 (Stirling after shifting up by 5).
+pub fn ln_gamma(x: f32) -> f32 { let mut p = 0.; let mut y = x; while y < 6. { p += y.ln(); y += 1. } (y - 0.5) * y.ln() - y + 0.918938533 + 1. / (12. * y) - p }
