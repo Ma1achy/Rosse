@@ -123,7 +123,7 @@ COUNTED by `cost.ts` on the gold meadow at eye height, at the levels the referen
 - **The reference is about 50 times too heavy for the live frame.** The plant job counts 2 to 4 M triangles as the edge of what a laptop chip can take. The way there is its own level plan (shoots hidden by depth, cells from 50 m, grass to 25 m), not anything in this job.
 - **Kinship costs nothing per frame.** A drift is about 0.4 ms for a beast and 0.04 ms for a tree on one processor core, once per kind; then the same meshes, the same shaders, the same reads. Other pigments are other numbers in one table.
 - **Animals:** 16 in the gold meadow are 1.1 M triangles and 3.3 M strands at 1600 px with a fine error setting. Six near birds are 5.6 M triangles, far too many: patterned feathers are cut finer to hold the pattern. In the engine the pattern belongs in the shader, by feather coordinate, as the bird job's own tracer has it.
-- A third leg pair adds 10 bones (45 in all). A sail is 13 440 triangles as drawn, a dewlap 5 760, a flank skin 4 224 a pair of sides; a tenth of that is enough under 300 px.
+- A third leg pair adds 10 bones (45 in all). A sail is 13 440 triangles as drawn, a dewlap 5 760, a flank skin 4 224 a side; a tenth of that is enough under 300 px.
 - Per pixel in the engine: one read of the pigment table by band and star, one of bark or feather pattern; no marching steps are added.
 
 ## 7. Target list
@@ -170,7 +170,7 @@ One small sheet of each round is in the images branch.
 - **Birds carry one or two ornaments at most**, and lose their loose feather edges in shared pictures.
 - **Colour bands:** near and thermal infrared are drawn with the plant and animal jobs' typical values. Red and dark pigments of other stars have no measured infrared value; they are drawn as ordinary leaves there. **Marked missing.** Ultraviolet is missing for plants.
 - Bird and beast skin temperature is typed in, not solved.
-- Hills, rock and water are only a stage. `cloud/niches`, `cloud/living-places` and `cloud/plant-kinds` were read but not used: placing here is the plant job's older rule by point, not the solved niche map.
+- Hills, rock and water are only a stage. `cloud/niches` and `cloud/living-places` were not used, nor studied beyond their file lists: placing here is the plant job's own rule by point, not the solved niche map. The plants are the plant-kinds records as they stood in the animals branch; five later finishing commits of `cloud/plant-kinds` (herbs thinning to their rim, far grass colour) are not merged, and one of them conflicts.
 
 **The engine must build**
 
