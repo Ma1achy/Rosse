@@ -180,7 +180,7 @@ pub fn settle(first: Vec<Sh>, rounds: usize, nc: usize, step: impl Fn(&[Sh]) -> 
         let mut g = step(&x);
         for i in 0..n { for c in 0..nc { g[i][c] += first[i][c] } }
         let r: Vec<Sh> = (0..n).map(|i| { let mut s = SH0; for c in 0..nc { s[c] = g[i][c] - x[i][c] } s }).collect();
-        if dot(&r, &r) < 1e-7 * dot(&g, &g) { return g }
+        if dot(&r, &r) < 1e-4 * dot(&g, &g) { return g }
         old.push((g, r));
         if old.len() > M { old.remove(0); }
         let m = old.len();

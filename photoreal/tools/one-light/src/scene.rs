@@ -39,7 +39,7 @@ impl Light {
     pub fn pick(&self, x: V, r: &mut Rng) -> (V, f32, f32) {
         let (l, d, w) = self.to(x);
         let s2 = if self.far { self.r * self.r } else { (self.r / d).powi(2) };
-        if s2 >= 1. { return (hg_pick(0., l, r), self.r, w) }
+        if s2 >= 1. { return (l, d, w) }
         let c = 1. - r.f() * (1. - (1. - s2).sqrt());
         (around(l, c, 6.2831853 * r.f()), d, w)
     }

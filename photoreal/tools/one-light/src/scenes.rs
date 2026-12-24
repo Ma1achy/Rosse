@@ -74,7 +74,7 @@ pub fn build(name: &str) -> Scene {
                 // A pillar that stands in the light.
                 let axis = V(-2.6, 1.0, -2.8);
                 let pil = 1. - smooth(0.28, 0.62, rod(p, axis, V(-0.5, 0.1, -0.35), 0.) + 0.5 * (fbm(p * 1.7, 4, 5) - 0.5));
-                let open = smooth(0.2, 2.4, rod(p, c, V(-1., -7., 1.), 0.) + 2.4 * (n - 0.5)); // blown out toward us
+                let open = smooth(0.2, 2.4, rod(p, c, V(-1., -9., 1.), 0.) - 0.55 * (c.1 - p.1).max(0.) + 2.4 * (n - 0.5)); // blown out toward us
                 let v = env * wall * (0.04 + 0.96 * open) * smooth(0.40, 0.64, n) * 2.2 + 5. * pil * env;
                 if v > 1e-3 { v } else { 0. }
             });
@@ -91,10 +91,10 @@ pub fn build(name: &str) -> Scene {
                 let w = V(fbm(p * 0.25, 3, 3), fbm(p * 0.25, 3, 4), fbm(p * 0.25, 3, 6)) * 5.;
                 let a = fbm((p + w) * 0.5, 5, 21);
                 let ridge = (1. - (a - 0.5).abs() * 14.).max(0.);
-                let v = 1.4 * ridge * ridge * smooth(0.40, 0.62, fbm(p * 0.22 + V(9., 0., 2.), 3, 8)) * (1. - smooth(8.5, 10., p.len()));
+                let v = 2.2 * ridge * ridge * smooth(0.40, 0.62, fbm(p * 0.22 + V(9., 0., 2.), 3, 8)) * (1. - smooth(8.5, 10., p.len()));
                 if v > 2e-3 { v } else { 0. }
             });
-            s.lights = vec![Light { curve: Curve::Pulse { at: 0., width: 0.9 }, ..Light::new(1, V(0.5, 1.5, 0.2), 0.12, V(1.05, 1., 0.95) * 600., true) }];
+            s.lights = vec![Light { curve: Curve::Pulse { at: 0., width: 0.9 }, ..Light::new(1, V(0.5, 1.5, 0.2), 0.12, V(1.05, 1., 0.95) * 2500., true) }];
             s.anim = |l, t| l[0].curve = Curve::Pulse { at: t + 26., width: 0.9 };
             s.c = 1.;
             s.sky = |_| V(0.0008, 0.0009, 0.0012);
@@ -171,7 +171,7 @@ pub fn build(name: &str) -> Scene {
                     let b = ell(p, V(6.0, 1.0, 2.6), V(2.3, 5.2, 2.5));
                     let gap = rod(p, V(2.6, 4.2, 1.6), V(6.2, 3.6, 1.7), 0.75);
                     let mut open = a.min(b).min(gap) + n;
-                    for i in 0..9 { let u = |k| h3(i, k, 7, 3); let c = V(u(0) * 8. - 5.5, u(1) * 11. - 5.5, 0.); let r = 0.16 + 0.3 * u(2); open = open.max(-(((p.0 - c.0).powi(2) + (p.1 - c.1).powi(2)).sqrt() - r * (1. + 0.12 * (p.2 - 2.6).powi(2)) + 0.3 * n)) }
+                    for i in 0..9 { let u = |k| h3(i, k, 7, 3); let c = V(u(0) * 8. - 5.5, u(1) * 11. - 5.5, 0.); if (c - V(0.3, -3.5, 0.)).len() < 3.4 { continue } let r = 0.16 + 0.3 * u(2); open = open.max(-(((p.0 - c.0).powi(2) + (p.1 - c.1).powi(2)).sqrt() - r * (1. + 0.12 * (p.2 - 2.6).powi(2)) + 0.3 * n)) }
                     -(open.max(0.62 + 0.22 * n - p.2)) * 0.75
                 }, |p, _| {
                     let lake = ell(V(p.0, p.1, 0.), V(-2.4, 2.4, 0.), V(2.7, 2.2, 1.)) + 0.9 * (fbm(V(p.0, p.1, 0.) * 0.9, 3, 6) - 0.5);
@@ -180,7 +180,7 @@ pub fn build(name: &str) -> Scene {
                 });
             for i in 0..70 { let u = |k| h3(i, k, 11, 5); let a = u(0) * 6.283; let p = V(6. + 1.7 * a.cos() * u(3).sqrt(), 1. + 4. * a.sin() * u(3).sqrt(), 0.95 + 1.0 * u(1)); s.lights.push(Light::new(10 + i as u32, p, 0.05, V(0.12, 0.75, 0.62) * (0.03 + 0.05 * u(2)), false)) }
             s.sky = night;
-            s.cam = Cam { eye: V(0.6, -5.6, 2.5), at: V(-0.6, 2.4, 1.5), fov: 74. };
+            s.cam = Cam { eye: V(0.9, -5.2, 2.7), at: V(-0.2, 2.4, 1.6), fov: 78. };
             s.exposure = 2.2;
             s
         }
@@ -250,7 +250,7 @@ pub fn build(name: &str) -> Scene {
         "deep" => {
             let mut s = Scene::assemble("deep", V(-20., -20., 0.), V(40., 40., 20.), [161, 161, 81], V(0.42, 0.115, 0.085), V(0.12, 0.5, 0.62), 0.8, |p| 0.75 + 0.5 * fbm(p * 0.25, 3, 3))
                 .solid([241, 241, 121], |p| {
-                    let g = p.2 - 1.2 - 5.5 * smooth(0.45, 0.8, fbm(V(p.0 * 0.1, p.1 * 0.1, 0.), 5, 52)) - 0.5 * fbm(p * 0.7, 3, 9);
+                    let g = p.2 - 1.2 - 4.5 * smooth(0.45, 0.8, fbm(V(p.0 * 0.1 + 2.3, p.1 * 0.1, 0.), 5, 52)) * smooth(-13., -4., p.1) - 0.5 * fbm(p * 0.7, 3, 9);
                     let mut d = g * 0.62;
                     // Chimneys and a thin-ribbed fan.
                     for i in 0..7 { let u = |k| h3(i, k, 31, 8); let c = V(-7. + 13. * u(0), -6. + 12. * u(1), 0.); d = d.min(rod(p, c, c + V(u(2) - 0.5, u(3) - 0.5, 3.5 + 3.5 * u(4)), 0.42 + 0.25 * u(5) + 0.25 * (noise(p * 1.7, 5) - 0.5)) * 0.8) }
@@ -261,9 +261,9 @@ pub fn build(name: &str) -> Scene {
             s.lights.push(Light::new(1, V(-1.5, -4., 5.), 0.35, V(0.1, 0.8, 1.) * 9., true));
             s.lights.push(Light::new(2, V(5., 1., 3.6), 0.22, V(0.35, 1., 0.7) * 6., true));
             // Beasts drift and pulse.
-            s.anim = |l, t| { let n = l.len(); for (i, e) in l.iter_mut().enumerate() { let a = i as f32 * 1.7; e.on = 0.55 + 0.45 * (t * (0.8 + 0.4 * a.sin()) + a).sin(); } l[n - 2].p = V(-3.2 + 1.1 * t, -4.3 + 0.3 * t, 5.6 + 0.6 * (0.9 * t).sin()); l[n - 2].on = 0.8 + 0.2 * (3. * t).sin(); l[n - 1].on = 1. };
+            s.anim = |l, t| { let n = l.len(); for (i, e) in l.iter_mut().enumerate() { let a = i as f32 * 1.7; e.on = 0.55 + 0.45 * (t * (0.8 + 0.4 * a.sin()) + a).sin(); } l[n - 2].p = V(-3.2 + 1.1 * t, -1.3 + 0.3 * t, 5.6 + 0.6 * (0.9 * t).sin()); l[n - 2].on = 0.8 + 0.2 * (3. * t).sin(); l[n - 1].on = 1. };
             s.sky = |d| if d.2 > 0.5 { V(0.0002, 0.004, 0.011) * (d.2 - 0.5) } else { V::O };
-            s.cam = Cam { eye: V(-1.5, -13.5, 8.2), at: V(0.6, 0., 4.6), fov: 62. };
+            s.cam = Cam { eye: V(3.5, -15., 7.6), at: V(0.2, 0., 4.2), fov: 60. };
             s.exposure = 5.;
             s
         }

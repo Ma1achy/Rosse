@@ -5,7 +5,7 @@ use crate::{base::*, eye::*, scene::*};
 
 pub type Parts = [C; 4];
 /// Turns followed; only the sampling rival shortens it.
-pub static MOST: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(2000);
+pub static MOST: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(20000);
 pub static SEED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// A light chosen by its pull at `x`, a point on it, what arrives.
@@ -90,8 +90,8 @@ fn follow(sc: &Scene, st: &[Light], r: &mut Rng, mut x: V, mut d: V, mut w: C, m
 }
 fn roulette(w: &mut C, turn: usize, r: &mut Rng) -> bool {
     if turn < 3 { return false }
-    let p = w.max().min(0.98);
-    if p < 0.3 || turn > 30 { let p = (p / 0.3).min(0.98); if r.f() > p { return true } *w = *w / p; }
+    let p = w.max() / 0.3;
+    if p < 1. { if r.f() > p { return true } *w = *w / p; }
     false
 }
 pub fn cosine(n: V, r: &mut Rng) -> V { let c = r.f().sqrt(); around(n, c, 6.2831853 * r.f()) }
@@ -107,7 +107,7 @@ pub fn inside(p: f32, q: f32, s: f32, len: f32, goal: f32) -> f32 {
 fn sample(sc: &Scene, st: &[Light], s: &Seg, r: &mut Rng, out: &mut Parts) {
     // In the matter: half by where matter is seen, half by angle round a strong light.
     let total = sc.column(s.o, s.d, 0., s.t);
-    if total > 1e-7 {
+    if total * sc.k.max() > 1e-7 {
         let near: Vec<&Light> = st.iter().filter(|l| !l.far).collect();
         let (t0, t1) = sc.span(s.o, s.d, s.t).unwrap_or((0., s.t));
         let kb = sc.k.at((r.f() * 3.) as usize % 3);

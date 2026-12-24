@@ -229,7 +229,7 @@ pub fn sampler(sc: &Scene, w: usize, h: usize, n: usize, seed: usize) -> (Vec<Pa
     crate::truth::MOST.store(3, Relaxed);
     crate::truth::SEED.store(seed as u64 + 1000, Relaxed);
     let [a, b] = crate::truth::trace(sc, w, h, n);
-    crate::truth::MOST.store(2000, Relaxed);
+    crate::truth::MOST.store(20000, Relaxed);
     crate::truth::SEED.store(0, Relaxed);
     let mut v: Vec<Parts> = a.iter().zip(&b).map(|(p, q)| std::array::from_fn(|i| (p[i] + q[i]) * 0.5)).collect();
     // Guides: distance, normal, reflectance, matter in the way.
