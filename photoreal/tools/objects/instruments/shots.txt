@@ -1,10 +1,10 @@
 # name | scene | render keys | develop keys
-peak|peak|ex=-70 ey=-175 ez=14 lx=40 ly=20 lz=4 lens=32 sunaz=78|ev=11.3
+peak|peak|ex=-70 ey=-175 ez=14 lx=40 ly=20 lz=4 lens=32 sunaz=78|ev=10.6
 valley|valley|sunaz=60 sunup=3 ex=-60 ey=-46 lx=40 ly=0 lz=18 lens=24 mx=-34 my=-28|ev=3
-mirror|mirror|bare=1 alt=30 sunaz=40 sunup=2 lamp=0 ea=-1.2 ek=0.9 eh=4 la=1.0 lk=0.4 lh=1 loose=0.002 pa=0.15|ev=4
-probe|probe|sx=-0.75 sy=-0.6 sz=0.28 lens=36|ev=7
+mirror|mirror|bare=1 alt=30 sunaz=40 sunup=2 lamp=0 ea=-0.7 ek=0.97 eh=3.4 la=1.75 lk=0.62 lh=1 loose=0.002 pa=1.75|ev=4
+probe|probe|sx=-0.75 sy=-0.6 sz=0.28 lens=38 ez=5 lz=1.6 gx=0.20 gy=-0.10 dist=4.6|ev=7
 sight|sight|side=0 back=-15 ls=0 lens=45 sunup=1.9|ev=3
-conch|conch|sunaz=95 sunup=8 lens=22|ev=2.9
+conch|conch|ex=-36 ey=8 sunaz=95 sunup=8 lens=22 lz=11 lx=14 ly=14|ev=2.9
 crown|crown|sunup=5 sunaz=280|ev=2.2
 kite|kite|ex=-17 ey=-12 ez=1.5 lx=0 ly=3 lz=4 sunup=-1.6 lens=26|ev=4
 well|well|qz=0.27 ex=-8 ey=-6 eh=1.6|ev=9.8
