@@ -3,6 +3,35 @@
 Newest first, one section a commit. OLD: the test fails on `arch/octree` too. NEW: it does not, or it has no such test.
 Software WebGPU only; nothing here is a speed of the engine.
 
+## 441c0457
+
+| Check | Result |
+|---|---|
+| Type check | clean |
+| `validate:wgsl` | 77 files, 0 errors |
+| `compile:wgsl` | not run on this commit. Run on 7bee5962 with the missing file added, whose code differs from this one only in comments and tests: 0 faults, 35 modules, 122 pipelines, 18 of them with empty bodies |
+| Unit suite | 170 files: 1385 pass, 0 fail, 3 skipped in the code itself |
+
+NEW failures: none. The nine of 7bee5962 are settled here: eight checksums recorded again, and `VT_CALM` = 0 written down as a choice.
+Its comment says 0 and .81 have not been compared on the one-sum noise; still so.
+
+The run still ended with "Timeout calling onTaskUpdate", which makes vitest report failure although every test passes. Vitest gives up on a
+worker that is silent for 60 s; two tests in `near-groups.test.ts` hold the thread 45 to 50 s on a free processor. They now let it go between places
+(own commit on this branch; no number, count or limit changed, all nine tests pass).
+
+### Shaders no check draws
+
+- Never put together by `compile:wgsl` (parsed only): `dust-composition.wgsl`, `dust-field-probe.wgsl`, `body/ground.wgsl`, `specials/splats-to-samples.wgsl`,
+  `volume/neb-fields.wgsl`, `volume/neb-fields-probe.wgsl`. The tool lists them itself. The browser suites that use some of them were not run.
+- Made and matched to their layouts, never run: `build_lum_histogram`, `sky_cells_pass`, `expose_cells`, `fs_cells`, `convolveLayers`,
+  `compare_scene`, `scanner_light`, `dye_x`, `dye_y`, `white_x`, `white_y`, `leak_ambient`, `leak`, `spread`, `print`, `sheet`, `pinhole`, `separate`,
+  `isolateRaster`, `splitReflection`, `reflectPupil`, `decimate`, `upsample`, `restrict2x`, `conv64Rgb`, `brightGather`, `extractBrightStars`, `deposit`,
+  `mergeDeposits`, `cl_fill`, `cl_near`.
+
+### Pictures
+
+In progress.
+
 ## 7bee5962 (and its parent a53f4f1a)
 
 **The engine did not start on this commit.** Every start stopped at `WGSL import not found: dust-reads.wgsl`.
@@ -15,7 +44,7 @@ renderer asks for from that map (fails without the mend, passes with it).
 |---|---|
 | Type check | clean |
 | `validate:wgsl` | 77 files, 0 errors |
-| `compile:wgsl` | commit as it is: fails, engine never starts. With the mend: running |
+| `compile:wgsl` | commit as it is: fails, engine never starts. With the mend: 0 faults |
 | Unit suite | 169 files: 1363 pass, 9 fail, 3 marked skipped in the code itself |
 
 One "Timeout calling onTaskUpdate" from vitest itself: the machine was busy with a browser at the same time. No test ran out of time.
