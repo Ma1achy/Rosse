@@ -106,3 +106,55 @@ Our own path tracer in Rust: ground as a height law in rings of cells, bodies as
 | 24 | USGS, Kilauea lava lake in heat | thin plates, bright cracks, 0.5 m/s | SEARCH |
 | 25 | Shell growth: Cambridge short course 1985; Colvin 2023 | layers, scars of healed breaks | SEARCH |
 | 26 | Einstein and Smoluchowski; Schiller and Naumann; Priestley; Peng and Robinson | forms of the laws in `air.ts` | PRIOR |
+
+## 10. What it would cost at 3024x1890
+
+5.72 million pixels. Counts, not timings; nothing here has run on a graphics card.
+
+| Piece | Reference (COUNTED) | Engine (DERIVED) |
+|---|---|---|
+| Boulders and people | 5,000 to 12,000 pieces from 16 to 40 shapes, 0.1 to 0.5 M faces each | the same shapes at 5 levels, about one face to 6 pixels: under 1 M faces drawn, 40 MB |
+| A person | 1 roof, 4 pieces a limb, 2 rolls of muscle a limb: 55 pieces at 9 limbs | 55 instances; pose on the CPU, some 2,000 operations a frame |
+| Ground | 3 to 10 M faces in 7 rings | pages of the shared ground; nothing new |
+| Skin of stone | some 60 octaves of noise and 2 cell searches a pixel | baked as state in pages: 2 reads, and 3 octaves for the nearest |
+| Light of the melt | 400 to 2,100 lamps, 14 tries and 1 kept, a ray to it | 8 tries kept from the last frame, 1 ray or 1 shadow read |
+| Lit air | 100 x 62 x 48 cells, 64 to 128 rays each | 160 x 100 x 64 cells, 4 rays a frame kept over time, 8 MB; 1 read a pixel |
+| Shimmer | up to 100 steps of 4 noise reads, near the melt only | 8 steps in the 5 % of the view over melt |
+| Sound view | 2 to 3 rays a pixel for each source | 8 sources: a 256 x 256 cube of distances each (1.5 MB), 1 read and some 40 operations a source a pixel; 2 blurs at half size; memory of echoes at half size, 11 MB |
+
+## 11. Rounds
+
+1. **Basin.** The first light was a flat brown fog and nothing glowed, because the melt lay hidden in its trench. Now a stream comes down a hillside. The hill behind, lost to the eye, shows in heat and in sound.
+2. **Air.** Lit air was blotched by chance. It is now found on a grid. The heat view was speckled; lamps are now used there too.
+3. **Bodies.** The boulder opens and stands. Muscle stood out as red balls at the knees; made slimmer. Limbs stretched further than they reach; the stance was lowered until every foot is met.
+4. **Contact and dark.** Claws hung over the ground, and the scene looked like a day on Mars. Soles are now found from the claws themselves, and the film has a toe, so the scene is dark again. The near one was turned, since a crack over a knee read as a mouth.
+5. **Ground and growth.** Gravel looked like small pyramids; now flat chips. Crystals looked like cut paper; now clearer inside. Chimneys looked like standing animals; now narrower and fluted. The living cliff got ledges.
+
+## 12. What works, what does not
+
+**Works.** The three views of one scene. Boulders and sleepers cannot be told apart. The body closes to a boulder and opens with nothing sliding. Hills, builders and cliff read at first look. Echoes in the clip and in its sound are the same echoes.
+
+**Does not, or is weak.**
+- Everything the eye sees has nearly one hue, because one lamp at one heat lights it. That is honest, and tiring.
+- Lit air is often brighter than the rock, so the "pitch black" world is dark only away from melt.
+- Dust near the eye is soft and lacks true grains.
+- Crystals are still too milky, and light does not gather inside them.
+- The cliff repeats 16 shapes, and nothing on it moves.
+- In the sound view, shapes near a loud source are washed out.
+- The walk is slow and right in its contacts, but the body is stiff: no settling of plates, no falling dust. Movement is our own small module; the shared one is made for two rows of legs.
+- From orbit the deck is a painted law, not weather.
+- No paper could be opened in full.
+
+## 13. What the engine must build, in this order
+
+| Piece | Exists | Missing |
+|---|---|---|
+| Lamps from melt | Planck glow, lava solvers | list of lit patches for each page, picked by strength, with shadow |
+| Lit air near lamps | sun-lit air and fog | the grid of section 10, fed by the same lamps |
+| Dense-air constants | `air.ts` | in the planet record: density, index, scatter, sound speed and loss by depth |
+| Sound view | nothing | list of sources with moments, cubes of distances, echo pass, blur by pitch, memory; key drawn on screen |
+| Stone bodies | plans and solids here | solids baked to meshes at 5 levels in a worker; instances in the shared octree |
+| Waking and walking | `people.rs` | the same law in the shared motion system, for limbs in a ring |
+| Growth on walls | shapes here | placing by slope, density and food in ground pages |
+| Sound out | `ears.py` | the same tones and ways in an audio worklet |
+| `imaginedLife` | rule here | the switch, and an inspector that stays silent about which boulders live |
