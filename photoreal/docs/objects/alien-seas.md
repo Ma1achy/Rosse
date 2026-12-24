@@ -138,7 +138,23 @@ Tests: two seas share no kind; a change of one cause changes its own result (lig
 
 **What a picture shows is a lucky moment.** Numbers in view are thrown by chance from the web. A picture waits until at least six kinds are about (`--lucky 6`; 0 gives the plain odds). In the dark it waits for kinds that glow, since the rest cannot be seen. `WHO=1` prints the conditions, the kinds and which of them were lucky.
 
-@@SEAS@@
+What came out (COUNTED; light is over that above the water, food in gC a square metre a day):
+
+| Sea | Light | Sight, m | Warmth, C | Oxygen | Lime | Food | Who is about in the picture |
+|---|---|---|---|---|---|---|---|
+| Shallows | .63 | 43 | 21 | .93 | 1.0 | .20 | schools of small wavers and ripplers, a deep-bodied hunter of 1.9 m |
+| Stalk forest | .26 | 20 | 21 | .93 | 1.0 | .20 | small schools, paddlers, one waver of 5.8 m |
+| Rafts | .59 | 52 | 21 | .93 | 1.0 | .20 | chains of glass barrels, ripplers, wavers to 5 m |
+| Open water with the great sifter | .32 | 75 | 20 | .94 | 1.0 | .20 | the sifter of 22 m, winged schools, a pair of hunters |
+| Twilight slope | .0028 | 66 | 17 | .98 | 1.0 | .20 | large schools of 4 to 10 cm, long-armed hunters, glassy ripplers |
+| Brine lake | 5e-8 | 111 | 5 | .80 | 1.0 | .20 | bells, ripplers to 5 m, lamp-bearing paddlers |
+| Vents | 2e-7 | 190 | 3 | .61 | .97 | .20 and springs 3 | crowds: paddlers of 1 m, trailing-armed wavers, banded ripplers |
+| Dark meadow | 2e-9 | 111 | 4 | .69 | .98 | .20 | bells, glass bodies with a lure, a rippler of 7.8 m |
+| Ice roof | .006 | 54 | -2 | 1.2 | 1.0 | .008 | paddlers, small schools, a slow swimmer of 1.5 m |
+| Soda sea | .53 | 42 | 35 | .75 | 1.6 | .70 | feelers-behind swimmers, spotted ripplers, a plated hunter |
+| Purple sea | .51 | 27 | 30 | 0 | .04 | .99 | bells and slow ripplers with outer gills, none with plates |
+| Red dwarf's shallows | .53 | 42 | 15 | 1.0 | 1.0 | .22 | paddlers and wavers to 3.8 m |
+
 
 ### 5.4 Reefs
 `reef.rs` holds a box of 84 x 84 x 58 cells. Each step a layer is laid with thickness `light x sky seen + food x room - cost`, uneven by the skin's own vigour. Food is less where neighbours crowd. This is growth limited by supply, as published for corals [39]; the builders here are no corals, and reefs by microbes and sponges are known from the rocks and from today's sea [42]. Where light is dear a layer is spread sideways, which makes a foot and then a table. Each point keeps when it was laid and whether its skin lives. The skin ends in a pale lip; behind it lie bare layers with yearly bands, a film of turf, holes of borers and old wounds that show older layers. Shells, fans and tufts settle on the bare parts only. Light goes a little way into the living skin, red farthest; in measured coral tissue the pale skeleton below spreads it [43].
@@ -214,7 +230,37 @@ Second pass:
 
 One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a fractional power of it is not a number. One such point made rays run for ever, and drawing some 60 times slower. Shapes now drop such points and a test counts the work of a ray.
 
-@@FAULTS@@
+## 9. What still gives each picture away
+
+Second pass, judged at full size. Weakest first.
+
+- **Body plans in the lit seas lean on one drive.** Waving bodies pay best where light and oxygen are plentiful, so many swimmers there still read as fish at first look. The dark, the vents and the sea without oxygen are stranger. The weights in `ways()` are OURS and are the first thing to move.
+- **Stalk forest and rafts** changed least. Leaves are still clean and whole; the mat's underside is dark and plain.
+- **Water line** (`line.png`): nothing floats in it, and the surface shows ringed patterns where it bends the floor below.
+- **Purple sea** is still close to a filter. Its animals are right for a sea without oxygen; its light is one hue.
+- **Twilight:** combs are flat plates with straight edges near the eye. The slope between the growths is bare.
+- **Shallows:** near the eye every living skin has the same kind of cup; tall sifters in the back are dark drums. Colonies meet the sand without a drift or shade line.
+- **Great one:** its eye is small and in shade, its tail end is plain, and sail and skin have no fine wear below about 10 cm.
+- **Ice:** strands are rooted and vary in age, but the ice itself still lacks fine crystals close by. Animals under a bright roof are only outlines, as they would be.
+- **Dark meadow:** bells are dim glass and their rims hardly glow. The lamps of a colony are still round dots far off.
+- **Climbing layer:** thinly peopled, as the web gives it; at dusk it reads as a few groups and scattered specks and not as a layer.
+- **Soda:** the towers have form now, but turf on them is thin.
+- **Surface views:** clear sky without cloud; far sails are small copies of the near ones; no spray or foam at their foot.
+- **Schools:** members in the far form share 24 poses, so a slow look finds twins.
+- **Orbit, moons, hoops** were not touched in this pass.
+
+## 10. Next
+
+1. Judge pictures beside photographs. This network opens no paper or photo site, so none was laid beside ours.
+2. Widen the drives of the lit seas; add drives not yet drawn: rolling, sailing in the current, crawling. Walkers of the first pass should become plans of the same record.
+3. Join with earth-cousins: `Sea.kinship` is read by nobody yet.
+4. Let plants and builders come from the shared plant record of `life-core`; today only the animals do.
+5. Hand cover from the last solids to the floor's share by a law, and blooms to the orbit colour.
+6. Shadows of living light. Today it passes through bodies.
+7. Far form for whole reef colonies and tufts (section 7).
+8. Tissue between the pigment bands, and any near infrared value of imagined life, is not known; the interface must say so.
+
+
 ## 11. Sources
 
 No paper site could be opened from here. Everything marked SUMMARY was seen only as a search summary, and the numbers taken from it are marked by that. Open the paper before relying on one.
