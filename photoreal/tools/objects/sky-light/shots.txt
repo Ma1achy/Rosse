@@ -1,0 +1,17 @@
+# name | place | options for both | exposure and camera options | paths a pixel for the truth
+field | fair | | expo=2.8 fov=58 | 64
+storm-side | tower | vox=240 cell=0.7 | expo=2.2 fov=34 star=sea | 48
+sunset | sunset | | expo=6 fov=75 | 64
+shafts | shafts | | expo=1.1 fov=58 star=hazy | 48
+valley-fog | valley | | expo=3.4 fov=58 star=valley | 64
+fog-inside | within | | expo=1.8 fov=64 star=valley | 64
+fog-sunward | within | up=0.14 x=-27 y=14.6 | expo=2.4 fov=64 star=valley | 64
+halo | cirrus | | expo=1.2 fov=82 | 64
+belt | belt | | expo=220 fov=70 stars=1 | 64
+flash | flash | dark=1 vox=240 cell=0.7 | expo=1700 fov=34 stars=1 star=sea | 300
+limb | limb | el=-2.4 az=3 fine=0.5 fov=20 aim=-40 | expo=14 fov=20 star=sea | 6
+mars | mars | | expo=0.45 fov=60 star=mars | 64
+red-star | red | | expo=4 fov=58 star=earth | 64
+corona | corona | | expo=60000 fov=26 | 100
+glory | glory | | expo=1.6 fov=26 sat=1.5 | 64
+city | city | | expo=130000 fov=62 stars=1 star=hazy | 64

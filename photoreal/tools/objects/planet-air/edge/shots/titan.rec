@@ -1,0 +1,6 @@
+world=titan
+airs=$W/airs
+grains=$W/grains.f32
+clouds=0
+lon=0
+lat=20
