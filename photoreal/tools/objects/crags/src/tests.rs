@@ -1,1 +1,3 @@
-
+use crate::{crag::*, m::*, net::*, noise::*, places::*};
+/// The search may not step over a face: along random lines through each rock, no change of rock to air inside a stretch called safe.
+#[test] fn safe_means_safe() { for kind in 0..5 { let a = wall(kind, V(0.3, -0.6, 0.7)); let (mut bad, mut all) = (0, 0); for i in 0..4000 { let h = hash(i, kind as i32, 0, 5); let o = V((bit(h, 1) - 0.5) * 1200.0, -90.0 + 420.0 * bit(h, 2), 5.0 + 330.0 * bit(h, 3)); let d = V(bit(h, 4) - 0.5, bit(h, 5) - 0.5, 0.6 * (bit(h, 6) - 0.5)).unit(); let fp = 0.05 * (40.0 * bit(h, 7)).max(1.0); let q = a.at(o, fp); if q.safe < 0.01 { continue; } for k in 1..12 { all += 1; if (a.at(o + d * (q.safe * k as f32 / 12.0), fp).v > 0.0) != (q.v > 0.0) { bad += 1; } } } let share = bad as f32 / all as f32; println!("kind {kind}: {bad} of {all}"); assert!(share < 0.004, "kind {kind}: {share}"); } }
