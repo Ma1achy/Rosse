@@ -1,5 +1,7 @@
 # CREATURES: bodies that could live
 
+**Later word from the owner (24 December): keep every design and give each many polish passes. See `POLISH.md`; where it differs from this page, it wins.**
+
 The owner, 24 December, on the animals and birds: "still need a lot of work", and "same with aliens". These rules hold for every animal, bird, fish and imagined creature, on top of `COMMON.md`, `LOOK.md` and `LIGHT.md`.
 
 ## What is wrong now
