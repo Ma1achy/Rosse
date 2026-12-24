@@ -15,7 +15,7 @@
 - **Goes:** the sweep of planes with 24 directions and lamps injected into cells. **Stays:** cells tied to places, one store for all matter, the split of beam and rest, eased matter, nesting.
 - **Today's galaxy table stays,** as the galaxy's coarse level and first value. It is still the best way in the scene of three galaxies. It cannot hold a single light, so it never has to: those have views.
 - **First step, useful alone:** the view for the sun and one lamp, read by the march and by surfaces. True shadows in haze, cloud and on ground, and a lantern that moves.
-- **Unsure: the price, and with it point 3.** By count a lit place costs four to five times the reads of the plan, and a solve two to thirteen times. Held to the plan's own work the choice wins 6 of 10 scenes, loses a little in the nebula and at dusk, and **fails in the cave and the harbour** (.41 and .48 against .18 and .16): eight rays a point are too few for lava or a lit quay. So points 1, 2 and 4 are sure; for point 3 the plan's sweep with nine numbers is the fallback, and test 2 of section 9 decides.
+- **Unsure: the price, and with it point 3.** By count a lit place costs four to five times the reads of the plan, and a solve three to seventeen times. Held to about the plan's own work the choice still wins 7 of 10 scenes, loses a little in the nebula and at dusk, and **fails in the cave** (.41 against .18): eight rays a point are too few for lava. So points 1, 2 and 4 are sure; for point 3 the plan's sweep with nine numbers is the fallback, and test 2 of section 9 decides.
 
 **In one table.** Mean error by blocks of 4 x 4 pixels, over what is seen there. The truth's own noise is in every figure. 6 MB a scene for all.
 
@@ -23,16 +23,16 @@
 |---|---|---|---|---|---|---|---|---|---|
 | Galaxy | .014 | .014 | .015 | .022 | .010 | .014 | **.008** | **.008** | .003 |
 | Three galaxies | **.014** | **.014** | .025 | .036 | .025 | .016 | .019 | .018 | .004 |
-| Star in its nebula | .043 | .039 | .080 | .147 | .045 | .073 | .033 | **.029** | .024 |
-| Flash and echo | .419 | .370 | .494 | .531 | .404 | .356 | .333 | **.295** | .133 |
-| Lightning in cloud | .610 | .343 | .289 | .492 | .469 | .669 | **.250** | **.271** | .171 |
+| Star in its nebula | .043 | .039 | .080 | .147 | .045 | .073 | **.034** | **.032** | .024 |
+| Flash and echo | .419 | .370 | .494 | .531 | .404 | .356 | .568 | **.301** | .133 |
+| Lightning in cloud | .610 | .343 | .289 | .492 | .469 | .669 | **.247** | .286 | .171 |
 | Storm at dusk | .079 | .089 | .156 | .301 | .053 | .315 | .062 | **.037** | .024 |
-| Wood, sun, lantern | .192 | .088 | .083 | .212 | .132 | .069 | .064 | **.048** | .038 |
-| Cave with lava | .177 | .194 | .157 | .294 | .094 | **.085** | .133 | **.080** | .047 |
-| Town, 5,000 lamps | .288 | .289 | .214 | .398 | .564 | **.164** | .176 | **.152** | .051 |
-| Harbour and ship | .163 | .153 | .103 | .216 | .234 | .126 | .071 | **.057** | .031 |
+| Wood, sun, lantern | .192 | .088 | .083 | .212 | .132 | .069 | .067 | **.053** | .038 |
+| Cave with lava | .177 | .194 | .157 | .294 | .094 | .085 | .135 | **.077** | .047 |
+| Town, 5,000 lamps | .288 | .289 | .214 | .398 | .564 | **.164** | .176 | **.150** | .051 |
+| Harbour and ship | .163 | .153 | .103 | .216 | .234 | .126 | .072 | **.053** | .031 |
 | Ringed planet, moon | .220 | .275 | .501 | .593 | .308 | **.199** | .220 | **.218** | .036 |
-| Deep water | .485 | .617 | .325 | .297 | .155 | **.094** | .119 | **.097** | .064 |
+| Deep water | .485 | .617 | .325 | .297 | .155 | **.094** | .119 | **.100** | .064 |
 
 Bold: the best, and all within a tenth of it. The choice is among them in 11 of 12; with three galaxies the old table wins. Sampling is a shade better at the ring and in deep water, at 72 rays a pixel in every frame. **The echo, thunder cloud, town and ring are not good yet by anyone** (section 6). Work was not equal here; section 4 has it at equal work.
 
@@ -51,7 +51,7 @@ A light has an id, place, spectrum and size as functions of the clock; it can be
 
 **How this keeps the clock's law.** The store is a function of the scene at time T and of nothing else: no blend with earlier frames, no random picks, no order of arrival. A stored answer is used again only if a fresh solve would give the same bits. A test reaches one moment by waiting, by jumping and backwards, and compares bit for bit (`tests/choice.rs`). What may lag is work spread over two frames in flight; a settled or saved picture waits for it.
 
-**Light that travels** (`Scene.c`). The first turn is exact: the strength is read at the time it left. For the rest, two more solves with a tiny loss for each length tell how far the light at a point has come, in the mean and in its spread; the flash is then read through a gamma law that starts at the straight way. It took the error of the echo from .47 to .29 and shows the second, dim echo that the other ways miss.
+**Light that travels** (`Scene.c`). The first turn is exact: the strength is read at the time it left. For the rest, two more solves with a tiny loss for each length tell how far the light at a point has come, in the mean and in its spread; the flash is then read through a gamma law that starts at the straight way. It took the error of the echo from .47 to .30 and shows the second, dim echo that the other ways miss.
 
 ## 3. The truth (`truth.rs`)
 
@@ -81,18 +81,18 @@ Checked: matter that loses nothing vanishes under an even sky (1 %); a white bal
 |---|---|---|---|---|---|---|---|---|
 | Galaxy | 1,897 | 1,020 | 46 | 3,059 | 1,586 | 3,739 | 296 | 211 |
 | Three galaxies | 6,622 | 1,109 | 33 | 1,023 | 1,691 | 4,393 | 87 | 62 |
-| Star in its nebula | 160 | 790 | 48 | 2,299 | 504 | 1,224 | 416 | 1,166 |
-| Flash and echo | 142 | 515 | 52 | 2,932 | 882 | 2,127 | 204 | 670 |
-| Lightning in cloud | 187 | 1,444 | 94 | 356 | 573 | 1,783 | 267 | 800 |
+| Star in its nebula | 160 | 790 | 48 | 2,299 | 537 | 1,393 | 416 | 1,166 |
+| Flash and echo | 142 | 515 | 52 | 2,932 | 947 | 2,392 | 204 | 670 |
+| Lightning in cloud | 187 | 1,444 | 94 | 356 | 562 | 1,849 | 267 | 800 |
 | Storm at dusk | 190 | 1,411 | 134 | 633 | 730 | 2,410 | 560 | 1,682 |
-| Wood, sun, lantern | 139 | 610 | 53 | 335 | 346 | 753 | 337 | 1,012 |
-| Cave with lava | 174 | 564 | 34 | 88 | 256 | 570 | 223 | 818 |
-| Town, 5,000 lamps | 149 | 585 | 72 | 368 | 327 | 727 | 395 | 2,118 |
-| Harbour and ship | 138 | 538 | 66 | 335 | 309 | 676 | 870 | 4,603 |
+| Wood, sun, lantern | 139 | 610 | 53 | 335 | 330 | 717 | 337 | 1,012 |
+| Cave with lava | 174 | 564 | 34 | 88 | 250 | 560 | 223 | 818 |
+| Town, 5,000 lamps | 149 | 585 | 72 | 368 | 309 | 687 | 395 | 2,147 |
+| Harbour and ship | 138 | 538 | 66 | 335 | 316 | 689 | 870 | 4,956 |
 | Ringed planet, moon | 152 | 943 | 59 | 233 | 335 | 860 | 24 | 95 |
-| Deep water | 168 | 662 | 88 | 453 | 464 | 1,346 | 519 | 1,769 |
+| Deep water | 168 | 662 | 88 | 453 | 470 | 1,332 | 519 | 1,778 |
 
-**The choice with the plan's own work** (8 rays, 2 rounds, 24 for the sky; reads in millions, then error, against the plan's): star in its nebula 163, .050 against 160, .043; flash and echo 350, .362 against 142, .419; lightning in cloud 210, .290 against 187, .610; storm at dusk 248, .105 against 190, .079; wood, sun, lantern 136, .082 against 139, .192; cave with lava 100, .411 against 174, .177; town, 5,000 lamps 142, .163 against 149, .288; harbour and ship 149, .480 against 138, .163; ringed planet, moon 151, .210 against 152, .220; deep water 186, .130 against 168, .485.
+**The choice with the plan's own work** (8 rays, 2 rounds, 24 for the sky; reads in millions, then error, against the plan's): star in its nebula 173, .053 against 160, .043; flash and echo 333, .362 against 142, .419; lightning in cloud 208, .286 against 187, .610; storm at dusk 248, .105 against 190, .079; wood, sun, lantern 130, .073 against 139, .192; cave with lava 98, .406 against 174, .177; town, 5,000 lamps 134, .164 against 149, .288; harbour and ship 154, .069 against 138, .163; ringed planet, moon 151, .210 against 152, .220; deep water 175, .130 against 168, .485.
 
 Sampling stores nothing; it shoots some 72 rays a pixel **every frame**, about 400 million at 3024 x 1890.
 
@@ -113,24 +113,24 @@ Mean error, part by part. Strong: first turn of strong lights. Weak: first turn 
 | Ringed planet, moon | .048 | .294 | .339 | .039 | .135 | **.011** | .004 |
 | Deep water | .008 | .346 | .151 | **.007** | .031 | **.007** | .006 |
 | **Weak** |   |   |   |   |   |   |   |
-| Star in its nebula | .023 | .010 | .010 | .013 | .004 | **.001** | .001 |
+| Star in its nebula | .023 | .010 | .010 | .013 | .004 | **.002** | .001 |
 | Cave with lava | .015 | .003 | .019 | .004 | .003 | **.002** | .001 |
 | Town, 5,000 lamps | .272 | .126 | .215 | .215 | **.084** | **.086** | .021 |
-| Harbour and ship | .126 | .039 | .134 | .173 | .080 | **.013** | .010 |
-| Deep water | .433 | .089 | .075 | .103 | .016 | **.010** | .005 |
+| Harbour and ship | .126 | .039 | .134 | .173 | .080 | **.015** | .010 |
+| Deep water | .433 | .089 | .075 | .103 | .016 | **.008** | .005 |
 | **Soft** |   |   |   |   |   |   |   |
 | Galaxy | .014 | .015 | .022 | .010 | .014 | **.008** | .003 |
 | Three galaxies | **.014** | .025 | .036 | .025 | .016 | .018 | .004 |
-| Star in its nebula | .032 | **.027** | .052 | .044 | .042 | **.026** | .019 |
-| Flash and echo | .415 | .352 | .353 | .400 | **.219** | .288 | .125 |
-| Lightning in cloud | .611 | **.259** | .442 | .470 | .676 | **.272** | .171 |
+| Star in its nebula | .032 | **.027** | .052 | .044 | .042 | **.028** | .019 |
+| Flash and echo | .415 | .352 | .353 | .400 | **.219** | .294 | .125 |
+| Lightning in cloud | .611 | **.259** | .442 | .470 | .676 | .286 | .171 |
 | Storm at dusk | .078 | .052 | .071 | .051 | .313 | **.035** | .024 |
-| Wood, sun, lantern | .191 | .065 | .168 | .131 | .046 | **.039** | .028 |
-| Cave with lava | .172 | .158 | .276 | .093 | **.085** | **.079** | .047 |
-| Town, 5,000 lamps | .110 | .091 | .158 | .380 | **.074** | .090 | .043 |
-| Harbour and ship | .048 | .071 | .077 | .111 | **.033** | .052 | .025 |
+| Wood, sun, lantern | .191 | .065 | .168 | .131 | **.046** | **.044** | .028 |
+| Cave with lava | .172 | .158 | .276 | .093 | .085 | **.076** | .047 |
+| Town, 5,000 lamps | .110 | .091 | .158 | .380 | **.074** | .089 | .043 |
+| Harbour and ship | .048 | .071 | .077 | .111 | **.033** | .051 | .025 |
 | Ringed planet, moon | .199 | .228 | .273 | .295 | **.082** | .211 | .035 |
-| Deep water | .121 | .202 | .271 | .099 | **.076** | .096 | .062 |
+| Deep water | .121 | .202 | .271 | .099 | **.076** | .099 | .062 |
 
 1. **Strong lights must not go into harmonics.** HVIC and cascades are 2 to 50 times worse there. This, not the grid, was HVIC's main loss; light then also reaches where it should not (sunlight at dusk 2.9 and 5.4 times too much).
 2. **Views against cells for strong lights: close.** Cells are as good in the wood, the harbour and the dusk. Views win in the town (.003 against .005) and at the ring (.011 against .048), and cost a fraction when a light moves, since only that light's view is redone.
@@ -144,19 +144,22 @@ Mean error, part by part. Strong: first turn of strong lights. Weak: first turn 
 
 **Flicker.** Lantern walking and boat passing, five frames a sixtieth apart, second difference over brightness, 999th of 1000 blocks: plan .024 and .045, choice .019 and .043, choice with four times the bytes .019 and .043. So what moves is the light itself. Only blocks of 4 pixels at 240 wide were looked at.
 
-**One run found and dropped:** a delay with a bell curve lets light arrive before it can. Error .47.
+**Found by the tests and mended:** boxes were first laid out finer round lamps. Then the picture depended on where a lantern had been when the store was made, against the clock's law. The layout now knows matter alone. (The trials in points 4 to 8 were run before that change; their differences stand, their last digit may not.)
+
+**Tried and dropped:** a delay with a bell curve, which lets light arrive before it can.
 
 ## 6. Where it is still wrong
 
 | | |
 |---|---|
-| **Echo** | .29 against .13 of noise. Mean and spread are not enough for light that came by two clouds |
-| **Thunder cloud** | .27 against .17; 11 % too bright. Six strokes share one answer; light near the stroke changes within a cell |
-| **Town** | soft light 26 % too dark: houses are thinner than two cells. Worst blocks (1 in 100) as wrong as they are bright, from lamps that a box shares a group for |
-| **Deep water** | soft light 30 % too dark: turns there keep strongly forward, nine numbers do not hold that |
+| **Echo** | .30 against .13 of noise. Mean and spread are not enough for light that came by two clouds |
+| **Thunder cloud** | .29 against .17; 11 % too bright. Six strokes share one answer; light near the stroke changes within a cell |
+| **Town** | soft light 27 % too dark: houses are thinner than two cells. Worst blocks (1 in 100) as wrong as they are bright, from lamps that a box shares a group for |
+| **Deep water** | soft light 31 % too dark: turns there keep strongly forward, nine numbers do not hold that |
 | **Ring** | worst blocks twice too bright, on the planet's night side: 32 rays seldom hit a sheet seen on edge. With the sun 3.5 degrees over the sheet everything failed, so the scene uses 15. **That case is unsolved** |
 | **Three galaxies** | 6 % too bright |
-| **Harbour** | soft light 18 % too dark, though it is a small part |
+| **Harbour** | soft light 40 % too dark, though it is a small part |
+| **Few rounds** | the mixed rounds can overshoot: with two rounds the harbour gave .48 with one layout of boxes and .07 with another, and the delays of the echo went astray with three (`lean`, .57). Six are safe here; no proof |
 | Steps between boxes | visible on even surfaces when boxes of unlike size meet. Another reason for 5.6 |
 | Not tried | light from far galaxies on near dust as a part by itself; it is inside the soft light of `three` |
 | Not tried | matter with forward peaks for lamps groups wide as seen from near; two kinds of matter at one place |
