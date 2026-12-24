@@ -1,4 +1,5 @@
 {
+  "cloud-march march": "too long for this check in software, so its body is left out here; tools/living/alone.mjs runs it whole",
   "photometric/planet/": "foam, light and mesh of the sea, air table, lava and solid ground of planets: only tools/objects/planet-speed makes them. The body pass takes the clouds and the waves (body/living)",
   "photometric/dust-composition.wgsl": "no pipeline of the app takes it; tests only",
   "photometric/dust-field-probe.wgsl": "no code takes it",
