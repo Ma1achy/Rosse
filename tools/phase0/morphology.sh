@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 root=$(cd ../.. && pwd)
-disk="/Volumes/X10 Pro"
+disk="$LAB"
 work=$(mktemp -d "$disk/tmp/morphology.XXXXXXXX")
 echo "Working directory $work"
 export HOME="$work" TMPDIR="$work" XDG_CONFIG_HOME="$work/config" XDG_CACHE_HOME="$work/cache"

@@ -6,7 +6,7 @@ if [[ $# -eq 0 && -z "${GALAXY_GPU_LOCK:-}" ]]; then
   echo 'Supply --gpu-lock path or --no-lock for a labelled contention run' >&2
   exit 2
 fi
-disk="/Volumes/X10 Pro"
+disk="$LAB"
 work=$(mktemp -d "$disk/tmp/phase0.XXXXXXXX")
 echo "Replay directory $work"
 export HOME="$work" TMPDIR="$work" XDG_CONFIG_HOME="$work/config" XDG_CACHE_HOME="$work/cache"

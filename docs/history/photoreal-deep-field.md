@@ -355,8 +355,8 @@ sources/deg² and smooth count slope. A separate extrapolation from 21.5 to
 From photoreal, run the following with Chrome WebGPU, NumPy, SciPy and Pillow.
 
 ```sh
-R="/Volumes/X10 Pro/galaxy-splat-references/segmented/fields"
-O="/Volumes/X10 Pro/galaxy-splat-scratch/feedback/deepfield/r2"
+R="$LAB/galaxy-splat-references/segmented/fields"
+O="$LAB/galaxy-splat-scratch/feedback/deepfield/r2"
 mkdir -p "$O"
 npx vite-node tools/field-render.ts
 python3 tools/field-compare.py "$R" "$O" > "$O/statistics.txt"

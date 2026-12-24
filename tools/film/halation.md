@@ -319,7 +319,7 @@ LICA-UCM lamps, and solar irradiance times lunar albedo. The tail LED
 is the library's synthetic AlInGaP spectrum. No CSVs are redistributed.
 
 ```sh
-zsh "/Volumes/X10 Pro/tmp/gpulock.sh" perl -e 'alarm shift; exec @ARGV' 420 node tools/film/bench.mjs "$OUT" \
+zsh "$LAB/tmp/gpulock.sh" perl -e 'alarm shift; exec @ARGV' 420 node tools/film/bench.mjs "$OUT" \
   --stocks cinestill --stops -6,-3,0,3,6 --sources --no-charts --spd "$D/research/spd" \
   --scenes sodium_hps,traffic_red,traffic_green,bulb_tungsten,fluorescent,led_street_cool,led_street_warm,moon,neon_other,window_warm,tail_light,tail_light_filament,screen_sign
 python3 tools/film/fit-halation.py "$D/m800/real_q.json" "$OUT"
