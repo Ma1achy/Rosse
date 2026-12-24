@@ -178,3 +178,46 @@ Order: record, plans, voxels, light, ground state, near drops, storm parts, flas
 - **A place** is a `Site`: latitude, sea or land, dampness, current, coast, ridge, fire. Eighteen are listed.
 - **A layer** (`Sheet`), a storm (`Storm`), a heap field (`Heaps`), a plume and a fog are plain records. Their parts can be lent: `breaking`, `pits`, `pouches`, `threads` work on any layer.
 - **One-offs still:** the three trails of craft in a view, and the land of the pictures, which is only there to give a horizon.
+
+## 9. Rounds
+
+Each judge was new, saw one numbered sheet and nothing else, and was asked: which kind, photograph or not (0 to 100), what gives it away first, one change. They judged from what they know, small, with no real photograph beside ours. All of them called every picture computed; the number is what they gave it as a chance of being a photograph.
+
+| Round | Sheet | Best | Mean, about | The one change asked for | What was done |
+|---|---|---|---|---|---|
+| 0, own eye | first drafts | - | - | dark, no horizon, dense cirrus as cells, a storm like a wall | metered film; ground with woods; ice drawn as threads; the storm's ice edge from its own shear (it had been 99 km) |
+| 1 | 12 kinds | trails 45 | 24 | light and shape at the cloud's edge | the heaps now use the newest law of `planet-clouds` (more water, more lobes); the light code had an old one |
+| 2 | 12, high and middle | altocumulus lacunosus, cirrus uncinus 45 | 27 | expose so that sunlit cloud is nearly white | meter by the brightest cloud |
+| 3 | 12, low and storms | stratocumulus opacus 45 | 24 | heaps with level bases | wider, younger foot; sea with waves; rounder trees |
+| 4 | 12 | altostratus 35 | 19 | real light and depth | light cells twice as fine under middle cloud; single grains taken out |
+| 5 | 6, low | undulatus 22 | 13 | lobes that shade one another | twice as many star steps: no gain, dropped |
+| 6 | 9 | cirrus 38 | 25 | the same, and crisp fibres | cirrus with hair lines |
+| 7 | 16 special kinds | trails 62, night fog 60, sea fog 58, night-shining 50 | 32 | detail inside bodies | rougher shelf, roll and waves; smoke without stripes; darker exposure for storms |
+| 8 | 9, from the ground and the air | dusk 50, front from above 45 | 27 | crisp cauliflower at every size | two more sizes of lobe tried: edges only, small clouds eaten; dropped |
+| 9 | 9 | sea fog 35; skies alone 55 | 20 | **replace the ground** | finer waves near the eye; the land is not this job's |
+| 10 | CLIPROUND | | | | |
+
+**Names:** the judges named the genus we meant in about four of five pictures. They took altocumulus for stratocumulus most often (nothing in a picture tells its height), the breaking waves for fog, and the shelf for a bank.
+
+## 10. What still gives it away
+
+1. **The land.** Smeared grass, dark near field, ridges like cut paper. Six of nine judges named it. It should come from `living-ground` and `ground-close`.
+2. **Smooth bodies.** Lobes of 100 to 300 m on a tower do not shade one another. Neither more star steps nor more lobes helped, so the cause is the stored light: its cells are 200 to 500 m wide. The next pass should try cells of 60 to 100 m in a shell near the surface.
+3. **One softness everywhere.** Growing tops should be hard, dying ones torn. The state knows which is which (`vigour`, `life`); the shape uses it too little.
+4. Altocumulus and stratocumulus cells are too alike in size, like pebbles.
+5. Rolls (`undulatus`) seen end on fan out like fingers.
+6. Virga, shelf tiers, funnel, pileus, banner cloud and breaking waves are weak, as the table says. Asperitas is missing.
+7. The horizon of far layers from above ends in a ruled line where the plan's pages stop at 175 km.
+8. Heaps end 6 to 26 km away; from above one sees the edge of their field.
+9. The near sea has marbled rings in some pictures.
+10. Too much rain and snow on the plains; too many storms on the prairie.
+11. **Only four visible bands.** No near or thermal infrared, no radar sheet, though the state holds water, ice, size and warmth. That order of the owner is **not met** here. `planet-weather` has such a sheet for its own storm.
+12. Titan's red falls in a methane line of our band; its colour in the picture is a guess and is marked so.
+13. Clips are small and slow to make, and between frames everything is worked out afresh. Reuse between frames is untested.
+14. Plants, water and animals do not read this wind yet, and most close scenes of `planet-weather` still use the stand-in climate.
+
+## 11. Sources
+
+Read or found in this run (all SEARCH; no page could be opened in full): [Nubis Cubed, Guerrilla 2023](https://www.guerrilla-games.com/read/nubis-cubed) and its [slides](https://advances.realtimerendering.com/s2023/Nubis%20Cubed%20(Advances%202023).pdf): dense voxels, compressed distance fields for the steps, detail added on reading, cheaper light samples, dark edges and inner glow. No numbers could be read. What we share with it: voxels with detail added while marching, steps by distance, stored light. [Mammatus, summary](https://en.wikipedia.org/wiki/Mammatus_cloud) and [Schultz and others 2006](https://ui.adsabs.harvard.edu/abs/2006JAtS...63.2409S/abstract): lobes 1 to 3 km wide, half a km long, ten minutes each. [Cloud atlas of Hahn and Warren](https://atmos.uw.edu/~ignatius/CloudMap/introduction.html): the counts to test our census against; its tables could not be opened. Sources of the parts we stand on: `cloud-rendering-review.md`, `air-rendering-review.md` (Hillaire 2020, Bruneton and Neyret 2008), `light-rendering-review.md`, `planet-weather-2.md`.
+
+**Downloads to ask for:** the Nubis Cubed slides; the tables of Hahn and Warren; thirty photographs of named clouds with the sun's height, for a true side-by-side.
