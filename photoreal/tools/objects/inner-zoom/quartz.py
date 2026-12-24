@@ -5,9 +5,9 @@ from PIL import Image
 import dense, matter, label
 sys.path.insert(0, os.path.join(dense.HERE, 'draw')); import look
 S = os.path.join(dense.HERE, 'draw', 'sand'); RHOMB = 3.3434   # angstrom between sheets of the rhomb face
-def run(field, mode, w, h, spp, tilt=0., ap=0., tmp='/tmp', sun=(24, 118)):
-    f = os.path.join(tmp, 'q-%s.f' % hashlib.md5(repr((field, mode, w, h, spp, tilt, ap, sun)).encode()).hexdigest()[:12]); m = f + '.json'
-    if not os.path.exists(f): r = subprocess.run([S, f, str(w), str(h), repr(field), mode, str(spp), repr(tilt), repr(ap), str(sun[0]), str(sun[1])], capture_output=True, text=True, check=True); open(m, 'w').write(r.stdout or '{}')
+def run(field, mode, w, h, spp, tilt=0., ap=0., tmp='/tmp', sun=(24, 118), film=False):
+    f = os.path.join(tmp, 'q-%s.f' % hashlib.md5(repr((field, mode, w, h, spp, tilt, ap, sun) + ((1,) if film else ())).encode()).hexdigest()[:12]); m = f + '.json'
+    if not os.path.exists(f): r = subprocess.run([S, f, str(w), str(h), repr(field), mode, str(spp), repr(tilt), repr(ap), str(sun[0]), str(sun[1])] + (['film'] if film else []), capture_output=True, text=True, check=True); open(m, 'w').write(r.stdout or '{}')
     return look.load(f), json.loads(open(m).read() or '{}')
 def beam(a, field_um, per=90, seed=1):
     """Secondary electrons: sharp to about 1.5 nm, counted, contrast set by the operator as at a real microscope."""
