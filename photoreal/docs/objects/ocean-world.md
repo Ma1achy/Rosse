@@ -191,3 +191,41 @@ All SUMMARY unless marked.
 | 26 | Deep scattering layer, reviews | the daily climb; gas floats are what sound sees |
 | 27 | Interviews with the makers of Subnautica; talk by M. Nava on Abzu; notes on Avatar: The Way of Water | each place its own light and colour; fear is what is not seen; schools as clouds; living light needs a cause in the water's motion. Nothing of their designs |
 | 28 | READ: `sea-islands`, `alien-seas-2`, `planet-clouds-4` in this repository | islands and their books, water and light, animals; the weather of the picture from space |
+
+## 9. Judged rounds
+
+Fresh judges (language models shown only the pictures, never the notes) answered: where am I, what holds it up, does it live, what looks wrong first, would you dive here, a mark of ten as a film still. Pictures of every round are in `rounds/`.
+
+| Round | Said first | Cause found | Done |
+|---|---|---|---|
+| own 1 to 4 | murk; purple deep; an edge in the haze; grey aurora | water too green, then too clear; store of living light cut off at 5 m; skies held only smooth spectra | water records, store reaches 30 m, aurora in its own lines |
+| 1 | "stacked lampshades", 4 to 6 of ten | shares made by flipping low bits of an address are nearly equal, so all porters had the same traits | `pick`: the address is stirred anew; 23 bodies, three ages, turned and tilted; found again in lamps and strewn stones |
+| 2 | "each with the same white hot spot"; sounder "a flat cut-out" | mirror too smooth; no light behind the beast | wider gloss, light of a bell above, stairs no longer even |
+| 3 | quarry, still and dawn 7; stars "like snow"; mound "a flat black blob" | stars as bright as moonlight; dark rock on a floor where silt falls | stars down, silt on every ledge |
+| 4 | (own sums) the climbing stone carried .31 of its weight | one layer of porters lifts a stone of about a metre and no more | generations stand on each other until the books close; the column of silver is the result |
+| 5 | planet 7; hull "a hole"; stone "a see-through cage below" | hull shown end on; skirts hid the stone | hull turned, flanks and most of the underside bare |
+
+## 10. Cost, as counts
+
+Triangles of one porter by the error allowed on it (COUNTED):
+
+| Kind | .003 r | .01 r | .03 r | .1 r | .3 r |
+|---|---|---|---|---|---|
+| hand | 49 k | 43 k | 11 k | 4.0 k | 2.6 k |
+| sheaf | 140 k | 112 k | 40 k | 15 k | 7.0 k |
+| apron | 103 k | 93 k | 24 k | 8.3 k | 5.5 k |
+| stair | 128 k | 96 k | 39 k | 16 k | 5.6 k |
+
+Island of 124 m: about 22 000 m3 of gas asked for, some 5000 to 14 000 porters drawn (those shut in by neighbours are weighed, not drawn), 40 to 100 M triangles standing in 4 to 7 M kept. An island's state costs one formula; all islands of the planet at one moment cost 2 belts x 5 x 250 windows = 2500 formulas (each climb asks 40 halvings).
+
+| Distance | Engine draws | May be left out first |
+|---|---|---|
+| under 3 m | jelly, mirror, gland, seam lines, suckers, veils; jelly as two layers with a depth of its own | threads |
+| 3 to 30 m | mirror as wide as the jelly, seams as emission, veils only on the last of each chain | veils |
+| 30 to 300 m | a card per porter from eight views, or one mesh of 60 triangles; not made here | lower chain |
+| over 300 m | the reef as a height map under the island with mirror share, light and colour | all but light |
+| from orbit | one point with the island's light in each band; under a pixel above some 400 km | - |
+
+**What the engine must build.** (1) Copies of about 70 shapes at up to 14 000 places an island, picked by size on screen. (2) A mirror that reads the stored light of the water: the chamber's look is all reflection. (3) Two thin clear layers without sorting trouble: dithered with history, or the mirror alone beyond 3 m. (4) A store of living light in cells: 260 000 cells for a deep view, one source in sixteen porters. (5) `history` and `system` on the processor in double precision, as here. (6) Fall and climb as one height a frame. No simulation, no second tree.
+
+**What cannot be remixed yet:** islands take their outline from `sea-islands`; the hull is a maker with fixed proportions, a one-off.
