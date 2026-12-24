@@ -243,7 +243,7 @@ Island of 124 m: about 22 000 m3 of gas asked for, some 5000 to 14 000 porters d
 
 `isle/see.rs`: foam in rows above 10 m/s of wind, tide lines, smoke, light of the high air in its own lines, lamp reach, foam lace, silt below 200 m, sea to the horizon. `isle/views.rs`: world, moons, own island records, porters in place of quills, `finish`, foam threshold. `isle/grow.rs`: the coarse ground is kept; dead wood stands in the cold dark. `alien/life.rs`: `join`, reach of stored light. `alien/seas.rs`: `Make::here`. `alien/world.rs`: `4546B`. With none of these asked for, islands seen from the air change (less foam, tide lines on sand, a sea that reaches its horizon, fewer stars): mean change 3 % in `shore` at small size. Measured bit for bit equal: `below` of `sea-islands`; `shallows`, `twilight`, `climb`, `brine` of `alien-seas-2`. The other views were not compared.
 
-**Tests.** 110 of 111 pass. The one that fails, `isle::float::a_shed_side_goes_down`, fails with the same numbers on an untouched `cloud/sea-islands`: the leaning island now leans about its other axis than the test looks at. It was left as it is, for the owner of that code.
+**Tests.** 112 of 113 pass. The one that fails, `isle::float::a_shed_side_goes_down`, fails with the same numbers on an untouched `cloud/sea-islands`: the leaning island now leans about its other axis than the test looks at. It was left as it is, for the owner of that code.
 
 ## 11. What still gives it away
 
