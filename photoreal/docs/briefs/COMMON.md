@@ -168,7 +168,7 @@ The owner asked for better animation of everything. A still that looks right and
 - Swimmers and fliers push against water or air: the stroke makes the speed, and shoals and flocks give way to one another.
 - Plants: one wind field with gusts that travel across the land; trunk, branch, twig and leaf each answer at their own rate.
 - Water, cloud, smoke, sand, snow and cloth-like tissue move with the same wind and current as their surroundings.
-- It must run at any frame rate, forwards from any moment, from seed and time, or with a small stored state. Far things move more simply, by size on screen, with no visible switch.
+- It must run at any frame rate, forwards from any moment, from seed and time, or with a short memory as set out in "Exactly the same every time" below. Far things move more simply, by size on screen, with no visible switch.
 - Judge a clip frame by frame and at full speed, at least 24 frames a second, and look for sliding, popping, stiffness, repeats and jitter. Send a clip with every moving thing.
 
 **If your job is motion:** the shared motion system is yours. Others call it and do not write a second one.
@@ -220,3 +220,16 @@ The owner on animals, birds and aliens: they "still need a lot of work". Read `C
 ## Imagined worlds and life
 
 Any job that touches imagined land, sea or life also reads `INSPIRATION.md`: the owner wants ideas from Avatar, Subnautica, the science of possible life and speculative biology, always as inspiration and never as copies.
+
+## Exactly the same every time (owner's direction, 24 December)
+
+The owner: "everything has to be deterministic and reproducible. Exactly." This names all animation, pathfinding and small brains in creatures. Read `photoreal/docs/clock.md` on `origin/foundation-next`.
+
+- What exists and what it does is a function of world version, seed, edits and time. It never depends on how that time was reached, on frame rate, on the machine, on loading, or on how many workers there are.
+- Best is a formula of time. Next best are pieces in numbered windows of time, each with its own seed.
+- If something must remember (steering, footfall, a flock, a small brain), it runs on a fixed grid of time steps, never on frames, and forgets completely after a set length, so that a jump can rebuild it from a plain start. State that length and the cost of a jump.
+- Choices are seeded by (address, step number), never by a running random stream. No `Math.random`, `Date` or `performance.now`.
+- Everyone reads step n and writes step n+1, in order of address, never in order of distance to the camera. Ties have a fixed rule. Path searches are limited in nodes, never in milliseconds.
+- What decides existence, place or choice uses whole numbers, or doubles with + - * / and square root and our own sine, exponential and logarithm. The graphics card decides none of these.
+- Level of detail changes how finely a thing is shown, not what happens to it.
+- Test: reach one moment by waiting, by jumping, backwards, and at 30 and 120 frames a second. The states must be equal bit for bit.
