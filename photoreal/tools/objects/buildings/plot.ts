@@ -12,7 +12,13 @@ export interface Climate {
 /** What can be had at the plot. 0: none, 1: as much as wanted for the cost of carrying it. */
 export interface Stores { rubble: number; ashlar: number; clay: number; timber: number; reed: number; slate: number; lime: number; iron: number; steel: number; glass: number }
 export type Use = 'dwelling' | 'farm' | 'worship' | 'fort' | 'tomb' | 'store' | 'mill' | 'light' | 'work' | 'crossing' | 'mooring';
+/** The body a house is for. Doors, steps, ledges, courses and heights follow from it; people are one entry. */
+export interface Body { name: string; /** standing height, width and length, m */ tall: number; wide: number; long: number; /** highest point where it can do fine work, m */ reach: number; /** heaviest thing one of them sets in place, kg */ lift: number; /** steepest slope and highest step it goes up on foot; 0: it does not walk */ climb: number; step: number; /** wing span, m; 0: it does not fly */ span: number; mass: number }
+export const HUMAN: Body = { name: 'human', tall: 1.7, wide: 0.55, long: 0.3, reach: 2.0, lift: 35, climb: 0.7, step: 0.2, span: 0, mass: 70 };
+/** Six limbs, all of them legs that also work, and only near the ground. */ export const SIXFOOT: Body = { name: 'six-limbed', tall: 0.95, wide: 1.25, long: 2.1, reach: 1.0, lift: 60, climb: 0.62, step: 0.12, span: 0, mass: 180 };
+/** Light, winged, clumsy on foot, carries little at a time. */ export const FLIER: Body = { name: 'flier', tall: 0.8, wide: 0.5, long: 0.9, reach: 0.9, lift: 1.6, climb: 0, step: 0.3, span: 3.0, mass: 11 };
 export interface Plot {
+  /** Whose house; people when left out. */ body?: Body;
   /** Stable address; the only source of chance for all that stands here. */ seed: number;
   /** Outline, counter-clockwise, in the plot's own frame. */ outline: P2[];
   /** Where the frame's origin lies, and height of the ground at a point of it. */ at: [number, number, number]; ground: (x: number, y: number) => number;
