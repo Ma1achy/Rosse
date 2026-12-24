@@ -15,7 +15,7 @@
 - **Goes:** the sweep of planes with 24 directions and lamps injected into cells. **Stays:** cells tied to places, one store for all matter, the split of beam and rest, eased matter, nesting.
 - **Today's galaxy table stays,** as the galaxy's coarse level and first value. In the scene of three galaxies it is still level with the best. It cannot hold a single light, so it never has to: those have views.
 - **First step, useful alone:** the view for the sun and one lamp, read by the march and by surfaces. True shadows in haze, cloud and on ground, and a lantern that moves.
-- **Unsure: the price, and with it point 3.** By count a lit place costs four to five times the reads of the plan, and a solve four to twenty-eight times; `lean`, the same design with fewer rays, two to ten times and nearly as good. **Begin with `lean`.** Held to about the plan's own work the choice still wins 7 of 10 scenes, loses a little in the nebula and at dusk, and **fails in the cave** (.41 against .18): eight rays a point are too few for lava. So points 1, 2 and 4 are sure; for point 3 the plan's sweep with nine numbers is the fallback, and test 2 of section 9 decides.
+- **Unsure: the price, and with it point 3.** By count a lit place costs four to five times the reads of the plan, and a solve four to twenty-eight times; `lean`, the same design with fewer rays, two to ten times and nearly as good. **Begin with `lean`.** Held to about the plan's own work the choice still wins 7 of 10 scenes, loses a little in the nebula and at dusk, and **fails in the cave** (.41 against .18): eight rays a point are too few for lava. Points 1 and 2 are sure. Point 4 works and costs memory (section 5.4). For point 3 the plan's sweep with nine numbers is the fallback, and test 2 of section 9 decides.
 
 **In one table.** Mean error by blocks of 4 x 4 pixels, over what is seen there. The truth's own noise is in every figure. 6 MB a scene for all.
 
@@ -211,7 +211,7 @@ At 30 G reads a second (PRIOR, unproven) that is 10 to 15 ms at rest against 3. 
 
 Up to 8 strong lights at a place, as `modules.md` says; the next ones fall into the cut. A light that passes from strong to weak must do so by weight over distance, not by a switch: **not built or tested.** Lights that dim as one (the strokes of a flash) share one answer.
 
-`rivals.rs mixture` and `refresh` are the reference; `tests/choice.rs` holds the list of scenes with an allowed error for each. The engine's version is checked against the same scenes and the same bounds.
+`rivals.rs mixture` and `refresh` are the reference; `tests/choice.rs` holds the list of scenes with an allowed error for each. Those bounds record today's state with some room; they are no claim of quality. The ring missed the bound first guessed for it (.06 over the noise) and has .12. The engine's version is checked against the same scenes and the same bounds.
 
 ## 9. Three tests for a chip
 
