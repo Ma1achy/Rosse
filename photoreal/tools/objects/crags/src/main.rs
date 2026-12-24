@@ -22,4 +22,4 @@ fn main() {
         x => panic!("no place called {x}") }
 }
 /// The spot on the wall that all shots of a kind look at: on real rock, a third of the way up.
-fn target(all: &crag::All, kind: usize) -> V { let z = [170.0f32, 190.0, 120.0, 150.0, 95.0][kind]; let d = V(0.0, 1.0, 0.0); let o = V(env("AIM", 0.0), -900.0, z); let t = hit(all, o, d, 2400.0, 0.02).expect("wall is there"); o + d * t }
+fn target(all: &crag::All, kind: usize) -> V { let z = [170.0f32, 190.0, 120.0, 150.0, 95.0][kind]; let d = V(0.0, 1.0, 0.0); let o = V(env("AIM", [0.0, 0.0, 0.0, -320.0, 0.0][kind]), -900.0, z); let t = hit(all, o, d, 2400.0, 0.02).expect("wall is there"); o + d * t }
