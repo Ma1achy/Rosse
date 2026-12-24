@@ -27,7 +27,7 @@ pub fn cam(o: &O, eye: V, look: V, lens: f64) -> Cam { let e = v(g(o, "ex", eye.
 /// One person, turned by each of `at` degrees side by side.
 fn one(o: &O) -> (Scene, Cam) {
     let mut s = studio(o); floor(&mut s); let who = Person::of(g(o, "seed", 1.0) as u64); let l = look(o); let f = figure(&who, &l); eprintln!("{} courage {:.2} fool {:.2} {:?} low {:.3}", who.name, who.courage, who.fool, who.hair, f.low); let at: Vec<f64> = o.get("at").map_or(vec![0.0, 40.0, 90.0], |x| x.split(',').map(|a| a.parse().unwrap()).collect()); let i = s.mesh(f.mesh); let n = at.len() as f64; let gap = g(o, "gap", if l.only_head { 0.46 } else { 0.72 });
-    for (k, a) in at.iter().enumerate() { s.put(i, T::new(turn(*a), v(0., (k as f64 - (n - 1.0) * 0.5) * gap, if l.only_head { -0.56 } else { 0.0 })), 1) } (s, cam(o, v(6., 0., 0.75), v(0., 0., if l.only_head { 0.23 } else { 0.51 }), 80.0))
+    for (k, a) in at.iter().enumerate() { s.put(i, T::new(turn(*a), v(0., (k as f64 - (n - 1.0) * 0.5) * gap, if l.only_head { -0.45 } else { 0.0 })), 1) } (s, cam(o, v(6., 0., 0.75), v(0., 0., if l.only_head { 0.23 } else { 0.51 }), 80.0))
 }
 /// The seven poses in a row: calm, grin, worry, scream, squint, proud, asleep.
 fn seven(o: &O) -> (Scene, Cam) { let mut s = studio(o); floor(&mut s); let seat = |s: &mut Scene, t: T| { let mut m = Mesh::new(); with(&mut m, P::PAD, |m| { m.block(&T::at(v(0.02, 0., 0.075)), v(0.34, 0.36, 0.09), 0.03, W); m.block(&T::new(M::rot(v(0., 1., 0.), -0.18), v(-0.185, 0., 0.33)), v(0.08, 0.36, 0.52), 0.03, W) }); with(&mut m, P::TIN, |m| for (x, y) in [(-0.12, -0.14), (-0.12, 0.14), (0.15, -0.14), (0.15, 0.14)] { m.rod(v(x, y, 0.), v(x, y, 0.05), 0.012, 12, W) }); s.place(m, t) };

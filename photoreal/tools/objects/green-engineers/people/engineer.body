@@ -4,7 +4,7 @@ body engineer cell=.0055
 bone root - from=0,0,0 len=.001 dir=0
 bone hips root len=.092 dir=90 front=1,0,0 place=0,0,.235 range=-30,30,-20,20,-20,20
 bone chest hips len=.180 dir=90 front=1,0,0 range=-35,25,-25,25,-30,30
-bone neck chest len=.022 dir=90 front=1,0,0 range=-15,15,-12,12,-20,20
+bone neck chest len=.006 dir=90 front=1,0,0 range=-15,15,-12,12,-20,20
 bone head neck len=.400 dir=90 front=1,0,0 range=-35,30,-28,28,-60,60
 bone thigh~ hips from=.10,.0,.066 len=.092 dir=-89 splay=4 range=-30,115,-15,60,-40,40
 bone shin~ thigh~ len=.092 dir=-91 splay=1 range=-130,5
@@ -17,18 +17,17 @@ mark foot-l~ foot~ .4 -.046 0
 mark grip~ hand~ .8 .015 0
 # the builder closes a loft with a dome as long as the last section is thick, so chin and crown are those domes
 loft skull k=.02
-  head .190 .136 .136 .178 3.2 3.2 f=.003
+  head .14 .137 .137 .177 3.3 3.3 f=.003
   head .40 .143 .143 .184 3.2 3.2 f=.003
-  head .54 .142 .142 .179 3.2 3.2 f=.002
-  head .665 .134 .134 .168 3.0 3.0 f=0
+  head .54 .140 .140 .175 3.0 3.0 f=.002
+  head .665 .130 .130 .160 2.7 2.7 f=0
 loft trunk k=.04
   hips -.02 .088 .088 .104
   hips .10 .094 .090 .112
   hips .80 .108 .094 .121
   chest .40 .102 .090 .118
-  chest .72 .088 .082 .112
-  chest .94 .068 .068 .086
-  neck .9 .054 .054 .066
+  chest .76 .092 .088 .114
+  chest .96 .084 .082 .102
 loft leg~ k=.030
   thigh -.10 .046 .046 .044
   thigh .6 .049 .049 .049
