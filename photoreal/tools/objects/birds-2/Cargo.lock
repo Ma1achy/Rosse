@@ -3,9 +3,14 @@
 version = 4
 
 [[package]]
+name = "body"
+version = "0.1.0"
+
+[[package]]
 name = "rosse-birds-2"
 version = "0.1.0"
 dependencies = [
+ "body",
  "rosse-feathers",
  "rosse-motion",
 ]

@@ -3,6 +3,7 @@
 pub use rosse_feathers::m;
 #[path = "../../living-ground/draw/src/sky.rs"] #[allow(dead_code)] pub mod sky;
 pub mod body;
+pub mod flesh;
 pub mod mesh;
 pub mod face;
 pub mod leg;

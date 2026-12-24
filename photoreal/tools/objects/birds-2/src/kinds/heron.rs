@@ -18,13 +18,13 @@ impl Species for Heron {
         tail: Tail { quills: row(&[0.165, 0.164, 0.160, 0.154], 6), slim: 0.120, barb: 0.00055, blunt: 0.55, zip: 0.95 },
         foot: leg::Foot { r: 0.0048, toes: [0.066, 0.086, 0.074, 0.048], spread: [-0.55, 0.02, 0.60, 3.10], claw: 0.012, curve: 0.7, web: 0.0, plates: 24.0, toe_r: 0.0036, joined: 0.0 },
         thigh: (V(0.44, 0.075, -0.06), V(0.60, 0.105, -0.14), [0.022, 0.0115, 0.0058]),
-        press: 0.0060, gap: 0.00030, tailbase: V(0.0, 0.0, 0.03), disc: 0.0, boot: 0.0 } }
+        press: 0.0060, gap: 0.00030, tailbase: V(0.0, 0.0, 0.03), disc: 0.0, boot: 0.0, necks: 17 } }
     fn posture(&self, how: &str) -> Posture { let pitch = 0.62f32;
         // the neck: from the breast forward and up, back at the sixth bone, then up and forward to the skull
         let s = |v: &[(f32, f32)]| v.iter().map(|p| V(p.0, 0.0, p.1)).collect::<Vec<V>>();
         let mut q = Posture { at: V(-0.130, 0.0, 0.330), yaw: 0.0, pitch, roll: 0.0, neck: s(&[(1.06, -0.02), (1.20, 0.10), (1.17, 0.28), (1.13, 0.44), (1.20, 0.63), (1.34, 0.84), (1.46, 1.00)]), head: V(1.56, 0.0, 1.03), look: (0.0, -0.06, 0.0),
             legs: [(V(-0.050, 0.036, 0.158), V(0.0, 0.040, 0.005)), (V(-0.050, -0.036, 0.158), V(-0.020, -0.040, 0.005))], ahead: V(1.0, 0.0, 0.0), perch: None, curl: 0.0, feet: true,
-            wing: shut(V(0.84, 0.105, 0.075), V(0.24, 0.150, 0.120), V(0.90, 0.165, -0.010), V(0.48, 0.160, -0.030)), fan: 0.03, tail: 0.0, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, coarse: 1.0, ..Default::default() }, moult: None, bare: false };
+            wing: shut(V(0.84, 0.105, 0.075), V(0.24, 0.150, 0.120), V(0.90, 0.165, -0.010), V(0.48, 0.160, -0.030)), fan: 0.03, tail: 0.0, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, coarse: 1.0, ..Default::default() }, moult: None, bare: false, shared: true };
         if how == "hunt" { q.pitch = 0.42; q.neck = s(&[(1.06, -0.02), (1.21, 0.08), (1.22, 0.25), (1.16, 0.40), (1.18, 0.57), (1.34, 0.72), (1.50, 0.80)]); q.head = V(1.62, 0.0, 0.80); q.look = (0.06, -0.38, 0.0); q.at = V(-0.140, 0.0, 0.345); q.legs = [(V(-0.030, 0.036, 0.160), V(0.040, 0.040, 0.005)), (V(-0.080, -0.036, 0.150), V(-0.075, -0.040, 0.005))]; }
         q }
     fn tract(&self, _r: &Record, s: &Site) -> Option<Tract> {

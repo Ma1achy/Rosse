@@ -41,6 +41,8 @@ pub struct Body {
     pub bill: V,
     /// Sound dish: on its face feathers fan out from the eyes.
     pub disc: f32,
+    /// Trunk, neck and legs from the shared body builder, when they have been grown.
+    pub flesh: Option<crate::flesh::Flesh>,
 }
 impl Body {
     fn blend(&self, p: V, out: &mut dyn FnMut(&Vol, f32)) -> f32 {
@@ -66,13 +68,21 @@ impl Body {
         for i in 0..m { let (a, b) = (self.neck[i].0, self.neck[i + 1].0); let ba = b - a; let h = sat((p - a).dot(ba) / ba.dot(ba).max(1e-12)); let d = (p - a - ba * h).len(); if d < best.0 { best = (d, (i as f32 + h) / m as f32, mix(self.neck[i].1, self.neck[i + 1].1, h)); } }
         (best.1, n.dot(best.2.unit()))
     }
+    /// The feathered part of the shank, which has no flesh of its own.
+    fn boot(&self, v: &Vol) -> bool { self.disc > 0.0 && v.melt < 0.31 * self.vols.iter().map(|x| x.melt).fold(0.0, f32::max) }
     pub fn bounds(&self, pad: f32) -> (V, V) { let (mut a, mut b) = (V::all(1e9), V::all(-1e9)); for v in &self.vols { match v.shape { Shape::Limb { a: p, b: q, ra, rb } => { let r = V::all(ra.max(rb)); a = a.min(p - r).min(q - r); b = b.max(p + r).max(q + r); } Shape::Egg { c, r, x, y, z } => { let e = |i: usize| ((x[i] * r.0).powi(2) + (y[i] * r.1).powi(2) + (z[i] * r.2).powi(2)).sqrt(); let r = V(e(0), e(1), e(2)); a = a.min(c - r); b = b.max(c + r); } } } (a - V::all(pad), b + V::all(pad)) }
     /// Volume and middle by counting cells.
     pub fn weigh(&self, n: usize) -> (f32, V) { let (a, b) = self.bounds(0.0); let s = (b - a).0.max((b - a).1).max((b - a).2) / n as f32; let e = b - a; let (nx, ny, nz) = ((e.0 / s) as usize + 1, (e.1 / s) as usize + 1, (e.2 / s) as usize + 1); let mut v = 0.0; let mut c = V::all(0.0); for i in 0..nx { for j in 0..ny { for k in 0..nz { let p = a + V(i as f32 + 0.5, j as f32 + 0.5, k as f32 + 0.5) * s; if self.dist(p) < 0.0 { v += 1.0; c += p; } } } } (v * s * s * s, c * (1.0 / v.max(1.0))) }
 }
 impl Skin for Body {
     fn dist(&self, p: V) -> f32 {
-        let mut d = self.blend(p, &mut |_, _| {});
+        let mut d = match &self.flesh {
+            None => self.blend(p, &mut |_, _| {}),
+            Some(f) => { // the builder's flesh, joined softly to our head and to the blade that guides the tail coverts
+                let (mut s, mut lo, mut k) = (0.0f32, f32::MAX, 1e-4); let mut e = [0f32; 96]; let mut n = 0;
+                for v in &self.vols { if v.tag == Tag::Head || v.tag == Tag::Tail || (v.tag == Tag::Thigh && self.boot(v)) { e[n] = v.dist(p); if e[n] < lo { lo = e[n]; k = 0.6 * v.melt; } n += 1; } }
+                for x in &e[..n] { s += (-(x - lo) / k).exp(); } let head = lo - k * s.ln(); let fl = f.at(p);
+                let k = 4.0 * k; let h = (k - (head - fl).abs()).max(0.0) / k; head.min(fl) - h * h * k * 0.25 } };
         // sockets
         for (c, r) in self.eyes { let e = r * 0.96 - (p - c).len(); let k = r * 0.10; if e > d - 4.0 * k { let h = sat(0.5 + 0.5 * (e - d) / k); d = d + (e - d) * h + k * h * (1.0 - h); } }
         d

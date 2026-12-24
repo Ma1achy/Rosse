@@ -18,11 +18,11 @@ impl Species for Robin {
         tail: Tail { quills: row(&[0.056, 0.057, 0.057, 0.055], 6), slim: 0.085, barb: 0.00032, blunt: 0.35, zip: 0.95 },
         foot: leg::Foot { r: 0.00062, toes: [0.0098, 0.0145, 0.0100, 0.0085], spread: [-0.42, 0.0, 0.36, 3.14], claw: 0.0050, curve: 1.15, web: 0.0, plates: 8.0, toe_r: 0.00066, joined: 0.0 },
         thigh: (V(0.42, 0.13, -0.05), V(0.60, 0.20, -0.17), [0.0065, 0.0048, 0.0011]),
-        press: 0.0016, gap: 0.000070, tailbase: V(0.01, 0.0, 0.035), disc: 0.0, boot: 0.0 } }
+        press: 0.0016, gap: 0.000070, tailbase: V(0.01, 0.0, 0.035), disc: 0.0, boot: 0.0, necks: 14 } }
     fn posture(&self, _how: &str) -> Posture { let pitch = 0.52f32; let hip = V(0.0, 0.0, 0.052); // on a twig whose top is z = 0
         Posture { at: hip + V(-0.027, 0.0, -0.010), yaw: 0.0, pitch, roll: 0.0, neck: vec![V(0.93, 0.0, 0.16)], head: V(1.08, 0.01, 0.40), look: (0.30, 0.04, 0.03),
             legs: [(V(-0.0065, 0.0090, 0.0245), V(0.0008, 0.0098, 0.0012)), (V(-0.0050, -0.0090, 0.0240), V(0.0008, -0.0102, 0.0012))], ahead: V(1.0, 0.0, 0.0), perch: Some((V(0.0, 0.0, -0.0046), V(0.10, 1.0, 0.03), 0.0046)), curl: 0.0, feet: true,
-            wing: shut(V(0.80, 0.24, 0.12), V(0.44, 0.33, 0.16), V(0.90, 0.33, -0.02), V(0.50, 0.34, -0.035)), fan: 0.14, tail: -0.10, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.05, ..Default::default() }, moult: None, bare: false } }
+            wing: shut(V(0.80, 0.24, 0.12), V(0.44, 0.33, 0.16), V(0.90, 0.33, -0.02), V(0.50, 0.34, -0.035)), fan: 0.14, tail: -0.10, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.05, ..Default::default() }, moult: None, bare: false, shared: true } }
     fn tract(&self, _r: &Record, s: &Site) -> Option<Tract> {
         let c = Rule { len: 0.0165, space: 0.0027, coat: 0.0044, head: (0.0066, 0.00080, 0.0021), neck: (0.0110, 0.00135, 0.0040), barb: 0.00021, slim: 0.33, zip: 0.44, loose: 0.62, mess: 0.45, flank: 0.0, scap: 0.70, shaft: 0.000045 };
         rule(&c, s) }

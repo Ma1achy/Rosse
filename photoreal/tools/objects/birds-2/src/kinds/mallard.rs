@@ -20,13 +20,13 @@ impl Species for Mallard {
         tail: Tail { quills: row(&[0.086, 0.086, 0.082, 0.076, 0.066], 10), slim: 0.130, barb: 0.00038, blunt: 0.15, zip: 0.96 },
         foot: leg::Foot { r: 0.0036, toes: [0.044, 0.054, 0.050, 0.010], spread: [-0.42, 0.0, 0.40, 2.9], claw: 0.0075, curve: 0.8, web: 0.92, plates: 16.0, toe_r: 0.0031, joined: 0.0 },
         thigh: (V(0.40, 0.11, -0.05), V(0.52, 0.17, -0.15), [0.026, 0.018, 0.0062]),
-        press: 0.0030, gap: 0.00022, tailbase: V(0.0, 0.0, 0.045), disc: 0.0, boot: 0.0 };
+        press: 0.0030, gap: 0.00022, tailbase: V(0.0, 0.0, 0.045), disc: 0.0, boot: 0.0, necks: 16 };
         for w in [&mut r.wing.primaries, &mut r.wing.secondaries, &mut r.wing.tertials, &mut r.tail.quills] { for x in w.iter_mut() { *x *= k; } } r }
     fn posture(&self, how: &str) -> Posture { // afloat: the water's face is z = 0
         let wing = shut(V(0.80, 0.13, 0.110), V(0.44, 0.190, 0.130), V(0.76, 0.220, 0.050), V(0.48, 0.210, 0.045));
         let mut q = Posture { at: V(-0.138, 0.0, 0.016), yaw: 0.0, pitch: 0.035, roll: 0.0, neck: vec![V(0.965, 0.0, 0.130), V(0.945, 0.0, 0.265)], head: V(1.04, 0.0, 0.410), look: (0.12, -0.05, 0.0),
             legs: [(V(-0.030, 0.052, -0.055), V(-0.045, 0.056, -0.095)), (V(-0.030, -0.052, -0.055), V(0.010, -0.056, -0.092))], ahead: V(0.85, 0.0, -0.5), perch: None, curl: 0.0, feet: true,
-            wing, fan: 0.12, tail: -0.10, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, coarse: 1.0, ..Default::default() }, moult: None, bare: false };
+            wing, fan: 0.12, tail: -0.10, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, coarse: 1.0, ..Default::default() }, moult: None, bare: false, shared: true };
         if self.hen { q.look = (-0.25, -0.03, 0.0); q.head = V(1.03, 0.0, 0.375); }
         if how == "stand" { q.at = V(-0.140, 0.0, 0.125); q.pitch = 0.20; q.legs = [(V(-0.022, 0.050, 0.052), V(0.0, 0.050, 0.004)), (V(-0.022, -0.050, 0.052), V(0.0, -0.050, 0.004))]; q.ahead = V(1.0, 0.0, 0.0); q.head = V(1.02, 0.0, 0.42); }
         q }

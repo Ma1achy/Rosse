@@ -11,6 +11,7 @@ path = "src/main.rs"
 [dependencies]
 rosse-feathers = { path = "../feathers" }
 rosse-motion = { path = "../motion" }
+body = { path = "../body" }
 [profile.release]
 opt-level = 3
 debug = false

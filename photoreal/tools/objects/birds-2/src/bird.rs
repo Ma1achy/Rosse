@@ -27,6 +27,8 @@ pub struct Record {
     pub disc: f32,
     /// Share of the shank that is feathered.
     pub boot: f32,
+    /// Bones in the neck.
+    pub necks: usize,
 }
 #[derive(Clone, Copy, Debug)]
 pub struct WingAt { /** Shoulder, elbow, wrist, hand tip in trunk lengths, y out. */ pub bone: [V; 4], pub open: f32, pub bend: f32, pub twist: f32, pub slats: f32, pub up: V, pub up_hand: V }
@@ -43,6 +45,8 @@ pub struct Posture {
     pub wing: [WingAt; 2],
     pub fan: f32, pub tail: f32, pub gape: f32, pub lids: f32, pub mood: Mood,
     pub moult: Option<(usize, f32)>, /** Only flesh, for the grey model. */ pub bare: bool,
+    /// Flesh from the shared body builder (default); without it, our own outline volumes alone.
+    pub shared: bool,
 }
 /// Horn, skin and eye colours.
 #[derive(Clone, Copy, Debug)]
@@ -78,7 +82,8 @@ pub fn body(r: &Record, q: &Posture) -> Body {
     // thighs stay inside the flank; only the drumstick comes out
     if q.feet { for (i, side) in [1.0f32, -1.0].iter().enumerate() { let g = |p: V| t.out(V(p.0, p.1 * side, p.2) * r.L); let (hip, knee, ankle) = (g(r.thigh.0), g(r.thigh.1), q.legs[i].0); let w = r.thigh.2; v.push(Vol { shape: Shape::Limb { a: hip, b: knee, ra: w[0], rb: w[1] }, flow: (ankle - knee).unit() * 0.6 - t.x * 0.6, tag: Tag::Trunk, melt: r.melt[0] }); let mid = mix(knee, ankle, 0.35); v.push(Vol { shape: Shape::Limb { a: knee, b: mid, ra: w[1] * 1.02, rb: w[1] * 0.80 }, flow: (ankle - knee).unit(), tag: Tag::Thigh, melt: r.melt[0] * 0.6 }); v.push(Vol { shape: Shape::Limb { a: mid, b: ankle, ra: w[1] * 0.80, rb: w[2] }, flow: (ankle - knee).unit(), tag: Tag::Thigh, melt: r.melt[0] * 0.4 }); if r.boot > 0.0 { let foot = q.legs[i].1; v.push(Vol { shape: Shape::Limb { a: ankle, b: mix(ankle, foot, r.boot), ra: w[2], rb: w[2] * 0.62 }, flow: (foot - ankle).unit(), tag: Tag::Thigh, melt: r.melt[0] * 0.3 }); } } }
     // the ball sits in the flesh where that is found, and stands out of it by a set share
-    let mut b = Body { vols: v, trunk: t, L: r.L, head: h, H: r.H, neck, eyes: [(V::all(1e6), 1e-6); 2], bill: h.out(V(r.bill.base.0, 0.0, r.bill.base.1) * r.H), disc: r.disc };
+    let mut b = Body { vols: v, trunk: t, L: r.L, head: h, H: r.H, neck, eyes: [(V::all(1e6), 1e-6); 2], bill: h.out(V(r.bill.base.0, 0.0, r.bill.base.1) * r.H), disc: r.disc, flesh: None };
+    if q.shared { b.flesh = Some(crate::flesh::grow(r, q, &b)); }
     let er = r.eye[1] * r.H; let mut seat = [(V::all(0.0), er); 2];
     for (i, s) in [1.0f32, -1.0].iter().enumerate() { let ax = h.dir(V(r.eye[2].sin(), r.eye[2].cos() * s, 0.0)); let o = h.out(V(0.0, 0.10 * s, 0.0) * r.H); let mut t = 0.0; for _ in 0..40 { let d = rosse_feathers::lie::Skin::dist(&b, o + ax * t); if d > -1e-6 { break; } t -= d.min(-2e-6); } seat[i] = (o + ax * (t - er * (1.0 - r.eye[0])), er); }
     b.eyes = seat; b

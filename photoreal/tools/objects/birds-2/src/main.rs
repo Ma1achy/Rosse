@@ -8,7 +8,7 @@ fn main() {
     let a = Args(std::env::args().collect()); let t0 = std::time::Instant::now();
     match a.0[1].as_str() {
         "portrait" => {
-            let k = kinds::find(&a.0[2]); let r = k.record(); let mut q = k.posture(&a.s("how", "")); q.bare = a.f("bare", 0.0) > 0.0; q.mood.coarse = a.f("coarse", 1.0); q.mood.wet = a.f("wet", q.mood.wet); q.mood.wear = a.f("wear", q.mood.wear); q.mood.fluff = a.f("fluff", q.mood.fluff); q.mood.moult = a.f("moult", 0.0); q.mood.seed = a.f("seed", 1.0) as u64;
+            let k = kinds::find(&a.0[2]); let r = k.record(); let mut q = k.posture(&a.s("how", "")); q.bare = a.f("bare", 0.0) > 0.0; q.shared = a.f("shared", 1.0) > 0.0; q.mood.coarse = a.f("coarse", 1.0); q.mood.wet = a.f("wet", q.mood.wet); q.mood.wear = a.f("wear", q.mood.wear); q.mood.fluff = a.f("fluff", q.mood.fluff); q.mood.moult = a.f("moult", 0.0); q.mood.seed = a.f("seed", 1.0) as u64;
             let b = bird::build(&*k, &r, &q, 0); let (vol, mid) = b.body.weigh(60); eprintln!("{}: {} feathers, {} barbs, {} strips, {:.0} MB; flesh {:.1} cm3, middle {:.4} ahead of the feet; built {:.1?}", r.name, b.plume.feathers.len(), b.plume.barbs.len(), b.plume.strips(), b.plume.bytes() as f32 / 1e6, vol * 1e6, mid.0 - 0.5 * (q.legs[0].1 .0 + q.legs[1].1 .0), t0.elapsed());
             let (lo, hi) = { let (mut l, mut h) = (V::all(1e9), V::all(-1e9)); for p in b.plume.pts.iter().map(|p| p.p).chain(b.mesh.p.iter().copied()) { l = l.min(p); h = h.max(p); } (l, h) };
             let head = b.body.head.out(V(0.15 * r.H, 0.0, -0.02 * r.H)); let H = r.H;
