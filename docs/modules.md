@@ -21,12 +21,13 @@ Status: 24 December 2026, design, no code changed. It fits `universe-architectur
 - **The march**, `dust-volume-march.wgsl`, is only a list too. Its text is in `src/shaders/photometric/march/`: bindings, ray, light, regions, stars, segments, state, whole, tiles, subspans, classify, tail, starlit, dense, prim. Joined text: `volume/march-wgsl.ts` (`MARCH_WGSL`). Moving a change over: find the function's name in the new files; no function was renamed.
 - **From a pixel to its ray** there is one function, `pixel_ray` in `march/ray.wgsl`.
 - **Optional parts** of the march, the sampler and the star map (carried gas, uneven discs) stand at places with names: comment lines `#wraps`, `#place`, `#instead`, listed in `volume/marks.ts`. No part may look for its place by other text. Parts of the body trace (rings, stars, holes, living worlds) do the same through `body/parts.ts`.
-- **Rows of tables** are declared once, in TypeScript (`engine/table.ts`; `HiiRows` in `volume/layout.ts`; the rows of the frame, of a galaxy, its gas, the bands and the eye follow in the next publish). Write them by name, read them in shaders by the constants (`HII_MAP`) that `node tools/rows/write.mjs` puts there. A bare row number is refused in review; `tests/unit/shader-rows.test.ts` fails when a block is out of date.
+- **Rows of tables** are declared once, in TypeScript (`engine/table.ts`; `HiiRows` in `volume/layout.ts`, the frame's, a galaxy's, the bands' and the eye's rows there too, the gas's in `physics/dust/gas-rows.ts`). Write them by name, read them in shaders by the constants (`HII_MAP`) that `node tools/rows/write.mjs` puts there. A bare row number is refused in review; `tests/unit/shader-rows.test.ts` fails when a block is out of date.
 - **The black-body law** is `radiance` in `body/planck.ts`, no longer in `body/scene.ts`.
-- **Lensing** moves into one folder, `src/photometric/lens/`, in the next publish; `physics/lensing` and the hole's path files go there.
+- **Lensing** has one folder, `src/photometric/lens/` with `src/shaders/photometric/lens/`. `physics/lensing` and the hole's path files moved in.
 - **Settings** have no Engine tab: what is for developers is behind F3 (`app/instruments.ts`, `ui/overlay.ts`).
 - **Every new dispatch** goes into `docs/gpu-work.json` with its bound. **Moves are proved** by `node tools/moves/check.mjs`: it compares the finished shaders of two commits.
-- Next to be split: `volume/host.ts` (H3), then `dust-volume.ts` (H5). A port that changes them does well to hand that part over soon.
+- **The volume's host**, `volume/host.ts`, keeps the life of the scene. Its types are in `scene.ts`, building it in `scene-build.ts`, the bind group in `group.ts`, the rows of a frame in `frame-rows.ts`, uploads in `scene-upload.ts`, tree view and counters in `scene-look.ts`, all in `src/photometric/volume/`.
+- Next to be split: `dust-volume.ts` (H5). A port that changes it does well to hand that part over soon.
 
 ## 1. The module shape
 
