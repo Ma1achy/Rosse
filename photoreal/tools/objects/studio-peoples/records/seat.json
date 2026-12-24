@@ -75,10 +75,13 @@
  "round": 2,
  "look": {
   "stuff": {
-   "plaswhite": {"refl": [0.68, 0.67, 0.62], "rough": 0.45, "f0": 0.05},
-   "plasred": {"refl": [0.5, 0.06, 0.03], "rough": 0.45, "f0": 0.05},
-   "plasblue": {"refl": [0.06, 0.18, 0.36], "rough": 0.45, "f0": 0.05},
-   "leg": {"refl": [0.35, 0.35, 0.36], "rough": 0.4, "f0": 0.3}
+   "plaswhite": {"refl": [0.5, 0.51, 0.5], "rough": 0.4, "f0": 0.05},
+   "plasred": {"refl": [0.62, 0.17, 0.03], "rough": 0.4, "f0": 0.05},
+   "plasblue": {"refl": [0.44, 0.46, 0.46], "rough": 0.4, "f0": 0.05},
+   "leg": {"refl": [0.35, 0.35, 0.36], "rough": 0.4, "f0": 0.3},
+   "lit": {"refl": [0.5, 0.3, 0.1], "emit": [3, 1.7, 0.7]},
+   "jersey": {"refl": [0.07, 0.13, 0.22], "rough": 0.9},
+   "jersey2": {"refl": [0.45, 0.36, 0.2], "rough": 0.9}
   },
   "place": {
    "land": [{"op": "plane", "az": 90, "h": 0.13, "at": [0, 33]}, {"op": "noise", "h": 0.8, "r": 40}, {"op": "cap", "h": 9}],
@@ -191,6 +194,60 @@
       {"p": "thing", "of": "chair", "at": [-0.8, 0, 0.1]},
       {"p": "thing", "of": "chair", "at": [0.5, 0, 0.1]}
      ]
+    },
+    "lift": {
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "jersey",
+       "legmat": "grey",
+       "eye": "dark",
+       "cap": 0.08,
+       "capmat": "hair",
+       "h": 1.72,
+       "armL": [150, 10, 8],
+       "armR": [150, 10, 8],
+       "legL": [12, 8, 5],
+       "legR": [-12, 6, 5],
+       "bow": -10
+      },
+      {"p": "thing", "of": "chair", "at": [0.36, 0, 1.95], "turn": 0, "vars": {"c": 2}}
+     ]
+    },
+    "toter": {
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "jersey2",
+       "legmat": "grey",
+       "eye": "dark",
+       "cap": 0.08,
+       "capmat": "hair",
+       "h": 1.72,
+       "armL": [84, 30, 8],
+       "armR": [84, 30, 8],
+       "legL": [24, 10, 5],
+       "legR": [-24, 26, 5],
+       "lean": -6
+      },
+      {"p": "thing", "of": "stack", "at": [0.55, 0, 0.62], "vars": {"n0": 4}}
+     ]
+    },
+    "big": {
+     "parts": [
+      {"p": "thing", "of": "wall", "at": [0, 2.6, 0], "turn": 90, "vars": {"l": 5.4, "h": 3.1}},
+      {"p": "thing", "of": "wall", "at": [2.7, 0, 0], "vars": {"l": 5, "h": 3.1}},
+      {"p": "thing", "of": "wall", "at": [-2.7, 0, 0], "turn": 180, "vars": {"l": 5, "h": 3.1}},
+      {"p": "thing", "of": "wall", "at": [-1.7, -2.6, 0], "turn": -90, "vars": {"l": 2, "h": 3.1}},
+      {"p": "thing", "of": "wall", "at": [1.9, -2.6, 0], "turn": -90, "vars": {"l": 1.5, "h": 2.1}},
+      {"p": "roof", "mat": "thatch", "at": [0, 0, 3.1], "l": 5.6, "w": 5.4, "h": 1.9, "eave": 0.5, "gable": "wood", "th": 0.2, "bow": 0.15},
+      {"p": "cloth", "mat": "goldcloth", "c": [[-0.7, -2.75, 0], [0.2, -2.75, 0], [0.2, -2.75, 2.2], [-0.7, -2.75, 2.2]], "folds": 4, "fold": 0.05},
+      {"p": "thing", "of": "chair", "at": [-1.3, -3.6, 0], "turn": -90, "vars": {"c": 2}},
+      {"p": "thing", "of": "chair", "at": [1.2, -3.6, 0], "turn": -90, "vars": {"c": 2}},
+      {"p": "light", "mat": "flame", "at": [0, 0, 1.6], "r": 0.07, "power": 1.4}
+     ]
     }
    },
    "layers": [
@@ -199,13 +256,19 @@
     {"how": "one", "thing": "skiff", "at": [-6, 15], "yaw": 70, "abs": true, "lift": -0.55},
     {"how": "one", "thing": "skiff", "at": [4, 20], "yaw": 110, "abs": true, "lift": -0.55, "seed": 22},
     {"how": "one", "thing": "skiff", "at": [-12, 24], "yaw": 30, "abs": true, "lift": -0.55, "seed": 23},
-    {"how": "field", "thing": "cot", "box": [-34, 38, 40, 70], "step": 8, "jit": 0.45, "yaw": [-110, -70], "keep": 0.85, "clear": 2.6, "free": 3, "kinds": 4},
+    {"how": "field", "thing": "cot", "box": [-40, 44, 46, 84], "step": 8, "jit": 0.45, "yaw": [-110, -70], "keep": 0.85, "clear": 2.6, "free": 3, "kinds": 4},
     {"how": "row", "thing": "stack", "at": [2.2, 9], "to": [2.2, 8.9], "n": 1},
-    {"how": "row", "thing": "person", "at": [-1.5, 12], "to": [-1.5, 30], "n": 5, "jit": 0.2, "abs": true, "lift": 0.8},
-    {"how": "field", "thing": "person", "box": [-20, 35, 24, 46], "step": 4, "jit": 0.45, "yaw": "any", "keep": 0.5, "free": 0.8}
+    {"how": "row", "thing": "person", "at": [-1.5, 12], "to": [-1.5, 30], "n": 3, "jit": 0.2, "abs": true, "lift": 0.8},
+    {"how": "field", "thing": "person", "box": [-20, 35, 24, 46], "step": 4, "jit": 0.45, "yaw": "any", "keep": 0.5, "free": 0.8},
+    {"how": "one", "thing": "big", "at": [-9.4, 38.5], "yaw": 18, "clear": 0, "seed": 80},
+    {"how": "one", "thing": "big", "at": [21, 41], "yaw": -22, "seed": 81},
+    {"how": "one", "thing": "toter", "at": [0.2, 14.5], "yaw": 95, "abs": true, "lift": 0.8, "seed": 82},
+    {"how": "one", "thing": "lift", "at": [-4.6, 35.4], "yaw": 140, "seed": 83},
+    {"how": "one", "thing": "toter", "at": [2.8, 35.5], "yaw": 30, "seed": 84},
+    {"how": "one", "thing": "lift", "at": [6.4, 40.5], "yaw": 20, "seed": 85}
    ],
-   "light": {"sun": [-20, 15], "K": 5700, "haze": 0.25, "cloud": 0.4},
-   "views": {"far": {"eye": [-3.5, 3, 2.6], "look": [1.5, 36, 3], "fov": 56, "above": false}}
+   "light": {"sun": [-34, 24], "K": 5700, "haze": 0.1, "cloud": 0.32},
+   "views": {"far": {"eye": [-4.6, 7.5, 2.7], "look": [1.2, 38, 3.2], "fov": 54, "above": false}}
   }
  }
 }

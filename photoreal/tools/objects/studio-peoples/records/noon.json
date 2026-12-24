@@ -77,10 +77,12 @@
  "round": 2,
  "look": {
   "stuff": {
-   "fur": {"kind": 4, "refl": [0.17, 0.11, 0.07], "rough": 0.95, "spot": 0.6},
+   "fur": {"kind": 4, "refl": [0.2, 0.13, 0.09], "rough": 0.95, "spot": 0.3},
    "lens": {"kind": 6, "refl": [0.8, 0.9, 0.95], "tran": [0.1, 0.04, 0.03], "rough": 0.03, "f0": 0.02, "spot": 0.02, "bump": 0.1},
    "berg": {"kind": 4, "refl": [0.55, 0.7, 0.78], "rough": 0.5, "spot": 0.15},
-   "ember": {"refl": [1, 0.8, 0.5], "emit": [900, 560, 220]}
+   "ember": {"refl": [1, 0.8, 0.5], "emit": [120, 62, 20]},
+   "fur2": {"kind": 4, "refl": [0.34, 0.24, 0.16], "rough": 0.95, "spot": 0.3},
+   "face": {"kind": 4, "refl": [0.5, 0.3, 0.22], "rough": 0.6, "spot": 0.1}
   },
   "place": {
    "land": [{"op": "noise", "h": 1, "r": 30}, {"op": "floor", "at": [0, 8], "r": 9, "h": 0, "flat": 0.4}],
@@ -106,29 +108,65 @@
     "hearth": {
      "parts": [
       {"p": "heap", "mat": "wood", "r": 0.45, "h": 0.35, "n": 30, "size": [0.05, 0.14]},
-      {"p": "light", "mat": "ember", "at": [0, 0, 0.36], "r": 0.045, "hue": [1, 0.6, 0.25], "power": 26},
+      {"p": "light", "mat": "ember", "at": [0, 0, 0.5], "r": 0.09, "hue": [1, 0.6, 0.25], "power": 45},
       {"p": "heap", "mat": "stone", "r": 0.9, "h": 0.12, "n": 26, "size": [0.08, 0.16]}
      ]
     },
     "huddler": {
-     "vars": {"k": [0.75, 1.05]},
+     "vars": {"k": [0.8, 1.22], "c": [0, 1], "q": [20, 70], "b": [4, 20]},
      "parts": [
       {
-       "p": "body",
-       "mat": "fur",
-       "s": "k",
-       "cell": 0.045,
-       "blend": 0.06,
-       "bones": [
-        [0, 0, 0.3, 0.03, 0, 0.95, 0.34, 0.25],
-        [0.03, 0, 1.1, 0.09, 0, 1.22, 0.13, 0.14],
-        [0, 0.16, 0.2, 0.38, 0.2, 0.28, 0.13, 0.09],
-        [0, -0.16, 0.2, 0.38, -0.2, 0.28, 0.13, 0.09],
-        [0.05, 0.24, 0.8, 0.42, 0.12, 0.7, 0.08, 0.06],
-        [0.05, -0.24, 0.8, 0.42, -0.12, 0.7, 0.08, 0.06]
-       ]
+       "p": "folk",
+       "skin": "face",
+       "coat": "fur",
+       "legmat": "fur",
+       "eye": "dark",
+       "cap": 0.05,
+       "capmat": "fur",
+       "girth": 0.19,
+       "belly": 1.12,
+       "legs": 0.28,
+       "arms": 0.4,
+       "head": 0.125,
+       "neck": 0,
+       "snout": 0.02,
+       "foot": 0.2,
+       "ears": 0,
+       "when": "c-0.4",
+       "h": "k",
+       "legL": [84, 60, 16],
+       "legR": [84, 60, 16],
+       "armL": ["q", 30, 4],
+       "armR": ["q+14", 24, 4],
+       "lean": 4,
+       "bow": "b-14"
       },
-      {"p": "ball", "mat": "skin", "at": ["0.2*k", 0, "1.2*k"], "r": "k*0.075", "n": 7}
+      {
+       "p": "folk",
+       "skin": "face",
+       "coat": "fur2",
+       "legmat": "fur2",
+       "eye": "dark",
+       "cap": 0.05,
+       "capmat": "fur2",
+       "girth": 0.19,
+       "belly": 1.12,
+       "legs": 0.28,
+       "arms": 0.4,
+       "head": 0.125,
+       "neck": 0,
+       "snout": 0.02,
+       "foot": 0.2,
+       "ears": 0,
+       "when": "0.4-c",
+       "h": "k",
+       "legL": [84, 60, 16],
+       "legR": [84, 60, 16],
+       "armL": ["q+20", 30, 4],
+       "armR": ["q", 24, 4],
+       "lean": 4,
+       "bow": "b-14"
+      }
      ]
     },
     "ice": {
@@ -140,34 +178,64 @@
       {"p": "turned", "mat": "fur", "prof": [[2, 0], [1.9, 0.5], [1.1, 1.7], [0.15, 2.4]], "soft": 3, "cut": [-16, 16], "rough": 0.12, "th": 0.06},
       {"p": "tube", "mat": "palewood", "rep": 5, "pts": [["1.6*cos(72*i)", "1.6*sin(72*i)", 0], ["0-0.4*cos(72*i)", "0-0.4*sin(72*i)", 3.1]], "r": [0.035], "soft": 1}
      ]
+    },
+    "licker": {
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "face",
+       "coat": "fur2",
+       "legmat": "fur2",
+       "eye": "dark",
+       "cap": 0.05,
+       "capmat": "fur2",
+       "girth": 0.19,
+       "belly": 1.12,
+       "legs": 0.28,
+       "arms": 0.4,
+       "head": 0.125,
+       "neck": 0,
+       "snout": 0.02,
+       "foot": 0.2,
+       "ears": 0,
+       "h": 1.2,
+       "armL": [120, 20, 10],
+       "armR": [112, 26, 10],
+       "lean": 12,
+       "bow": -14
+      }
+     ]
     }
    },
    "layers": [
-    {"how": "one", "thing": "lens", "at": [0, 9], "yaw": 118},
-    {"how": "one", "thing": "hearth", "at": [1.0, 7.1]},
-    {
-     "how": "ring",
-     "thing": "huddler",
-     "n": 17,
-     "r": 2.9,
-     "rows": 2,
-     "step": 1.1,
-     "at": [1.0, 7.1],
-     "arc": [-10, 250],
-     "yaw": "in",
-     "kinds": 9,
-     "jit": 0.12,
-     "free": 0.3
-    },
+    {"how": "one", "thing": "lens", "at": [0.2, 9.3], "yaw": 118, "lift": 0.15, "size": 1.12},
+    {"how": "one", "thing": "hearth", "at": [1.05, 7.5]},
     {"how": "row", "thing": "ice", "at": [-150, 110], "to": [170, 95], "n": 13, "jit": 0.3, "yaw": "any", "kinds": 6, "lift": -3},
     {"how": "one", "thing": "tentskin", "at": [-8.5, 15], "yaw": -40},
     {"how": "one", "thing": "tentskin", "at": [-13, 20], "yaw": -60, "seed": 22},
     {"how": "one", "thing": "tentskin", "at": [9.5, 17], "yaw": 200, "seed": 23},
     {"how": "field", "thing": "pebble", "box": [-16, -3, 16, 30], "step": 0.8, "jit": 0.45, "yaw": "any", "keep": 0.7, "free": 0.8},
-    {"how": "field", "thing": "boulder", "box": [-60, 24, 60, 80], "step": 9, "jit": 0.45, "yaw": "any", "keep": 0.4}
+    {"how": "field", "thing": "boulder", "box": [-60, 24, 60, 80], "step": 9, "jit": 0.45, "yaw": "any", "keep": 0.4},
+    {
+     "how": "ring",
+     "thing": "huddler",
+     "n": 15,
+     "r": 2.7,
+     "rows": 2,
+     "step": 1.15,
+     "at": [1.0, 7.6],
+     "arc": [-14, 194],
+     "yaw": "in",
+     "kinds": 12,
+     "jit": 0.1,
+     "free": 0.25
+    },
+    {"how": "ring", "thing": "huddler", "n": 5, "r": 3.4, "at": [1.0, 7.6], "arc": [236, 292], "yaw": "in", "kinds": 5, "jit": 0.1, "free": 0.25, "seed": 78},
+    {"how": "one", "thing": "licker", "at": [-1.4, 9.8], "yaw": -25, "seed": 70}
    ],
-   "light": {"sun": [118, 34], "K": 6000, "haze": 0.1, "cloud": 0.12},
-   "views": {"far": {"eye": [-3.2, 0.4, 1.7], "look": [0.6, 9, 1.7], "fov": 54}}
+   "light": {"sun": [118, 36], "K": 6000, "haze": 0.06, "cloud": 0.1},
+   "views": {"far": {"eye": [-1.9, 1.2, 2.15], "look": [0.7, 8.6, 1.05], "fov": 56}},
+   "fog": [{"c": [1.1, 7.5, 2.0], "r": [0.3, 0.3, 1.4], "dens": 0.35, "size": 0.5}]
   }
  }
 }

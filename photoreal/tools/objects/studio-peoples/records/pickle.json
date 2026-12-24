@@ -82,7 +82,10 @@
    "orange": {"refl": [0.55, 0.18, 0.03], "rough": 0.6},
    "coat": {"refl": [0.4, 0.12, 0.05]},
    "brine": {"refl": [0.03, 0.12, 0.13], "rough": 0.05, "f0": 0.03},
-   "brinewet": {"refl": [0.6, 0.7, 0.72], "rough": 0.1}
+   "brinewet": {"refl": [0.6, 0.7, 0.72], "rough": 0.1},
+   "shirt": {"kind": 0, "refl": [0.56, 0.53, 0.46], "tran": [0.16, 0.15, 0.12]},
+   "shirt2": {"refl": [0.12, 0.24, 0.3], "rough": 0.9},
+   "lit": {"refl": [0.5, 0.3, 0.1], "emit": [4, 2, 0.7]}
   },
   "place": {
    "land": [{"op": "noise", "h": 0.8, "r": 40}],
@@ -167,26 +170,117 @@
        "r": [0.02],
        "n": 4,
        "soft": 1
+      },
+      {"p": "tube", "mat": "rope", "pts": [[-11, 0, 9.6], [-12.5, -3, 5], [-13.5, -6, 1.3]], "r": [0.04], "n": 5}
+     ]
+    },
+    "lump": {"vars": {"r": [0.08, 0.3]}, "parts": [{"p": "ball", "mat": "salt", "r": "r", "flat": 0.6, "rough": 0.4, "n": 7}]},
+    "pull": {
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "shirt",
+       "legmat": "skin",
+       "eye": "dark",
+       "cap": 0.1,
+       "capmat": "white",
+       "long": 1,
+       "h": 1.72,
+       "legL": [30, 24, 6],
+       "legR": [-30, 10, 6],
+       "armL": [74, 6, 6],
+       "armR": [58, 18, 6],
+       "lean": -20,
+       "bow": 16
       }
      ]
     },
-    "lump": {"vars": {"r": [0.08, 0.3]}, "parts": [{"p": "ball", "mat": "salt", "r": "r", "flat": 0.6, "rough": 0.4, "n": 7}]}
+    "guide": {
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "shirt2",
+       "legmat": "skin",
+       "eye": "dark",
+       "cap": 0.1,
+       "capmat": "white",
+       "long": 1,
+       "h": 1.72,
+       "legL": [14, 8, 6],
+       "legR": [-14, 6, 6],
+       "armL": [146, 12, 14],
+       "armR": [140, 16, 14],
+       "lean": -6,
+       "bow": -26
+      }
+     ]
+    },
+    "person": {
+     "vars": {"a": [-24, 24]},
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "shirt",
+       "legmat": "skin",
+       "eye": "dark",
+       "cap": 0.1,
+       "capmat": "white",
+       "long": 1,
+       "h": 1.72,
+       "legL": ["a", "max(0,0-a)*1.2+5", 4],
+       "legR": ["0-a", "max(0,a)*1.2+5", 4],
+       "armL": ["0-a", 16, 8],
+       "armR": ["a", 16, 8],
+       "lean": 3
+      }
+     ]
+    },
+    "knot": {
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "shirt2",
+       "legmat": "skin",
+       "eye": "dark",
+       "cap": 0.1,
+       "capmat": "white",
+       "long": 1,
+       "h": 1.72,
+       "legL": [92, 96, 24],
+       "legR": [92, 96, 24],
+       "armL": [52, 50, 4],
+       "armR": [58, 46, 4],
+       "lean": 16,
+       "bow": 26,
+       "at": [0, 0, 0]
+      },
+      {"p": "heap", "mat": "rope", "at": [0.8, 0, 0], "r": 0.7, "h": 0.4, "n": 40, "size": [0.06, 0.13]},
+      {"p": "tube", "mat": "rope", "pts": [[0.55, 0.1, 0.5], [0.8, 0, 0.42], [1.3, 0.4, 0.1], [2.4, 1.0, 0.05], [3.2, 0.4, 0.05]], "r": [0.06], "n": 7}
+     ]
+    }
    },
    "layers": [
     {"how": "one", "thing": "pool", "at": [7, 24], "clear": 6},
     {"how": "one", "thing": "crane", "at": [7, 24], "yaw": -20, "clear": 5},
     {"how": "one", "thing": "pool", "at": [-28, 62], "clear": 6, "seed": 22},
     {"how": "one", "thing": "crane", "at": [-28, 62], "yaw": 200, "seed": 23, "vars": {"z": 5.5}},
-    {"how": "one", "thing": "house", "at": [-5.6, 15], "yaw": -55, "clear": 4, "seed": 31},
     {"how": "one", "thing": "house", "at": [-13, 24], "yaw": -40, "clear": 4, "seed": 32},
     {"how": "field", "thing": "house", "box": [-60, 34, 64, 120], "step": 10.5, "jit": 0.45, "yaw": [-140, -40], "keep": 0.65, "free": 4, "clear": 4, "kinds": 7},
-    {"how": "one", "thing": "person", "at": [3.2, 17], "yaw": 60},
-    {"how": "one", "thing": "person", "at": [1.6, 18.2], "yaw": 30, "seed": 41},
-    {"how": "field", "thing": "person", "box": [-16, 14, 24, 50], "step": 6, "jit": 0.45, "yaw": "any", "keep": 0.4, "free": 0.8},
-    {"how": "field", "thing": "lump", "box": [-40, 2, 40, 60], "step": 2.6, "jit": 0.45, "yaw": "any", "keep": 0.6, "free": 0.7, "sink": 0.05}
+    {"how": "field", "thing": "lump", "box": [-40, 2, 40, 60], "step": 2.6, "jit": 0.45, "yaw": "any", "keep": 0.6, "free": 0.7, "sink": 0.05},
+    {"how": "one", "thing": "guide", "at": [4.0, 19.2], "yaw": 60, "seed": 41},
+    {"how": "one", "thing": "guide", "at": [8.6, 18.6], "yaw": 100, "seed": 42},
+    {"how": "one", "thing": "pull", "at": [-4.6, 22.4], "yaw": 10, "seed": 43},
+    {"how": "one", "thing": "pull", "at": [-5.7, 21.9], "yaw": 10, "seed": 44},
+    {"how": "one", "thing": "pull", "at": [-6.8, 21.4], "yaw": 10, "seed": 45},
+    {"how": "one", "thing": "knot", "at": [-1.3, 9.4], "yaw": 30, "seed": 46},
+    {"how": "field", "thing": "person", "box": [-16, 30, 24, 60], "step": 7, "jit": 0.45, "yaw": "any", "keep": 0.4, "free": 0.8}
    ],
-   "light": {"sun": [34, 12], "K": 5700, "haze": 0.2, "cloud": 0.12},
-   "views": {"far": {"eye": [-2, 2, 2], "look": [1.4, 24, 4.6], "fov": 60}}
+   "light": {"sun": [22, 17], "K": 6100, "haze": 0.05, "cloud": 0.04, "thick": 1.25},
+   "views": {"far": {"eye": [0.5, -4.5, 2.1], "look": [2.4, 24, 5.6], "fov": 64}}
   }
  }
 }

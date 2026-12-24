@@ -74,7 +74,13 @@
  },
  "round": 2,
  "look": {
-  "stuff": {"hull": {"refl": [0.62, 0.58, 0.5], "rough": 0.5, "spot": 0.15}, "tin": {"refl": [0.34, 0.36, 0.38], "rough": 0.4, "f0": 0.3}},
+  "stuff": {
+   "hull": {"refl": [0.62, 0.58, 0.5], "rough": 0.5, "spot": 0.15},
+   "tin": {"refl": [0.34, 0.36, 0.38], "rough": 0.4, "f0": 0.3},
+   "shirtA": {"refl": [0.12, 0.25, 0.32], "rough": 0.85},
+   "shirtB": {"refl": [0.5, 0.3, 0.08], "rough": 0.85},
+   "lit": {"refl": [0.5, 0.3, 0.1], "emit": [7, 3.9, 1.5]}
+  },
   "place": {
    "things": {
     "sheetw": {
@@ -164,16 +170,96 @@
       {"p": "tube", "mat": "rope", "rep": 2, "pts": [[-400, "i*0.8-0.4", -1], [400, "i*0.8-0.4", -1]], "r": [0.03], "soft": 1, "n": 5}
      ]
     },
-    "floater": {"parts": [{"p": "thing", "of": "person", "tip": 20, "roll": 30}]}
+    "floater": {"parts": [{"p": "thing", "of": "person", "tip": 20, "roll": 30}]},
+    "pegger": {
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "shirtA",
+       "legmat": "grey",
+       "eye": "dark",
+       "cap": 0.08,
+       "capmat": "hair",
+       "h": 1.7,
+       "float": 1,
+       "at": [0, -0.55, -2.35],
+       "turn": 90,
+       "legL": [20, 60, 8],
+       "legR": [-14, 40, 8],
+       "armL": [150, 14, 12],
+       "armR": [128, 30, 10],
+       "lean": -6,
+       "bow": -20
+      }
+     ]
+    },
+    "hauler": {
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "shirtB",
+       "legmat": "grey",
+       "eye": "dark",
+       "cap": 0.08,
+       "capmat": "hair",
+       "h": 1.7,
+       "float": 1,
+       "at": [0, -0.4, -2.0],
+       "turn": 0,
+       "legL": [-30, 50, 10],
+       "legR": [24, 70, 6],
+       "armL": [96, 20, 8],
+       "armR": [118, 14, 10],
+       "lean": 26,
+       "bow": -14
+      },
+      {"p": "turned", "mat": "palewood", "at": [-1.7, -0.5, -2.2], "tip": 14, "prof": [[0.32, 0], [0.48, 0.5], [0.45, 0.5], [0.3, 0.04], [0, 0.03]], "n": 18},
+      {"p": "ball", "mat": "whitecloth", "at": [-1.7, -0.5, -1.65], "r": 0.42, "flat": 0.5, "rough": 0.5, "n": 10}
+     ]
+    }
    },
    "layers": [
     {"how": "one", "thing": "inn", "at": [0, 0], "yaw": 62, "abs": true},
     {"how": "one", "thing": "line", "at": [0, 0], "yaw": 62, "abs": true},
-    {"how": "row", "mix": [["sheetw", 5], ["shirt", 2]], "at": [6.0, 11.3], "to": [90, 169], "n": 44, "jit": 0.12, "yaw": 62, "abs": true, "lift": -0.2, "kinds": 12},
-    {"how": "row", "mix": [["sheetw", 5], ["shirt", 2]], "at": [-6, -11.3], "to": [-14.1, -26.4], "n": 6, "yaw": 62, "abs": true, "lift": -0.2, "kinds": 9, "seed": 9}
+    {
+     "how": "row",
+     "mix": [["sheetw", 5], ["shirt", 2]],
+     "at": [5.821428, 10.94858],
+     "to": [98.5887, 185.4195],
+     "n": 56,
+     "jit": 0.12,
+     "yaw": 62,
+     "abs": true,
+     "lift": -0.2,
+     "kinds": 12
+    },
+    {
+     "how": "row",
+     "mix": [["sheetw", 5], ["shirt", 2]],
+     "at": [-5.821428, -10.94858],
+     "to": [-14.1, -26.4],
+     "n": 6,
+     "yaw": 62,
+     "abs": true,
+     "lift": -0.2,
+     "kinds": 9,
+     "seed": 9
+    },
+    {"how": "one", "thing": "pegger", "at": [8.074883999999999, 15.18674], "yaw": 62, "abs": true},
+    {"how": "one", "thing": "hauler", "at": [11.73675, 22.07375], "yaw": 62, "abs": true, "seed": 61}
    ],
-   "light": {"sun": [-52, 24], "thick": 0.0001, "haze": 0, "cloud": 0, "stars": 60000, "K": 5700, "orb": [62, 0, 23, 0.3, 0.42, 0.5, 0, 0.3]},
-   "views": {"far": {"eye": [10, -15, 6], "look": [41, 78, 1], "fov": 62, "above": false}}
+   "light": {
+    "sun": [-40, 26],
+    "thick": 0.0001,
+    "haze": 0,
+    "cloud": 0,
+    "stars": 60000,
+    "K": 5700,
+    "orb": [62, 0, 20, 0.34, 0.44, 0.5, 0, 0.3, 242, 0, 20, 0.4, 0.34, 0.27, 0, 0.9]
+   },
+   "views": {"far": {"eye": [10.4, -3.2, 2.4], "look": [14.4, 20, -0.4], "fov": 70, "above": false}}
   }
  }
 }
