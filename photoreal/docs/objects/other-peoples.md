@@ -113,7 +113,7 @@ Eight rounds. A fresh judge who had seen nothing before looked in rounds 2, 3, 5
 | 5 | hands do not touch the work; second figures idle; light in water flat | limbs reach to named points (`touch`); light through a moving surface; camera and sun moved |
 | 6 | the Pend shows no face | a new picture: it splices a cord, face and hands to us |
 | 7 (towns) | houses hover off the slope; the sea town is empty; the rock town is still dark; ruler-straight cords | plinths into the hill; a school and a ship; the town shown by sound; cords slant and sag |
-| 8 (all) | JUDGE8 | |
+| 8 (all) | six different peoples: yes. First the hanging town (would hang it on a wall), the Pend, the floating city; last the Toll by light. Nothing copied outright. Still wrong: rims of cells are polygons, the Thrum stands too upright and stiff, the panel is cardboard, the Umbrel's grip is loose, houses from the air are one module, eyes of the Pend are too human | left for the next pass |
 
 
 ## 8. Other bands
@@ -162,5 +162,6 @@ COUNTED; the town is all its lots at one level, as if each were near. Real views
 4. **Shade in the heat view** is by the slope of a surface, not by what stands in front of it, so the frost strips of the Umbrel show only from orbit.
 5. **Signs of life** are few: no smoke or its like, little washing, no children, no dirt where many feet stand.
 6. What gives each away: LATCH, rims are a little too round and alike. TOLL, in light it is hard to read (that is the truth of its world; use the sound view). UMBREL from the air, rows still like a model; the hill is bare of fields. PEND, cloth of the bells has no seams near by. THRUM, metal and enamel lack scratches and writing; from far, balloons. WEFT, the shells are smooth at a hand's width; no small life grows on them.
+   The last judge added: belts, bands and cuffs recur on every people, a habit of ours and not of theirs.
 7. Latch, Pend and Toll cannot be seen from orbit, and the pictures say so.
 8. `bands.ts`: temperatures are ours, not solved from a balance of heat, except the warmth of an envelope, which is (test).
