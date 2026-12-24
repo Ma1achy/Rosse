@@ -1,6 +1,6 @@
 /** What universe/det.ts lacks for the ground, from + - * / and roots alone, so that the ground is the same to the bit on every machine. */
 import { exp, log } from '../../../universe/det';
-export { cos, exp, log, pow, sin, two } from '../../../universe/det';
+export { cos, exp, log, pow, sin, turn, two } from '../../../universe/det';
 
 export const sq = (x: number) => x * x;
 export const log2 = (x: number) => log(x) / 0.6931471805599453;

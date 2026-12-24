@@ -5,18 +5,21 @@
 import * as exact from './exact';
 import { CELLS, direction, faceOf, nodeAt, texelM } from './cube';
 import { REACH, basins, exposure, gather, lostCraterSlope, secondaries, stamp, type Crater, type CraterLaw, type Ground } from './craters';
-import { add, clamp, cross, dot, fbm, hash4, len, lost, mix, noise, ridges, sat, scale, shown, smooth, unit } from './noise';
+import { add, clamp, cross, dot, fbm, hash4, len, lost, mix, ridges, sat, scale, shown, smooth, unit, value as noise } from './noise';
 import { climateOf, lies, weathered, type Weathered } from './weathered';
 import type { V3 } from '../light';
 
 /** What a sphere's land is made from; everything else follows. */
 export interface Land { seed: number; gravity: number; oldestGyr: number }
-export interface World extends Land { radiusM: number; law: CraterLaw; low: V3; basins: Crater[]; weathered: Weathered }
-export function world(land: Land, radiusM: number): World {
+/** What the height hangs on; it holds nothing that was worked out with the platform's own functions. */
+export interface Firm extends Land { radiusM: number; law: CraterLaw; low: V3; basins: Crater[] }
+export interface World extends Firm { weathered: Weathered }
+export const world = (land: Land, radiusM: number): World => ({ ...firm(land, radiusM), weathered: weathered(climateOf(land)) });
+export function firm(land: Land, radiusM: number): Firm {
   const law: CraterLaw = { g: land.gravity, mars: true, wear: 2, dmin: 6, wet: [exposure(3.55), exposure(3.75)] };
   // What digs the widest basins ran out early, on every body we know: none is younger than 3.7 billion years.
   const wide = basins(radiusM, exposure(land.oldestGyr), law, land.seed + 900).filter(k => k.R < 2e5 || k.n1 > exposure(3.7));
-  return { ...land, radiusM, law, low: unit([0.25, -0.1, 0.95]), basins: wide, weathered: weathered(climateOf(land)) };
+  return { ...land, radiusM, law, low: unit([0.25, -0.1, 0.95]), basins: wide };
 }
 /** Bounds of the height, m: the shell in which a ray looks for the ground. */
 export const TOP_M = 23000, BOTTOM_M = -12000;
@@ -40,15 +43,17 @@ const SHIELDS = [[-0.46, 0.3, 15500, 0.088], [-0.05, -0.12, 11500, 0.062], [0.03
   .map(([x, y, height, radius]) => ({ at: unit(add(bulgeAt, add(scale(east, x!), scale(north, y!)))), height: height!, radius: radius! }));
 const riftPole = unit(cross(bulgeAt, unit(add(east, scale(north, -0.12))))), riftAhead = unit(cross(riftPole, bulgeAt));
 
-export function macro(w: World, d: V3, o: Float64Array, i: number): void {
+/** `bare`: without the sand, which the height does not ask for. */
+export function macro(w: Firm, d: V3, o: Float64Array, i: number, bare = false): void {
   const s = w.seed, n = (f: number, seed: number) => noise(d[0] * f, d[1] * f, d[2] * f, s + seed);
   const low = smooth(0.03, 0.17, dot(warp(d, 2.2, 0.16, s), w.low) - 0.12);           // old highlands and young lowlands
   let h = mix(1800, -3900, low) + mix(500, 180, low) * fbm(d, 0.7, 1, 0.8, 0.02, s + 5, 0.01);
   let age = exposure(mix(w.oldestGyr, w.oldestGyr - 0.6, low)), relief = mix(0.35, 0.05, low);
   const bulge = exact.exp(-(exact.sq(exact.acos(clamp(dot(d, bulgeAt), -1, 1)) / 0.62)));
   h += 5600 * bulge; age = mix(age, exposure(2.6), smooth(0.25, 0.7, bulge)); relief *= 1 - 0.8 * smooth(0.2, 0.7, bulge);
+  const foot = 1 + 0.05 * n(20, 33);
   for (const v of SHIELDS) {
-    const t = exact.acos(clamp(dot(d, v.at), -1, 1)) / v.radius * (1 + 0.05 * n(20, 33));
+    const t = exact.acos(clamp(dot(d, v.at), -1, 1)) / v.radius * foot;
     if (t > 1.25) continue;
     // The foot runs out into the plain: no edge in the height.
     const up = 0.5 * (1 - t + Math.sqrt(exact.sq(1 - t) + 0.006)) * smooth(1.25, 1.05, t), cone = v.height * exact.pow(up, 0.85), pit = v.height * (0.13 * smooth(0.17, 0.13, t) + 0.04 * smooth(0.09, 0.07, t));
@@ -61,11 +66,11 @@ export function macro(w: World, d: V3, o: Float64Array, i: number): void {
   h -= 6800 * cut * smooth(0.3, 0.6, along); age = mix(age, exposure(0.7), cut);
   relief = Math.max(relief, 0.55 * smooth(0, 0.2, cut) * smooth(1, 0.7, cut));
   o[i] = h; o[i + M.relief] = relief; o[i + M.age] = age; o[i + M.rift] = cut; o[i + M.low] = low;
-  o[i + M.sand] = 0.9 * smooth(0.75, 1.9, 0.6 * n(9, 59) + 0.6 * n(34, 60) + 0.4 * n(110, 61) + 0.28 * n(330, 62) + 1.2 * cut);
+  if (!bare) o[i + M.sand] = 0.9 * smooth(0.75, 1.9, 0.6 * n(9, 59) + 0.6 * n(34, 60) + 0.4 * n(110, 61) + 0.28 * n(330, 62) + 1.2 * cut);
 }
 
 /** Catmull-Rom weights. */
-const cubic = (t: number) => [((-0.5 * t + 1) * t - 0.5) * t, (1.5 * t - 2.5) * t * t + 1, ((-1.5 * t + 2) * t + 0.5) * t, (0.5 * t - 0.5) * t * t];
+export const cubic = (t: number) => [((-0.5 * t + 1) * t - 0.5) * t, (1.5 * t - 2.5) * t * t + 1, ((-1.5 * t + 2) * t + 0.5) * t, (0.5 * t - 0.5) * t * t];
 
 /** Values on a rectangle of nodes of one level of a face. Every one depends on its own place only, not on the rectangle. */
 export interface Sheet {
@@ -101,7 +106,8 @@ export function drawn(p: V3, to: V3, l0: number, H: number, texel: number, seed:
 /** Streaks behind craters reach this many radii. Smaller craters than this (m) have none worth a search. */
 const WAKE = 9, WAKES = 8000;
 
-const BLOCK = 9, COARSE = 8;
+const BLOCK = 9;
+export const COARSE = 8;
 export function sheet(w: World, face: number, level: number, x0: number, y0: number, nx: number, ny: number): Sheet {
   const n = nx * ny, out: Sheet = { x0, y0, nx, ny, h: new Float64Array(n), lost: new Float32Array(n), age: new Float32Array(n), fresh: new Float32Array(n), held: new Float32Array(n), wake: new Float32Array(n), rubble: new Float32Array(n), m: new Float64Array(n * FIELDS) };
   const R = w.radiusM, texel = texelM(R, level), at = (x: number, y: number) => direction(face, nodeAt(level, x), nodeAt(level, y));

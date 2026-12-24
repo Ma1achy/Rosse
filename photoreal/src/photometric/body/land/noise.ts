@@ -70,6 +70,58 @@ export function noise(x: number, y: number, z: number, seed: number): number {
   return s * UNIT_VARIANCE;
 }
 
+/** What `noise` returns, to the bit, without its gradient. */
+export function value(x: number, y: number, z: number, seed: number): number {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z), fx = x - ix, fy = y - iy, fz = z - iz;
+  const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10), w = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
+  const h0 = Math.imul(ix, 0x8da6b343) + Math.imul(iy, 0xd8163841) + Math.imul(iz, 0xcb1ab31f) + Math.imul(seed, 0x165667b1) | 0;
+  let s = 0;
+  for (let c = 0; c < 8; c++) {
+    const a = c & 1, b = (c >> 1) & 1, d = c >> 2, h = bits8(h0 + (a ? 0x8da6b343 : 0) + (b ? 0xd8163841 : 0) + (d ? 0xcb1ab31f : 0) | 0);
+    s += (a ? u : 1 - u) * (b ? v : 1 - v) * (d ? w : 1 - w) * (GX[h]! * (fx - a) + GY[h]! * (fy - b) + GZ[h]! * (fz - d));
+  }
+  return s * UNIT_VARIANCE;
+}
+/** The last 8 bits of hash4, from the sum it begins with. */
+function bits8(h: number): number {
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+  return (h ^ (h >>> 15)) & 255;
+}
+/** `noise` of one seed for points that follow each other closely: the eight corners are kept while the points stay in one cell. The same bits. */
+export class Wave {
+  /** Gradient of the last one, per cell. */
+  gx = 0; gy = 0; gz = 0;
+  private ix = NaN; private iy = 0; private iz = 0;
+  private readonly g = new Float64Array(24);
+  constructor(private readonly seed: number) {}
+  private enter(ix: number, iy: number, iz: number): void {
+    this.ix = ix; this.iy = iy; this.iz = iz;
+    const h0 = Math.imul(ix, 0x8da6b343) + Math.imul(iy, 0xd8163841) + Math.imul(iz, 0xcb1ab31f) + Math.imul(this.seed, 0x165667b1) | 0;
+    for (let c = 0; c < 8; c++) {
+      const h = bits8(h0 + (c & 1 ? 0x8da6b343 : 0) + (c & 2 ? 0xd8163841 : 0) + (c & 4 ? 0xcb1ab31f : 0) | 0);
+      this.g[3 * c] = GX[h]!; this.g[3 * c + 1] = GY[h]!; this.g[3 * c + 2] = GZ[h]!;
+    }
+  }
+  at(x: number, y: number, z: number, rise: boolean): number {
+    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z), fx = x - ix, fy = y - iy, fz = z - iz, g = this.g;
+    if (ix !== this.ix || iy !== this.iy || iz !== this.iz) this.enter(ix, iy, iz);
+    const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10), w = fz * fz * fz * (fz * (fz * 6 - 15) + 10), u0 = 1 - u, v0 = 1 - v, w0 = 1 - w, x1 = fx - 1, y1 = fy - 1, z1 = fz - 1;
+    // Corners in the order of `noise`, x first.
+    const a0 = g[0]! * fx + g[1]! * fy + g[2]! * fz, a1 = g[3]! * x1 + g[4]! * fy + g[5]! * fz, a2 = g[6]! * fx + g[7]! * y1 + g[8]! * fz, a3 = g[9]! * x1 + g[10]! * y1 + g[11]! * fz;
+    const a4 = g[12]! * fx + g[13]! * fy + g[14]! * z1, a5 = g[15]! * x1 + g[16]! * fy + g[17]! * z1, a6 = g[18]! * fx + g[19]! * y1 + g[20]! * z1, a7 = g[21]! * x1 + g[22]! * y1 + g[23]! * z1;
+    const k0 = u0 * v0 * w0, k1 = u * v0 * w0, k2 = u0 * v * w0, k3 = u * v * w0, k4 = u0 * v0 * w, k5 = u * v0 * w, k6 = u0 * v * w, k7 = u * v * w;
+    if (rise) {
+      const du = 30 * fx * fx * (fx - 1) * (fx - 1), dv = 30 * fy * fy * (fy - 1) * (fy - 1), dw = 30 * fz * fz * (fz - 1) * (fz - 1);
+      const p0 = du * v0 * w0, p1 = du * v * w0, p2 = du * v0 * w, p3 = du * v * w, q0 = dv * u0 * w0, q1 = dv * u * w0, q2 = dv * u0 * w, q3 = dv * u * w, r0 = dw * u0 * v0, r1 = dw * u * v0, r2 = dw * u0 * v, r3 = dw * u * v;
+      this.gx = ((((((((k0 * g[0]! - p0 * a0) + (k1 * g[3]! + p0 * a1)) + (k2 * g[6]! - p1 * a2)) + (k3 * g[9]! + p1 * a3)) + (k4 * g[12]! - p2 * a4)) + (k5 * g[15]! + p2 * a5)) + (k6 * g[18]! - p3 * a6)) + (k7 * g[21]! + p3 * a7)) * UNIT_VARIANCE;
+      this.gy = ((((((((k0 * g[1]! - q0 * a0) + (k1 * g[4]! - q1 * a1)) + (k2 * g[7]! + q0 * a2)) + (k3 * g[10]! + q1 * a3)) + (k4 * g[13]! - q2 * a4)) + (k5 * g[16]! - q3 * a5)) + (k6 * g[19]! + q2 * a6)) + (k7 * g[22]! + q3 * a7)) * UNIT_VARIANCE;
+      this.gz = ((((((((k0 * g[2]! - r0 * a0) + (k1 * g[5]! - r1 * a1)) + (k2 * g[8]! - r2 * a2)) + (k3 * g[11]! - r3 * a3)) + (k4 * g[14]! + r0 * a4)) + (k5 * g[17]! + r1 * a5)) + (k6 * g[20]! + r2 * a6)) + (k7 * g[23]! + r3 * a7)) * UNIT_VARIANCE;
+    }
+    return (((((((k0 * a0 + k1 * a1) + k2 * a2) + k3 * a3) + k4 * a4) + k5 * a5) + k6 * a6) + k7 * a7) * UNIT_VARIANCE;
+  }
+}
+
 /** Weight of a wave of this length on texels of this size: 1 above four texels, 0 below two. */
 export const shown = (wave: number, texel: number) => smooth(2, 4, wave / texel);
 
@@ -81,7 +133,7 @@ export function fbm(p: V3, l0: number, a0: number, H: number, texel: number, see
   let s = 0;
   for (let o = 0, l = l0, a = a0; l >= lmin; o++, l /= 2, a *= q) {
     const w = shown(l, texel);
-    if (w > 0) s += w * a * noise(p[0] / l + 0.37 * o, p[1] / l + 0.71 * o, p[2] / l + 0.13 * o, seed + o * 131);
+    if (w > 0) s += w * a * value(p[0] / l + 0.37 * o, p[1] / l + 0.71 * o, p[2] / l + 0.13 * o, seed + o * 131);
     if (w < 1) lost.v += (1 - w * w) * NOISE_G2 * exact.sq(a / l);
   }
   return s;

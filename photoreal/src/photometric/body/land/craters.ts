@@ -7,7 +7,7 @@
  * making and erasing.
  */
 import * as exact from './exact';
-import { Rand, dot, hash4, len, mix, noise, sat, scale, shown, smooth } from './noise';
+import { Rand, dot, hash4, len, mix, sat, scale, shown, smooth, value as noise } from './noise';
 import type { V3 } from '../light';
 /** N(>=1 km) per km^2 on a lunar surface t Gyr old. Constants: 2303.17736 (search text). */
 export const exposure = (t: number) => 5.44e-14 * (exact.exp(6.93 * t) - 1) + 8.38e-4 * t;
@@ -141,7 +141,7 @@ export function secondaries(k: Crater, l: CraterLaw, R: number, c: V3, rad: numb
 }
 
 /** Running state at one point: height, exposure of the ground, ray brightness, and the younger craters covering it. */
-export interface Ground { h: number; n1: number; fresh: number; /** broken rock of rims and the ground next to them, 0 to 1 */ rubble: number; cover: number[] }
+export interface Ground { h: number; n1: number; fresh: number; /** broken rock of rims and the ground next to them, 0 to 1 */ rubble: number; cover: number[]; /** only height and cover are wanted: the rest is not worked out */ bare?: boolean }
 
 /** Adds one crater to a point at distance d. Craters come largest first, so what is already there is broader. */
 export function stamp(k: Crater, d: number, along: V3, texel: number, g: Ground, base: number): void {
@@ -152,13 +152,21 @@ export function stamp(k: Crater, d: number, along: V3, texel: number, g: Ground,
   for (let i = 0; i < g.cover.length && w > 0; i += 2) if (g.cover[i + 1]! < k.n1) w *= 1 - g.cover[i]!;
   if (w <= 0) return;
   // Directions round the crater as a point on a circle, so nothing jumps where an angle would wrap.
-  const f = k.left, D = k.depth, H = k.rim, cx = k.complex, I = k.id | 0, a = angle(k, along), ca = exact.cos(a), sa = exact.sin(a), det = shown(k.R * 0.12, texel) * (1 - k.fill), r0 = r;
-  const big = smooth(130, 230, k.size), basin = smooth(300, 500, k.size);
+  const f = k.left, D = k.depth, H = k.rim, cx = k.complex, I = k.id | 0, det = shown(k.R * 0.12, texel) * (1 - k.fill), r0 = r;
+  const big = smooth(130, 230, k.size), basin = smooth(300, 500, k.size), worn = sat((1 - f) * 1.25);
+  if (r < 1.7 || basin > 0 || k.fill > 0 || (det > 0 && r < 2.4) || !g.bare) exact.turn(angle(k, along) / 6.283185307179586, ROUND);
+  const ca = ROUND.c, sa = ROUND.s;
   // outline: broad bends, and in large craters bites where the wall slid
-  const bend = 0.03 * noise(ca * 1.1, sa * 1.1, k.ph, I) + 0.02 * noise(ca * 2.6, sa * 2.6, k.ph, I + 1) + cx * det * (1 - 0.75 * big) * (0.05 * bite(noise(ca * 5, sa * 5, k.ph, I + 2)) + 0.022 * bite(noise(ca * 12, sa * 12, k.ph, I + 3)));
-  r /= 1 + bend * (1 - smooth(1.15, 1.7, r)) * smooth(0.25, 0.7, r);
+  const inner = 1 - smooth(1.15, 1.7, r), outer = smooth(0.25, 0.7, r);
+  if (inner > 0 && outer > 0) {
+    let bend = 0.03 * noise(ca * 1.1, sa * 1.1, k.ph, I) + 0.02 * noise(ca * 2.6, sa * 2.6, k.ph, I + 1);
+    if (cx * det > 0) bend += cx * det * (1 - 0.75 * big) * (0.05 * bite(noise(ca * 5, sa * 5, k.ph, I + 2)) + 0.022 * bite(noise(ca * 12, sa * 12, k.ph, I + 3)));
+    r /= 1 + bend * inner * outer;
+  }
   let z: number;
-  if (r < 1) {
+  // Worn to the plain bowl: nothing of the sharp shape is left in the height.
+  if (worn === 1) z = 0;
+  else if (r < 1) {
     const floor = 0.6 * cx + 0.12 * big, t = r <= floor ? 0 : (r - floor) / (1 - floor);
     let wall = cx > 0 ? mix(t * t, 0.72 * t + 0.28 * t * t * t, cx) : t * t;
     if (cx > 0.02 && t > 0) {
@@ -183,23 +191,24 @@ export function stamp(k: Crater, d: number, along: V3, texel: number, g: Ground,
     if (det > 0 && r < 2.4) { const l = exact.log2(r); z += H * det * (1 - smooth(1.6, 2.4, r)) * smooth(1, 1.12, r) * (0.12 * noise(ca * 9, sa * 9, l * 5 + k.ph, I + 15) + 0.08 * noise(ca * 21, sa * 21, l * 7, I + 16)) / r; }
     if (basin > 0) z += basin * H * 0.55 * exact.exp(-(exact.sq((r - 1.42 - 0.05 * noise(ca * 2, sa * 2, k.ph, I + 17)) / 0.07))) * sat(0.6 + 0.5 * noise(ca * 5, sa * 5, k.ph, I + 18));
   }
-  if (k.fill > 0) {
+  if (k.fill > 0 && worn < 1) {
     // Rain and rivers cut the rim down and lay it out on the floor, level: what is left is a shallow pan with a low, broken edge.
     const level = H - D * (1 - k.fill), q = 0.06 * D;
     z = 0.5 * (z + level + Math.sqrt(exact.sq(z - level) + q * q)) - 0.5 * q;
     if (z > 0) z *= 1 - k.fill * sat(0.8 + 0.6 * noise(ca * 2.2, sa * 2.2, k.ph, I + 23) + 0.35 * noise(ca * 6, sa * 6, k.ph, I + 24));
   }
   // fully worn shape: a bowl that has lost no volume, z = -(1 - s) exp(-s), s = (r / 0.8)^2
-  const s = exact.sq(r / 0.8), old = -(1 - s) * exact.exp(-s) * D * (1 - 0.35 * k.complex), worn = sat((1 - f) * 1.25);
+  const s = exact.sq(r / 0.8), old = -(1 - s) * exact.exp(-s) * D * (1 - 0.35 * k.complex);
   g.h += w * f * (z * (1 - worn) + old * worn);
-  if (r > 0.8) g.rubble = Math.max(g.rubble, w * f * (1 - k.fill) * smooth(0.8, 0.97, r) * smooth(2, 1.05, r + 0.25 * noise(ca * 5, sa * 5, k.ph, I + 25) * (r - 0.8)));
+  if (r > 0.8 && !g.bare) g.rubble = Math.max(g.rubble, w * f * (1 - k.fill) * smooth(0.8, 0.97, r) * smooth(2, 1.05, r + 0.25 * noise(ca * 5, sa * 5, k.ph, I + 25) * (r - 0.8)));
   if (r < 1.6) { const c = (1 - smooth(1.0, 1.6, r)) * w; g.cover.push(c, k.n1); g.n1 = g.n1 + (Math.min(g.n1, k.n1) - g.n1) * c; }
   // bright rays: fresh rock from below the churned soil, so only from craters deep enough, and only while young
-  if (k.fresh > 0.02) {
+  if (k.fresh > 0.02 && !g.bare) {
     r = r0; const ray = r < 1.1 ? 1 : 0.5 + 0.5 * noise(ca * 6, sa * 6, k.ph + r * 0.25, I) + 0.2 * noise(ca * 17, sa * 17, k.ph + r * 0.6, I + 20);
     g.fresh += w * k.fresh * (r < 1 ? 1 : (r < 1.1 ? 1 : mix(0.25, 1, smooth(0.35, 0.8, ray))) * exact.pow(r, -2.2) * (1 - smooth(2.2, REACH, r)));
   }
 }
+const ROUND = { s: 0, c: 0 };
 let ax: V3 = [0, 0, 0], lastA = 0; let lastK: Crater | null = null, lx = 0, ly = 0, lz = 0;
 function angle(k: Crater, v: V3): number {
   if (k === lastK && v[0] === lx && v[1] === ly && v[2] === lz) return lastA;
