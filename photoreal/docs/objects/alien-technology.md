@@ -154,3 +154,44 @@ The same people put on land gets fire and metal (tested), so the difference is t
 | **noon hoop** (`noon-hoop`), 3 t | umbrel | light, built | Plant what you like where the patch falls. The twin of the hoop stands on a roof at home; if it goes dark, a bird has sat on it, or there is war. | They sent light by mirrors, then in pipes, and at last only the hole at the end of the pipe. | Light goes in at one hoop and comes out at the other with nothing between. Only light: neither air nor hand passes. |
 | **memory reef** (`memory-reef`), 138 t | weft | know, grown | Ask it with your skin: show the pattern of the question and wait. The folds under your arms will move; that is the answer. Do not ask the old side about the war. | Their voice is a pattern on skin. A coral is a pattern on skin that never stops talking. | One living thing holds more than its matter could store by any rule we know. It does so by keeping part of the answer in whoever asks. |
 | **quiet gate** (`quiet-gate`), 107 t | weft | travel, grown | Swim through the middle, not near the leaves. Stop moving. You will arrive in the afternoon. | The sea has always pulled at them from one side. This is what they built when they had everything else. | Within the ring and along the line to the next one, water has no thickness to it: it does not drag. The energy that drag would have taken turns up as warmth at the roots of the leaves. |
+
+Needs met: digging, warmth, mining, counting, fire, carrying, holding, crossing, the dead, water, making, farming, speaking, light, travel, building, knowing. Vehicles: on land (rolling jar), on ice (shade sledge, night hauler), in air (ring wing, standing cord), in the sea (tail boat, quiet gate), through rock (rock swimmer). Technology that is not built: taught (clam that holds, stir lamp), bred (wall layer), grown (rot stove, flutter pump, tail boat, the four far things of Thrum and Weft), asked (sung floor, standing cord, asked clay).
+
+## 5. How it moves and what it sounds like
+
+- Every movement is a formula of the clock (`clock.ts`): spin, sway, a slow fill and a quick tip, a slow lift and a fall by weight, a ratchet, falling drops, an uneven stream, and a beam driven by a crank through a rod. No state, so any moment can be asked for, forwards or back; tested bit for bit.
+- The turning garden keeps its troughs level on their own pins. The spoons of the drip count tip one after another, each half as often as the one above. The rock swimmer runs a wave of grip from head to tail. In the tail boat the fluke lags the tail.
+- Sound is the same: each beat of a record is struck at its own times and dies away (`sound.ts`); thud, ring, drip, click, creak, rush, hum. Water and heavy air take the top off. The pitches and strengths are OURS, not derived from the shapes.
+
+## 6. What stays
+
+`aged(stuff, years)` is one table (OURS, after sources 24 to 26): fibre, cloth, leather, wood and flesh are gone in 180 years; horn and pitch in thirty thousand; iron swells to rust from the fifth year; copper and bronze go green after forty and keep their shape; glass gets a crust; stone and fired clay only round and crack; gold does not change. When what ties a thing is gone, its pieces lie on their flattest sides where they fell. A break is a rough plane: solid bodies are closed by the break, vessels keep an open wall. A mend is that same plane, filled with drops of pitch and crossed by bone staples. After a million years the lasting pieces are pressed flat in a bed of mudstone and replaced by mineral. Things of the far makers do not age; that is one of their signs.
+
+## 7. What can be remixed
+
+- **Records:** 36 files, 154 kB in all, with an index (`records/index.json`). 128 named numbers with ranges and 439 named parts.
+- **Relatives:** `kin(thing, seed, far)` draws every number within its range; counts stay whole.
+- **Another people:** `refit(thing, people)`: grips follow the hand; stuffs they cannot work are changed for the nearest they can.
+- **Loans:** `lend(to, from, part, on, at, scale)` takes a part with all that hangs on it. `between(a, b, x)` mixes shared numbers.
+- **New machines:** `compose(seed, people)` joins one of 13 frames, 12 movers and 16 workers; `TASTE` says which stuffs a people reaches for first. `invent(seed)` uses it for three seeds in four.
+- **Pictures are data too:** `SCENES` in `places.ts` holds which things stand where, who is there, the camera, the hour and the lamps.
+- **Still one-offs:** the back wall of the kitchen, the tracks behind the night hauler and the rubble round the rock swimmer are code in their scenes, not records. The mounting places of `compose` were set by hand.
+
+## 8. What we must build
+
+| Piece | What exists | What is missing | Inputs | Memory and cost (COUNTED unless said) | Needed at | Cheapest version, and better |
+|---|---|---|---|---|---|---|
+| Record and builder | `thing.ts`, `parts.ts` | nothing for offline use | record, people, seed | 154 kB of records; 3 to 380 ms to build one, middle 76 ms, one core | making, in the background | build once, keep the mesh |
+| Meshes for the engine | same builder, `fine` 0.3 to 1.6 | a raster pass for meshes, as living-ground and alien-lands also ask | record, `fine` from size on screen | 51 000 to 3.2 M triangles drawn, middle 227 000 at full detail; leaves and cords are most of it. Mean 122 000 at `fine` 0.3 | under 200 m | three stored levels; far: one box with its mean colour. Better: cords and lashings as strands |
+| Movement | `frames()` | the same sums in WGSL | time, 1 to 3 moves a part | one matrix a piece, 1 to 679 pieces; about 100 operations each (DERIVED) | under 500 m | rigid pieces on the graphics card; far machines stand still |
+| Stuffs | 74, drawn by the shared tracer | bake into the engine's material table | id, years | 6 skins of 192 x 192 | always | one colour and gloss each |
+| Trees of technology | `tree.ts` | world record fields for ore, clay, fibre and glass, now set by hand | world, body | 41 abilities, no memory | making | as it is |
+| Places | `places.ts` | settlements to ask for things at doors, yards and works | town record | nothing stored | under 300 m | one thing for each trade in a town |
+| Sound | `sound.ts` | an audio path in the engine | beats, distance | up to 9 sines a stroke | near | recorded once for each record |
+
+**Build order:** mesh pass and three levels; rigid movement; stuffs; one thing for each trade in a town; sound; remains in ruins.
+
+**Smallest change asked of others:** `other-peoples` scenes now let another job set ground level and leave out buildings (`lay`, `keep`, `open`: optional, nothing changes without them), and export their land, light and town.
+
+## 9. Judged rounds
+
