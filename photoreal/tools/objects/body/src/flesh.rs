@@ -36,7 +36,7 @@ fn num(v: &[f32], x: f32) -> f32 { let x = x.max(0.0).min(v.len() as f32 - 1.0);
 impl Part {
     pub fn read(s: &Bones, lines: &[Line]) -> Vec<Part> {
         let mut o = vec![]; let rest = s.rest();
-        for l in lines { let kind = match l.kind.as_str() { "muscle" => Kind::Muscle, "sheet" => Kind::Sheet, "groove" | "cut" => Kind::Cut, "knob" => Kind::Bone, "ball" => Kind::Organ, "loft" => match l.text("kind").unwrap_or("organ") { "bone" => Kind::Bone, "fat" => Kind::Fat, "cut" => Kind::Cut, _ => Kind::Organ }, "bone" | "chain" => Kind::Bone, _ => continue };
+        for l in lines { if l.num("on").map(|x| x < 0.5).unwrap_or(false) { continue; } let kind = match l.kind.as_str() { "muscle" => Kind::Muscle, "sheet" => Kind::Sheet, "groove" | "cut" => Kind::Cut, "knob" => Kind::Bone, "ball" => Kind::Organ, "loft" => match l.text("kind").unwrap_or("organ") { "bone" => Kind::Bone, "fat" => Kind::Fat, "cut" => Kind::Cut, _ => Kind::Organ }, "bone" | "chain" => Kind::Bone, _ => continue };
             let sides: &[f32] = if l.pair() { &[1.0, -1.0] } else { &[0.0] };
             for &sd in sides { let tag = if sd > 0.0 { ".l" } else if sd < 0.0 { ".r" } else { "" }; let name = format!("{}{}", l.base(), tag);
                 let (ties, way) = match l.kind.as_str() {

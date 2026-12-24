@@ -11,7 +11,6 @@ neck4 -2
 neck5 6
 neck6 14
 head 40 -4
-jaw -20
 ear 30 0 0
 tone neck* 1
 tone femur .5

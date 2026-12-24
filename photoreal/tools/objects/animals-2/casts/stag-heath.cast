@@ -8,6 +8,6 @@ view haze .16
 view rad 4
 view soft .5
 view shaded 1
-animal stag kind=red-deer male=1 rut=.9 winter=.5 cond=.1 pose=stag-roar seed=8 at=6.26,5.04 yaw=178 budget=1.8
+animal stag kind=red-deer male=1 rut=.9 winter=.5 cond=.1 pose=stag-roar gape=1 seed=8 at=6.26,5.04 yaw=178 budget=1.8
 animal looker kind=red-deer pose=deer-look winter=.4 seed=14 at=10.31,6.99 yaw=-40 budget=.9
 animal grazer kind=red-deer go=0,6 graze=1 winter=.4 seed=3 at=8.26,10.87 yaw=20 budget=.7

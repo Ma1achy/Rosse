@@ -1,6 +1,6 @@
 # Horse, bay, summer: hairs 7 to 9 mm, 0.045 mm wide, about 8 a square mm (SEARCH: 814 a cm2 and 6.6 mm; pith 0.3), lying close, so the hide's folds, veins and muscles show. Black points, mane and tail.
 coat horse pith=.28 murk=1.6 along=.30 round=.42
-all all len=8 thick=48 dense=8.5 wool=4 wooldense=3 lift=9 curl=.02 clump=.10 sag=0 eu=.38,.29,.29,.34 ph=2.5,2.5,2.4,2.1 hide=.05,.040,.036 vary=.28 mud=.05 white=0 bare=0
+all all len=8 thick=48 dense=8.5 wool=0 wooldense=0 lift=9 curl=.02 clump=.10 sag=0 eu=.38,.29,.29,.34 ph=2.5,2.5,2.4,2.1 hide=.05,.040,.036 vary=.28 mud=.05 white=0 bare=0
 area neck* len=8.5 eu=0.612,0.51,0.51,0.612
 area head,jaw len=6.5 lift=9 eu=0.646,0.544,0.544,0.646 ph=2.36,2.36,2.23,1.98
 area radius,tibia len=8 eu=0.816,0.714,0.714,0.816 ph=2.23,2.23,2.11,1.86
@@ -27,7 +27,7 @@ hoof colour=.050,.043,.036
 lashes n=70 len=.022 thick=1.8
 whiskers muzzle~ head 1.0 -.03 .035 : head .90 -.04 .050 n=26 len=.045,.030 band=.014 thick=140 eu=6 rise=1 back=.1 sag=.4 wild=.6
 whiskers chin jaw .95 -.03 0 n=22 len=.045 band=.02 thick=140 eu=6 rise=1 back=.1 sag=.4 wild=.6
-mane crest neck6 .75 .080 .004 : neck5 .5 .115 .004 : neck4 .5 .145 .004 : neck3 .5 .165 .004 : neck2 .5 .185 .004 : neck1 .5 .20 .004 : thorax6 .6 .21 .004 n=9000 len=.24,.34,.38,.38,.34,.20 band=.013 thick=110 eu=7.5 ph=.8 rise=.8 back=-.1 throw=-1.1 part=.5 sag=5 curl=.10 wild=.35 locks=90 parts=6
+mane crest neck6 .75 .080 .004 : neck5 .5 .115 .004 : neck4 .5 .145 .004 : neck3 .5 .165 .004 : neck2 .5 .185 .004 : neck1 .5 .20 .004 : thorax6 .9 .21 .004 n=9000 len=.22,.32,.36,.36,.30,.18,.05 band=.013 thick=110 eu=7.5 ph=.8 rise=.8 back=-.1 throw=-1.1 part=.5 sag=5 curl=.10 wild=.35 locks=90 parts=6
 mane forelock head .02 .062 0 : head .05 .070 0 n=1100 len=.26,.20 band=.026 thick=100 eu=7 ph=.8 rise=.7 back=-1.1 sag=4 curl=.16 wild=.95 locks=5 parts=6
 mane tail tail1 .1 .025 0 : tail3 .5 .020 0 : tail6 .9 0 0 n=9000 len=.70,.85,.62 band=.030 thick=170 eu=7.5 ph=.9 rise=.45 back=.9 sag=5 curl=.09 wild=.35 locks=60 parts=8
 mod winter all,neck*,head,jaw len 3

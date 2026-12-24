@@ -74,25 +74,38 @@ loft mandible kind=bone k=.006
 muscle chewer~ head .42 -.012 .046 : jaw .02 -.004 .038  w=.034,.034 t=.016 tend=.05,.05 belly=.5 k=.008
 muscle temple~ head .08 .030 .012 : head .34 .010 .044  w=.030,.024 t=.013 tend=.02,.06 k=.010
 knob cheekbone~ head .33 -.006 .050 r=.050,.0085,.010 k=.018
-ball cheek~ head .52 -.026 .024 r=.045,.016,.014 k=.016
+ball cheek~ head .47 -.026 .024 r=.045,.016,.014 k=.016
 ball elbow-pit~ thorax3 .10 -.150 .066 r=.050,.050,.026 k=.035
 ball groin-b~ femur .25 .026 .004 r=.055,.026,.022 k=.03
 ball groin-a~ lumbar3 .70 -.075 .040 r=.050,.050,.034 k=.035
 knob brow~ head .410 .026 .030 r=.018,.009,.012 k=.012
 ball nose-pad head .985 .0035 0 r=.0125,.0110,.0145 k=.007
 ball ear-root~ head .070 .032 .036 r=.020,.024,.017 k=.014
-eye eye~ head .465 .0095 .0330 r=.0116 yaw=36 pitch=14 tilt=22 open=1.12 h=.74,.66 lid=.0017
+eye eye~ head .465 .0095 .0330 r=.0116 yaw=36 pitch=14 tilt=22 open=1.12 h=.52,.56 lid=.0017
 dent stop head .52 .034 0 r=.018,.010,.016 amp=.0040
 dent eye-corner~ head .520 .010 .030 r=.012,.007,.007 amp=.0020
 cut nostril~ k=.002
-  head 1.030 .0030 .0034 .0026 f=.0055 o=.0062
-  head 1.005 .0032 .0036 .0032 f=.0055 o=.0080
-  head .985 .0016 .0020 .0040 f=.0035 o=.0125
+  head 1.034 .0040 .0042 .0034 f=.0050 o=.0064
+  head 1.008 .0044 .0044 .0046 f=.0050 o=.0090
+  head .985 .0020 .0026 .0060 f=.0025 o=.0150
 groove nose-cleft head 1.032 .010 .000 : head 1.030 -.006 .000 : head 1.000 -.018 .000  w=.0014 t=.0010 tend=.0,.0 k=.0012
 groove lip~ head 1.000 -.0170 .000 : head .95 -.0185 .0150 : head .80 -.0200 .0235 : head .62 -.0225 .0290 : head .50 -.0270 .0400  w=.0038 t=.0016 tend=.0,.1 roll=90 k=.0018
 swell upper-lip~ head .82 -.010 .022 r=.040,.008,.007 amp=.0022
 fine nose head 1.0 0 0 r=.022 edge=.0011
 fine mouth~ head .80 -.018 .022 r=.036 edge=.0016
+cut mouth k=.004 on=0
+  head 1.02 .004 .009 .014 f=-.021
+  head .88 .006 .010 .0165 f=-.024
+  head .72 .006 .008 .021 f=-.026
+  head .58 .004 .005 .022 f=-.028
+loft tongue on=0 k=.004
+  jaw .35 .004 .005 .012 f=.012
+  jaw .70 .005 .005 .013 f=.012
+  jaw .92 .003 .003 .010 f=.012
+mod gape jaw dir -14
+mod gape mouth on +1
+mod gape tongue on +1
+mod gape cheek on +-1
 # ---- feet: a pad of four toes on each, spread a little, claws in front
 loft pawbone~ kind=bone k=.007
   carpus .50 .0140 .0140 .0175 2.4

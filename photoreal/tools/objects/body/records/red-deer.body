@@ -92,17 +92,17 @@ muscle temple~ head .10 .034 .028 : head .30 -.004 .046  w=.026,.018 t=.010 tend
 knob cheekbone~ head .47 -.016 .038 r=.040,.0075,.008 k=.014
 knob brow~ head .36 .038 .046 r=.022,.010,.009 k=.014
 knob brow-hind~ head .24 .016 .053 r=.012,.012,.006 k=.014
-ball cheek~ head .60 -.036 .024 r=.052,.020,.012 k=.022
+ball cheek~ head .56 -.036 .024 r=.052,.020,.012 k=.022
 ball ear-root~ head .055 .030 .040 r=.026,.026,.018 k=.030
-eye eye~ head .365 .016 .0500 r=.0172 yaw=57 pitch=6 tilt=-6 open=1.0 h=.68,.50 lid=.0024
-swell lid-top~ head .365 .034 .056 r=.016,.007,.012 amp=.0022
+eye eye~ head .365 .016 .0500 r=.0172 yaw=57 pitch=6 tilt=-6 open=1.04 h=.56,.46 lid=.0024
+swell lid-top~ head .362 .031 .057 r=.018,.0065,.012 amp=.0042
 dent gland~ head .465 .001 .046 r=.014,.0045,.010 amp=.0050
 dent temple-pit~ head .235 .032 .048 r=.014,.010,.012 amp=.0030
 # nose and mouth
 cut nostril~ k=.004
-  head 1.004 .0044 .0066 .0050 f=.0035 o=.0160
-  head .975 .0052 .0068 .0062 f=.0060 o=.0220
-  head .940 .0030 .0040 .0062 f=.0120 o=.0290
+  head 1.006 .0060 .0085 .0062 f=.0025 o=.0165
+  head .975 .0066 .0085 .0078 f=.0060 o=.0235
+  head .938 .0036 .0046 .0070 f=.0105 o=.0275
 swell nostril-wing~ head .955 .0160 .0240 r=.012,.006,.007 amp=.0022
 groove lip~ head 1.008 -.0225 .000 : head .955 -.0240 .0185 : head .87 -.0265 .0280 : head .77 -.0290 .0315  w=.0050 t=.0013 tend=.0,.2 roll=90 k=.0022
 groove lip-cleft head .985 .000 .000 : head 1.010 -.010 .000 : head 1.000 -.019 .000  w=.0022 t=.0013 tend=.0,.0 k=.002
@@ -110,6 +110,21 @@ swell upper-lip~ head .90 -.015 .028 r=.030,.009,.010 amp=.0022
 swell chin head .93 -.040 .000 r=.018,.010,.014 amp=.0035
 fine nose head .97 0 0 r=.030 edge=.0014
 fine mouth~ head .86 -.021 .022 r=.028 edge=.0018
+# an open mouth: jaw let down before the skin is grown, a hollow between the jaws, a tongue
+cut mouth k=.005 on=0
+  head 1.02 .004 .012 .020 f=-.040
+  head .92 .007 .013 .0215 f=-.043
+  head .80 .007 .010 .0235 f=-.043
+  head .68 .004 .006 .020 f=-.041
+loft tongue on=0 k=.004
+  jaw .30 .005 .006 .012 f=.020
+  jaw .62 .006 .006 .014 f=.019
+  jaw .86 .005 .005 .013 f=.017
+  jaw .96 .003 .003 .009 f=.017
+mod gape jaw dir -15
+mod gape mouth on +1
+mod gape tongue on +1
+mod gape cheek on +-1
 # ---- hooves: two halves and two dew claws on each foot
 hoof hoof-out~ toe~ .55 0 .0145 len=.078 wide=.0185 high=.052 slope=52 half=1 out=1 turn=3
 hoof hoof-in~ toe~ .55 0 -.0145 len=.078 wide=.0185 high=.052 slope=52 half=1 out=-1 turn=3

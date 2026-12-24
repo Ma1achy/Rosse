@@ -24,7 +24,7 @@ bone hpastern~ mtars~ len=.105 dir=-56 range=-85,38,-3,3,-3,3
 bone htoe~ hpastern~ len=.070 dir=-53 range=-45,30,-4,4,-4,4
 mark foot-fore~ toe~ .92 0 0
 mark foot-hind~ htoe~ .92 0 0
-bone ear~ head from=.015,.060,.050 len=.165 dir=68 splay=20 front=.75,.55,.0 range=-90,40,-50,50,-90,90
+bone ear~ head from=.015,.064,.042 len=.165 dir=62 splay=13 front=.85,.42,.0 range=-90,40,-50,50,-90,90
 loft chest k=.03
   thorax6 1.10 .05 .34 .080
   thorax6 .20 .12 .420 .125 1.7 2.1
@@ -86,7 +86,7 @@ knob cheekbone~ head .50 -.012 .070 r=.105,.0095,.013 k=.018
 knob brow~ head .345 .050 .076 r=.034,.015,.014 k=.020
 knob brow-hind~ head .255 .020 .094 r=.018,.018,.009 k=.020
 ball cheek~ head .60 -.074 .040 r=.105,.034,.020 k=.040
-ball ear-root~ head .025 .048 .046 r=.030,.034,.024 k=.024
+ball ear-root~ head .025 .054 .040 r=.032,.034,.026 k=.024
 eye eye~ head .350 .018 .083 r=.0215 yaw=58 pitch=8 tilt=-4 open=1.05 h=.74,.58 lid=.0030
 swell lid-top~ head .350 .043 .088 r=.022,.010,.016 amp=.0035
 dent temple-pit~ head .235 .046 .076 r=.022,.014,.018 amp=.0065
@@ -104,7 +104,7 @@ fine nose head .97 0 0 r=.070 edge=.0024
 fine mouth~ head .88 -.045 .040 r=.045 edge=.0030
 hoof hoof~ toe~ .62 0 0 len=.135 wide=.063 high=.082 slope=51
 hoof hhoof~ htoe~ .62 0 0 len=.128 wide=.057 high=.080 slope=53
-ear ear~ ear~ 0 0 0 len=.180 wide=.040 roll=165,105,55 bend=.06 tip=1.45 t=.0045
+ear ear~ ear~ 0 0 0 len=.185 wide=.046 roll=168,138,85 bend=.10 tip=1.35 t=.0045
 skin * thick=.0030 gap=.009 slide=.6 edge=.0110
 skin thorax*,lumbar* thick=.0036 gap=.030 slide=.9 edge=.0130
 skin neck* thick=.0038 gap=.024 slide=.8 edge=.0115
