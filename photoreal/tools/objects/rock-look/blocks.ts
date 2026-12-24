@@ -10,7 +10,7 @@ export interface Cut {
   /** joint spacing over bed thickness, for the two sets */ wide: number; long: number; /** direction of the first set, radians, and the angle between the sets */ way: number; angle: number;
   /** for rock without beds: upright joints come first, `bed` is their spacing, and the flat ones stop at them */ stand?: boolean;
   /** slope of the beds, rise over run, and its direction */ dip: number; dipWay: number;
-  /** how far soft beds stand back, m */ back: number; /** how unevenly blocks have gone, m */ ragged: number; /** a block stands even if its middle is this far outside the outline, m; it is then trimmed to the face. For blocks much deeper than the wall is uneven */ keep?: number; /** joint opening, m */ open: number; /** corners worn round to this radius, m */ worn: number; /** roughness of the break at 1 m, m */ rough: number;
+  /** how far soft beds stand back, m */ back: number; /** how unevenly blocks have gone, m */ ragged: number; /** a block stands even if its middle is this far outside the outline, m; it is then trimmed to the face. For blocks much deeper than the wall is uneven */ keep?: number; /** joint opening, m */ open: number; /** corners worn round to this radius, m */ worn: number; /** roughness of the break at 1 m, m */ rough: number; /** how sharp the small facets on a break still are: 1 fresh, 0 weathered smooth (granite) */ fresh?: number;
   /** signed distance to the smooth outline, m, negative inside; about right is enough */ outline(x: number, y: number, z: number): number;
 }
 /** What the last question found: the block nearest to the point. */
@@ -80,7 +80,7 @@ export function blocks(C: Cut, x: number, y: number, z: number, fp: number): num
   HIT.id = hId; HIT.bed = hBed; HIT.hard = hHard; HIT.up = hUp; HIT.thick = hThick; HIT.edge = hEdge;   // written last: an outline may itself be a cut body
   let d = Math.min(best, Math.max(O - reach, (wide ? 1.5 : 0.3) * L * Math.min(1, C.wide, C.long)));
   // the break itself: flat facets of a few sizes, then roughness at every size below
-  const A = C.rough; if (d < 5 * A + 0.05 * L) { let l = 0.45 * L; const lean = Math.min(0.1, 3 * A); for (let q2 = 0; q2 < 4 && l > 5 * fp; q2++, l *= 0.34) d += smooth(5, 12, l / fp) * facets(x, y, z, l, lean, s + 70 + q2, 0.25); l = 0.2 * Math.min(1, L); let am = 0.5 * A * l ** 0.8; for (let q2 = 0; q2 < 3 && l > 3 * fp; q2++, l *= 0.45, am *= 0.53) d += am * n3(x / l + q2 * 5, y / l, z / l, s + 60 + q2); }
+  const A = C.rough; if (d < 5 * A + 0.05 * L) { let l = 0.45 * L; const lean = Math.min(0.1, 3 * A) * (C.fresh ?? 1); for (let q2 = 0; q2 < 4 && l > 5 * fp; q2++, l *= 0.34) d += smooth(5, 12, l / fp) * facets(x, y, z, l, lean, s + 70 + q2, 0.25); l = 0.2 * Math.min(1, L); let am = 0.5 * A * l ** 0.8; for (let q2 = 0; q2 < 3 && l > 3 * fp; q2++, l *= 0.45, am *= 0.53) d += am * n3(x / l + q2 * 5, y / l, z / l, s + 60 + q2); }
   return far > 0 ? d + (O - d) * far : d * 0.8;
 }
 
