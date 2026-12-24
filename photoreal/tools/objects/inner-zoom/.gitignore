@@ -1,0 +1,5 @@
+draw/sand
+draw/bin/
+__pycache__/
+*.f
+out/
