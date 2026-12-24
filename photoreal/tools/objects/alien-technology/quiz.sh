@@ -1,2 +1,2 @@
 # The puzzle sheet: things with their makers, numbered and not named. sh quiz.sh "names" OUT.png [options]
-n="$1"; o="$2"; shift; shift; for q in $n; do echo $q; done | xargs -P3 -I{} sh -c 'node run.ts out study n={} as=q-{} who=1 size=800x600 spp=16 threads=2 cell=0.014 '"$*"' 2>&1 | grep "^Error"'; i=0; L=""; for q in $n; do i=$((i+1)); L="$L out/q-$q.png=$i"; done; python3 contact.py $o 5 640 $L
+n="$1"; o="$2"; shift; shift; for q in $n; do echo $q; done | xargs -P2 -I{} sh -c 'node run.ts out study n={} as=q-{} who=1 size=800x600 spp=16 threads=2 cell=0.014 '"$*"' 2>&1 | grep "^Error"'; i=0; L=""; for q in $n; do i=$((i+1)); L="$L out/q-$q.png=$i"; done; python3 contact.py $o 5 640 $L
