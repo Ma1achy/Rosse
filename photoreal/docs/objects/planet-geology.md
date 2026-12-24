@@ -9,24 +9,24 @@
 - **No paper and no photograph could be opened.** Every outside site refused both the shell and the fetch tool. Sources are search summaries. The comparison beside real photographs that the brief asks for is **not done**.
 - Nothing here has run on a graphics card. Costs are counts, and CPU seconds on a shared 4-core machine.
 
-**Labels.** SEARCH: read only as a search summary. PRIOR: from memory. OURS: our choice. DERIVED: measured from our own code.
+**Labels.** SE374 | 597 | 47 | 37: read only as a search summary. PRIOR: from memory. OURS: our choice. DERIVED: measured from our own code.
 
 ## 1. How it works
 
 | Stage | What it does | Main numbers and where they are from |
 |---|---|---|
-| Inside | How the heat gets out follows from heat flow, water and temperature: moving plates, one still lid, heat pipes, ice shell, magma sea | Heat pipes come before plates or a still lid (Moore and others 2017, SEARCH). Water, not mass, switches plates on, because mass is disputed (Valencia 2007 against Stein 2011, SEARCH). Io's 2.4 W/m2 gives 1.2 cm of lava a year (DERIVED) |
-| Plates | 440 Myr in 110 steps. Each plate keeps its crust in its own turning frame, so moving smears nothing. Parting makes floor, closing swallows it or thickens continents | Idea: Cortial and others 2019 (SEARCH). 14 large plates (Bird 2003 has 52 in all, SEARCH) |
-| Crust height | Thickness floats; floor sinks with age; trenches, outer rises, arcs, half grabens; ridges jump at transform faults | 2600 + 365 sqrt(t), then 5651 - 2473 exp(-0.0278 t) (Stein and Stein 1992, PRIOR; the close older form 2500 + 350 sqrt(t) is SEARCH). Arc some 230 km behind the trench (mean 240 +- 62, SEARCH) |
-| Hot spots, volcanoes | Fixed under moving plates they leave chains with ages; under a still lid one giant shield | Olympus: 22 km high, 600 km wide, 5 degrees (SEARCH). Greatest height goes as 1/g (PRIOR) |
-| Io-like blocks | Slabs thrust up where lava buries the crust | mean 6.3 km high and 157 km long, 17.5 km at most (Schenk and others 2001, SEARCH) |
-| Impacts | One seeded list by cube cell and size, for a round or a square kilometre | Neukum curve and clock: 5.44e-14 (exp(6.93 t) - 1) + 8.38e-4 t (SEARCH; higher terms of the curve PRIOR). Depth 0.2 of width; 1.044 D^0.301 km when large (SEARCH) |
-| Ice shell | Cracks in two families, double ridges, bands, broken ground | Crests to 300 m, 0.5 to 4 km wide, outer slopes near 10, never over 28 degrees (SEARCH) |
-| Rock | One pile of beds, 40 km long, laid from a random walk of sea level; folded, stepped by faults, let down in rifts, with granite in banded gneiss beneath | Folds 14 +- 3 km apart (Fars, SEARCH). Joint spacing near bed thickness (SEARCH). Granite far harder than mudstone (Stock and Montgomery 1999, SEARCH), squeezed to a factor of 12 here |
-| Rivers | Uplift against stream power with sediment, one implicit pass up the drainage tree; lakes from a flood; failing slopes; creep | Braun and Willett 2013, Yuan and others 2019 (SEARCH). Concavity 0.45 (PRIOR) |
+| Inside | How the heat gets out follows from heat flow, water and temperature: moving plates, one still lid, heat pipes, ice shell, magma sea | Heat pipes come before plates or a still lid (Moore and others 2017, SE374 | 597 | 47 | 37). Water, not mass, switches plates on, because mass is disputed (Valencia 2007 against Stein 2011, SE374 | 597 | 47 | 37). Io's 2.4 W/m2 gives 1.2 cm of lava a year (DERIVED) |
+| Plates | 440 Myr in 110 steps. Each plate keeps its crust in its own turning frame, so moving smears nothing. Parting makes floor, closing swallows it or thickens continents | Idea: Cortial and others 2019 (SE374 | 597 | 47 | 37). 14 large plates (Bird 2003 has 52 in all, SE374 | 597 | 47 | 37) |
+| Crust height | Thickness floats; floor sinks with age; trenches, outer rises, arcs, half grabens; ridges jump at transform faults | 2600 + 365 sqrt(t), then 5651 - 2473 exp(-0.0278 t) (Stein and Stein 1992, PRIOR; the close older form 2500 + 350 sqrt(t) is SE374 | 597 | 47 | 37). Arc some 230 km behind the trench (mean 240 +- 62, SE374 | 597 | 47 | 37) |
+| Hot spots, volcanoes | Fixed under moving plates they leave chains with ages; under a still lid one giant shield | Olympus: 22 km high, 600 km wide, 5 degrees (SE374 | 597 | 47 | 37). Greatest height goes as 1/g (PRIOR) |
+| Io-like blocks | Slabs thrust up where lava buries the crust | mean 6.3 km high and 157 km long, 17.5 km at most (Schenk and others 2001, SE374 | 597 | 47 | 37) |
+| Impacts | One seeded list by cube cell and size, for a round or a square kilometre | Neukum curve and clock: 5.44e-14 (exp(6.93 t) - 1) + 8.38e-4 t (SE374 | 597 | 47 | 37; higher terms of the curve PRIOR). Depth 0.2 of width; 1.044 D^0.301 km when large (SE374 | 597 | 47 | 37) |
+| Ice shell | Cracks in two families, double ridges, bands, broken ground | Crests to 300 m, 0.5 to 4 km wide, outer slopes near 10, never over 28 degrees (SE374 | 597 | 47 | 37) |
+| Rock | One pile of beds, 40 km long, laid from a random walk of sea level; folded, stepped by faults, let down in rifts, with granite in banded gneiss beneath | Folds 14 +- 3 km apart (Fars, SE374 | 597 | 47 | 37). Joint spacing near bed thickness (SE374 | 597 | 47 | 37). Granite far harder than mudstone (Stock and Montgomery 1999, SE374 | 597 | 47 | 37), squeezed to a factor of 12 here |
+| Rivers | Uplift against stream power with sediment, one implicit pass up the drainage tree; lakes from a flood; failing slopes; creep | Braun and Willett 2013, Yuan and others 2019 (SE374 | 597 | 47 | 37). Concavity 0.45 (PRIOR) |
 | Sea floor | All that leaves the land goes down the shelf, fills it, and spreads as fans and mud; mud weighs the floor down | DERIVED book, closed to 1e-7 |
-| Nested squares | Each finer square: same crust, the coarser rivers let in at its edges, the same law, the hardness of the bed met; held to the coarser mean height | Idea of refining by the same erosion: Schott and others 2024 (SEARCH, abstract) |
-| Below the grid | Gullies down the slope, beds and joints as a solid in space, rubble, stones, frost-sorted ground, by size on screen | Gullies: after Johansen's erosion filter (SEARCH) |
+| Nested squares | Each finer square: same crust, the coarser rivers let in at its edges, the same law, the hardness of the bed met; held to the coarser mean height | Idea of refining by the same erosion: Schott and others 2024 (SE374 | 597 | 47 | 37, abstract) |
+| Below the grid | Gullies down the slope, beds and joints as a solid in space, rubble, stones, frost-sorted ground, by size on screen | Gullies: after Johansen's erosion filter (SE374 | 597 | 47 | 37) |
 
 **Stored:** kind of rock, softness, iron, grain, bed, lava age, silt, ice, melt, temperature. Colour is worked out last, for whatever band is asked.
 
@@ -41,10 +41,10 @@ DERIVED, `check` and `laws`; globe 6 x 512^2.
 | Quantity | Ours | Published |
 |---|---|---|
 | Peaks of the height shares, Earth-like | two: +250 m and -4250 m | two: low continents and the deep floor, near +0.1 to 0.8 and -4 to -5 km (PRIOR) |
-| Same, still-lid world | one peak | one (Mars, Moon, Venus: not two; SEARCH) |
+| Same, still-lid world | one peak | one (Mars, Moon, Venus: not two; SE374 | 597 | 47 | 37) |
 | Floor depth at 10, 50, 90, 150 Myr | 3587, 4694, 5042, 5221 m (up to 8 % shallow, by the mud on it) | 3754, 5035, 5448, 5613 m |
-| Hack's law, fine squares | eight nested squares: h 0.50 to 0.62, L = 1.2 to 2.0 A^h; whole round 0.56. Squares over 1 km a cell, with cut-off basins, give 0.40 to 0.48 | 1.4 A^0.6; h 0.57 to 0.60, 0.5 to 0.7 in all (h SEARCH, 1.4 PRIOR) |
-| Branching, length, area ratios | 4.7, 1.9, 4.0 on the round; 4.3 to 5.2, 1.8 to 2.5, 4.4 to 5.7 on squares | 3 to 5, 1.5 to 3.5, 3 to 6 (near 4 and 2.5 SEARCH) |
+| Hack's law, fine squares | eight nested squares: h 0.50 to 0.62, L = 1.2 to 2.0 A^h; whole round 0.56. Squares over 1 km a cell, with cut-off basins, give 0.40 to 0.48 | 1.4 A^0.6; h 0.57 to 0.60, 0.5 to 0.7 in all (h SE374 | 597 | 47 | 37, 1.4 PRIOR) |
+| Branching, length, area ratios | 4.7, 1.9, 4.0 on the round; 4.3 to 5.2, 1.8 to 2.5, 4.4 to 5.7 on squares | 3 to 5, 1.5 to 3.5, 3 to 6 (near 4 and 2.5 SE374 | 597 | 47 | 37) |
 | Slope against drained area | 0.45 on the round; 0.26 to 0.44 on fine squares | 0.3 to 0.6 (PRIOR). **Three of eight fine squares fall just below** |
 | Craters over 16, 32, 64, 128 km per million km2, old ground | 331 to 333, 82 to 84, 20 to 21, 5.1 to 5.3 | 301, 75, 19, 4.7 from the law |
 | Land whose water reaches no sea | 0 cells | - |
@@ -53,6 +53,7 @@ DERIVED, `check` and `laws`; globe 6 x 512^2.
 | Land share; mean height of land | 30 %; 811 m | 30 % asked; Earth about 840 m (PRIOR) |
 | Folded belts: mean and greatest height | 1060 m, 7874 m | not compared; belt width was **not measured** |
 | Ground moved when the pixel grows by a tenth | at most 0.33 pixel | none wanted |
+| Descent, 114 frames, orbit to 2 m: largest change between frames against its neighbours | 1.2 times | no jump wanted |
 
 What was adjusted along the way: the uplift of old crust was cut from 6 to 2.2 because the land stood too high, and the sea is set to the share asked by construction. The slope test leaves out ground standing at its failing slope, where landslides and not rivers set the grade. The Hack test first held one small square to 0.48 to 0.68, a window of my own; that square later gave 0.687, so the test now holds the mean of three places to the published 0.5 to 0.7.
 
@@ -67,7 +68,7 @@ What was adjusted along the way: the uplift of old crust was cut from 6 to 2.2 b
 | Chalk arch with round hole and wavy outline | hole cut out of noise | sides on joints, roof fallen bed by bed, wave notch at the foot, beds the same on both sides |
 | Contour bands round pools | terraces as level sets | each pool a cell with its own rim and flat water, three sizes |
 | Spikes behind lakes | noise as mountains | those mountains are now worn by rivers |
-| Salt ridges too tall | - | domes 130 to 750 m with tongues; Jahani stands 918 m (SEARCH) |
+| Salt ridges too tall | - | domes 130 to 750 m with tongues; Jahani stands 918 m (SE374 | 597 | 47 | 37) |
 | Stone circles too large and even | one cell size | 1.5 to 6 m, spread over a third of the mean, drawn out on slopes; rims still too faint |
 | Cliff layers at even spacing | layers by a period | bed by bed, log-spread; no repeat within 6 km (test) |
 | Terraces like curtains, one cut by a flat wedge | in `landforms-water` | **not done.** River terraces are not made here |
@@ -86,6 +87,7 @@ Machine: 4 cores, shared. CPU seconds are over all cores.
 | Still world, 6 x 512^2 | 5 to 15 s on one thread |
 | One nested square, 1024^2 | 9 to 11 s; 640^2 about 4 s |
 | Picture, 1600 x 1000, 4 samples a pixel | 25 to 430 s |
+| Descent, 800 x 500: one frame near the ground | about 90 s |
 
 Memory: a globe file with all its maps is 201 MB at 512 cells a side (file size). A square of 1024^2 holds 17 numbers a cell, 71 MB (DERIVED from the arrays); only height, water, area, rock lie and silt need to stay, some 40 MB.
 
@@ -93,14 +95,16 @@ Memory: a globe file with all its maps is 201 MB at 512 cells a side (file size)
 
 | View | Detail | Rock | March steps | Shadow and sky steps |
 |---|---|---|---|---|
-| Mountain belt from 100 km | 509 | 0 | 29 | 47 |
-| Canyon from the air | 896 | 156 | 43 | 56 |
-| Canyon, standing | 3553 | 94 | 63 | 49 |
-| Sea arch | 447 | 686 | 50 | 36 |
+| Mountain belt from 100 km | 480 | 0 | 30 | 49 |
+| Canyon from the air | 1045 | 150 | 65 | 46 |
+| Canyon, standing | 5180 | 173 | 61 | 59 |
+| Sea arch | 374 | 597 | 47 | 37 |
 | Ice shell | 205 | 1 | 52 | 47 |
 | Cratered plain, standing | 6056 | 530 | 104 | 71 |
 
-**At 3024 x 1890** (5.72 M pixels, one sample a pixel) the canyon from the ground would need 20 billion detail reads a frame, and the belt from 100 km 2.9 billion. That cannot run in a frame, and is not meant to: this is the reference. With the plan's baked pages a pixel reads a page a few times, and a page texel costs one call of `ground` and one of `skin`, once.
+**At 3024 x 1890** (5.72 M pixels, one sample a pixel) the canyon from the ground would need 30 billion detail reads a frame, and the belt from 100 km 2.7 billion. That cannot run in a frame, and is not meant to: this is the reference. With the plan's baked pages a pixel reads a page a few times, and a page texel costs one call of `ground` and one of `skin`, once.
+
+Views were counted on the last build, but for the ice and the cratered plain, whose ground did not change after.
 
 **Biggest item:** the slope at a hit asks for the solid six times, each with stones of up to six sizes. An analytic slope would cut near ground about fourfold (estimate). Default and cheap settings are **not built**, so the side-by-side the brief asks for is **not done**.
 
@@ -141,7 +145,7 @@ Memory: a globe file with all its maps is 201 MB at 512 cells a side (file size)
 
 | Piece | Exists | Missing | Where it goes |
 |---|---|---|---|
-| Fixed tiles | nested squares centred on the place looked at | `planet-land-2`'s cube tiles, margins and four-colour order. **Until then two squares with different middles differ in detail** | land worker |
+| Fixed tiles | nested squares centred on the place looked at | `planet-land-2`'s cube tiles, margins and four-colour order. **Until then two squares with different middles, or the same square at 512 and 1024 cells, differ in detail**: the mean height is held, single gullies and cliffs are not | land worker |
 | One land solver | this one and `planet-land` in TypeScript | delete the TypeScript one; its glaciers and dunes must be brought over first | `photoreal/core` |
 | Climate | reads `planet-climate`'s rain and warmth (`--climate`), writes the land file it reads | a run of both together; river flow from its `rivers.rs` | worker order, section 2.3 of the plan |
 | Ground history | rock, softness, iron, age, silt | fill its `Stone` and `Spot` from `Rock` and `Lie` | page maker |
