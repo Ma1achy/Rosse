@@ -42,7 +42,7 @@ try { for (let turn = 0, done = 0; !turn || process.env.WATCH === '1' && !exists
   await page.waitForFunction(() => window.__galaxySession, null, { timeout: 180000 });
   console.log(`engine up after ${Math.round((Date.now() - loaded) / 1000)} s`);
   const ready = (wait) => page.waitForFunction(() => { const s = window.__galaxySession, t = s.telemetry(), now = performance.now();
-    const ok = globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && globalThis.__landReady !== false && globalThis.__livingReady !== false && t?.dustAccumulating === false && !t.opticsPending;
+    const ok = globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && globalThis.__landReady !== false && globalThis.__livingReady !== false && !s.renderer.resources?.body?.partsWaited && t?.dustAccumulating === false && !t.opticsPending;
     if (!ok) globalThis.__since = 0; else globalThis.__since ||= now; return ok && now - globalThis.__since > 1500; }, null, { timeout: wait ?? 300000, polling: 250 });
   for (const job of JSON.parse(readFileSync(jobFile, 'utf8'))) {
     const t0 = Date.now(); let note = '';

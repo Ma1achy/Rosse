@@ -26,14 +26,16 @@ A planet with sea, weather, air and rivers, or a ball of gas with belts, drawn b
 - **`Planet.clouds` is the one setting that bounds the cost:** `off`, `cheap`, `usual`, `fine`. `COSTS` in `clouds.ts` names all it changes. `still` marches every ray at once and is for tools only.
 - `waves: 'off'` and `rivers: false` switch those parts.
 
-**Off costs nothing.** `node tools/living/same.mjs OTHER_CHECKOUT` draws the built-in system with both checkouts: 365 calls to the device, every shader, buffer, texture and write the same in the same order, and every pixel the same, in visible and in thermal bands. The living trace is another pipeline: the text of `trace.wgsl` with one `if` put in (`compose.ts`). **Order of the optional parts: rings first, the living ball after** (`livingTrace(withRings(trace))`); the other way refuses, and a test says so. It is made in the background; until then the ball is drawn as without.
+**Off costs nothing.** `node tools/living/same.mjs OTHER_CHECKOUT` draws the built-in system with both checkouts: 365 calls to the device, every shader, buffer, texture and write the same in the same order, and every pixel the same, in visible and in thermal bands. The living ball is a part of the trace (`body/parts.ts`, id `living`): one block at the place `surface`, its functions behind. It is made in the background; until then the ball is drawn as without.
 
 ## Hooks in shared files
 
 | File | Change |
 |---|---|
 | `body/scene.ts` | `Sphere.planet`; height of living ground is 0 until its map is there |
-| `body/pass.ts` | Picks the pipeline; third and fourth bind group; 32 strips in place of 8 with a living planet |
+| `body/parts.ts` | `PartLayer.groups(pipe)`: bind groups of a part's own; `cuts`: strips it wants, 32 here in place of 8 |
+| `body/pass.ts` | `LivingPass` in the list of parts; sets those groups and strips; `livingPass?.prepare()` before the ground is written, for it needs the eye; `airFor` and the kept air by `longest` |
+| `names/place.ts` | `SavedPlace.system` may be any name |
 | `body/system.ts` | `lives()`: `planet`, `land` and `air` of the ball one is at, from its record |
 | `body/air.ts` | `airTables(..., longest)`, `airSteps(..., longest)` |
 | `body/land/relief.ts`, `page.ts` | Hand over to `living/relief.ts`; `listOf()`; wetness and fresh water in the two state channels that were 0 |
@@ -58,7 +60,7 @@ COUNTED from the code, not timed.
 | Trace, over the plain one | Air: up to 48 steps, 24 without cloud before it. Sea: 10 more for the mirrored sky, 24 reads of slopes, and nearer than 1.5 km a walk of 10 steps |
 | Submissions | Trace in 32 strips |
 
-Bindings of the trace with rings, over all groups: 7 storage buffers, 14 textures of the portable 16, 8 uniform buffers of 12, 3 storage textures of 4. The two textures left are for the maps of shadows.
+Bindings of the trace with rings and a star, over all groups: 7 storage buffers of 8, 14 textures of the portable 16, 9 uniform buffers of 12, 3 storage textures of 4. The two textures left are for the maps of shadows; a black hole in the same scene takes them both.
 
 **Shadows of things.** `view_share(p, n, src)` in `world.wgsl` returns 1 until `src/engine/light/view.wgsl` takes its place. It darkens `o.beams[k]` in `falls()` and nothing else; the sky's light is added after.
 
@@ -94,7 +96,7 @@ Bindings of the trace with rings, over all groups: 7 storage buffers, 14 texture
 | 2 | Direct and sky light added after it | done |
 | 3 | One light, one clock, one store of pages, no long pass, shaders by `gpu/pipelines.ts`, off changes nothing | done |
 | 4 | One law for rings | done: `body/ring.ts` alone |
-| 5 | Rings and a living ball in one trace | done, order written and tested; fixed places in the trace: not done |
+| 5 | Rings and a living ball in one trace | done by the fixed places of `body/parts.ts`; `body-parts.test.ts` now takes the real part in place of a stand-in, in every mix |
 | 6 | `view_share` in `falls()` on `o.beams[k]` only | done |
 | 7 | `planet` filled in `body/system.ts` | done |
 | 8 | Nothing made on the spot | done for the living trace |
@@ -110,7 +112,11 @@ Bindings of the trace with rings, over all groups: 7 storage buffers, 14 texture
 | `prepare(scene)` asks for the living shader | done; it does not wait for it, the ball is drawn as without until then |
 | One mean colour | done: `LivingPass.mean` also for the plain sphere, whether the living shader is there or not |
 | `sunViewCode()` in the trace | **not done.** Name, arguments and metres agree and the bindings are free, but the trace still takes a `view_share` that is 1: things cast no shadow on a living planet. It needs `sun_view`, `sun_depth`, `sun_near` in group 3, a new binding when `depth` changes, and `bare` in `surface/host.ts` off for this ball |
-| `land_hit` | not touched here |
+| `land_hit`, `ask()`, `follow()` | not touched here, but for the heights that `choose()` is given (`heightsOf`) |
+| Part `living` at `surface`, groups 2 and 3, 32 strips | done |
+| `view_share` at `beam` | not done, with the point above |
+| `airFor` | takes a living planet's own air |
+| The ground carries the stones it does not show | **not done.** Living ground reads neither `land.matter` nor `carried_there` |
 
 ## Faults still seen
 
@@ -123,6 +129,7 @@ Bindings of the trace with rings, over all groups: 7 storage buffers, 14 texture
 - **Close ground** is smooth: no stones, no plants.
 - **On arrival** a ball changes from its plain colour to its living one when its shader and its map are there. Until the map is there the ground's height for walking is 0.
 - **Typed from memory (PRIOR):** gas bands, water's and sand's and leaves' reflectance, colours of giants. Good to a factor of two in the bands, no better.
+- **Links and saved places** keep a living world in a star system, not the four scenes *Wet world* and so on: `names/place.ts` knows only `two-suns` by name.
 - Its own warmth on an airless or thin-aired world (`dry`) is the simple climate, not the heat law of `land/heat.ts`.
 
 ## Faults found in shared code, not mended here

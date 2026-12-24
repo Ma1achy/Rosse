@@ -8,7 +8,7 @@ import { airTables } from '../../../src/photometric/body/air';
 import { SUN } from '../../../src/photometric/planet/data';
 import { swing, livingHeat } from '../../../src/photometric/body/living/heat';
 import { TAB, tableOf } from '../../../src/photometric/body/living/living';
-import { radiance } from '../../../src/photometric/body/scene';
+import { radiance } from '../../../src/photometric/body/planck';
 import { reflectAt, tops } from '../../../src/photometric/body/living/giant';
 import { livingScene, systemOf, SYSTEMS } from '../../../src/photometric/body/living/scenes';
 import { BodyPass } from '../../../src/photometric/body/pass';

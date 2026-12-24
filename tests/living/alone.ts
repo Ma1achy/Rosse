@@ -3,7 +3,8 @@ import { cameraFocalPx, defaultCamera, type CameraState } from '../../src/core/c
 import { convertVector } from '../../src/core/frames';
 import { MILKY_WAY_KPC_PER_UNIT } from '../../src/photometric/milky-way';
 import { BodyPass } from '../../src/photometric/body/pass';
-import { radiance, systemFrames, twoSuns, AU_M, type BodyScene } from '../../src/photometric/body/scene';
+import { radiance } from '../../src/photometric/body/planck';
+import { systemFrames, twoSuns, AU_M, type BodyScene } from '../../src/photometric/body/scene';
 import { makePage } from '../../src/photometric/body/land/page';
 import { world, groundHeight, type World } from '../../src/photometric/body/land/relief';
 import { finestLevel } from '../../src/photometric/body/land/cube';
@@ -52,6 +53,7 @@ export async function draw(v: View): Promise<Drawn> {
   const seen = globalThis as { __livingReady?: boolean; __livingSeen?: boolean };
   for (let until = 0; ; n++) {
     pass.write(camera, frames, 1e9, 1, bands); until ||= performance.now() + 100000;
+    if (pass.partsWaited && !pass.livingPass) { await new Promise(r => setTimeout(r, 30)); continue; }
     if (seen.__livingReady === false && !(seen.__livingSeen && !v.fine) && performance.now() < until) { const e = dev.createCommandEncoder(); pass.encodeLife(e); dev.queue.submit([e.finish()]); await dev.queue.onSubmittedWorkDone(); await new Promise(r => setTimeout(r, 30)); continue; }
     break;
   }
