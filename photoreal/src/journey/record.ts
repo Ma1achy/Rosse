@@ -15,7 +15,7 @@ import type { Moment } from '../universe/clock';
 import { moment, read, steps } from '../universe/clock';
 import { atTime, axes, type Elements, type State } from './conic';
 import { System } from './system';
-import { add, clamp, cross, dot, len, qdot, qunit, scale, sub, unit, type Quat, type V3 } from './vec';
+import { add, clamp, cross, dot, ease, len, qdot, qunit, scale, sub, unit, type Quat, type V3 } from './vec';
 
 export interface Piece {
   kind: string;
@@ -26,7 +26,8 @@ export interface Piece {
 /** Free fall. */
 export interface Coast extends Piece { kind: 'coast'; path: Elements }
 /** A change of speed over a while: leaves one conic, ends on another. They cross at `at`, where a kick would have been. */
-export interface Burn extends Piece { kind: 'burn'; before: Elements; after: Elements; at: number; /** m/s */ dv: number; by: 'engine' | 'air' }
+export interface Burn extends Piece { kind: 'burn'; before: Elements; after: Elements; at: number; /** m/s */ dv: number; by: 'engine' | 'air';
+  /** What the two conics miss each other by at `at`, m, if the answer left a little: taken up smoothly. */ gap?: V3 }
 /** Between a path and a place on turning ground: angles and height as fifth-order curves, so speed and push are smooth at both ends. */
 export interface Ground extends Piece {
   kind: 'ground';
@@ -88,10 +89,10 @@ mover<Burn>('burn', (p, t) => {
   // Both conics pass one place at `at`. Their gap over time from there, D, is smooth and starts as the kick itself, so
   // r = before + f D with f'' the bump: before the crossing f is small, after it f - (t - at) is.
   const T = p.t1 - p.t0, x = clamp((t - p.t0) / T, 0, 1), s = t - p.at, a = atTime(p.before, t, frameOf(p.before)), b = atTime(p.after, t, frameOf(p.after));
-  const f = T * push2(x), f1 = push1(x), d = sub(b.r, a.r), w = sub(b.v, a.v);
-  if (Math.abs(s) < 1e-4 * T) return { r: add(a.r, w, f), v: add(a.v, w, f1) };
+  const f = T * push2(x), f1 = push1(x), m: V3 = p.gap ?? [0, 0, 0], d = sub(sub(b.r, a.r), m), w = sub(b.v, a.v), k = ease(x), k1 = 30 * x * x * (1 - x) * (1 - x) / T;
+  if (Math.abs(s) < 1e-4 * T) return { r: add(add(a.r, w, f), m, k), v: add(add(a.v, w, f1), m, k1) };
   const D = scale(d, 1 / s), D1 = scale(sub(w, D), 1 / s);
-  return { r: add(a.r, D, f), v: add(add(a.v, D, f1), D1, f) };
+  return { r: add(add(a.r, D, f), m, k), v: add(add(add(a.v, D, f1), D1, f), m, k1) };
 });
 /** Fifth-order curve with value, speed and push given at both ends of a length T. */
 export function curve(k: Six, T: number, t: number): [value: number, speed: number, push: number] {
