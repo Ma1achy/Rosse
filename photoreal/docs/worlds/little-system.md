@@ -292,7 +292,7 @@ Order: system record, looks, program and flights as points of light with a trail
 - No wind, sloshing or roll in flights. Voyages after orbit are sums, not flown.
 - Clouds from orbit are a painted height, not volumes.
 - Other bands: `bands.png` shows five worlds in visible, near infrared and heat. In the near infrared Regret's ground can be seen through its violet air, since iodine takes up nothing there. The temperatures of cloud tops are typed in, and there is no ultraviolet or radio.
-- The clip is 960 px wide and grainy.
+- The clip is 960 px wide. What stands still is clean (each frame's change is laid on one well drawn plate), but the hopping crowd is smeared, and the crew's round suits are hardly seen.
 - The shared body builder fails on a `vary` line of two words (it reads a third that is not there). Worked round in `people/tupple.body`; to be mended by its owner.
 
 ## 11. Sources

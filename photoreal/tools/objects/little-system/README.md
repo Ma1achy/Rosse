@@ -12,7 +12,7 @@ sh shared.sh                              # lays the shared makers beside this o
 rustc --edition 2021 -O -o target/nbody nbody.rs; ./n table.ts goodness | target/nbody 1000 24      # does it hold together?
 ```
 
-Drawing (offline): `pip install numpy pillow scipy`, then `cargo build --release` in `shared/body` and `draw`, `./n draw/faces.ts`, `sh people/cast.sh`, `./n draw/flight.ts SLOT out/fSLOT.txt`, `sh draw/shoot.sh NAME`.
+Drawing (offline): `pip install numpy pillow scipy`, then `cargo build --release` in `shared/body` and `draw`, `./n draw/faces.ts`, `sh people/cast.sh`, `./n draw/flight.ts SLOT out/fSLOT.txt`, `sh draw/shoot.sh NAME`. A clip: `little-draw film DIR` with few paths, one frame of the still scene drawn the same way and one with many, then `draw/clip.py`.
 
 | Path | Holds |
 |---|---|
