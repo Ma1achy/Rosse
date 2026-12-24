@@ -10,7 +10,7 @@ const server = await createServer({ server: { port: 0, host: '127.0.0.1' }, logL
 const url = `http://127.0.0.1:${server.httpServer.address().port}/tools/controls/index.html`, browser = await softBrowser(chromium);
 const ok = (name, yes, more = '') => { console.log(`${yes ? 'ok  ' : 'BAD '} ${name}${yes ? '' : ` ${JSON.stringify(more)}`}`); if (!yes) bad.push(name); };
 const open = async (o = {}) => {
-  const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...o }), p = await c.newPage(); p.on('pageerror', e => ok('no error on the page', false, String(e)));
+  const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: out ? 2 : 1, ...o }), p = await c.newPage(); p.on('pageerror', e => ok('no error on the page', false, String(e)));
   await p.addInitScript(() => { window.pads = [null, null, null, null]; navigator.getGamepads = () => window.pads; window.pad = (id, down = {}, axes = [0, 0, 0, 0], more = {}) => ({ index: 0, id, mapping: 'standard', connected: true, axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: (down[i] ?? 0) > 0.5, value: down[i] ?? 0 })), ...more }); });
   await p.goto(url); await p.waitForFunction(() => window.controlsTest); return p;
 };

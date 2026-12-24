@@ -220,10 +220,18 @@ No page on SpaceEngine's own keys was found.
 
 ## Judged
 
-Fresh judges saw only pictures of the page. Pictures and their words: branch `cloud/controls-images`.
+Three fresh judges (language models, not people) saw only pictures of the page and guessed the seconds; nobody was timed.
+
+| Round | Keys | Pad | Look | What tripped them |
+|---|---|---|---|---|
+| 1, two judges | about 8 s | about 15 s, over the ten | 7 and 7 of 10 | V like U; "any key finds it" unclear; "swap" where nothing came back; drawings of the pressed stick and the middle button; no buttons shown at the question |
+| 2, one new judge | about 5 s with the search by key, 10 to 15 s by scrolling | 6 to 8 s, longer far down the list | 8 of 10 | the same two drawings still not read at once; the small arrow and the plus |
+
+Since then the line at the bottom says in words what the chosen drawing means, and the heading stays in sight; that was not judged again. Pictures: branch `cloud/controls-images`.
 
 ## Weak
 
+- With a pad and a list this long, an action far down takes more than ten seconds to reach. The keyboard has the search by key; the pad has nothing like it.
 - **No real pad, trackpad or phone was used.** Pads in the tests are made up from what browsers are known to report; touch is Chromium's emulation.
 - Triggers on pads without a standard layout, and crosses that report as one axis, follow the usual numbers and were not seen on a device.
 - The one-handed sets leave rare actions to the list of all actions. Nobody with one hand has tried them.

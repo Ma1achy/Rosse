@@ -69,11 +69,16 @@ export class ControlsMenu {
   }
   /** The key or button for something in the menu, for the device in the hand. */
   private hint(id: string, s: string) { const d = this.o.hands.device === 'pad' ? 'pad' : 'keys', b = this.p.all(id).find(x => (x.input.startsWith('pad:') ? 'pad' : 'keys') === d); return b ? [el('span', 'hint', this.pic(b), this.say(s, 'dim'))] : []; }
+  /** What a drawing means, in words, for the one that is chosen. */
+  private about(e: HTMLElement | null): string {
+    if (e?.classList.contains('undo')) return 'Back to the usual'; const [id, place] = (e?.dataset.key ?? '').split(' '); if (!e?.classList.contains('cell') || !slot(id ?? '')) return '';
+    const t = this.p.list(id!, this.page as Device)[Number(place)]; return t ? words(binding(t)!, this.o.layout, this.family) : place === '1' ? 'Add a second' : 'None yet';
+  }
   /** One line at the bottom: what just happened, else what the hand can do here. */
   private foot(): void {
     const f = this.root.querySelector('footer'); if (!f || this.ask) return; const here = document.activeElement as HTMLElement | null, cell = here?.classList.contains('cell');
     if (this.note) { f.replaceChildren(this.tell(this.note)); return; }
-    f.replaceChildren(...(this.o.hands.device === 'touch' ? [this.say('Tap one to change it', 'dim')] : [...this.hint('accept', cell ? 'Change' : 'Choose'), ...(cell ? this.hint('erase', 'Clear') : []), ...this.hint('back', 'Close')]));
+    f.replaceChildren(...(this.o.hands.device === 'touch' ? [this.say('Tap one to change it', 'dim')] : [...this.hint('accept', cell ? 'Change' : 'Choose'), ...(cell ? this.hint('erase', 'Clear') : []), ...this.hint('back', 'Close')]), ...(this.about(here) ? [this.tell(this.about(here), 'dim last')] : []));
   }
 
   // ---- the lists

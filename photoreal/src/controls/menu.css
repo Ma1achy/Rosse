@@ -12,8 +12,8 @@
 .cam-menu .tab { padding: 12px 11px 10px; border-bottom: 4px solid transparent; color: var(--dim); }
 .cam-menu .tab[aria-current=true] { color: var(--ink); border-color: var(--mark); }
 .cam-menu .close { padding: 12px; }
-.cam-menu .list { overflow-y: auto; overscroll-behavior: contain; padding: 4px 0 16px; scrollbar-width: thin; scrollbar-color: var(--dim) transparent; }
-.cam-menu h2 { margin: 0; padding: 18px 18px 6px; }
+.cam-menu .list { overflow-y: auto; overscroll-behavior: contain; padding: 0 0 16px; scroll-padding: 44px 0 8px; scrollbar-width: thin; scrollbar-color: var(--dim) transparent; }
+.cam-menu h2 { margin: 0; padding: 18px 18px 6px; position: sticky; top: -8px; background: #080809; }
 .cam-menu .row { display: flex; align-items: center; gap: 4px; min-height: 42px; padding: 0 12px 0 18px; }
 .cam-menu .row .name { margin-right: auto; }
 .cam-menu .row:hover, .cam-menu .row:focus-within, .cam-menu .row.now { background: #1a1a19; }
@@ -33,7 +33,7 @@
 .cam-menu input[type=range]:focus-visible::-webkit-slider-runnable-track { background: #080809; } .cam-menu input[type=range]:focus-visible::-webkit-slider-thumb { background: #080809; }
 .cam-menu input[type=range]:focus-visible::-moz-range-track { background: #080809; } .cam-menu input[type=range]:focus-visible::-moz-range-thumb { background: #080809; }
 .cam-menu .value { min-width: 76px; display: inline-flex; justify-content: flex-end; }
-.cam-menu footer { display: flex; align-items: center; gap: 6px 16px; min-height: 48px; padding: 0 18px; border-top: 2px solid var(--line); }
+.cam-menu footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 48px; padding: 0 18px; border-top: 2px solid var(--line); }
 .cam-menu .hint { display: inline-flex; align-items: center; gap: 6px; flex: none; } .cam-menu .last { margin-left: auto; }
 .cam-menu .question { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 18px 14px; background: #1a1a19; }
 .cam-menu .then { width: 100%; display: flex; align-items: center; gap: 8px; }
