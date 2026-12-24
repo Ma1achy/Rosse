@@ -11,10 +11,12 @@ pub struct Kit<'a> { pub m: Make<'a>, pub t: f32, pub px: f32, pub err: f32, pub
 impl<'a> Kit<'a> {
     pub fn new(w: &'a World, d: &'a Dive, s: &Set, k: f32, err: f32, t: f32) -> Kit<'a> { let mut m = Make::new(w, d, t, err / (k / k.min(0.5)).max(1.0)); m.here(-s.st.at[2].min(-0.5)); m.sunk = s.v.gain; Kit { m, t, px: s.st.cam.px(), err, eye: s.st.at } }
     pub fn e(&self, p: V3) -> f32 { let v = add(p, self.eye, -1.0); self.err * dot(v, v).sqrt().max(0.3) * self.px }
+    /// Hides of a swimmer: the shared ones with their relief at the size of scales and wrinkles, not lumps.
+    fn skins(&mut self, k: &Plan) -> crate::alien::body::Skins { let n = self.m.life.hides.len(); let h = self.m.skins(k); for d in &mut self.m.life.hides[n..] { d.grain *= 0.30; d.deep *= 0.45; } h }
     /// One animal by name, nose at `dir`.
-    pub fn one(&mut self, name: &str, p: V3, dir: V3, size: f32, ph: f32, turn: f32, id: u32) { let k = beast(name); let h = self.m.skins(&k); let up = if name == "combrower" { [0.0, 0.0, -1.0] } else { unit(add([0.12 * dir[1], -0.12 * dir[0], 1.0], [0.0; 3], 0.0)) }; self.m.animal(&k, h, p, unit(dir), up, ph, turn, size, id, true, 24); }
+    pub fn one(&mut self, name: &str, p: V3, dir: V3, size: f32, ph: f32, turn: f32, id: u32) { let k = beast(name); let h = self.skins(&k); let up = if name == "combrower" { [0.0, 0.0, -1.0] } else { unit(add([0.12 * dir[1], -0.12 * dir[0], 1.0], [0.0; 3], 0.0)) }; self.m.animal(&k, h, p, unit(dir), up, ph, turn, size, id, true, 24); }
     /// Many of a kind, swimming together round a track; closed form of time.
-    pub fn school(&mut self, name: &str, n: usize, at: V3, head: f32, bend: f32, seed: u32) { let k = beast(name); let h = self.m.skins(&k); let g = Track::new(at, head, bend, k.speed * 0.5, 0.05); self.m.group(&k, h, n, &g, None, seed); }
+    pub fn school(&mut self, name: &str, n: usize, at: V3, head: f32, bend: f32, seed: u32) { let k = beast(name); let h = self.skins(&k); let g = Track::new(at, head, bend, k.speed * 0.5, 0.05); self.m.group(&k, h, n, &g, None, seed); }
     /// A stone lifted by porters; see `study::load`.
     #[allow(clippy::too_many_arguments)]
     pub fn stone(&mut self, at: V3, size: f32, kinds: &[&str], tries: usize, scale: f32, seed: u32) -> f32 { let ks: Vec<Porter> = kinds.iter().map(|n| kind(n)).collect(); let e = self.e(at); let b = self.m.b.clone(); let fl = self.m.flux; super::study::load(&mut self.m.life, &b, at, size, &ks, tries, scale, e, fl, self.t, seed) }

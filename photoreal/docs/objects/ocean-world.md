@@ -206,6 +206,8 @@ Fresh judges (language models shown only the pictures, never the notes) answered
 | 5 | planet 7; hull "a hole"; stone "a see-through cage below" | hull shown end on; skirts hid the stone | hull turned, flanks and most of the underside bare |
 | 6 | rise 7, quarry 6, drowned and keel 5: "no scale", hull "a placeholder", floats "from one mesh" | nothing of known size under the keel; bare hull; nine bodies a stone | the great sifter passes in front of the lamps; growth on the hull; seventeen bodies |
 | 7 | dawn 7, dusk and keel 6, young island 3: foam "like spilled paint"; lone island 4: "razor-hard" horizon; a cube beside the falling island | white water covered eight in a hundred where the wind law gives .7; the sea ended 9 km off; one debris stone too large | foam threshold set on the sum that is drawn; the sea reaches its horizon; debris small |
+| 8 | eaves 7 "could pass as a photograph", planet 6, dawn 5: beaches "grey-green plastic"; calm 3: leaves "in grid-like rows", island "a cut-out" | leaves stood on a lattice with a little jitter; sun behind the island; sand had no marks larger than a hand | leaves of three ages thrown and kept where they fit; sun from the side; tide lines, dark fans and old weed on sand |
+| 9 | animals 4: skin "painted clay", family 5: "too much one asset", stack at night 6 | one relief of a hundredth of the body length made every skin lumpy | relief at a third of the size and under half the depth, for this world's animals only |
 
 The judges stayed strict: every picture was still called a rendering. Marks rose from 4 to 6 (keel), 4 to 6 (quarry), 6 to 7 (climbing stone), 4 to 6 (still).
 
