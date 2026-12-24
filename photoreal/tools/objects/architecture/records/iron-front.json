@@ -4,7 +4,10 @@
  "title": "Iron and glass city",
  "base": "thin cast posts, wide glass, one mould used again",
  "world": "cities of the railway age",
- "years": [1850, 1910],
+ "years": [
+  1850,
+  1910
+ ],
  "clime": "shire",
  "craft": 0.82,
  "stores": {
@@ -14,9 +17,15 @@
  },
  "plan": {
   "kind": "house",
-  "w": [8, 16],
+  "w": [
+   8,
+   16
+  ],
   "d": 14,
-  "storeys": [4, 5],
+  "storeys": [
+   4,
+   5
+  ],
   "high": 4.4,
   "grow": 0.93,
   "raise": 0.12,
@@ -30,30 +39,25 @@
   "band": "iron:wall"
  },
  "roof": {
-  "form": "gable",
-  "deg": 26,
-  "cover": "glasspane",
-  "eaves": 0.3,
-  "verge": 0.1,
-  "timber": "iron+white",
-  "shape": {
-   "form": "gable",
-   "curve": 0,
-   "bow": 0.8,
-   "ridge": 0.3,
-   "ridgeOf": "iron+white",
-   "edge": 0.06,
-   "under": "iron+white"
-  }
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "lead",
+  "parapet": 1.1,
+  "eaves": 0,
+  "timber": "pine"
  },
  "open": {
   "head": "round",
-  "w": 1.45,
-  "h": 2.9,
+  "w": 1.6,
+  "h": 3.0,
   "sill": 0.35,
   "share": 1,
   "fill": "sash",
-  "grid": [2, 4],
+  "grid": [
+   2,
+   4
+  ],
   "frame": "iron:wall",
   "dress": "none",
   "back": 0.3,
@@ -80,7 +84,8 @@
    "head": "leaf",
    "foot": "plinth",
    "name": "iron+white"
-  }
+  },
+  "kind": "none"
  },
  "ornament": [
   {
@@ -147,17 +152,45 @@
  },
  "colour": {
   "wall": [
-   [0.55, 0.52, 0.44],
-   [0.32, 0.36, 0.34],
-   [0.45, 0.36, 0.22],
-   [0.6, 0.59, 0.55]
+   [
+    0.55,
+    0.52,
+    0.44
+   ],
+   [
+    0.32,
+    0.36,
+    0.34
+   ],
+   [
+    0.45,
+    0.36,
+    0.22
+   ],
+   [
+    0.6,
+    0.59,
+    0.55
+   ]
   ],
   "wood": [
-   [0.1, 0.08, 0.06]
+   [
+    0.1,
+    0.08,
+    0.06
+   ]
   ],
   "accent": [
-   [0.04, 0.08, 0.06],
-   [0.12, 0.03, 0.02]
+   [
+    0.04,
+    0.08,
+    0.06
+   ],
+   [
+    0.12,
+    0.03,
+    0.02
+   ]
   ],
   "alike": 0.1
  },
@@ -172,5 +205,24 @@
  },
  "cause": "Foundries that could cast a column faster than a mason cut one; stations and stores that wanted light and width.",
  "glance": "far: rows of tall arches, a round glass roof. 10 m: posts no thicker than an arm. 1 m: bolts, soft paint over cast leaves.",
- "care": "A casting repeats exactly: no jitter."
+ "care": "A casting repeats exactly: no jitter.",
+ "halls": {
+  "roof": {
+   "form": "gable",
+   "deg": 26,
+   "cover": "glasspane",
+   "eaves": 0.3,
+   "verge": 0.1,
+   "timber": "iron+white",
+   "shape": {
+    "form": "gable",
+    "curve": 0,
+    "bow": 0.8,
+    "ridge": 0.3,
+    "ridgeOf": "iron+white",
+    "edge": 0.06,
+    "under": "iron+white"
+   }
+  }
+ }
 }

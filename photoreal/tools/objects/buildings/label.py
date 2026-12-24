@@ -13,6 +13,6 @@ if __name__ == '__main__':
     im = Image.open(sys.argv[1]).convert('RGB'); d = ImageDraw.Draw(im)
     if sys.argv[3].endswith('.json'):
         c = cam(sys.argv[3].replace('.json', '.view')); F = font(round(im.width / 105))
-        for q in json.load(open(sys.argv[3])): x, y = c(np.array([q['x'] + q['w'] / 2, q['y'] - q.get('off', 5), 0])); d.text((x, y), q['name'], fill=(25, 25, 25) if q.get('dark', 1) else (250, 250, 250), font=F, anchor='mm')
+        for q in json.load(open(sys.argv[3])): x, y = c(np.array([q['x'] + q['w'] / 2, q['y'] - q.get('off', 5), 0])); d.text((x, y), q['name'], fill=(25, 25, 25) if q.get('dark', 1) else (250, 250, 250), font=F, anchor='mm', align='center')
     else: F = font(round(im.width / 70)); d.text((im.width * .012, im.width * .010), ' '.join(sys.argv[3:]), fill=(255, 255, 255), font=F, stroke_width=2, stroke_fill=(0, 0, 0))
     im.save(sys.argv[2])

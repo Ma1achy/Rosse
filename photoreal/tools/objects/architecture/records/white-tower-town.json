@@ -4,14 +4,23 @@
  "title": "Tower houses of the highland",
  "base": "one family stacked high, white lace on brown",
  "world": "southern Arabia",
- "years": [1000, 1960],
+ "years": [
+  1000,
+  1960
+ ],
  "clime": "desert",
  "craft": 0.5,
  "plan": {
   "kind": "house",
-  "w": [8, 11],
+  "w": [
+   8,
+   11
+  ],
   "d": 9,
-  "storeys": [4, 7],
+  "storeys": [
+   4,
+   7
+  ],
   "high": 3.1,
   "grow": 1,
   "raise": 0.1,
@@ -43,7 +52,10 @@
   "sill": 0.7,
   "share": 0.85,
   "fill": "casement",
-  "grid": [2, 3],
+  "grid": [
+   2,
+   3
+  ],
   "rise": 0.05,
   "hood": "frame",
   "hoodOf": "limewash",
@@ -70,7 +82,7 @@
  "ornament": [
   {
    "on": "band",
-   "craft": "mould",
+   "craft": "paint",
    "motif": {
     "rule": "diamond",
     "fold": 8,
@@ -81,14 +93,14 @@
    "of": [
     "flatbrick",
     "limewash",
-    "flatbrick"
+    "limewash"
    ],
-   "depth": 0.03,
+   "depth": 0.012,
    "from": 0.1
   },
   {
    "on": "cornice",
-   "craft": "mould",
+   "craft": "paint",
    "motif": {
     "rule": "chevron",
     "fold": 8,
@@ -98,10 +110,28 @@
    "cell": 0.55,
    "of": [
     "flatbrick",
+    "limewash",
     "limewash"
    ],
-   "depth": 0.03,
+   "depth": 0.012,
    "from": 0
+  },
+  {
+   "on": "band",
+   "craft": "paint",
+   "motif": {
+    "rule": "tooth",
+    "fold": 4,
+    "bend": 0.5,
+    "n": 2
+   },
+   "cell": 0.2,
+   "of": [
+    "limewash",
+    "limewash"
+   ],
+   "depth": 0.01,
+   "from": 0.4
   }
  ],
  "crown": {
@@ -114,13 +144,25 @@
  },
  "colour": {
   "wall": [
-   [0.32, 0.2, 0.12]
+   [
+    0.32,
+    0.2,
+    0.12
+   ]
   ],
   "wood": [
-   [0.12, 0.08, 0.05]
+   [
+    0.12,
+    0.08,
+    0.05
+   ]
   ],
   "accent": [
-   [0.05, 0.16, 0.18]
+   [
+    0.05,
+    0.16,
+    0.18
+   ]
   ],
   "alike": 0.7
  },

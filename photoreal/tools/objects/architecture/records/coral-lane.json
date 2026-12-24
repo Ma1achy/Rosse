@@ -4,14 +4,23 @@
  "title": "Coral town of the monsoon coast",
  "base": "white rag walls, carved doors, palm on the roof",
  "world": "the Swahili coast",
- "years": [1300, 1930],
+ "years": [
+  1300,
+  1930
+ ],
  "clime": "tropic",
  "craft": 0.45,
  "plan": {
   "kind": "house",
-  "w": [8, 13],
+  "w": [
+   8,
+   13
+  ],
   "d": 9,
-  "storeys": [2, 3],
+  "storeys": [
+   2,
+   3
+  ],
   "high": 3.1,
   "raise": 0.4,
   "bay": 2.8,
@@ -24,12 +33,11 @@
   "t": 0.5
  },
  "roof": {
-  "form": "gable",
-  "deg": 38,
-  "cover": "straw",
-  "matter": "thatch",
-  "eaves": 0.7,
-  "verge": 0.4,
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.75,
+  "eaves": 0,
   "timber": "pine-dark"
  },
  "open": {
@@ -41,8 +49,8 @@
   "leaf": "wood",
   "back": 0.1,
   "door": {
-   "w": 1.25,
-   "h": 2.35,
+   "w": 1.4,
+   "h": 2.6,
    "head": "flat",
    "fill": "panel",
    "leaf": "wood"
@@ -63,7 +71,7 @@
   },
   "balcony": "bars",
   "balFrom": 1,
-  "balEvery": 3,
+  "balEvery": 4,
   "balDepth": 0.9,
   "beam": "wood"
  },
@@ -84,6 +92,22 @@
    ],
    "depth": 0.025,
    "from": 0.3
+  },
+  {
+   "on": "parapet",
+   "craft": "mould",
+   "motif": {
+    "rule": "step",
+    "fold": 4,
+    "bend": 0.5,
+    "n": 2
+   },
+   "cell": 0.95,
+   "of": [
+    "wall"
+   ],
+   "depth": 0.5,
+   "from": 0.4
   }
  ],
  "crown": {
@@ -91,17 +115,45 @@
  },
  "colour": {
   "wall": [
-   [0.6, 0.58, 0.51],
-   [0.55, 0.52, 0.45],
-   [0.62, 0.55, 0.4],
-   [0.4, 0.5, 0.52]
+   [
+    0.6,
+    0.58,
+    0.51
+   ],
+   [
+    0.55,
+    0.52,
+    0.45
+   ],
+   [
+    0.62,
+    0.55,
+    0.4
+   ],
+   [
+    0.4,
+    0.5,
+    0.52
+   ]
   ],
   "wood": [
-   [0.11, 0.065, 0.035]
+   [
+    0.11,
+    0.065,
+    0.035
+   ]
   ],
   "accent": [
-   [0.12, 0.07, 0.035],
-   [0.05, 0.12, 0.12]
+   [
+    0.12,
+    0.07,
+    0.035
+   ],
+   [
+    0.05,
+    0.12,
+    0.12
+   ]
   ],
   "alike": 0.4
  },
@@ -116,6 +168,6 @@
   "ndani": "inner room"
  },
  "cause": "Reef stone and lime, mangrove poles three metres long, wet heat, sea trade, privacy.",
- "glance": "far: grey-white blocks under palm roofs. 10 m: carved door, benches. 1 m: coral in the wall, mildew.",
+ "glance": "far: grey-white blocks with palm shelters on some roofs. 10 m: carved door, benches. 1 m: coral in the wall, mildew.",
  "care": "African builders, not a borrowed style."
 }
