@@ -1,0 +1,20 @@
+// How many things share a name? Counted over real addresses.
+import { openCatalogue, addressRow, NOW } from '../../src/universe/catalogue';
+import { Namer } from '../../src/names/name';
+import { LAWS } from '../../src/contents/stars';
+import type { Address, Vec3 } from '../../src/universe/interface';
+import type { Family } from '../../src/names/pack';
+const sky = openCatalogue(), N = new Namer(sky, 1), G: Address = { level: 10, cell: [107, 334, 77], path: [0] };
+const tally = (what: string, rows: Iterable<{ name: string; full: string } | null>) => { const s = new Map<string, number>(), f = new Set<string>(); let n = 0, none = 0, gap = 0, twice = 0; for (const r of rows) { n++; if (!r) { none++; continue; } if (r.full.includes('?')) gap++; if (f.has(r.full)) twice++; f.add(r.full); s.set(r.name, (s.get(r.name) ?? 0) + 1); } const shared = [...s.values()].filter(v => v > 1).reduce((a, b) => a + b, 0); console.log(JSON.stringify({ what, n, noName: none, chainBroken: gap, fullNameTwice: twice, bareNameShared: shared, mostForOne: [...s.values()].reduce((a, b) => Math.max(a, b), 0) })); };
+const region = function* () { const seen = new Set<string>(); let n = 0; for (let r = 0; n < 200000; r++) for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) for (let z = -r; z <= r; z++) { if (Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) !== r) continue; if (n++ >= 200000) return; const w = N.regionWord([x, y, z]); if (w && seen.has(w)) throw Error('twice'); yield w ? { name: w, full: w } : null; } };
+tally('regions, 200,000 nearest', region());
+const e = sky.around({ cell: [40, 173, 50], offset: [0, 0, 0] }, 12, NOW, 3.3e10);
+tally('galaxies over 3.3e10 Suns within 12 Mpc', (function* () { for (let i = 0; i < e.count; i++) yield N.name({ galaxy: addressRow(e, i) }); })());
+const home = N.home(G)!;
+const cells = function* (f: Family, at: Vec3, r: number) { const c = LAWS[f].cell, o = at.map(v => Math.round(v / c)), k = Math.ceil(r / c), kz = Math.min(k, Math.ceil(1600 / c)); for (let x = -k; x <= k; x++) for (let y = -k; y <= k; y++) for (let z = -kz; z <= kz; z++) for (const t of home.contents.cell(f, [o[0]! + x, o[1]! + y, o[2]! + z])) yield N.name({ galaxy: G, inner: t.inner }); };
+tally('great stars of one galaxy', cells('great star', [0, 0, 0], 16000));
+tally('blue giants within 2.5 kpc', cells('blue giant', [7000, 0, 0], 2500));
+tally('giants within 300 pc', cells('giant', [7000, 0, 0], 300));
+tally('sunlike stars within 100 pc', cells('sunlike star', [7000, 0, 0], 100));
+tally('nebulae and clusters within 2 kpc', (function* () { for (const f of ['glowing nebula', 'planetary nebula', 'supernova remnant', 'dark nebula', 'open cluster'] as const) yield* cells(f, [7000, 0, 0], 2000); })());
+let planets = 0, ends = 0; for (let x = 0; x < 20; x++) for (let y = 0; y < 20; y++) for (const t of home.contents.cell('sunlike star', [870 + x, y, 0])) { const s = home.system(t), n = home.worldNames(t, s), l = n.flatMap(v => [v.name, ...v.moons]); planets += l.length; ends += l.length - new Set(l).size; } console.log(JSON.stringify({ what: 'planets and moons sharing a name inside one system', of: planets, shared: ends }));

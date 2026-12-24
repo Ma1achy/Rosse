@@ -27,7 +27,8 @@ export const NEBULA: Record<string, string[]> = {
   bird: L('Rook, Cormorant, Jackdaw, Grebe, Sleeping Crow'),
   globe: L('Plum, Cannonball, Inkwell, Sloe, Bowling Ball'),
 };
-export const NEBULA_HOW = { large: L('Great, Broad'), small: L('Little, Lesser'), hot: L('Blue, Bright'), cool: L('Red, Rusty, Amber'), old: L('Old, Faded, Worn'), any: L('Leaning, Lost, Double, Winter, Quiet, Tilted, Further, Upper, Late, Second') };
+export const NEBULA_HOW = { large: L('Great, Broad'), small: L('Little, Lesser'), hot: L('Blue, Bright'), cool: L('Red, Rusty, Amber'), old: L('Old, Faded, Worn'), any: L('Leaning, Lost, Winter, Quiet, Tilted, Far, Upper, Sunken, Crooked, Lonely, Hanging, Second') };
+export const CLUSTER_HOW = L('Far, Late, Lost, Little, Old, Northern, Lower, Quiet, Evening, Wandering');
 /** Loose clusters: a few bright things seen together. */
 export const CLUSTER = L('Handful, Spilt Salt, Gnats, Choir, Market Lights, Shoal, Seed Tray, Starlings, Jackdaws, Loose Change, Night Fishers, Gravel, Sugar Bowl, Orchard, Bonfire, Dice, Shipyard, Schoolroom, Lamplighters, Broken Necklace, Hen and Chicks, Skylights, Crossroads, Harvest, Ferry Lights, Pinboard, Beachcombers, Allotment, Rookery, Glasshouse');
 
@@ -50,7 +51,7 @@ export const MOON = L('Button, Crumb, Farthing, Pip, Bead, Acorn, Cork, Lentil, 
 /** Landmarks of one world are all named from one theme, as mapmakers do. */
 export const THEMES: Record<string, string[]> = {
   weaving: L('Selvedge, Heddle, Shuttle, Bobbin, Warp, Weft, Twill, Damask, Tassel, Gusset, Seersucker, Calico, Tweed, Hem, Bodkin, Loom, Gingham, Buttonhole, Spool, Corduroy, Felt, Fringe, Darning, Pleat'),
-  knots: L('Bowline, Clove Hitch, Sheepshank, Reef Knot, Figure Eight, Marlin, Sheet Bend, Lanyard, Splice, Rolling Hitch, Cat Paw, Granny, Slipknot, Halyard, Noose End, Monkey Fist, Toggle, Whipping, Bight, Becket, Lash, Trefoil, Carrick, Prusik'),
+  knots: L('Bowline, Clove Hitch, Sheepshank, Reef Knot, Figure Eight, Marlin, Sheet Bend, Lanyard, Splice, Rolling Hitch, Cat Paw, Timber Hitch, Slipknot, Halyard, Cringle, Monkey Fist, Toggle, Whipping, Bight, Becket, Grommet, Trefoil, Carrick, Prusik'),
   bread: L('Bannock, Crumpet, Sourdough, Cob, Farl, Rye, Bloomer, Oatcake, Crust, Muffin, Stollen, Pretzel, Barmbrack, Teacake, Flatbread, Dumpling, Rusk, Soda, Knead, Leaven, Malt, Griddle, Scone, Baguette'),
   herbs: L('Tansy, Borage, Lovage, Hyssop, Feverfew, Comfrey, Chervil, Woodruff, Sorrel, Dill, Yarrow, Betony, Savory, Rue, Meadowsweet, Camomile, Tarragon, Marjoram, Caraway, Burnet, Vervain, Horehound, Mugwort, Pennyroyal'),
   music: L('Nocturne, Barcarolle, Reel, Hornpipe, Fugue, Madrigal, Rondo, Lullaby, Coda, Refrain, Descant, Quaver, Largo, Scherzo, Round, Shanty, Minuet, Overture, Crotchet, Drone, Canon, Jig, Plainsong, Encore'),
@@ -58,11 +59,11 @@ export const THEMES: Record<string, string[]> = {
   weather: L('Drizzle, Haar, Squall, Thaw, Sleet, Mizzle, Gloaming, Rime, Sunbreak, Downpour, Doldrum, Hailstone, Zephyr, Mackerel, Overcast, Cloudburst, Dewfall, Monsoon, Black Ice, Breeze, Undertow, Lull, Fogbow, Cold Snap'),
   boats: L('Dinghy, Skiff, Wherry, Trawler, Punt, Ketch, Yawl, Barge, Lugger, Curragh, Tugboat, Ferry, Coble, Schooner, Raft, Sampan, Dhow, Pinnace, Cutter, Lighter, Smack, Catboat, Keelboat, Tender'),
   letters: L('Postscript, Margin, Envelope, Sealing Wax, Inkblot, Postmark, Quill, Footnote, Preface, Ledger, Blotter, Flyleaf, Chapter, Comma, Signature, Errata, Bookmark, Foolscap, Pamphlet, Almanac, Full Stop, Parcel, Vellum, Erratum Slip'),
-  games: L('Hopscotch, Conker, Leapfrog, Skittle, Domino, Marbles, Draughts, Kite, Tiddlywink, Cat Cradle, Blind Man, Quoits, Backgammon, Jackstraw, Spinning Top, Sardines, Gambit, Stalemate, Shuttlecock, Snap, Rounders, Hoopla, Forfeit, Pawn'),
+  games: L('Hopscotch, Conker, Leapfrog, Skittle, Domino, Marble, Draughts, Kite, Tiddlywink, Cat Cradle, Blind Man, Quoits, Backgammon, Jackstraw, Spinning Top, Sardines, Gambit, Stalemate, Shuttlecock, Snap, Rounders, Hoopla, Forfeit, Pawn'),
   birds: L('Wren, Dunnock, Plover, Lapwing, Curlew, Siskin, Nightjar, Dipper, Wagtail, Fieldfare, Corncrake, Avocet, Goldcrest, Turnstone, Linnet, Bittern, Whimbrel, Redstart, Nuthatch, Ouzel, Sandpiper, Kestrel, Shrike, Teal'),
   kitchen: L('Colander, Ladle, Trivet, Saucepan, Whisk, Skillet, Rolling Pin, Teaspoon, Sieve, Larder, Breadboard, Cruet, Gravy Boat, Jam Jar, Mortar, Pestle, Casserole, Oven Glove, Toast Rack, Butter Dish, Nutcracker, Corkscrew, Steamer, Tea Cosy'),
   colours: L('Ochre, Umber, Madder, Verdigris, Woad, Saffron, Cinnabar, Slate, Indigo, Russet, Lampblack, Malachite, Sepia, Vermilion, Cobalt, Ash Grey, Bottle Green, Oxblood, Buff, Celadon, Puce, Rose Madder, Chalk, Gamboge'),
-  trades: L('Cooper, Chandler, Fletcher, Wheelwright, Tinker, Thatchers, Cartographer, Lamplighter, Glazier, Farrier, Cobbler, Drover, Ostler, Weaver, Ferryman, Stonemason, Beekeeper, Bookbinder, Saddler, Ropemaker, Clockmaker, Shepherd, Tanner, Cheesemonger'),
+  trades: L('Cooper, Chandler, Fletcher, Wheelwright, Tinker, Roofer, Cartographer, Lamplighter, Glazier, Farrier, Cobbler, Drover, Ostler, Weaver, Ferryman, Stonemason, Beekeeper, Bookbinder, Saddler, Ropemaker, Clockmaker, Shepherd, Tanner, Cheesemonger'),
 };
 /** Words put before a theme's word when it has been used up, or to vary. */
 export const SIDES = L('North, South, East, West, Upper, Lower, Far, Near, Long, Little');

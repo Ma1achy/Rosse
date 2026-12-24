@@ -15,7 +15,7 @@ import { Contents, isStar, LAWS, type Thing } from '../contents/stars';
 import { landmarks, systemOf, type Imagined, type Landmark, type System, type World } from '../contents/systems';
 import { cellOf, shellOf, type Family, type Inner, type Where } from './pack';
 import { Lexicon, mix, shuffle, TONGUES } from './sounds';
-import { CLUSTER, MOON, NEBULA, NEBULA_HOW, RINGED, SIDES, THEMES, WORLD } from './words';
+import { CLUSTER, CLUSTER_HOW, MOON, NEBULA, NEBULA_HOW, RINGED, SIDES, THEMES, WORLD } from './words';
 import { why } from './refuse';
 
 /** Side of a region (Mpc), a sector and a ward (pc). */
@@ -28,15 +28,12 @@ export interface Named {
 const floor = (c: readonly number[], n: number) => c.map(v => Math.floor(v / n)) as Vec3;
 const wrap = (v: number, n: number) => ((v % n) + n) % n;
 const zig = (v: number) => v < 0 ? -2 * v - 1 : 2 * v, zag = (v: number) => v & 1 ? -(v + 1) / 2 : v / 2;
-/** Two whole numbers as one, and back. */
-const pair = (a: number, b: number) => (a + b) * (a + b + 1) / 2 + b;
-const unpair = (n: number): [number, number] => { let w = Math.floor((Math.sqrt(8 * n + 1) - 1) / 2); while (w * (w + 1) / 2 > n) w--; while ((w + 1) * (w + 2) / 2 <= n) w++; const b = n - w * (w + 1) / 2; return [w - b, b]; };
 /** Squares of a plane in one row, from the middle outwards. */
 const ringOf = (x: number, y: number) => { const r = Math.max(Math.abs(x), Math.abs(y)); if (!r) return 0; const n = (2 * r - 1) ** 2, w = 2 * r; return y === -r && x < r ? n + x + r : x === r && y < r ? n + w + y + r : y === r && x > -r ? n + 2 * w + r - x : n + 3 * w + r - y; };
 const squareOf = (n: number): [number, number] => { if (!n) return [0, 0]; let r = Math.ceil((Math.sqrt(n + 1) - 1) / 2); while ((2 * r - 1) ** 2 > n) r--; while ((2 * r + 1) ** 2 <= n) r++; const k = n - (2 * r - 1) ** 2, w = 2 * r, s = Math.floor(k / w), t = k % w; return s === 0 ? [t - r, -r] : s === 1 ? [r, t - r] : s === 2 ? [r - t, r] : [-r, r - t]; };
-/** Sectors of a disc: those near its plane have the short numbers. */
-const sectorNumber = (c: Vec3) => { const q = ringOf(c[0], c[1]), z = zig(c[2]); const m = q * 6 + z; return z < 6 ? 8 * Math.floor(m / 7) + m % 7 : 8 * pair(q, z - 6) + 7; };
-const sectorCell = (n: number): Vec3 => { const k = n % 8, m = Math.floor(n / 8) * 7 + k, [q, z] = k === 7 ? unpair(Math.floor(n / 8)).map((v, i) => i ? v + 6 : v) as [number, number] : [Math.floor(m / 6), m % 6]; return [...squareOf(q), zag(z)]; };
+/** Sectors of a disc: those near its plane have the short numbers; over 8 kpc from it, none. */
+const sectorNumber = (c: Vec3) => { const q = ringOf(c[0], c[1]), z = zig(c[2]); const m = q * 6 + z; return z < 6 ? 4 * Math.floor(m / 3) + m % 3 : z < 64 ? 4 * (q * 58 + z - 6) + 3 : 1e12; };
+const sectorCell = (n: number): Vec3 => { const k = n % 4, a = Math.floor(n / 4), m = a * 3 + k, [q, z] = k === 3 ? [Math.floor(a / 58), a % 58 + 6] as const : [Math.floor(m / 6), m % 6] as const; return [...squareOf(q), zag(z)]; };
 
 /** Which stars have a word in which part of space, brightest first. idx: how many of one cell. */
 interface Block { family: Family; idx: number }
@@ -108,7 +105,7 @@ export class Home {
     for (const t of all) {
       const u = (l: number) => uniform(t.name, l), from = <T>(l: readonly T[], lane: number) => l[Math.floor(u(lane) * l.length)]!, cluster = t.inner.family === 'open cluster';
       for (let q = 0; q < 24; q++) {
-        const noun = cluster ? from(CLUSTER, 400 + q) : from(NEBULA[t.shape!]!, 400 + q), H = NEBULA_HOW, how = q < 2 && u(470) < 0.6 ? '' : from([...cluster ? [] : t.size > 25 ? H.large : t.size < 0.4 ? H.small : [], ...t.inner.family === 'supernova remnant' ? H.old : [], ...t.inner.family === 'glowing nebula' ? H.cool : t.inner.family === 'planetary nebula' ? H.hot : [], ...H.any], 430 + q);
+        const noun = cluster ? from(CLUSTER, 400 + q) : from(NEBULA[t.shape!]!, 400 + q), H = NEBULA_HOW, how = q < 2 && u(470) < 0.6 ? '' : from(cluster ? CLUSTER_HOW : [...t.size > 25 ? H.large : t.size < 0.4 ? H.small : [], ...t.inner.family === 'supernova remnant' ? H.old : [], ...t.inner.family === 'glowing nebula' ? H.cool : t.inner.family === 'planetary nebula' ? H.hot : [], ...H.any], 430 + q);
         const name = `${how ? how + ' ' : ''}${noun}${cluster ? '' : ' Nebula'}`;
         if (!out.has(name)) { out.set(name, t.inner); break; }
       }

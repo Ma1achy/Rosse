@@ -62,8 +62,8 @@ function part(list: string[], share: number, least: number, key: number) {
 /** Words that sound wrong: a sound three times, a syllable twice, mouthfuls. */
 const CLUMSY = /(.)\1\1|([^aeiouy]+[aeiouy]+)\2|([^aeiouy]{2,})[aeiouy]+\3|^(.)[aeiouy]\4|(.)[aeiouy]\5[aeiouy]\5|[aeiouy]{3}|iy|yi|uw|wu|wo[ou]|ngn|[^aeiouy]{4}|uo[^aeiouy]+uo|ie[^aeiouy]+ie|^y[eiy]|ll[aeiou]+ll|rr[aeiou]+r|r[aeiou]rr|nn[aeiou]nn?$|^(..).?\6|(?:ea|ou|au|eo|ee|ch|sh).*(?:ea|ou|au|eo|ee)|([aeiou][^aeiouy]+[aeiou])[^aeiouy]*\7/;
 /** Up to three syllables, one consonant three times is too much. */
-const THRICE = /([^aeiouy]).*\1.*\1/;
-export const clumsy = (w: string, long = false) => CLUMSY.test(w) || (!long && THRICE.test(w)) || w.length > (long ? 11 : 10) || (w.length > 9 && !/(?:[aeiouy]+[^aeiouy]+){3}[aeiouy]/.test(w)) || w.length < 4;
+const THRICE = /([^aeiouy]).*\1.*\1/, LIQUID = /[lr][aeiouy]+[lr]+[aeiouy]+[lr]|[lr][^aeiouy]*[aeiouy]+[lr]+[^aeiouy]*[aeiouy]+[lr]+[aeiouy]+/, SAME = /(?=.{6})(?:.*([^aeiouy])[aeiouy]+\1[aeiouy])|([aeiouy]+)[^aeiouy]+\2[^aeiouy]+\2[^aeiouy]+\2/;
+export const clumsy = (w: string, long = false) => CLUMSY.test(w) || THRICE.test(w) || LIQUID.test(w) || SAME.test(w) || w.length > (long ? 11 : 10) || (w.length > 9 && !/(?:[aeiouy]+[^aeiouy]+){3}[aeiouy]/.test(w)) || w.length < 4;
 /** Tries a number may take before it goes without a word, by length: long words fail more often and have room to spare. */
 const TRIES: readonly number[] = [3, 5, 14, 24];
 

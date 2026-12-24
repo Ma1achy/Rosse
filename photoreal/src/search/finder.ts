@@ -31,7 +31,7 @@ export interface Hit {
   how: 'number' | 'name' | 'like' | 'property' | 'book' | 'region';
 }
 export interface Told { note: string }
-export interface AskOptions { max?: number; signal?: AbortSignal; /** pc. */ reach?: number; /** ms of work before it is given up. */ time?: number }
+export interface AskOptions { max?: number; signal?: AbortSignal; /** pc. */ reach?: number; /** ms before it is given up; 30 s. */ time?: number }
 export interface Look extends Eye { star?: Where }
 
 /** How far the most of something is looked for when nobody says: galaxies 20 Mpc; stars a galaxy, planets 60 pc. */
@@ -111,6 +111,7 @@ export class Finder {
       const star = isStar(w.inner.family), s = star ? f?.system ?? home.system(t) : null, b = w.body;
       kind = w.inner.family; faint = fame(t, distance, s?.worlds);
       if (star && kind === 'giant') kind = t.kelvin < 4200 ? 'red giant' : 'orange giant';
+      if (star && (kind === 'great star' || kind === 'blue giant')) kind = t.kelvin < 4700 ? 'red supergiant' : t.kelvin < 7500 ? 'yellow supergiant' : t.kelvin < 15500 ? 'white supergiant' : kind;
       if (!b || (b.star && b.planet === undefined)) {
         const sun = b?.star ? s!.suns[b.star - 1] : undefined;
         if (b?.star && !sun) return null;
@@ -192,7 +193,7 @@ export class Finder {
     // `... in Velmar`, `... near Tolvane`: asked from there
     const place = / (?:in|near|around) (.+)$/i.exec(t), asked = read(place ? t.slice(0, place.index) : t);
     const own = REAL.findIndex(r => r.names.some(n => n.toLowerCase().replace(/^the /, '') === t.toLowerCase().replace(/^the /, '')));
-    if (own >= 0) yield once(this.real(own, 'name'));
+    if (own >= 0) { yield once(this.real(own, 'name')); if (!this.eye.galaxy) return; }
     if (asked.question && !asked.rest) {
       const was = this.eye;
       if (place && !/^(?:here|this galaxy)$/i.test(place[1]!)) {
@@ -216,7 +217,7 @@ export class Finder {
       for (const r of rows.sort((a, b) => a.v - b.v)) yield r.f;
       return;
     }
-    const of = q.aim.of, least = of === 'thing' && ['small', 'faint', 'cold'].includes(q.order), lim = { reach: o.reach ?? q.range.distance?.[1] ?? (q.order === 'near' ? Infinity : least ? FAINT_FAR : FAR[of]), work: this.work, room: 3e6 };
+    const of = q.aim.of, least = of === 'thing' && ['small', 'faint', 'cold'].includes(q.order), lim = { reach: o.reach ?? q.range.distance?.[1] ?? (q.order === 'near' ? Infinity : least ? FAINT_FAR : FAR[of]), work: this.work, room: 1e6 };
     if (q.order !== 'near' && !(of === 'galaxy' && q.order === 'bright')) yield { note: `Looked at ${of === 'thing' && lim.reach >= FAR.thing ? 'this galaxy' : `all within ${farSaid(lim.reach)}`}` };
     if (of !== 'galaxy') { yield* walkThings(this.namer, this.eye, q, lim); return; }
     if (q.order === 'near') lim.reach = Math.min(lim.reach, 3e8);
@@ -246,14 +247,14 @@ export class Finder {
   }
   /** Hits as they are found. Rests every 6 ms; stops when `signal` says so, at `max` hits, or after `time`. */
   async *ask(text: string, o: AskOptions = {}): AsyncGenerator<Hit | Told> {
-    const start = performance.now(), max = o.max ?? 20;
+    const start = performance.now(), max = o.max ?? 20, time = o.time ?? 30000;
     let last = start, n = 0;
     for (const h of this.walk(text, o)) {
       if (h) { yield h; if (!('note' in h) && ++n >= max) return; }
       const now = performance.now();
       if (now - last > 6) { await new Promise<void>(r => setTimeout(r, 0)); last = performance.now(); }
       if (o.signal?.aborted) return;
-      if (o.time && now - start > o.time) { yield { note: 'Stopped: it took too long' }; return; }
+      if (now - start > time) { yield { note: 'Stopped: it took too long' }; return; }
     }
   }
 }
