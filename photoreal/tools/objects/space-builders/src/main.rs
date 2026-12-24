@@ -1,4 +1,4 @@
-mod budget; mod homes; mod hollow; mod wheel; mod raft; mod country; mod pair; #[cfg_attr(not(test), allow(dead_code))] mod dials; mod bvh; mod far; mod globe; mod great; mod mats; mod math; mod mesh; mod land; mod places; mod parts; mod record; mod scenes; mod skin; mod trace; #[cfg(test)] mod tests;
+mod budget; mod homes; mod hollow; mod wheel; mod bag; mod raft; mod country; mod pair; #[cfg_attr(not(test), allow(dead_code))] mod dials; mod bvh; mod far; mod globe; mod great; mod mats; mod math; mod mesh; mod land; mod places; mod parts; mod record; mod scenes; mod skin; mod trace; #[cfg(test)] mod tests;
 use std::io::Write;
 fn main() {
     let a: Vec<String> = std::env::args().collect(); if a.len() < 2 || a[1] == "budget" { println!("{}", budget::table()); return }
