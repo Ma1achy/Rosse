@@ -9,7 +9,7 @@ import scene as SC, model as M
 ALOFT = M.World(M.decks.Record('aloft', 10.5, 1.65e-4, 5.8e7, 1150., 1.5, 20., .62, 2.35, None, 291.), 'jupiter', haze=.10, haze_red=.12, haze_p=(.6, .05), haze_r=.3, star=(5772., 1., 1.09), CH4=3e-4, dye=.05)
 # x, y, z in the model's unit of length (3.6 km here), yaw from north to east, pitch, field; star: height, bearing from north
 SITE = (-92.587, -17.498); SUN = (27., 165.)
-SHOTS = dict(wide=(70, 70, 10, 280, 0, 66), eye=(60, 40, 2, 298, 5, 66), low=(40, 0, -10, 300, 16, 72), high=(70, 70, 34, 280, -8, 62), garden=(44, 4, -11, 304, 24, 66), close=(38, 2, -10, 296, 12, 44), orbit=(0, -7000, 40000, 176, -86, 46))
+SHOTS = dict(wide=(70, 70, 10, 280, 0, 66), eye=(60, 40, 2, 298, 5, 66), low=(40, 0, -10, 300, 16, 72), high=(70, 70, 34, 280, -8, 62), garden=(44, 4, -11, 304, 24, 66), close=(38, 2, -10, 296, 12, 44), orbit=(0, -3000, 9000, 0, -58, 50), brink=(0, -1500, 3500, 0, -36, 50))
 UNIT = 19.6 / 1.28e5            # cd/m2 to the tracer's unit: full sun is 19.6 there and 1.28e5 lux
 def put(path, X, depth=None):
     H, W = X.shape[:2]; o = np.empty((H, W, 4), '<f4'); o[..., :3] = np.maximum(X, 0) * UNIT; o[..., 3] = 1e9 if depth is None else depth
