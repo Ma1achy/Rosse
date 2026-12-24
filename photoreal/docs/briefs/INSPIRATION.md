@@ -33,3 +33,11 @@ The owner: "life on terminator of a tidally locked planet!", with the Isla Proje
 Work it out from physics and make our own forms. Wind carries half the density times speed cubed: about 410 W on each square metre at 4.5 m/s in air of 9 kg/m3 (Halyard), against some 1 000 W of full sunlight on Earth, of which plants store about one part in a hundred. So where air is dense and wind steady, or light is poor, as on Lyre, on Halyard and in the shade of Vesper, wind can feed a body. Ask how motion becomes food: flutter, sway, twist or turning; stretched tissue that parts charge; pumped fluid; friction; pressure from gust to lull. Then what follows: roots and holdfasts against drag, a shape that shakes well yet does not tear, rest in calms, stores for still days, a fight for the windy place instead of the sunny one, wakes that starve those behind, sound made by the crowd, those who graze on it and those who steal its wind. Try many answers; a sail on a line is only one.
 
 What to take is the method: one fact about the sky, followed to the end. With a fixed sun, a place's light, warmth and shade are its fate, so where a thing stands matters more than when. Teach by showing: a creature, how it gets by, what threatens it, in a place that explains it.
+
+## Variety, floats, and your own ideas (owner, 24 December)
+
+The owner on Subnautica: "a really good reference ... because it has a lot of variety. And then as well, you can just come up with your own ideas, dude. Like, get creative." On its floaters: "kind of like suction jellyfish things that then cause rocks to float, and then they create the floating islands ... the only land on that water planet, well, apart from the Arctic."
+
+- **Variety by zone:** every few hundred metres of depth or kilometres of land another place: its own light, colour, ground, sound, danger and residents, known at a glance. One world should hold a dozen such places, not one look repeated.
+- **Small life that makes big land:** creatures as builders of the world. Take the idea freely; the creature, its body and its name are ours.
+- **Be bold.** For each world bring at least three ideas of your own that no source gave you, follow each to its end, and show them early, also the mad ones. A strange idea carried through with care beats a safe one. Keep every design and polish it (`POLISH.md`).

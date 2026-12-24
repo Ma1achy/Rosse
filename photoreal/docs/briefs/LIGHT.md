@@ -32,3 +32,14 @@ Put ours beside landscape and film stills with the same hour and weather, small 
 ## In the engine
 
 Every effect gets a line: how it is done offline, how it can run live (sun views with depth, shadowed haze in a coarse volume, light cells for bounced light, traced or screen reflections with a stored fallback, blurred sun spots), what it costs in passes, memory and steps, and what may be left out first. All of it goes through the one `light_at` and the one display curve, so that a scene keeps its look when it is ported. The camera's choice of hour, weather and view is data a saved scene can hold.
+
+## Approved, and for everything (owner, 24 December)
+
+On the river at dusk, the storm over the cliffs, the rays in the wood and the sunrise from orbit: "Damn, yeah, this looks so much better. Yeah, the lighting just needs to have drama everywhere", "even on planets", "from space".
+
+So this page holds for every picture of every job, not only for land:
+- **From space:** a low sun along the edge of the world, long shadows of cloud and mountain on the ground, the thin bright line of air, night that is truly black with its own small lights, sun glitter on the sea, ring shadows, eclipses, one world lit by another. Not a ball in full flat light.
+- **Under water:** light that dies with depth, shafts through moving surface, dark shapes against the bright roof, life that carries its own light.
+- **Creatures:** rim light, half in shade, seen through mist or against the sun, as well as the one clear view.
+- **Deep space:** dark clouds in front of bright gas, one star cluster as the lamp, black where it is black.
+Drama comes from true light, chosen well: the hour, the weather, the place to stand, the exposure. Never from lifted shadows, painted glow or colour laid on top. Keep it readable: a dark picture still needs one place where the eye rests.
