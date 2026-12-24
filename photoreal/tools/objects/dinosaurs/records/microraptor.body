@@ -7,7 +7,7 @@ chain neck trunk6 n=7 len=.092 dir=48,72,66,50,26,6 range=-22,22,-22,22,-14,14
 bone head neck7 len=.062 dir=-10 range=-70,50,-60,60,-40,40
 bone jaw head from=.10,-.0095,0 len=.052 dir=-7 range=-40,1,-2,2,-1,1
 chain loin root n=2 len=.026 dir=178 from=0,0,0 range=-3,3,-3,3,-2,2
-chain tail loin2 n=16 len=.262 dir=176,178,176,175,174 range=-5,5,-6,6,-3,3
+chain tail loin2 n=16 len=.415 dir=176,178,176,175,174 range=-5,5,-6,6,-3,3
 bone femur~ root from=0,-.006,.013 len=.086 dir=-42 splay=8 r=.0075,.0058,.0062 front=1,0,0 k=.005 range=-60,60,-14,40,-14,14
 bone tibia~ femur~ len=.112 dir=-118 splay=-7 r=.0062,.0036,.0040 front=1,0,0 k=.004 range=-80,50,-3,3,-5,5
 bone mtars~ tibia~ len=.058 dir=-66 splay=0 r=.0036,.0030,.0040 front=1,0,0 k=.002 range=-50,70,-3,3,-4,4

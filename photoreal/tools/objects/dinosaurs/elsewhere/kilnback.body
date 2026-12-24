@@ -29,31 +29,33 @@ loft neckflesh k=0.08
   neck4 0.5 0.2648 0.3348 0.2773
   neck5 0.3 0.2514 0.3159 0.2625
   neck5 0.925 0.2412 0.3017 0.2513
-bone head neck5 len=0.86 dir=-34 range=-60,50,-45,45,-30,30
-bone jaw head from=0.1,-0.086,0 len=0.7568 dir=-33 range=-40,1,-2,2,-1,1
-loft skull kind=bone k=0.02408 by=edges
-  head -0.04 0.1118 -0.1204 0.1118 2.2 2.3
-  head 0.1 0.1462 -0.1462 0.1462 2.2 2.3
-  head 0.24 0.1505 -0.1505 0.1419 2.2 2.3
-  head 0.4 0.1247 -0.1419 0.1075 2.2 2.3
-  head 0.56 0.086 -0.1333 0.07912 2.2 2.3
-  head 0.74 0.0387 -0.129 0.0602 2.2 2.3
-  head 0.9 -0.0258 -0.129 0.04128 2.2 2.3
-  head 1 -0.086 -0.129 0.01892 2.2 2.3
-loft mandible kind=bone k=0.01032 by=edges
-  jaw -0.06 0.0344 -0.043 0.086 2.2 2.2
-  jaw 0.15 0.0172 -0.086 0.1204 2.2 2.2
-  jaw 0.45 0 -0.0774 0.0817 2.2 2.2
-  jaw 0.75 -0.0172 -0.0602 0.05332 2.2 2.2
-  jaw 0.98 -0.0387 -0.0516 0.02064 2.2 2.2
-eye eye~ head 0.3 0.0516 0.129 r=0.0258 yaw=78 pitch=4 tilt=0 open=1.05 h=.54,.50 lid=0.00258
-knob brow~ head 0.32 0.08643 0.1264 r=0.0602,0.01548,0.01892 k=0.0172
-cut nostril~ k=0.00344
-  head 0.86 0.0172 0.0172 0.0172 f=0.043 o=0.03096
-  head 0.86 0.0172 0.0172 0.01892 f=0.043 o=0.07224
-groove lipline~ head 1.0 -0.1221 0.00516 : head 0.88 -0.1256 0.0387 : head 0.7 -0.1273 0.0602 : head 0.5 -0.1342 0.08428 : head 0.32 -0.1359 0.1204  w=0.01032 t=0.01204 roll=90 tend=0,.1 k=0.0043
-fine face~ head .5 0 0.086 r=0.5332 edge=0.01376
-fine eyes~ head 0.3 0.0516 0.129 r=0.0516 edge=0.004988
+bone head neck5 len=0.9 dir=-40 range=-60,50,-45,45,-30,30
+bone jaw head from=0.1,-0.09,0 len=0.792 dir=-39 range=-40,1,-2,2,-1,1
+loft skull kind=bone k=0.0252 by=edges
+  head -0.04 0.135 -0.153 0.153 2.2 2.3
+  head 0.1 0.18 -0.18 0.1935 2.2 2.3
+  head 0.26 0.18 -0.1845 0.2025 2.2 2.3
+  head 0.42 0.1485 -0.18 0.171 2.2 2.3
+  head 0.58 0.1035 -0.171 0.1485 2.2 2.3
+  head 0.74 0.063 -0.162 0.1665 2.2 2.3
+  head 0.88 0.0135 -0.1575 0.2025 2.2 2.3
+  head 0.97 -0.045 -0.153 0.1935 2.2 2.3
+  head 1 -0.09 -0.1485 0.135 2.2 2.3
+loft mandible kind=bone k=0.0108 by=edges
+  jaw -0.06 0.036 -0.045 0.108 2.2 2.2
+  jaw 0.15 0.018 -0.108 0.171 2.2 2.2
+  jaw 0.45 0 -0.09 0.1305 2.2 2.2
+  jaw 0.74 0 -0.063 0.1485 2.2 2.2
+  jaw 0.93 -0.0045 -0.0495 0.18 2.2 2.2
+  jaw 1.01 -0.0135 -0.0405 0.126 2.2 2.2
+eye eye~ head 0.28 0.081 0.1755 r=0.0252 yaw=74 pitch=4 tilt=0 open=1.05 h=.54,.50 lid=0.00252
+knob brow~ head 0.30000000000000004 0.115 0.172 r=0.063,0.0162,0.0198 k=0.018
+cut nostril~ k=0.0036
+  head 0.86 0.018 0.018 0.018 f=0.045 o=0.0324
+  head 0.86 0.018 0.018 0.0198 f=0.045 o=0.0756
+groove lipline~ head 1.01 -0.153 0.009 : head 0.96 -0.1566 0.18 : head 0.84 -0.1602 0.1755 : head 0.68 -0.1656 0.144 : head 0.5 -0.1728 0.1485 : head 0.34 -0.1746 0.18  w=0.0108 t=0.0126 roll=90 tend=0,.1 k=0.0045
+fine face~ head .5 0 0.09 r=0.558 edge=0.0144
+fine eyes~ head 0.28 0.081 0.1755 r=0.0504 edge=0.00522
 bone hinda~ root from=0,-.10,.40 len=0.98 dir=-72 splay=5 r=0.132,0.09504,0.11 front=1,0,0 k=0.0616 range=-60,60,-14,24,-10,10
 bone hindb~ hinda~ len=0.74 dir=-106 splay=-5 r=0.11,0.07568,0.0792 front=1,0,0 k=0.044 range=-75,75,-3,3,-4,4
 bone hindc~ hindb~ len=0.36 dir=-64 splay=0.0 r=0.08096,0.07392,0.09856 front=1,0,0 k=0.0396 range=-60,60,-3,3,-4,4
@@ -86,28 +88,28 @@ chain foretoe1~ fored~ n=2 len=0.131 from=.35,0,0 dir=-7,-5 splay=0.0 r=0.0468,0
 hoof foreh1~ foretoe12~ .8 0 0 len=0.1053 wide=0.04368 high=0.0663 slope=52 turn=0
 chain foretoe2~ fored~ n=2 len=0.1111 from=.35,0,0.04283 dir=-7,-5 splay=24.0 r=0.0468,0.04056,0.0312 k=0.0195 range=-20,40
 hoof foreh2~ foretoe22~ .8 0 0 len=0.1053 wide=0.04368 high=0.0663 slope=52 turn=24
-plate fin0~ trunk6 1 0.34 .13 len=0.7268 wide=0.1618 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
-ball finfoot0~ trunk6 1 0.38 .13 r=.09,.09,.10 k=.06
-plate fin1~ trunk6 0.201 0.3585 .13 len=1.011 wide=0.1859 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,15 turn=78
-ball finfoot1~ trunk6 0.201 0.3985 .13 r=.09,.09,.10 k=.06
-plate fin2~ trunk5 0.402 0.3753 .13 len=1.264 wide=0.2075 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
-ball finfoot2~ trunk5 0.402 0.4153 .13 r=.09,.09,.10 k=.06
-plate fin3~ trunk4 0.603 0.3885 .13 len=1.459 wide=0.224 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,15 turn=78
-ball finfoot3~ trunk4 0.603 0.4285 .13 r=.09,.09,.10 k=.06
-plate fin4~ trunk3 0.804 0.3971 .13 len=1.573 wide=0.2337 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
-ball finfoot4~ trunk3 0.804 0.4371 .13 r=.09,.09,.10 k=.06
-plate fin5~ trunk3 0.005 0.4 .13 len=1.597 wide=0.2357 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,15 turn=78
-ball finfoot5~ trunk3 0.005 0.44 .13 r=.09,.09,.10 k=.06
-plate fin6~ trunk2 0.206 0.3971 .13 len=1.527 wide=0.2298 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
-ball finfoot6~ trunk2 0.206 0.4371 .13 r=.09,.09,.10 k=.06
-plate fin7~ trunk1 0.407 0.3885 .13 len=1.37 wide=0.2165 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,15 turn=78
-ball finfoot7~ trunk1 0.407 0.4285 .13 r=.09,.09,.10 k=.06
-plate fin8~ loin1 0.392 0.3753 .13 len=1.143 wide=0.1972 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
-ball finfoot8~ loin1 0.392 0.4153 .13 r=.09,.09,.10 k=.06
-plate fin9~ loin2 0.191 0.3585 .13 len=0.8704 wide=0.174 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,15 turn=78
-ball finfoot9~ loin2 0.191 0.3985 .13 r=.09,.09,.10 k=.06
-plate fin10~ loin2 0.99 0.34 .13 len=0.5853 wide=0.1498 t=.020 foot=.62 at=.66 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
-ball finfoot10~ loin2 0.99 0.38 .13 r=.09,.09,.10 k=.06
+plate fin0~ trunk6 1 0.34 .13 len=0.7268 wide=0.1618 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
+ball finfoot0~ trunk6 1 0.38 .13 r=.115,.15,.17 k=.10
+plate fin1~ trunk6 0.201 0.3585 .13 len=1.011 wide=0.1859 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,15 turn=78
+ball finfoot1~ trunk6 0.201 0.3985 .13 r=.115,.15,.17 k=.10
+plate fin2~ trunk5 0.402 0.3753 .13 len=1.264 wide=0.2075 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
+ball finfoot2~ trunk5 0.402 0.4153 .13 r=.115,.15,.17 k=.10
+plate fin3~ trunk4 0.603 0.3885 .13 len=1.459 wide=0.224 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,15 turn=78
+ball finfoot3~ trunk4 0.603 0.4285 .13 r=.115,.15,.17 k=.10
+plate fin4~ trunk3 0.804 0.3971 .13 len=1.573 wide=0.2337 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
+ball finfoot4~ trunk3 0.804 0.4371 .13 r=.115,.15,.17 k=.10
+plate fin5~ trunk3 0.005 0.4 .13 len=1.597 wide=0.2357 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,15 turn=78
+ball finfoot5~ trunk3 0.005 0.44 .13 r=.115,.15,.17 k=.10
+plate fin6~ trunk2 0.206 0.3971 .13 len=1.527 wide=0.2298 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
+ball finfoot6~ trunk2 0.206 0.4371 .13 r=.115,.15,.17 k=.10
+plate fin7~ trunk1 0.407 0.3885 .13 len=1.37 wide=0.2165 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,15 turn=78
+ball finfoot7~ trunk1 0.407 0.4285 .13 r=.115,.15,.17 k=.10
+plate fin8~ loin1 0.392 0.3753 .13 len=1.143 wide=0.1972 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
+ball finfoot8~ loin1 0.392 0.4153 .13 r=.115,.15,.17 k=.10
+plate fin9~ loin2 0.191 0.3585 .13 len=0.8704 wide=0.174 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,15 turn=78
+ball finfoot9~ loin2 0.191 0.3985 .13 r=.115,.15,.17 k=.10
+plate fin10~ loin2 0.99 0.34 .13 len=0.5853 wide=0.1498 t=.030 foot=.90 at=.55 sweep=.16 sharp=.72 wave=.03 dir=90,21 turn=78
+ball finfoot10~ loin2 0.99 0.38 .13 r=.115,.15,.17 k=.10
 skin * thick=0.00864 gap=0.0288 slide=.6 edge=0.048
 skin trunk*,loin* thick=0.01056 gap=0.0768 slide=.85 edge=0.0576
 skin neck* thick=0.00864 gap=0.048 slide=.8 edge=0.0384

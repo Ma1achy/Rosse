@@ -8,9 +8,9 @@ bone jaw head from=.12,-.085,0 len=1.62 dir=-12 range=-35,1,-2,2,-1,1
 chain loin root n=2 len=.22 dir=184 from=0,0,0
 chain tail loin2 n=2 len=.12 dir=190
 bone wing0~ trunk5 from=.2,.02,.16 len=.54 dir=22 splay=72 r=.050,.034,.040 front=0,0,1 k=.03 range=-60,60,-60,60,-40,40
-bone wing1~ wing0~ len=.80 dir=8 splay=63 r=.036,.026,.026 front=0,0,1 k=.015 range=-60,60,-60,60,-40,40
-bone wing2~ wing1~ len=1.38 dir=2 splay=66 r=.028,.022,.026 front=0,0,1 k=.012 range=-60,60,-60,60,-40,40
-bone wing3~ wing2~ len=1.05 dir=176 splay=82 r=.026,.018,.016 front=0,0,1 k=.010 range=-60,60,-60,60,-40,40
+bone wing1~ wing0~ len=.88 dir=8 splay=68 r=.036,.026,.026 front=0,0,1 k=.015 range=-60,60,-60,60,-40,40
+bone wing2~ wing1~ len=1.50 dir=2 splay=72 r=.028,.022,.026 front=0,0,1 k=.012 range=-60,60,-60,60,-40,40
+bone wing3~ wing2~ len=1.18 dir=176 splay=82 r=.026,.018,.016 front=0,0,1 k=.010 range=-60,60,-60,60,-40,40
 bone wing4~ wing3~ len=.62 dir=178 splay=72 r=.016,.011,.010 front=0,0,1 k=.006 range=-60,60,-60,60,-40,40
 bone wing5~ wing4~ len=.42 dir=180 splay=60 r=.010,.006,.004 front=0,0,1 k=.004 range=-60,60,-60,60,-40,40
 bone fingera~ wing2~ from=.97,.0,-.03 len=.13 dir=-20 splay=30 r=.012,.010,.007
@@ -24,14 +24,14 @@ bone foot~ tibia~ len=.24 dir=190 splay=4 r=.020,.022,.014 front=0,0,1 k=.01
 chain toea~ foot~ n=2 len=.13 dir=195 splay=-8 r=.010,.008,.006
 chain toeb~ foot~ n=2 len=.14 dir=195 splay=6 r=.010,.008,.006
 loft bulk k=.05
-  neck1 .8 .13 .15 .115
-  trunk5 .5 .18 .30 .21
-  trunk4 .5 .19 .36 .235 2 1.8
-  trunk3 .5 .18 .36 .225 2 1.8
-  trunk1 .8 .16 .28 .185
-  loin1 .5 .12 .19 .130
-  loin2 .8 .07 .10 .075
-  tail2 .8 .02 .025 .022
+  neck1 .8 0.1456 0.168 0.1288
+  trunk5 .5 0.2016 0.336 0.2352
+  trunk4 .5 0.2128 0.4032 0.2632 2 1.8
+  trunk3 .5 0.2016 0.4032 0.252 2 1.8
+  trunk1 .8 0.1792 0.3136 0.2072
+  loin1 .5 0.1344 0.2128 0.1456
+  loin2 .8 0.0784 0.112 0.084
+  tail2 .8 0.0224 0.028 0.02464
 loft neckflesh k=.03
   neck1 .5 .135 .155 .12
   neck2 .5 .110 .125 .098

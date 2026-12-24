@@ -1,9 +1,9 @@
-# Twintail. INVENTED. Home as spanneck (w34, seed 17). Bold idea: two tails, thrown apart to turn where feet grip little.
+# Twintail. INVENTED. Home as spanneck (w34, seed 17). Bold idea: two tails, grown from the third pair of limbs its kin still walk on, thrown apart to turn where feet grip little.
 body twintail cell=0.0105
 bone root - from=0,0,2.6200 len=0.0155 dir=0
 chain trunk root n=5 len=1.55 dir=6,12,14,8 from=0,0,0 range=-4,4,-6,6,-3,3
 chain loin root n=2 len=0.45 dir=178 from=0,0,0 range=-3,3,-3,3,-2,2
-chain whip~ loin2 n=11 len=3.9 dir=178,172,170,172 range=-9,9,-10,10,-4,4 splay=9,24,30,24,16 from=.9,.02,.12
+chain whip~ loin2 n=11 len=3.9 dir=176,166,160,166,180 range=-9,9,-10,10,-4,4 splay=20,44,50,36,14 from=.55,.02,.15
 loft bulk k=0.09
   trunk5 0.9 0.1998 0.3432 0.185 1.9 2.1
   trunk5 0 0.2322 0.4884 0.259 1.9 2.1
@@ -14,14 +14,14 @@ loft bulk k=0.09
   loin1 0.5 0.2565 0.396 0.2442
   loin2 0.7 0.2206 0.301 0.1807
 loft whipflesh~ k=.05
-  loin2 0.5 0.17 0.22 0.14 o=.10
-  whip1 0.5 0.155 0.17 0.115
-  whip3 0.5 0.124 0.136 0.092
-  whip5 0.5 0.093 0.102 0.069
-  whip7 0.5 0.0651 0.0714 0.0483
-  whip9 0.5 0.0403 0.0442 0.0299
-  whip10 0.5 0.02015 0.0221 0.01495
-  whip11 0.96 0.00775 0.0085 0.00575
+  loin2 0.1 0.18 0.24 0.15 o=.12
+  whip1 0.5 0.165 0.18 0.125
+  whip3 0.5 0.132 0.144 0.1
+  whip5 0.5 0.099 0.108 0.075
+  whip7 0.5 0.0693 0.0756 0.0525
+  whip9 0.5 0.0429 0.0468 0.0325
+  whip10 0.5 0.02145 0.0234 0.01625
+  whip11 0.96 0.00825 0.009 0.00625
 chain neck trunk5 n=6 len=1.15 dir=40,60,48,24,4 range=-16,16,-18,18,-9,9
 loft neckflesh k=0.07
   trunk5 0.55 0.2 0.4 0.22

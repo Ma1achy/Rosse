@@ -6,7 +6,7 @@ chain neck trunk6 n=4 len=.78 dir=-12,-4,4,8 range=-16,16,-18,18,-10,10
 bone head neck4 len=1.36 dir=-24 range=-40,40,-40,40,-25,25
 bone jaw head from=.18,-.34,0 len=1.00 dir=-24 range=-40,1,-2,2,-1,1
 chain loin root n=2 len=.60 dir=182 from=0,0,0 range=-3,3,-3,3,-2,2
-chain tail loin2 n=14 len=2.45 dir=190,198,200,198,194,190 range=-9,9,-10,10,-3,3
+chain tail loin2 n=14 len=2.75 dir=190,198,200,198,194,190 range=-9,9,-10,10,-3,3
 bone humerus~ trunk6 from=.10,-0.6360,.56 len=.74 dir=-122 splay=14 r=.125,.092,.100 front=1,0,0 k=.06 range=-50,50,-14,26,-14,14
 bone radius~ humerus~ len=.58 dir=-78 splay=-8 r=.100,.075,.075 front=1,0,0 k=.05 range=-40,70,-3,3,-5,5
 bone mcarp~ radius~ len=.20 dir=-78 splay=4 r=.080,.080,.100 front=1,0,0 k=.04 range=-60,40,-3,3,-3,3

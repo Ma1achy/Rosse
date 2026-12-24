@@ -14,6 +14,6 @@ plume humerus,ulna len=.013 half=.32 gap=.0040 lift=.10 eu=26 ph=.1 film=.5 peak
 plume jaw len=.0040 half=.36 gap=.0020 lift=.12 eu=9 ph=.2 film=.1 peak=475
 wing arm bones=humerus,ulna,hand first=.118,.150,.172,.182,.180,.170,.158,.146,.134,.124 second=.116,.110,.105,.102,.099,.096,.093,.090,.086,.080,.074,.068 third=.098,.092,.086,.080,.074,.068 slim=.105 lead=.4 open=.0 up=0 eu=26 ph=.1 film=.55 peak=470
 wing leg bones=femur,tibia,mtars first=.060,.082,.098,.106,.108,.104,.096,.088,.080 second=.074,.070,.066,.062,.058,.054,.050,.046 third=.030 slim=.11 lead=.5 open=.12 up=0 eu=26 ph=.1 film=.5 peak=470
-fan tail bones=tail n=17 from=.42 to=1 len=.040,.055,.070,.085,.105,.170 half=.10 spread=40 eu=26 ph=.1 film=.5 peak=470
+fan tail bones=tail n=21 from=.40 to=1 len=.040,.055,.070,.085,.105,.170 half=.10 spread=40 eu=26 ph=.1 film=.5 peak=470
 horn mel=2.4 yel=.2 red=.3 rough=.3
 eye iris=.07,.03,.012 rim=.03,.014,.007 pupil=1.6

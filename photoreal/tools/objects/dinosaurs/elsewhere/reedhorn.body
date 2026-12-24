@@ -54,7 +54,7 @@ cut nostril~ k=0.00288
 groove lipline~ head 1.0 -0.1022 0.00432 : head 0.88 -0.1051 0.0324 : head 0.7 -0.1066 0.0504 : head 0.5 -0.1123 0.07056 : head 0.32 -0.1138 0.1008  w=0.00864 t=0.01008 roll=90 tend=0,.1 k=0.0036
 fine face~ head .5 0 0.072 r=0.4464 edge=0.01152
 fine eyes~ head 0.26 0.0396 0.1094 r=0.0576 edge=0.004176
-chain pipe0 head n=4 len=1.55 from=.30,0.115,0 dir=112,128,146,160 splay=0 range=-3,3
+chain pipe0 head n=4 len=1.55 from=0.22,0.105,0 dir=118,134,150,162 splay=0 range=-3,3
 loft pf0 kind=bone k=.022
   pipe01 -0.15 0.05 0.05 0.05
   pipe01 0.5 0.05 0.05 0.05
@@ -62,7 +62,7 @@ loft pf0 kind=bone k=.022
   pipe03 0.5 0.044 0.044 0.044
   pipe04 0.5 0.046 0.046 0.046
   pipe04 0.97 0.055 0.055 0.055
-chain pipe1~ head n=4 len=1.25 from=.30,0.1013,0.055 dir=112,128,146,160 splay=5 range=-3,3
+chain pipe1~ head n=4 len=1.25 from=0.145,0.094,0.055 dir=124,138,152,162 splay=5 range=-3,3
 loft pf1~ kind=bone k=.022
   pipe11 -0.15 0.05 0.05 0.05
   pipe11 0.5 0.046 0.046 0.046
@@ -70,7 +70,7 @@ loft pf1~ kind=bone k=.022
   pipe13 0.5 0.04 0.04 0.04
   pipe14 0.5 0.042 0.042 0.042
   pipe14 0.97 0.051 0.051 0.051
-chain pipe2~ head n=4 len=0.98 from=.30,0.08875,0.105 dir=112,128,146,160 splay=11 range=-3,3
+chain pipe2~ head n=4 len=0.98 from=0.07,0.084,0.105 dir=130,142,154,162 splay=11 range=-3,3
 loft pf2~ kind=bone k=.022
   pipe21 -0.15 0.05 0.05 0.05
   pipe21 0.5 0.042 0.042 0.042
@@ -78,7 +78,7 @@ loft pf2~ kind=bone k=.022
   pipe23 0.5 0.036 0.036 0.036
   pipe24 0.5 0.038 0.038 0.038
   pipe24 0.97 0.047 0.047 0.047
-chain pipe3~ head n=4 len=0.74 from=.30,0.078,0.148 dir=112,128,146,160 splay=18 range=-3,3
+chain pipe3~ head n=4 len=0.74 from=-0.005,0.0754,0.148 dir=136,146,156,162 splay=18 range=-3,3
 loft pf3~ kind=bone k=.022
   pipe31 -0.15 0.05 0.05 0.05
   pipe31 0.5 0.038 0.038 0.038

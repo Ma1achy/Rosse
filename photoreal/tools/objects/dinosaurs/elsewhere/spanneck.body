@@ -26,10 +26,10 @@ loft neckflesh k=.12
   trunk6 0.5 0.72 1.05 0.74
   neck1 0.5 0.56 0.8 0.56
   neck3 0.5 0.44 0.6 0.42
-  neck5 0.5 0.42 0.6 0.46
-  neck6 0.5 0.44 0.66 0.54
-  neck7 0.5 0.43 0.62 0.52
-  neck8 0.5 0.37 0.48 0.38
+  neck5 0.5 0.48 0.7 0.54
+  neck6 0.5 0.6 0.92 0.74
+  neck7 0.5 0.58 0.88 0.72
+  neck8 0.5 0.4 0.56 0.44
   neck10 0.5 0.28 0.34 0.27
   neck12 0.5 0.22 0.26 0.21
   neck14 0.6 0.18 0.21 0.175
@@ -90,20 +90,20 @@ chain midtoe1~ midd~ n=2 len=0.252 from=.35,0,0 dir=-7,-5 splay=0.0 r=0.09,0.078
 hoof midh1~ midtoe12~ .8 0 0 len=0.2025 wide=0.084 high=0.1275 slope=52 turn=0
 chain midtoe2~ midd~ n=2 len=0.2137 from=.35,0,0.08236 dir=-7,-5 splay=24.0 r=0.09,0.078,0.06 k=0.0375 range=-20,40
 hoof midh2~ midtoe22~ .8 0 0 len=0.2025 wide=0.084 high=0.1275 slope=52 turn=24
-bone piera~ neck6 from=.6,-1.1890,.42 len=1.75 dir=-98 splay=5 r=0.1725,0.1242,0.1438 front=1,0,0 k=0.0805 range=-60,60,-14,24,-10,10
-bone pierb~ piera~ len=1.95 dir=-84 splay=-5 r=0.1438,0.0989,0.1035 front=1,0,0 k=0.0575 range=-75,75,-3,3,-4,4
-bone pierc~ pierb~ len=0.85 dir=-84 splay=0.0 r=0.1058,0.0966,0.1288 front=1,0,0 k=0.05175 range=-60,60,-3,3,-4,4
-bone pierd~ pierc~ len=0.276 dir=-9 splay=0.0 r=0.1092,0.09775,0.0828 front=.2,0,1 k=0.04025 range=-60,50
-mark foot-pier~ pierd~ .5 -0.1173 0
-ball pierpad~ pierd .15 -0.06325 0 r=0.1955,0.0713,0.1553 k=0.04025
-muscle pierm1~ neck6 .6 0.035 0.4284 : piera .42 0.0805 0.0575 : pierb .07 0.092 0  w=0.3938,0.3281,0.115 t=0.1706 k=0.115
-muscle pierm2~ neck6 .6 -0.21 0.3612 : piera .48 -0.138 0.0345 : pierb .18 -0.0805 0  w=0.2625,0.2888,0.1035 t=0.1444 k=0.115
-muscle pierm3~ piera .90 -0.069 0.0115 : pierb .30 -0.115 0.0115 : pierc .04 -0.069 0  w=0.138,0.184,0.0805 t=0.1553 tend=0,.35 k=0.069
-ball pierknee~ pierb .02 0.046 0 r=0.1323,0.1553,0.1265 k=0.069
-chain piertoe0~ pierd~ n=2 len=0.1932 from=.35,0,-0.03756 dir=-7,-5 splay=-14.0 r=0.069,0.0598,0.046 k=0.02875 range=-20,40
-hoof pierh0~ piertoe02~ .8 0 0 len=0.1553 wide=0.0644 high=0.09775 slope=52 turn=-14
-chain piertoe1~ pierd~ n=2 len=0.1932 from=.35,0,0.03756 dir=-7,-5 splay=14.0 r=0.069,0.0598,0.046 k=0.02875 range=-20,40
-hoof pierh1~ piertoe12~ .8 0 0 len=0.1553 wide=0.0644 high=0.09775 slope=52 turn=14
+bone piera~ neck6 from=.7,-1.1730,.56 len=1.75 dir=-98 splay=5 r=0.195,0.1404,0.1625 front=1,0,0 k=0.091 range=-60,60,-14,24,-10,10
+bone pierb~ piera~ len=1.95 dir=-84 splay=-5 r=0.1625,0.1118,0.117 front=1,0,0 k=0.065 range=-75,75,-3,3,-4,4
+bone pierc~ pierb~ len=0.85 dir=-84 splay=0.0 r=0.1196,0.1092,0.1456 front=1,0,0 k=0.0585 range=-60,60,-3,3,-4,4
+bone pierd~ pierc~ len=0.312 dir=-9 splay=0.0 r=0.1235,0.1105,0.0936 front=.2,0,1 k=0.0455 range=-60,50
+mark foot-pier~ pierd~ .5 -0.1326 0
+ball pierpad~ pierd .15 -0.0715 0 r=0.221,0.0806,0.1755 k=0.0455
+muscle pierm1~ neck6 .7 0.035 0.5712 : piera .42 0.091 0.065 : pierb .07 0.104 0  w=0.525,0.4375,0.13 t=0.2275 k=0.13
+muscle pierm2~ neck6 .7 -0.21 0.4816 : piera .48 -0.156 0.039 : pierb .18 -0.091 0  w=0.35,0.385,0.117 t=0.1925 k=0.13
+muscle pierm3~ piera .90 -0.078 0.013 : pierb .30 -0.13 0.013 : pierc .04 -0.078 0  w=0.156,0.208,0.091 t=0.1755 tend=0,.35 k=0.078
+ball pierknee~ pierb .02 0.052 0 r=0.1495,0.1755,0.143 k=0.078
+chain piertoe0~ pierd~ n=2 len=0.2184 from=.35,0,-0.04246 dir=-7,-5 splay=-14.0 r=0.078,0.0676,0.052 k=0.0325 range=-20,40
+hoof pierh0~ piertoe02~ .8 0 0 len=0.1755 wide=0.0728 high=0.1105 slope=52 turn=-14
+chain piertoe1~ pierd~ n=2 len=0.2184 from=.35,0,0.04246 dir=-7,-5 splay=14.0 r=0.078,0.0676,0.052 k=0.0325 range=-20,40
+hoof pierh1~ piertoe12~ .8 0 0 len=0.1755 wide=0.0728 high=0.1105 slope=52 turn=14
 skin * thick=0.0189 gap=0.063 slide=.6 edge=0.105
 skin trunk*,loin* thick=0.0231 gap=0.168 slide=.85 edge=0.126
 skin neck* thick=0.0189 gap=0.105 slide=.8 edge=0.084

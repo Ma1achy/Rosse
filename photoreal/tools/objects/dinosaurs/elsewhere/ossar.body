@@ -1,4 +1,4 @@
-# Ossar, the thinking people. INVENTED. Home as spanneck (w34, seed 6), where no great dying came. Level back, long tail as counterweight and seat, two free arms, hands of three fingers with one that meets the others.
+# Ossar, the thinking people. INVENTED. Home as spanneck (w34, seed 6), where no great dying came. Level back, long tail as counterweight and seat, two strong arms to carry and hold, two slight ones by the throat for fine work: the middle and the first pair of the six limbs all its kin have.
 body ossar cell=0.0062
 bone root - from=0,0,1.0600 len=0.0052 dir=0
 chain trunk root n=5 len=0.52 dir=16,26,34,34 from=0,0,0 range=-4,4,-6,6,-3,3
@@ -70,19 +70,32 @@ chain hindtoe1~ hindd~ n=2 len=0.09901 from=.35,0,0 dir=-7,-5 splay=0.0 r=0.0156
 claw hindk1~ hindtoe12~ .82 0.0013 0 len=0.0351 r=0.00884 dir=2 curve=-30 flat=.75
 chain hindtoe2~ hindd~ n=2 len=0.08398 from=.35,0,0.01428 dir=-7,-5 splay=24.0 r=0.0156,0.01352,0.0104 k=0.0065 range=-20,40
 claw hindk2~ hindtoe22~ .82 0.0013 0 len=0.0351 r=0.00884 dir=2 curve=-30 flat=.75
-bone arma~ trunk5 from=.55,-.085,.075 len=.30 dir=-108 splay=14 r=.022,.016,.017 front=1,0,0 k=.01 range=-80,120,-40,80,-60,60
-bone armb~ arma~ len=.29 dir=-22 splay=-10 r=.017,.0125,.0120 front=1,0,0 k=.008 range=-60,130,-20,20,-80,80
-bone palm~ armb~ len=.072 dir=-28 splay=-10 r=.014,.018,.020 front=1,0,0 k=.008 range=-60,60,-30,30,-20,20
-chain thumb~ palm~ n=2 len=.085 from=.30,-.006,-.026 dir=-62,-70 splay=-46 r=.0125,.0110,.0085 k=.005 range=-60,60,-60,60
-mark hand~ palm~ 1 -.02 0
-muscle upper~ trunk5 .2 -.05 .095 : arma .35 -.004 .006 : armb .08 0 0 w=.055,.042,.016 t=.026 k=.02
-muscle lower~ arma .9 0 .004 : armb .32 0 .006 : palm .05 0 0 w=.020,.026,.012 t=.021 tend=0,.35 k=.012
-chain fa~ palm~ n=3 len=0.125 from=.96,0,-0.02 dir=-30,-48,-66 splay=-26 r=.0125,.0110,.0085 k=.005 range=-60,60
-claw fak~ fa3~ .88 .003 0 len=.022 r=.0065 dir=0 curve=-30 flat=.9
-chain fb~ palm~ n=3 len=0.14 from=.96,0,0.006 dir=-30,-48,-66 splay=-8 r=.0125,.0110,.0085 k=.005 range=-60,60
-claw fbk~ fb3~ .88 .003 0 len=.022 r=.0065 dir=0 curve=-30 flat=.9
-chain fc~ palm~ n=3 len=0.12 from=.96,0,0.026 dir=-30,-48,-66 splay=12 r=.0125,.0110,.0085 k=.005 range=-60,60
-claw fck~ fc3~ .88 .003 0 len=.022 r=.0065 dir=0 curve=-30 flat=.9
+bone arma~ trunk4 from=.5,-.13,.085 len=0.33 dir=-100 splay=16 r=0.023,0.01656,0.01794 front=1,0,0 k=0.01035 range=-80,120,-40,80,-60,60
+bone armb~ arma~ len=0.31 dir=-30 splay=-12 r=0.01794,0.01288,0.01242 front=1,0,0 k=0.00828 range=-60,130,-20,20,-80,80
+bone armp~ armb~ len=0.078 dir=-36 splay=-10 r=0.015,0.0195,0.021 front=1,0,0 k=0.009 range=-60,60,-30,30,-20,20
+chain armt~ armp~ n=2 len=0.093 from=.30,-0.006,-0.0285 dir=-70,-78 splay=-46 r=0.0135,0.012,0.009 k=0.00525 range=-60,60,-60,60
+mark hand-arm~ armp~ 1 0 0
+muscle armm1~ trunk4 0.15 -0.078 0.102 : arma .35 -0.00414 0.00575 : armb .08 0 0 w=0.0529,0.0414,0.0161 t=0.02645 k=0.0207
+muscle armm2~ arma .9 0 0.0046 : armb .32 0 0.00575 : armp .05 0 0 w=0.0207,0.02645,0.0115 t=0.02185 tend=0,.35 k=0.0115
+chain armf0~ armp~ n=3 len=0.132 from=.96,0,-0.02175 dir=-38,-54,-70 splay=-26 r=0.0132,0.0117,0.009 k=0.00525 range=-60,60
+claw armk0~ armf03~ .88 .002 0 len=0.0225 r=0.0069 dir=0 curve=-30 flat=.9
+chain armf1~ armp~ n=3 len=0.15 from=.96,0,0.006 dir=-38,-54,-70 splay=-8 r=0.0132,0.0117,0.009 k=0.00525 range=-60,60
+claw armk1~ armf13~ .88 .002 0 len=0.0225 r=0.0069 dir=0 curve=-30 flat=.9
+chain armf2~ armp~ n=3 len=0.129 from=.96,0,0.0285 dir=-38,-54,-70 splay=12 r=0.0132,0.0117,0.009 k=0.00525 range=-60,60
+claw armk2~ armf23~ .88 .002 0 len=0.0225 r=0.0069 dir=0 curve=-30 flat=.9
+bone finea~ trunk5 from=.80,-.060,.058 len=0.21 dir=-64 splay=16 r=0.0125,0.009,0.00975 front=1,0,0 k=0.005625 range=-80,120,-40,80,-60,60
+bone fineb~ finea~ len=0.22 dir=-4 splay=-12 r=0.00975,0.007,0.00675 front=1,0,0 k=0.0045 range=-60,130,-20,20,-80,80
+bone finep~ fineb~ len=0.0494 dir=-10 splay=-10 r=0.0095,0.01235,0.0133 front=1,0,0 k=0.0057 range=-60,60,-30,30,-20,20
+chain finet~ finep~ n=2 len=0.0589 from=.30,-0.0038,-0.01805 dir=-44,-52 splay=-46 r=0.00855,0.0076,0.0057 k=0.003325 range=-60,60,-60,60
+mark hand-fine~ finep~ 1 0 0
+muscle finem1~ trunk5 0.45 -0.036 0.0696 : finea .35 -0.00225 0.003125 : fineb .08 0 0 w=0.02875,0.0225,0.00875 t=0.01437 k=0.01125
+muscle finem2~ finea .9 0 0.0025 : fineb .32 0 0.003125 : finep .05 0 0 w=0.01125,0.01437,0.00625 t=0.01188 tend=0,.35 k=0.00625
+chain finef0~ finep~ n=3 len=0.0836 from=.96,0,-0.01377 dir=-12,-28,-44 splay=-26 r=0.00836,0.00741,0.0057 k=0.003325 range=-60,60
+claw finek0~ finef03~ .88 .002 0 len=0.01425 r=0.00437 dir=0 curve=-30 flat=.9
+chain finef1~ finep~ n=3 len=0.095 from=.96,0,0.0038 dir=-12,-28,-44 splay=-8 r=0.00836,0.00741,0.0057 k=0.003325 range=-60,60
+claw finek1~ finef13~ .88 .002 0 len=0.01425 r=0.00437 dir=0 curve=-30 flat=.9
+chain finef2~ finep~ n=3 len=0.0817 from=.96,0,0.01805 dir=-12,-28,-44 splay=12 r=0.00836,0.00741,0.0057 k=0.003325 range=-60,60
+claw finek2~ finef23~ .88 .002 0 len=0.01425 r=0.00437 dir=0 curve=-30 flat=.9
 skin * thick=0.00342 gap=0.0114 slide=.6 edge=0.019
 skin trunk*,loin* thick=0.00418 gap=0.0304 slide=.85 edge=0.0228
 skin neck* thick=0.00342 gap=0.019 slide=.8 edge=0.0152

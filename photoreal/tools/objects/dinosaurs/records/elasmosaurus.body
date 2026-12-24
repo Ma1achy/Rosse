@@ -2,11 +2,11 @@
 body elasmosaurus cell=.018
 bone root - from=0,0,0 len=.05 dir=0
 chain trunk root n=4 len=1.35 dir=4,4,0 from=0,0,0 range=-3,3,-4,4,-2,2
-chain neck trunk4 n=24 len=6.55 dir=0,2,3,2,0,-2 range=-6,6,-8,8,-3,3
+chain neck trunk4 n=24 len=7.10 dir=0,2,3,2,0,-2 range=-6,6,-8,8,-3,3
 bone head neck24 len=.42 dir=-6 range=-40,40,-40,40,-25,25
 bone jaw head from=.12,-.055,0 len=.34 dir=-5 range=-40,1,-2,2,-1,1
 chain loin root n=2 len=.65 dir=180 from=0,0,0
-chain tail loin2 n=8 len=1.45 dir=180,182,184 range=-6,6,-14,14,-3,3
+chain tail loin2 n=8 len=1.25 dir=180,182,184 range=-6,6,-14,14,-3,3
 bone fore~ trunk4 from=.1,-.42,.36 len=.40 dir=-162 splay=58 r=.10,.09,.10 front=1,0,.3 k=.08 range=-40,40,-40,40,-30,30
 chain foreblade~ fore~ n=5 len=1.12 dir=-168,-176,-184 splay=52,44,34 front=1,0,.3 range=-14,14,-10,10,-10,10
 bone hind~ root from=0,-.32,.30 len=.36 dir=-164 splay=54 r=.09,.08,.09 front=1,0,.3 k=.08 range=-40,40,-40,40,-30,30

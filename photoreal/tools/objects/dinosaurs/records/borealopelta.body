@@ -19,23 +19,23 @@ bone mtars~ tibia~ len=.13 dir=-62 splay=2 r=.054,.056,.066 front=1,0,0 k=.025 r
 bone sole~ mtars~ len=.10 dir=-20 splay=6 r=.058,.054,.042 front=.2,0,1 k=.02 range=-60,45
 mark foot-hind~ sole~ .45 -.056 0
 loft bulk k=.07
-  trunk6 .9 0.180 0.248 0.233
-  trunk6 .3 0.218 0.348 0.370 2.1 2
-  trunk5 .4 0.247 0.447 0.515 2.2 2.1
-  trunk4 .4 0.266 0.505 0.621 2.2 2.2
-  trunk3 .4 0.275 0.530 0.699 2.2 2.2
-  trunk2 .4 0.275 0.522 0.719 2.2 2.2
-  trunk1 .4 0.266 0.472 0.670 2.2 2.1
-  loin1 .4 0.257 0.397 0.564 2.2 2.0
-  loin2 .6 0.228 0.315 0.427 2.1 2
-  tail2 .4 0.190 0.261 0.285 2.1 2
-  tail4 .4 0.147 0.189 0.207
-  tail6 .4 0.114 0.140 0.152
-  tail8 .4 0.085 0.101 0.110
-  tail10 .4 0.063 0.070 0.079
-  tail12 .4 0.043 0.045 0.053
-  tail14 .3 0.027 0.027 0.031
-  tail14 .95 0.013 0.013 0.015
+  trunk6 .9 0.180 0.2232 0.2097
+  trunk6 .3 0.218 0.3132 0.333 2.1 2
+  trunk5 .4 0.247 0.4023 0.4635 2.2 2.1
+  trunk4 .4 0.266 0.4545 0.5589 2.2 2.2
+  trunk3 .4 0.275 0.477 0.6291 2.2 2.2
+  trunk2 .4 0.275 0.4698 0.6471 2.2 2.2
+  trunk1 .4 0.266 0.4248 0.603 2.2 2.1
+  loin1 .4 0.257 0.3573 0.5076 2.2 2.0
+  loin2 .6 0.228 0.2835 0.3843 2.1 2
+  tail2 .4 0.190 0.2349 0.2565 2.1 2
+  tail4 .4 0.147 0.1701 0.1863
+  tail6 .4 0.114 0.126 0.1368
+  tail8 .4 0.085 0.0909 0.099
+  tail10 .4 0.063 0.063 0.0711
+  tail12 .4 0.043 0.0405 0.0477
+  tail14 .3 0.027 0.0243 0.0279
+  tail14 .95 0.013 0.0117 0.0135
 loft neckflesh k=.045
   trunk6 .6 .20 .33 .28
   neck1 .5 .175 .26 .235
@@ -86,101 +86,99 @@ plate s3~ neck4 0.50 0.001 0.143 len=0.146 wide=0.137 t=0.101 foot=.97 at=.03 sw
 plate s4~ neck2 0.60 0.129 0.052 len=0.058 wide=0.106 t=0.078 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,12
 plate s5~ neck2 0.60 0.089 0.142 len=0.052 wide=0.089 t=0.066 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,38
 plate s6~ neck2 0.60 0.011 0.193 len=0.133 wide=0.123 t=0.091 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,73
-plate s7~ trunk6 0.85 0.156 0.062 len=0.054 wide=0.094 t=0.070 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,12
-plate s8~ trunk6 0.85 0.104 0.167 len=0.059 wide=0.108 t=0.080 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,38
-plate s9~ trunk6 0.85 0.019 0.227 len=0.120 wide=0.110 t=0.081 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,73
-plate s10~ trunk6 0.10 0.194 0.105 len=0.062 wide=0.114 t=0.084 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,7
-plate s11~ trunk6 0.10 0.138 0.289 len=0.055 wide=0.097 t=0.072 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,30
-horn spine~ trunk6 0.1 0.002 0.344 len=.56 r=.075 dir=118,72 curve=22 flat=.62
-plate s12~ trunk5 0.25 0.228 0.070 len=0.052 wide=0.090 t=0.067 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
-plate s13~ trunk5 0.47 0.216 0.208 len=0.046 wide=0.075 t=0.056 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,10
-plate s14~ trunk5 0.25 0.182 0.334 len=0.051 wide=0.088 t=0.065 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,20
-plate s15~ trunk5 0.47 0.130 0.434 len=0.056 wide=0.100 t=0.074 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,34
-plate s16~ trunk5 0.25 0.071 0.496 len=0.050 wide=0.085 t=0.063 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,56
-plate s17~ trunk5 0.47 0.000 0.521 len=0.127 wide=0.117 t=0.087 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,82
-plate s18~ trunk4 0.70 0.240 0.078 len=0.049 wide=0.083 t=0.061 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
-plate s19~ trunk4 0.92 0.223 0.231 len=0.054 wide=0.096 t=0.071 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,9
-plate s20~ trunk4 0.70 0.192 0.372 len=0.048 wide=0.080 t=0.060 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,18
-plate s21~ trunk4 0.92 0.138 0.482 len=0.053 wide=0.093 t=0.069 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,33
-plate s22~ trunk4 0.70 0.076 0.552 len=0.047 wide=0.078 t=0.058 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,54
-plate s23~ trunk4 0.92 0.002 0.580 len=0.119 wide=0.109 t=0.080 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,82
-plate s24~ trunk4 0.10 0.245 0.085 len=0.058 wide=0.104 t=0.077 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
-plate s25~ trunk4 0.32 0.232 0.253 len=0.051 wide=0.088 t=0.065 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,8
-plate s26~ trunk4 0.10 0.195 0.407 len=0.057 wide=0.101 t=0.075 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,17
-plate s27~ trunk4 0.32 0.144 0.528 len=0.050 wide=0.086 t=0.063 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,31
-plate s28~ trunk4 0.10 0.076 0.604 len=0.055 wide=0.099 t=0.073 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,53
-plate s29~ trunk4 0.32 0.005 0.635 len=0.111 wide=0.100 t=0.074 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,81
-plate s30~ trunk3 0.45 0.252 0.092 len=0.054 wide=0.096 t=0.071 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
-plate s31~ trunk3 0.67 0.234 0.274 len=0.060 wide=0.110 t=0.081 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,8
-plate s32~ trunk3 0.45 0.201 0.439 len=0.053 wide=0.093 t=0.069 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,17
-plate s33~ trunk3 0.67 0.144 0.570 len=0.059 wide=0.107 t=0.079 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,30
-plate s34~ trunk3 0.45 0.080 0.652 len=0.052 wide=0.091 t=0.067 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,51
-plate s35~ trunk3 0.67 0.001 0.685 len=0.135 wide=0.125 t=0.093 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,81
-plate s36~ trunk2 0.80 0.254 0.094 len=0.050 wide=0.086 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
-plate s37~ trunk2 1.02 0.236 0.280 len=0.056 wide=0.100 t=0.074 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,8
-plate s38~ trunk2 0.80 0.203 0.450 len=0.049 wide=0.083 t=0.062 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,16
-plate s39~ trunk2 1.02 0.146 0.583 len=0.055 wide=0.097 t=0.072 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,29
-plate s40~ trunk2 0.80 0.077 0.667 len=0.060 wide=0.111 t=0.082 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,51
-plate s41~ trunk2 1.02 0.003 0.701 len=0.123 wide=0.113 t=0.084 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,81
-plate s42~ trunk2 0.10 0.248 0.093 len=0.058 wide=0.105 t=0.078 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
-plate s43~ trunk2 0.32 0.235 0.277 len=0.051 wide=0.089 t=0.065 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,8
-plate s44~ trunk2 0.10 0.198 0.445 len=0.057 wide=0.102 t=0.076 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,16
-plate s45~ trunk2 0.32 0.146 0.578 len=0.050 wide=0.086 t=0.063 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,29
-plate s46~ trunk2 0.10 0.077 0.661 len=0.056 wide=0.099 t=0.074 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,51
-plate s47~ trunk2 0.32 0.005 0.694 len=0.111 wide=0.100 t=0.074 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,81
-plate s48~ trunk1 0.50 0.245 0.089 len=0.053 wide=0.092 t=0.068 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
-plate s49~ trunk1 0.72 0.227 0.266 len=0.058 wide=0.106 t=0.078 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,8
-plate s50~ trunk1 0.50 0.195 0.426 len=0.052 wide=0.090 t=0.066 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,17
-plate s51~ trunk1 0.72 0.140 0.553 len=0.057 wide=0.103 t=0.076 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,30
-plate s52~ trunk1 0.50 0.077 0.633 len=0.051 wide=0.087 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,51
-plate s53~ trunk1 0.72 0.001 0.665 len=0.130 wide=0.121 t=0.089 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,81
-plate s54~ loin1 0.10 0.237 0.074 len=0.047 wide=0.077 t=0.057 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
-plate s55~ loin1 0.32 0.221 0.221 len=0.052 wide=0.089 t=0.066 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,9
-plate s56~ loin1 0.10 0.185 0.356 len=0.057 wide=0.102 t=0.075 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,19
-plate s57~ loin1 0.32 0.137 0.461 len=0.051 wide=0.087 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,33
-plate s58~ loin1 0.10 0.072 0.528 len=0.056 wide=0.099 t=0.074 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,55
-plate s59~ loin1 0.32 0.003 0.554 len=0.112 wide=0.101 t=0.075 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,82
-plate s60~ loin1 0.90 0.223 0.067 len=0.052 wide=0.091 t=0.067 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,3
-plate s61~ loin1 1.12 0.211 0.198 len=0.047 wide=0.077 t=0.057 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,10
-plate s62~ loin1 0.90 0.177 0.317 len=0.052 wide=0.089 t=0.066 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,20
-plate s63~ loin1 1.12 0.131 0.412 len=0.046 wide=0.074 t=0.055 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,35
-plate s64~ loin1 0.90 0.069 0.472 len=0.051 wide=0.086 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,56
-plate s65~ loin1 1.12 -0.001 0.497 len=0.128 wide=0.118 t=0.087 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,82
-plate s66~ loin2 0.70 0.207 0.067 len=0.047 wide=0.078 t=0.057 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,4
-plate s67~ loin2 0.92 0.184 0.197 len=0.052 wide=0.089 t=0.066 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,15
-plate s68~ loin2 0.70 0.143 0.307 len=0.046 wide=0.075 t=0.056 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,29
-plate s69~ loin2 0.92 0.080 0.382 len=0.051 wide=0.087 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,50
-plate s70~ loin2 0.70 0.009 0.416 len=0.099 wide=0.088 t=0.065 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,79
-plate s71~ tail1 0.80 0.165 0.074 len=0.050 wide=0.085 t=0.063 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,9
-plate s72~ tail1 1.02 0.117 0.203 len=0.045 wide=0.073 t=0.054 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,35
-plate s73~ tail1 0.80 0.022 0.271 len=0.111 wide=0.100 t=0.074 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,73
-plate s74~ tail2 0.80 0.158 0.069 len=0.046 wide=0.076 t=0.056 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,9
-plate s75~ tail2 1.02 0.112 0.191 len=0.041 wide=0.064 t=0.047 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,35
-plate s76~ tail2 0.80 0.022 0.255 len=0.100 wide=0.089 t=0.066 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,73
-plate s77~ tail3 0.80 0.138 0.059 len=0.042 wide=0.066 t=0.049 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,10
-plate s78~ tail3 1.02 0.093 0.161 len=0.046 wide=0.076 t=0.056 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,36
-plate s79~ tail3 0.80 0.019 0.217 len=0.089 wide=0.077 t=0.057 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,72
-plate s80~ tail4 0.80 0.117 0.050 len=0.047 wide=0.078 t=0.058 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,11
-plate s81~ tail4 1.02 0.081 0.135 len=0.043 wide=0.066 t=0.049 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,37
-plate s82~ tail4 0.80 0.012 0.183 len=0.103 wide=0.091 t=0.068 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,72
-plate s83~ tail6 0.00 0.099 0.041 len=0.043 wide=0.068 t=0.051 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,11
-plate s84~ tail6 0.22 0.065 0.111 len=0.047 wide=0.078 t=0.058 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,37
-plate s85~ tail6 0.00 0.009 0.151 len=0.092 wide=0.080 t=0.059 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,72
-plate s86~ tail7 0.00 0.086 0.035 len=0.040 wide=0.060 t=0.044 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,12
-plate s87~ tail7 0.22 0.056 0.095 len=0.044 wide=0.069 t=0.051 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,38
-plate s88~ tail7 0.00 0.007 0.128 len=0.082 wide=0.069 t=0.051 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,73
-plate s89~ tail8 0.00 0.070 0.029 len=0.045 wide=0.072 t=0.053 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,12
-plate s90~ tail8 0.22 0.047 0.079 len=0.040 wide=0.061 t=0.045 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,38
-plate s91~ tail8 0.00 0.002 0.107 len=0.096 wide=0.084 t=0.062 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,73
-plate s92~ tail9 0.00 0.059 0.025 len=0.041 wide=0.063 t=0.047 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,12
-plate s93~ tail9 0.22 0.037 0.067 len=0.045 wide=0.073 t=0.054 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,39
-plate s94~ tail9 0.00 0.000 0.090 len=0.086 wide=0.074 t=0.055 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,73
-plate s95~ tail10 0.00 0.050 0.026 len=0.046 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,16
-plate s96~ tail10 0.22 0.022 0.066 len=0.071 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,52
-plate s97~ tail11 0.00 0.041 0.021 len=0.046 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,16
-plate s98~ tail11 0.22 0.017 0.054 len=0.071 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,53
-plate s99~ tail12 0.00 0.031 0.017 len=0.046 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,16
-plate s100~ tail12 0.22 0.011 0.043 len=0.071 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,53
+plate s7~ trunk6 0.85 0.156 0.056 len=0.054 wide=0.094 t=0.070 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,13
+plate s8~ trunk6 0.85 0.104 0.154 len=0.059 wide=0.108 t=0.080 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,41
+plate s9~ trunk6 0.85 0.019 0.208 len=0.120 wide=0.110 t=0.081 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,74
+plate s10~ trunk6 0.10 0.194 0.094 len=0.062 wide=0.114 t=0.084 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,8
+plate s11~ trunk6 0.10 0.138 0.260 len=0.055 wide=0.097 t=0.072 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,33
+horn spine~ trunk6 0.1 0.002 0.304 len=.56 r=.075 dir=118,72 curve=22 flat=.62
+plate s12~ trunk5 0.25 0.229 0.063 len=0.051 wide=0.087 t=0.065 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,3
+plate s13~ trunk5 0.47 0.217 0.187 len=0.045 wide=0.073 t=0.054 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,11
+plate s14~ trunk5 0.25 0.182 0.300 len=0.050 wide=0.085 t=0.063 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,22
+plate s15~ trunk5 0.47 0.131 0.390 len=0.055 wide=0.097 t=0.072 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,37
+plate s16~ trunk5 0.25 0.072 0.446 len=0.049 wide=0.082 t=0.061 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,59
+plate s17~ trunk5 0.47 0.001 0.469 len=0.124 wide=0.113 t=0.084 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,83
+plate s18~ trunk4 0.70 0.240 0.070 len=0.048 wide=0.080 t=0.059 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,3
+plate s19~ trunk4 0.92 0.223 0.208 len=0.053 wide=0.092 t=0.068 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,10
+plate s20~ trunk4 0.70 0.192 0.334 len=0.047 wide=0.078 t=0.058 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,20
+plate s21~ trunk4 0.92 0.138 0.433 len=0.052 wide=0.090 t=0.067 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,35
+plate s22~ trunk4 0.70 0.077 0.496 len=0.046 wide=0.075 t=0.056 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,57
+plate s23~ trunk4 0.92 0.003 0.521 len=0.116 wide=0.105 t=0.078 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,83
+plate s24~ trunk4 0.10 0.245 0.077 len=0.056 wide=0.100 t=0.074 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
+plate s25~ trunk4 0.32 0.232 0.228 len=0.050 wide=0.085 t=0.063 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,9
+plate s26~ trunk4 0.10 0.196 0.366 len=0.055 wide=0.098 t=0.072 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,19
+plate s27~ trunk4 0.32 0.145 0.475 len=0.049 wide=0.083 t=0.061 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,34
+plate s28~ trunk4 0.10 0.077 0.543 len=0.054 wide=0.095 t=0.070 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,56
+plate s29~ trunk4 0.32 0.005 0.570 len=0.107 wide=0.096 t=0.071 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,82
+plate s30~ trunk3 0.45 0.252 0.083 len=0.053 wide=0.093 t=0.068 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
+plate s31~ trunk3 0.67 0.235 0.246 len=0.058 wide=0.105 t=0.078 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,9
+plate s32~ trunk3 0.45 0.202 0.395 len=0.052 wide=0.090 t=0.067 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,18
+plate s33~ trunk3 0.67 0.145 0.512 len=0.057 wide=0.103 t=0.076 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,32
+plate s34~ trunk3 0.45 0.080 0.586 len=0.051 wide=0.087 t=0.065 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,54
+plate s35~ trunk3 0.67 0.002 0.616 len=0.130 wide=0.120 t=0.089 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,82
+plate s36~ trunk2 0.80 0.254 0.085 len=0.049 wide=0.083 t=0.061 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
+plate s37~ trunk2 1.02 0.237 0.252 len=0.054 wide=0.096 t=0.071 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,9
+plate s38~ trunk2 0.80 0.203 0.404 len=0.048 wide=0.080 t=0.059 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,18
+plate s39~ trunk2 1.02 0.147 0.524 len=0.053 wide=0.093 t=0.069 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,32
+plate s40~ trunk2 0.80 0.077 0.600 len=0.059 wide=0.106 t=0.079 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,54
+plate s41~ trunk2 1.02 0.004 0.630 len=0.119 wide=0.109 t=0.081 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,82
+plate s42~ trunk2 0.10 0.249 0.084 len=0.056 wide=0.101 t=0.075 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
+plate s43~ trunk2 0.32 0.236 0.249 len=0.050 wide=0.085 t=0.063 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,9
+plate s44~ trunk2 0.10 0.198 0.400 len=0.055 wide=0.098 t=0.073 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,18
+plate s45~ trunk2 0.32 0.147 0.519 len=0.049 wide=0.083 t=0.061 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,32
+plate s46~ trunk2 0.10 0.078 0.594 len=0.054 wide=0.096 t=0.071 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,54
+plate s47~ trunk2 0.32 0.006 0.624 len=0.107 wide=0.096 t=0.071 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,82
+plate s48~ trunk1 0.50 0.245 0.080 len=0.052 wide=0.089 t=0.066 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,2
+plate s49~ trunk1 0.72 0.228 0.239 len=0.057 wide=0.102 t=0.075 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,9
+plate s50~ trunk1 0.50 0.196 0.383 len=0.051 wide=0.086 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,18
+plate s51~ trunk1 0.72 0.141 0.497 len=0.056 wide=0.099 t=0.073 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,32
+plate s52~ trunk1 0.50 0.078 0.569 len=0.050 wide=0.084 t=0.062 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,54
+plate s53~ trunk1 0.72 0.002 0.598 len=0.126 wide=0.116 t=0.086 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,82
+plate s54~ loin1 0.10 0.238 0.067 len=0.046 wide=0.074 t=0.055 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,3
+plate s55~ loin1 0.32 0.221 0.199 len=0.051 wide=0.086 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,10
+plate s56~ loin1 0.10 0.186 0.320 len=0.055 wide=0.098 t=0.073 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,21
+plate s57~ loin1 0.32 0.137 0.415 len=0.050 wide=0.084 t=0.062 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,36
+plate s58~ loin1 0.10 0.072 0.474 len=0.054 wide=0.096 t=0.071 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,58
+plate s59~ loin1 0.32 0.004 0.498 len=0.109 wide=0.098 t=0.072 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,83
+plate s60~ loin1 0.90 0.223 0.072 len=0.051 wide=0.088 t=0.065 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,4
+plate s61~ loin1 1.12 0.203 0.212 len=0.046 wide=0.074 t=0.055 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,14
+plate s62~ loin1 0.90 0.155 0.331 len=0.050 wide=0.086 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,29
+plate s63~ loin1 1.12 0.090 0.411 len=0.045 wide=0.072 t=0.053 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,52
+plate s64~ loin1 0.90 0.009 0.446 len=0.111 wide=0.100 t=0.074 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,80
+plate s65~ loin2 0.70 0.208 0.060 len=0.046 wide=0.076 t=0.056 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,5
+plate s66~ loin2 0.92 0.185 0.177 len=0.051 wide=0.087 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,16
+plate s67~ loin2 0.70 0.143 0.275 len=0.045 wide=0.073 t=0.054 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,32
+plate s68~ loin2 0.92 0.080 0.343 len=0.050 wide=0.084 t=0.063 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,53
+plate s69~ loin2 0.70 0.009 0.374 len=0.097 wide=0.085 t=0.063 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,80
+plate s70~ tail1 0.80 0.165 0.066 len=0.049 wide=0.084 t=0.062 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,10
+plate s71~ tail1 1.02 0.117 0.182 len=0.045 wide=0.071 t=0.053 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,38
+plate s72~ tail1 0.80 0.022 0.243 len=0.109 wide=0.098 t=0.072 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,75
+plate s73~ tail2 0.80 0.158 0.062 len=0.046 wide=0.075 t=0.055 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,10
+plate s74~ tail2 1.02 0.112 0.171 len=0.041 wide=0.062 t=0.046 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,38
+plate s75~ tail2 0.80 0.022 0.229 len=0.099 wide=0.087 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,74
+plate s76~ tail3 0.80 0.138 0.053 len=0.042 wide=0.065 t=0.048 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,11
+plate s77~ tail3 1.02 0.094 0.144 len=0.046 wide=0.075 t=0.055 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,39
+plate s78~ tail3 0.80 0.019 0.194 len=0.088 wide=0.075 t=0.056 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,74
+plate s79~ tail4 0.80 0.117 0.045 len=0.047 wide=0.077 t=0.057 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,12
+plate s80~ tail4 1.02 0.081 0.121 len=0.042 wide=0.065 t=0.048 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,39
+plate s81~ tail4 0.80 0.012 0.164 len=0.101 wide=0.090 t=0.067 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,73
+plate s82~ tail6 0.00 0.099 0.037 len=0.043 wide=0.068 t=0.050 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,13
+plate s83~ tail6 0.22 0.065 0.100 len=0.047 wide=0.077 t=0.057 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,40
+plate s84~ tail6 0.00 0.009 0.135 len=0.091 wide=0.079 t=0.058 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,74
+plate s85~ tail7 0.00 0.086 0.031 len=0.040 wide=0.059 t=0.044 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,13
+plate s86~ tail7 0.22 0.056 0.084 len=0.043 wide=0.068 t=0.051 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,41
+plate s87~ tail7 0.00 0.007 0.114 len=0.081 wide=0.069 t=0.051 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,74
+plate s88~ tail8 0.00 0.070 0.026 len=0.044 wide=0.071 t=0.053 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,13
+plate s89~ tail8 0.22 0.047 0.071 len=0.040 wide=0.060 t=0.044 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,41
+plate s90~ tail8 0.00 0.002 0.096 len=0.095 wide=0.083 t=0.061 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,74
+plate s91~ tail9 0.00 0.058 0.028 len=0.041 wide=0.063 t=0.047 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,17
+plate s92~ tail9 0.22 0.021 0.070 len=0.098 wide=0.086 t=0.064 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,55
+plate s93~ tail10 0.00 0.050 0.023 len=0.046 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,17
+plate s94~ tail10 0.22 0.022 0.059 len=0.071 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,55
+plate s95~ tail11 0.00 0.041 0.019 len=0.046 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,17
+plate s96~ tail11 0.22 0.017 0.048 len=0.071 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,55
+plate s97~ tail12 0.00 0.031 0.015 len=0.046 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,18
+plate s98~ tail12 0.22 0.011 0.038 len=0.071 wide=0.045 t=0.033 foot=.97 at=.03 sweep=.75 sharp=1.25 wave=.07 rings=4 dir=90,56
 # end of scutes
 fine face~ head .55 -.01 .06 r=.26 edge=.0075
 fine eyes~ head .40 .035 .126 r=.035 edge=.0024
