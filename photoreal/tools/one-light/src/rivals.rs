@@ -10,7 +10,10 @@ pub struct Kept {
     /// Mean delay of the repeated light and its spread (seconds), for lights that change faster than light crosses.
     pub late: Vec<[f32; 2]>,
     pub size: usize, pub spent: Tally,
+    /// The choice: repeated light of each group of strong lights by itself, for white light of strength 1.
+    pub own: Vec<Own>, pub opt: Option<Choice>,
 }
+pub struct Own { pub first: usize, pub made: Vec<Light>, pub rep: Vec<Sh> }
 impl Kept {
     fn weights(&self, sc: &Scene, q: &Ask, t: &mut Tally) -> Near {
         let guard = self.st.guard && q.n.is_some();
@@ -78,7 +81,8 @@ impl Method for Kept {
             }
         }
         p[2] = turn(&mix(&self.f.env, &near, self.nc));
-        p[3] += turn(&mix(&self.f.rep, &near, self.nc)) * flash;
+        if !self.f.rep.is_empty() { p[3] += turn(&mix(&self.f.rep, &near, self.nc)) * flash }
+        for o in &self.own { let l = &self.ls[o.first]; let w = l.i * if sc.c > 0. { flash } else { l.on }; if w.max() > 0. { t.reads += (self.nc * 3).div_ceil(4); p[3] += turn(&mix(&o.rep, &near, self.nc)) * w } }
         p
     }
     fn bytes(&self) -> usize { self.size }
@@ -112,7 +116,7 @@ impl Kept {
 pub const VIEW: (usize, usize, usize) = (48, 32, 256);
 pub fn views(sc: &Scene, ls: &[Light], cnt: &Count) -> Vec<Beam> { ls.iter().map(|l| Beam::View(View::new(sc, l, VIEW.0, VIEW.1, VIEW.2, cnt))).collect() }
 fn finish(st: Store, ls: Vec<Light>, beams: Vec<Beam>, f: Fields, nc: usize, split: bool, size: usize, cnt: &Count) -> Kept {
-    Kept { st, ls, beams, f, nc, split, seen: vec![], late: vec![], size, spent: cnt.get() }
+    Kept { st, ls, beams, f, nc, split, seen: vec![], late: vec![], size, spent: cnt.get(), own: vec![], opt: None }
 }
 
 /// (a) What `volumes.md` plans: a beam share in cells for each strong light, four numbers a cell for the rest, swept;
@@ -141,7 +145,7 @@ pub fn plan(sc: &Scene, bytes: usize) -> Kept {
 pub fn cache(sc: &Scene, bytes: usize) -> Kept {
     let (cnt, ls) = (Count::default(), sc.strong());
     let st = Store::boxes(sc, bytes / 54, false);
-    let o = Opts { rays: 64, nc: 9, rounds: 8, split: false, open: 0.35 };
+    let o = Opts { rays: 32, nc: 9, rounds: 6, split: false, open: 0.35 };
     let strong = strong_sh(sc, &st, &ls, 9, &cnt);
     let env = env(sc, &st, &o, &cnt);
     let (_, w) = weak(sc, &st, &o, &cnt);
@@ -165,7 +169,7 @@ pub fn probes(sc: &Scene, bytes: usize) -> Kept {
     let v: usize = beams.iter().map(|b| b.bytes()).sum();
     let each = if sc.sdf.is_empty() { 24 } else { 24 + 256 };
     let st = Store::even(sc, bytes.saturating_sub(v).max(bytes / 4) / each, false);
-    let o = Opts { rays: 128, nc: 4, rounds: 8, split: false, open: 0.35 };
+    let o = Opts { rays: 96, nc: 4, rounds: 6, split: false, open: 0.35 };
     let env = env(sc, &st, &o, &cnt);
     let (_, w) = weak(sc, &st, &o, &cnt);
     let pair: Vec<(Light, &Beam)> = ls.iter().copied().zip(&beams).collect();
@@ -184,26 +188,67 @@ pub fn probes(sc: &Scene, bytes: usize) -> Kept {
 }
 /// Parameters of the choice; the trials of section 5 change one at a time.
 #[derive(Clone, Copy, Debug)]
-pub struct Choice { pub bytes: usize, pub nc: usize, pub rays: usize, pub rounds: usize, pub open: f32, pub split: bool, pub guard: bool }
-impl Choice { pub fn at(bytes: usize) -> Choice { Choice { bytes, nc: 4, rays: 64, rounds: 8, open: 0.35, split: true, guard: true } } }
+pub struct Choice { pub bytes: usize, pub nc: usize, pub rays: usize, pub rounds: usize, pub open: f32, pub split: bool, pub guard: bool, /// Even blocks instead of boxes that halve.
+    pub even: bool }
+impl Choice {
+    pub fn at(bytes: usize) -> Choice { Choice { bytes, nc: 9, rays: 32, rounds: 6, open: 0.35, split: true, guard: true, even: false } }
+    fn opts(&self) -> Opts { Opts { rays: self.rays, nc: self.nc, rounds: self.rounds, split: self.split, open: self.open } }
+}
+fn groups(ls: &[Light]) -> Vec<Vec<usize>> { let mut g: Vec<Vec<usize>> = vec![]; for i in 0..ls.len() { match g.iter_mut().find(|v| ls[v[0]].grp == ls[i].grp) { Some(v) => v.push(i), None => g.push(vec![i]) } } g }
 /// (f) The mixture: a view from each strong light, near lamps one by one, a fixed cut and rays for the rest,
-/// kept in boxes that halve, in each thing's own frame.
+/// kept in boxes that halve, in each thing's own frame; repeated light apart for each strong light.
 pub fn mixture(sc: &Scene, c: &Choice) -> Kept {
-    let (cnt, ls) = (Count::default(), sc.strong());
-    let beams = views(sc, &ls, &cnt);
-    let v: usize = beams.iter().map(|b| b.bytes()).sum();
-    let each = c.nc * 6;
-    let st = Store::boxes(sc, c.bytes.saturating_sub(v).max(c.bytes / 4) / each, c.guard);
-    let o = Opts { rays: c.rays, nc: c.nc, rounds: c.rounds, split: c.split, open: c.open };
-    let env = env(sc, &st, &o, &cnt);
-    let (all, far) = weak(sc, &st, &o, &cnt);
-    let pair: Vec<(Light, &Beam)> = ls.iter().copied().zip(&beams).collect();
-    let rep = repeated(sc, &st, &add(&env, &all), &pair, &o, &cnt);
-    let late = if sc.c > 0. && !ls.is_empty() { delays(sc, &st, &rep, &pair, &o, &cnt) } else { vec![] };
-    let size = st.pts.len() * (each + if late.is_empty() { 0 } else { 4 }) + v;
-    let mut k = finish(st, ls, beams, Fields { strong: vec![], weak: if c.split { far } else { all }, env, rep }, c.nc, c.split, size, &cnt);
-    k.late = late;
+    let ls: Vec<Light> = sc.lights.iter().filter(|l| l.strong).copied().collect();
+    let gs = groups(&ls);
+    let hard = if sc.sdf.is_empty() { 0 } else { VIEW.2 * VIEW.2 };
+    let v = 2 * ls.len() * (VIEW.0 * VIEW.0 * VIEW.1 + hard);
+    let each = c.nc * 6 * (1 + gs.len()) + if sc.c > 0. { 4 } else { 0 };
+    let count = c.bytes.saturating_sub(v).max(c.bytes / 4) / each;
+    let st = if c.even { Store::even(sc, count, c.guard) } else { Store::boxes(sc, count, c.guard) };
+    let size = st.pts.len() * each + v;
+    let cnt = Count::default();
+    let mut k = finish(st, vec![], vec![], Fields::default(), c.nc, c.split, size, &cnt);
+    k.opt = Some(*c);
+    k.refresh(sc, true, true);
     k
+}
+impl Kept {
+    /// Bring the store to the scene as it is now, doing only what its changes ask for. The answer is the one a fresh
+    /// store gives. `weak`: a lamp of the group changed. `still`: sky, glow or matter changed. Returns the work.
+    pub fn refresh(&mut self, sc: &Scene, weak_changed: bool, still: bool) -> Tally {
+        let cnt = Count::default();
+        let o = self.opt.unwrap().opts();
+        let now: Vec<Light> = sc.lights.iter().filter(|l| l.strong).copied().collect();
+        // Views: by place and size alone.
+        let mut old: Vec<(Light, Option<Beam>)> = std::mem::take(&mut self.ls).into_iter().zip(std::mem::take(&mut self.beams).into_iter().map(Some)).collect();
+        for l in &now {
+            let same = if still { None } else { old.iter_mut().find(|(m, b)| b.is_some() && m.id == l.id && m.p == l.p && m.r == l.r) };
+            self.beams.push(match same { Some((_, b)) => b.take().unwrap(), None => views(sc, &[*l], &cnt).pop().unwrap() });
+        }
+        self.ls = now;
+        if still { self.f.env = env(sc, &self.st, &o, &cnt) }
+        if still || weak_changed {
+            let (all, far) = weak(sc, &self.st, &o, &cnt);
+            let kept = add(&self.f.env, &all);
+            self.f.weak = if o.split { far } else { all };
+            self.f.rep = if kept.iter().all(|s| s[0].sum() == 0.) { vec![] } else { repeated(sc, &self.st, &kept, &[], &o, &cnt) };
+        }
+        // Each strong group's repeated light, for white light: kept while its lights only change by one factor a band.
+        let mut had = std::mem::take(&mut self.own);
+        for g in groups(&self.ls) {
+            let f = self.ls[g[0]];
+            let made: Vec<Light> = g.iter().map(|&i| { let l = self.ls[i]; let q = if f.on > 0. { l.on / f.on } else { 1. }; let r = |a: f32, b: f32| if b > 0. { a / b } else { 0. };
+                Light { i: if g.len() == 1 { V::I } else { V(r(l.i.0, f.i.0), r(l.i.1, f.i.1), r(l.i.2, f.i.2)) * q }, on: 1., curve: Curve::Steady, ..l } }).collect();
+            let like = |a: &Light, b: &Light| a.id == b.id && a.p == b.p && a.r == b.r && (a.i - b.i).map(f32::abs).max() < 1e-4;
+            if !still { if let Some(k) = had.iter().position(|h| h.made.len() == made.len() && (f.on <= 0. || h.made.iter().zip(&made).all(|(a, b)| like(a, b)))) { let mut h = had.swap_remove(k); h.first = g[0]; self.own.push(h); continue } }
+            let pair: Vec<(Light, &Beam)> = made.iter().copied().zip(g.iter().map(|&i| &self.beams[i])).collect();
+            let rep = repeated(sc, &self.st, &vec![SH0; self.st.pts.len()], &pair, &o, &cnt);
+            if sc.c > 0. { self.late = delays(sc, &self.st, &rep, &pair, &o, &cnt) }
+            self.own.push(Own { first: g[0], made, rep });
+        }
+        self.spent = cnt.get();
+        self.spent
+    }
 }
 /// The delay of repeated light from two more solves with a small loss per length: what is lost tells how far it went.
 fn delays(sc: &Scene, st: &Store, rep: &[Sh], ls: &[(Light, &Beam)], o: &Opts, cnt: &Count) -> Vec<[f32; 2]> {

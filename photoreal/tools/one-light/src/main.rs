@@ -24,7 +24,7 @@ pub fn make(how: &str, sc: &Scene, bytes: usize) -> Kept {
     match how {
         "plan" => plan(sc, bytes), "cache" => cache(sc, bytes), "cascade" => cascade(sc, bytes), "probes" => probes(sc, bytes),
         h if h.starts_with("choice") => {
-            for o in h.split('+').skip(1) { let (k, v) = o.split_once('=').unwrap(); match k { "nc" => c.nc = v.parse().unwrap(), "rays" => c.rays = v.parse().unwrap(), "rounds" => c.rounds = v.parse().unwrap(), "open" => c.open = v.parse().unwrap(), "split" => c.split = v == "1", "guard" => c.guard = v == "1", _ => panic!("{k}") } }
+            for o in h.split('+').skip(1) { let (k, v) = o.split_once('=').unwrap(); match k { "nc" => c.nc = v.parse().unwrap(), "rays" => c.rays = v.parse().unwrap(), "rounds" => c.rounds = v.parse().unwrap(), "open" => c.open = v.parse().unwrap(), "split" => c.split = v == "1", "guard" => c.guard = v == "1", "even" => c.even = v == "1", _ => panic!("{k}") } }
             mixture(sc, &c)
         }
         _ => panic!("{how}"),
@@ -36,9 +36,10 @@ fn main() {
     let num = |k: &str, d: usize| opt(k, &d.to_string()).parse::<usize>().unwrap();
     let names: Vec<String> = { let s = opt("scene", "all"); if s == "all" { scenes::NAMES.iter().map(|s| s.to_string()).collect() } else { s.split(',').map(String::from).collect() } };
     fs::create_dir_all("out").unwrap();
-    let (w, spp, mb) = (num("w", 384), num("spp", 128), opt("mb", "6").parse::<f32>().unwrap());
+    let (w, spp, mb) = (num("w", 320), num("spp", 96), opt("mb", "6").parse::<f32>().unwrap());
     let (h, aa) = (num("h", w * 9 / 16), num("aa", 2));
     for name in names {
+        let spp = match name.as_str() { "lightning" => 2 * spp, "dusk" => spp / 2, _ => spp };
         let t: f32 = opt("t", &scenes::still(&name).to_string()).parse().unwrap();
         let s0 = Instant::now();
         let sc = scenes::at(&name, t);
@@ -65,7 +66,34 @@ fn main() {
                     if opt("pic", "1") == "1" { picture(&format!("out/pic-{name}-{t}-{w}-{}.f32", how.replace(['+', '='], "_")), &b, &v) }
                 }
             }
-            _ => panic!("truth | score"),
+            // Frames from `t` on, `n` of them `dt` apart; work and flicker for each rival.
+            "film" => {
+                let (n, dt) = (num("n", 24), opt("dt", "0.0333").parse::<f32>().unwrap());
+                let still = opt("base", "0") == "1";
+                for how in opt("how", "plan,choice").split(',') {
+                    let mut sc = scenes::at(&name, t);
+                    let mut k: Option<Kept> = None;
+                    let (mut last, mut before) = (vec![], vec![]);
+                    let (mut e, mut work, mut most) = (vec![], 0, 0);
+                    for i in 0..n {
+                        let p = format!("out/film-{name}-{how}-{i:04}.f32");
+                        sc.set_clock(t + i as f32 * dt);
+                        let f = match (&mut k, how.starts_with("choice")) { (Some(k), true) => k.refresh(&sc, name == "deep", false), _ => { k = Some(make(how, &sc, (mb * 1e6) as usize)); k.as_ref().unwrap().fill() } };
+                        if i > 0 { work += f.reads; most = most.max(f.reads) }
+                        let v = draw(&sc, k.as_ref().unwrap(), w, h, aa, &Count::default());
+                        let g: Vec<f32> = v.iter().map(|p| (p[0] + p[1] + p[2] + p[3]).sum()).collect();
+                        let g = blocks(&g, w, h, 4);
+                        if i > 1 { let m = g.iter().sum::<f32>() / g.len() as f32; for j in 0..g.len() { let (a, b, c): (f32, f32, f32) = (before[j], last[j], g[j]); e.push((a - 2. * b + c).abs() / (b + 0.05 * m)) } }
+                        before = std::mem::replace(&mut last, g);
+                        let b = if still { base(&sc, w, h, 2) } else { vec![V::O; w * h] };
+                        if opt("pic", "1") == "1" { picture(&p, &b, &v) }
+                    }
+                    e.sort_by(f32::total_cmp);
+                    let q = |f: f32| if e.is_empty() { 0. } else { e[((e.len() - 1) as f32 * f) as usize] };
+                    println!("film\t{name}\t{how}\t{n}\t{:.4}\t{:.4}\t{:.4}\t{:.1}\t{:.1}", e.iter().sum::<f32>() / e.len().max(1) as f32, q(0.95), q(0.999), work as f32 / 1e6 / (n - 1).max(1) as f32, most as f32 / 1e6);
+                }
+            }
+            _ => panic!("truth | score | film"),
         }
     }
 }

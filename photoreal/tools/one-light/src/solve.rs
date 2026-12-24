@@ -135,7 +135,7 @@ fn pick_up(sc: &Scene, st: &Store, x: V, d: V, spread: f32, kept: Option<&[Sh]>,
         let y = x + d * (0.5 * (t0 + t1));
         let w = (-(k * a)).exp() * alb * (k * da).map(|q| 1. - (-q).exp()) * (-sc.slow * 0.5 * (t0 + t1)).exp();
         let mut s = V::O;
-        if let Some(f) = kept { let n = st.near_for(sc, y, false, &mut tt); tt.reads += nc.div_ceil(4) * 3; s += sh_eval(&mix(f, &n, nc), d, chi, nc) }
+        if let Some(f) = kept { let n = st.near_for(sc, y, false, &mut tt); tt.reads += 3; s += sh_eval(&mix(f, &n, 4), d, chi, 4) } // eased matter has no second moment
         for (l, b) in ls { let (ld, li) = arrive(sc, st, l, b, y, k, &mut tt); s += li * (0.07957747 * (1. + 3. * chi[1] * ld.dot(d)).max(0.)) }
         c += w * s;
         a += da;
@@ -147,7 +147,7 @@ fn pick_up(sc: &Scene, st: &Store, x: V, d: V, spread: f32, kept: Option<&[Sh]>,
         let m = (sc.mat)(y, n);
         let y = y + n * sc.hs.0.min(sc.hs.2) * 0.3;
         let mut s = V::O;
-        if let Some(f) = kept { let e = st.near(sc, y, &mut tt); tt.reads += nc.div_ceil(4) * 3; s += sh_eval(&mix(f, &e, nc), n, COS, nc) }
+        if let Some(f) = kept { let e = st.near(sc, y, &mut tt); tt.reads += (nc * 3).div_ceil(4); s += sh_eval(&mix(f, &e, nc), n, COS, nc) }
         for (l, b) in ls { let (ld, li) = arrive(sc, st, l, b, y, k, &mut tt); s += li * (ld.dot(n).max(0.) * 0.31830989) }
         c += (-(k * a)).exp() * m.alb * s * (-sc.slow * q).exp();
     }
@@ -354,7 +354,7 @@ pub fn cascades(sc: &Scene, st: &Store, base: usize, rounds: usize, ls: &[Light]
                         let da = r * (t1 - t0);
                         let tr = (-(k * a)).exp();
                         match kept {
-                            Some(f) => if r > 0. { let nn = st.near_for(sc, o + d * (0.5 * (t0 + t1)), false, &mut tt); tt.reads += 6; g += tr * alb * (k * da).map(|z| 1. - (-z).exp()) * sh_eval(&mix(f, &nn, 9), d, chi, 9) },
+                            Some(f) => if r > 0. { let nn = st.near_for(sc, o + d * (0.5 * (t0 + t1)), false, &mut tt); tt.reads += 3; g += tr * alb * (k * da).map(|z| 1. - (-z).exp()) * sh_eval(&mix(f, &nn, 4), d, chi, 4) },
                             None => if !mp.glow.is_empty() { let w = mp.glow[ix]; g += (col[0] * w[0] + col[1] * w[1]) * (-(k * (a + 0.5 * da))).exp() * (t1 - t0) }
                         }
                         a += da;
@@ -366,7 +366,7 @@ pub fn cascades(sc: &Scene, st: &Store, base: usize, rounds: usize, ls: &[Light]
                             let y = o + d * z;
                             let nn = sc.normal(y);
                             let mt = (sc.mat)(y, nn);
-                            match kept { Some(f) => { let e = st.near(sc, y + nn * 0.3 * sc.hs.0, &mut tt); tt.reads += 6; g += tr * mt.alb * sh_eval(&mix(f, &e, 9), nn, COS, 9) } None => g += tr * mt.glow }
+                            match kept { Some(f) => { let e = st.near(sc, y + nn * 0.3 * sc.hs.0, &mut tt); tt.reads += 7; g += tr * mt.alb * sh_eval(&mix(f, &e, 9), nn, COS, 9) } None => g += tr * mt.glow }
                         }
                         tr = V::O;
                     }

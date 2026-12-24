@@ -39,7 +39,7 @@ pub fn score(m: &[f32], a: &[f32], b: &[f32], whole: &[f32], w: usize, h: usize)
     ix.truncate(ix.len() / 10 + 1);
     let leak = ix.iter().map(|&i| (mb[i] - tb[i]).max(0.)).sum::<f32>() / ix.len() as f32 / (tb.iter().sum::<f32>() / tb.len() as f32).max(1e-12);
     let q = |v: &[f32], f: f32| if v.is_empty() { 0. } else { v[((v.len() - 1) as f32 * f) as usize] };
-    Score { share: st / whole.iter().sum::<f32>(), bias: (sm - st) / st.max(1e-12), mid: e.iter().sum::<f32>() / e.len().max(1) as f32, worst: q(&e, 0.99), noise: z.iter().sum::<f32>() / z.len().max(1) as f32, detail: top / low.max(1e-12), leak }
+    Score { share: st / whole.iter().sum::<f32>(), bias: (sm - st) / st.max(1e-12), mid: e.iter().sum::<f32>() / e.len().max(1) as f32, worst: q(&e, 0.99), noise: z.iter().sum::<f32>() / z.len().max(1) as f32, detail: if low > 0.3 * hm.iter().map(|x| x * x).sum::<f32>() { top / low } else { f32::NAN }, leak }
 }
 /// Which parts make a row: strong, weak, surroundings with repeated light, all.
 pub const ROWS: [(&str, [usize; 4], usize); 4] = [("strong", [0, 0, 0, 0], 1), ("weak", [1, 0, 0, 0], 1), ("rest", [2, 3, 0, 0], 2), ("all", [0, 1, 2, 3], 4)];

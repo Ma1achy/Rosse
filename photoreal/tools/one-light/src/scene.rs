@@ -17,10 +17,12 @@ pub struct Light {
     pub far: bool,
     /// Followed by itself; the rest are grouped.
     pub strong: bool,
+    /// Strong lights that brighten and dim as one (the strokes of a flash) share one stored answer.
+    pub grp: u32,
     pub curve: Curve,
 }
 impl Light {
-    pub fn new(id: u32, p: V, r: f32, i: C, strong: bool) -> Light { Light { id, p, r, i, on: 1., far: false, strong, curve: Curve::Steady } }
+    pub fn new(id: u32, p: V, r: f32, i: C, strong: bool) -> Light { Light { id, p, r, i, on: 1., far: false, strong, grp: id, curve: Curve::Steady } }
     /// Strength `ago` seconds before the clock's time.
     #[inline] pub fn when(&self, ago: f32) -> f32 {
         match self.curve { Curve::Steady => self.on, Curve::Pulse { at, width } => { let x = (at - ago) / width; if x.abs() < 1. { self.on * (1. - x * x) * 0.9375 * (1. - x * x) } else { 0. } } }
@@ -207,15 +209,21 @@ impl Scene {
     pub fn hit(&self, o: V, d: V, far: f32) -> Option<f32> {
         if self.sdf.is_empty() { return None }
         let (a, b) = self.span(o, d, far)?;
-        let e = self.hs.0.min(self.hs.2) * 0.03;
-        let mut t = a;
-        for _ in 0..300 {
-            let s = self.dist(o + d * t);
-            if s < e { return Some(t) }
-            t += (s * 0.95).max(e);
-            if t > b { return None }
+        // Never less than a part of a cell: the grid holds nothing thinner, and a crossing is then found between two steps.
+        let e = self.hs.0.min(self.hs.1).min(self.hs.2) * 0.4;
+        let (mut t, mut s) = (a, self.dist(o + d * a));
+        if s <= 0. { return Some(t) }
+        while t < b {
+            let u = (t + (s * 0.95).max(e)).min(b + 1e-3);
+            let v = self.dist(o + d * u);
+            if v <= 0. {
+                let (mut p, mut q, mut x, mut y) = (t, u, s, v);
+                for _ in 0..4 { let m = p + (q - p) * (x / (x - y)).clamp(0.05, 0.95); let z = self.dist(o + d * m); if z > 0. { p = m; x = z } else { q = m; y = z } }
+                return Some(p);
+            }
+            t = u; s = v;
         }
-        Some(t)
+        None
     }
     /// Walk the matter cell by cell: `f(t0, t1, density at start, middle, end)`; stops when it says false.
     #[inline] pub fn walk(&self, o: V, d: V, t0: f32, t1: f32, mut f: impl FnMut(f32, f32, f32, f32, f32) -> bool) {

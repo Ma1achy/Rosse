@@ -103,7 +103,7 @@ pub fn build(name: &str) -> Scene {
             s
         }
         "lightning" => {
-            let mut s = Scene::assemble("lightning", V(-4., -4., 0.), V(8., 8., 7.), [161, 161, 141], grey(9.), V(0.9995, 0.9993, 0.999), 0.8, |p| {
+            let mut s = Scene::assemble("lightning", V(-4., -4., 0.), V(8., 8., 7.), [161, 161, 141], grey(5.5), V(0.9995, 0.9993, 0.999), 0.8, |p| {
                 let n = fbm(p * 0.75, 5, 31) - 0.5;
                 let b = |c: V, r: V| ell(p, c, r);
                 let d = b(V(0., 0., 2.4), V(2.0, 1.9, 1.7)).min(b(V(0.3, 0.2, 4.2), V(1.5, 1.4, 1.5))).min(b(V(0.5, 0.1, 5.6), V(2.6, 2.4, 0.5))).min(b(V(-1.6, -0.8, 1.9), V(1.1, 1., 1.))).min(b(V(1.9, -0.3, 1.8), V(1., 1.1, 0.9)));
@@ -111,7 +111,7 @@ pub fn build(name: &str) -> Scene {
                 if p.2 < 0.95 { 0. } else { v * smooth(0.95, 1.2, p.2) * (0.6 + 0.8 * (n + 0.5)) }
             }).solid([129, 129, 113], |p| p.2 - 0.12 - 0.5 * fbm(V(p.0 * 0.5, p.1 * 0.5, 0.), 4, 2), |_, _| matt(V(0.10, 0.11, 0.09)));
             let pts = [V(-0.5, -0.5, 3.6), V(-0.2, -0.7, 3.15), V(-0.45, -0.9, 2.7), V(-0.1, -0.85, 2.25), V(-0.35, -1.05, 1.8), V(-0.2, -1.2, 1.3)];
-            s.lights = pts.iter().enumerate().map(|(i, &p)| Light::new(i as u32, p, 0.09, V(0.85, 0.92, 1.25) * 3., true)).collect();
+            s.lights = pts.iter().enumerate().map(|(i, &p)| Light { grp: 1, ..Light::new(i as u32, p, 0.15, V(0.85, 0.92, 1.25) * 2., true) }).collect();
             // Return strokes: bright at once, gone within some hundredths.
             s.anim = |l, t| for (i, e) in l.iter_mut().enumerate() { let mut b = 0.; for &(t0, a) in &[(0.0f32, 1.0f32), (0.09, 0.55), (0.21, 0.8)] { let x = t - t0; if x >= 0. { b += a * (-x / 0.035).exp() } } e.on = if b > 1e-3 { b * (1. - 0.06 * i as f32) } else { 0. } };
             s.sky = |d| { let z = d.2.max(0.); V(0.010, 0.013, 0.021) * (1. - 0.6 * z) + V(0.012, 0.009, 0.007) * (-z * 9.).exp() };
@@ -120,7 +120,7 @@ pub fn build(name: &str) -> Scene {
             s
         }
         "dusk" => {
-            let mut s = Scene::assemble("dusk", V(-10., -10., 0.), V(20., 20., 7.), [201, 201, 85], grey(5.), V(0.9995, 0.999, 0.998), 0.78, |p| {
+            let mut s = Scene::assemble("dusk", V(-10., -10., 0.), V(20., 20., 7.), [161, 161, 57], grey(3.2), V(0.9995, 0.999, 0.998), 0.78, |p| {
                 let n = fbm(p * 0.6, 5, 61) - 0.5;
                 let mut d = ell(p, V(0.8, 2.5, 3.4), V(2.6, 2.4, 2.2)).min(ell(p, V(1.6, 3.2, 5.5), V(4.4, 3.8, 0.55)));
                 d = d.min(ell(p, V(-1.6, 1.6, 2.2), V(1.6, 1.5, 1.1))).min(ell(p, V(3.6, 1.7, 2.1), V(1.5, 1.4, 0.9)));
@@ -128,7 +128,7 @@ pub fn build(name: &str) -> Scene {
                 // Rain below the tower, thin haze over the land.
                 let rain = 0.055 * smooth(1.8, 0.4, ((p.0 - 0.9).powi(2) + (p.1 - 2.3).powi(2)).sqrt()) * smooth(1.7, 1.2, p.2);
                 smooth(0.1, -0.2, d + 1.7 * n) * smooth(1.25, 1.5, p.2) * 1.0 + rain + 0.004 * (-p.2 / 0.6).exp()
-            }).solid([201, 201, 71], |p| (p.2 - 0.08 - 0.75 * smooth(0.35, 0.8, fbm(V(p.0 * 0.28, p.1 * 0.28, 0.), 5, 12))) * 0.85, |p, n| matt(V(0.10, 0.13, 0.07) * (0.7 + 0.6 * noise(p * 3., 4)) * n.2.max(0.3)));
+            }).solid([161, 161, 57], |p| (p.2 - 0.08 - 0.75 * smooth(0.35, 0.8, fbm(V(p.0 * 0.28, p.1 * 0.28, 0.), 5, 12))) * 0.85, |p, n| matt(V(0.10, 0.13, 0.07) * (0.7 + 0.6 * noise(p * 3., 4)) * n.2.max(0.3)));
             let to = V(-0.88, 0.45, 0.115).unit();
             s.lights = vec![Light { far: true, ..Light::new(1, to, 0.0047, V(3.2, 1.55, 0.55), true) }];
             s.sky = |d| { let z = d.2.max(0.); let m = d.dot(V(-0.88, 0.45, 0.115)).max(0.); V(0.10, 0.155, 0.27) * (1.25 - 0.75 * z) + V(0.55, 0.26, 0.09) * ((-z * 6.).exp() * (0.25 + 0.75 * m * m)) + V(1.3, 0.75, 0.3) * m.powi(60) * 0.8 };

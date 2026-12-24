@@ -142,11 +142,12 @@ impl Store {
                 for c in 0..8 { let (a, b, d) = (c & 1, c >> 1 & 1, c >> 2); put(i + a + n[0] * (j + b + n[1] * (k + d)), (if a == 1 { u } else { 1. - u }) * (if b == 1 { v } else { 1. - v }) * (if d == 1 { w } else { 1. - w })) }
             }
             Kind::Boxes { root, nodes } => {
+                // On a chip: a table by place gives the box in two reads (engine: the octree's own index), not a walk.
+                t.reads += 2;
                 let g = |a: usize| (((q.at(a) / f.half.at(a) * 0.5 + 0.5) * root[a] as f32) as usize).min(root[a] - 1);
                 let mut i = g(0) + root[0] * (g(1) + root[1] * g(2));
                 loop {
                     let b = &nodes[i];
-                    t.reads += 1;
                     if b.kids == 0 { break }
                     let v = (q - b.lo) * V(1. / b.cell.0, 1. / b.cell.1, 1. / b.cell.2);
                     i = b.kids as usize + (v.0 >= 2.) as usize + 2 * (v.1 >= 2.) as usize + 4 * (v.2 >= 2.) as usize;
