@@ -23,3 +23,9 @@ export function sunGlare(f: BodyFrame, camera: CameraState, share: number): [num
   const c = f.eyeKm[row]!, d = Math.hypot(...c), ahead = -c[2] / d; if (ahead < .15) return [0, 0, 0, 0];
   const focal = cameraFocalPx(camera); return [camera.width / 2 + focal * c[0] / -c[2], camera.height / 2 + focal * c[1] / -c[2], focal * Math.tan(GLARE) / ahead, share];
 }
+/** The line of the level horizon in the picture, as (x, y, z) with x px + y py + z above 0 over it, in pixels from the line, for one who stands or flies low over a world; and how much that counts. */
+export function skySide(f: BodyFrame, camera: CameraState, share: number): [number, number, number, number] {
+  const i = f.order.findIndex((s, k) => s.albedo !== undefined && Math.hypot(...f.eyeKm[k]!) < 1.02 * s.radiusM / 1e3); if (i < 0 || share <= 0) return [0, 0, 0, 0];
+  const c = f.eyeKm[i]!, d = Math.hypot(...c), up = c.map(x => -x / d), R = f.order[i]!.radiusM / 1e3, dip = Math.sqrt(Math.max(1 - (R / d) ** 2, 0)), focal = cameraFocalPx(camera), n = Math.hypot(up[0]!, up[1]!); if (n < .2) return [0, 0, 0, 0];
+  return [up[0]! / n, up[1]! / n, (focal * (dip - up[2]!) - up[0]! * camera.width / 2 - up[1]! * camera.height / 2) / n, share];
+}

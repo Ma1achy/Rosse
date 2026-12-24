@@ -14,7 +14,7 @@ import { answer, type StandJob } from '../../src/photometric/body/arrive-worker'
 import { viewAxes } from '../../src/photometric/body/frame';
 import { flightFrames } from '../../src/photometric/scene/frames';
 import { FILM, GREY, filmTone, filmUse, litKey } from '../../src/graph/film-curve';
-import { litBalls, sunGlare } from '../../src/photometric/body/develop';
+import { litBalls, skySide, sunGlare } from '../../src/photometric/body/develop';
 import { steps } from '../../src/universe/clock';
 import { cross, place, unit } from '../body/poses';
 
@@ -32,7 +32,7 @@ export function town(mid: V3, R: number, h: (d: V3) => number, people: number): 
   return out;
 }
 let height: ((d: V3) => number) | undefined;
-export function heights(R: number): (d: V3) => number { if (!height) { const h = heightsOf(world(sceneOf({ sun: 0, high: 0 }).spheres.find(x => x.id === 'world')!.land!, R), R); height = d => h(d, 60); } return height; }
+export function heights(R: number): (d: V3) => number { if (!height) { const h = heightsOf(world(sceneOf({ sun: 0, high: 0 }).spheres.find(x => x.id === 'world')!.land!, R), R); height = d => h(d, 250); } return height; }
 export function viewOf(v: View, w: number, h: number): { scene: BodyScene; camera: CameraState; ground: number } {
   const scene = sceneOf(v), b = scene.spheres.find(x => x.id === 'world')!, R = b.radiusM, sun = unit(add(scene.spheres[0]!.position, b.position, -1)), pole = unit(b.spin!.pole), solid = systemFrames(scene).solid.find(x => x.frame.id.endsWith('/world'))!;
   const north0 = unit(add(pole, sun, -dot(pole, sun))), side = unit(cross(north0, sun)), a = (90 - v.sun) * rad, e = (v.north ?? 20) * rad, up = v.at ? unit([...convertVector(unit(v.at), solid.ground, scene.frame)] as V3) : unit(add(add(sun.map(x => x * Math.cos(a)) as V3, side, Math.sin(a) * Math.cos(e)), north0, Math.sin(a) * Math.sin(e)));
@@ -64,12 +64,12 @@ export async function draw(v: View) {
     @compute @workgroup_size(64) fn m(@builtin(global_invocation_id) i: vec3u) { let s = textureDimensions(a); if (i.x >= s.x * s.y) { return; } o[i.x] = textureLoad(a, vec2u(i.x % s.x, i.x / s.x), 0); }`, [{ binding: 0, resource: pass.light.createView() }], Math.ceil(w * h / 64), w * h * 16, 1));
   const { unpackLight } = await import('../../src/photometric/gpu/packed-light'), light = unpackLight(Uint32Array.from({ length: w * h }, (_, i) => words[4 * i]!)), b = scene.spheres.find(x => x.id === 'world')!, S = scene.spheres[0]!, d = Math.hypot(...add(b.position, S.position, -1)), sr = (Math.PI / 648000) ** 2, white = [0.61, 0.547, 0.462].map(x => radiance(S.temperatureK, x) * (S.radiusM / d) ** 2 * sr), rgb = new Float32Array(3 * w * h);
   let bad = 0; for (let i = 0; i < w * h; i++) for (let c = 0; c < 3; c++) { const x = light[4 * i + c]! / white[c]!; if (!Number.isFinite(x)) bad++; rgb[3 * i + c] = x; }
-  return { rgb, w, h, ground: Math.round(ground), sheets: due, use: filmUse(litBalls(pass.frame!, camera)), glare: sunGlare(pass.frame!, camera, 1), bad, ms: Math.round(performance.now() - t), errors: errors.splice(0) };
+  return { rgb, w, h, ground: Math.round(ground), sheets: due, use: filmUse(litBalls(pass.frame!, camera)), glare: sunGlare(pass.frame!, camera, 1), over: skySide(pass.frame!, camera, 1), bad, ms: Math.round(performance.now() - t), errors: errors.splice(0) };
 }
 /** Developed by the display's own curve, on the processor. */
 export async function png(v: View): Promise<{ b64: string; info: object }> {
-  const { rgb, w, h, use, glare, ...info } = await draw(v), y = new Float32Array(w * h); for (let i = 0; i < w * h; i++) y[i] = .2126 * rgb[3 * i]! + .7152 * rgb[3 * i + 1]! + .0722 * rgb[3 * i + 2]!;
-  const key = litKey(glare[3] ? y.filter((_, i) => Math.hypot(i % w - glare[0], Math.floor(i / w) - glare[1]) > .87 * glare[2]) : y), gain = GREY / key * 2 ** (v.zone ?? use.zone), data = new Uint8ClampedArray(4 * w * h), code = (x: number) => 255 * (x <= .0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - .055); void FILM;
+  const { rgb, w, h, use, glare, over, ...info } = await draw(v), y = new Float32Array(w * h); for (let i = 0; i < w * h; i++) y[i] = .2126 * rgb[3 * i]! + .7152 * rgb[3 * i + 1]! + .0722 * rgb[3 * i + 2]!;
+  const metered = Array.from(y).filter((_, i) => !(glare[3] && Math.hypot(i % w - glare[0], Math.floor(i / w) - glare[1]) < .87 * glare[2]) && !(over[3] && i % 4 && over[0] * (i % w) + over[1] * Math.floor(i / w) + over[2] > 0)), key = litKey(metered), gain = GREY / key * 2 ** (v.zone ?? use.zone), data = new Uint8ClampedArray(4 * w * h), code = (x: number) => 255 * (x <= .0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - .055); void FILM;
   for (let i = 0; i < w * h; i++) { const l = Math.max(y[i]! * gain, 1e-9), t = filmTone(l), pale = 1 - .92 * Math.min(1, Math.max(0, (t - .55) / .45)) ** 1.6; for (let c = 0; c < 3; c++) data[4 * i + c] = code(Math.min(1, Math.max(0, t * (1 + (rgb[3 * i + c]! * gain / l - 1) * pale)))); data[4 * i + 3] = 255; }
   const to = new OffscreenCanvas(w, h); to.getContext('2d')!.putImageData(new ImageData(data, w, h), 0, 0); const b = new Uint8Array(await (await to.convertToBlob({ type: 'image/png' })).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192));
   return { b64: btoa(t), info: { ...info, zone: v.zone ?? use.zone, key } };
@@ -79,7 +79,7 @@ export async function compareShadows(v: View, n = 1500) {
   const { pass, scene, camera, frames } = await ready(v, 64, 40), e = dev!.createCommandEncoder(); pass.encode(e); dev!.queue.submit([e.finish()]);
   const b = scene.spheres.find(x => x.id === 'world')!, R = b.radiusM / 1e3, row = pass.frame!.order.indexOf(b), solid = frames.solid!.find(x => x.frame.id.endsWith('/world'))!, axes = viewAxes(camera, frames, solid.ground!), H = heights(b.radiusM), to = (q: V3): V3 => add(add(axes[0]!.map(x => x * q[0]) as V3, axes[1]!, q[1]), axes[2]!, q[2]);
   let s = 5; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647, eye = pass.frame!.eyeKm[row]!.map(x => -x) as V3, places: V3[] = [], pairs = pass.frame!.pairs, o = (row * pass.frame!.order.length + pass.frame!.sourceRow[0]!) * 4, sun = unit([pairs[o]!, pairs[o + 1]!, pairs[o + 2]!]);
-  while (places.length < n) { const far = 40 * rnd() ** 2, a = 6.283 * rnd(), side = unit(cross(unit(eye), [0.3, 0.5, 0.8])), p = unit(add(add(eye, side, far * Math.cos(a)), unit(cross(unit(eye), side)), far * Math.sin(a))), g = H(unit(to(p))) / 1e3; places.push(p.map(x => x * (R + g + 0.02 + 1.5 * rnd() ** 2)) as V3); }
+  while (places.length < n) { const far = 40 * rnd() ** 2, a = 6.283 * rnd(), side = unit(cross(unit(eye), [0.3, 0.5, 0.8])), p = unit(add(add(eye, side, far * Math.cos(a)), unit(cross(unit(eye), side)), far * Math.sin(a))), g = H(unit(to(p))) / 1e3; places.push(p.map(x => x * (R + g + 0.06 + 1.5 * rnd() ** 2)) as V3); }
   const data = new Float32Array(4 * n); places.forEach((p, i) => data.set(p, 4 * i)); const buf = dev!.createBuffer({ size: data.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }); dev!.queue.writeBuffer(buf, 0, data); void SUN_READS;
   const text = bodyTraceCode(), sheet = text.slice(text.indexOf('struct SunSheet'), text.indexOf('// The mean over a step of a ray')), got = new Float32Array(await readBack(`${sheet}
     @group(0) @binding(1) var<storage, read> at: array<vec4f>; @group(0) @binding(2) var<storage, read_write> o: array<vec2f>;

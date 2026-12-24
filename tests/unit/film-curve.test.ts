@@ -6,6 +6,8 @@ import meterWgsl from '../../src/shaders/photometric/auto-exposure-hist.wgsl?raw
 import { AUTO_EXPOSURE_MIN_LOG2 } from '../../src/photometric/camera-optics';
 import { FILM, GREY, filmTone, filmUse, litKey, type LitBall } from '../../src/graph/film-curve';
 import { LOOKS } from '../../src/graph/looks';
+import { skySide } from '../../src/photometric/body/develop';
+import { cameraFocalPx } from '../../src/core/camera';
 import { LOOK_FLOATS, lookUniform } from '../../src/photometric/gpu/look';
 
 const part = (text: string, from: string, to: string) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)));
@@ -68,5 +70,15 @@ describe('the film a lit thing is developed on', () => {
     expect(filmUse([ball(40, { offPx: 900 })]).share).toBe(0);
     const day = filmUse([ball(1e4, { inside: true })]), dusk = filmUse([ball(1e4, { inside: true, sunUp: -4 })]);
     expect(day).toEqual({ share: 1, zone: .8 }); expect(dusk.zone).toBeCloseTo(.14, 5);
+  });
+});
+
+describe('what the meter leaves out', () => {
+  it('knows the sky from the land, however the camera is held', () => {
+    const R = 3390, cam = { width: 800, height: 500, fovY_deg: 50 } as never, focal = cameraFocalPx(cam);
+    for (const [pitch, roll] of [[0, 0], [-.3, 0], [.2, .7], [-.1, -1.2]] as const) {
+      const p = [Math.cos(pitch) * Math.sin(roll), -Math.cos(pitch) * Math.cos(roll), Math.sin(pitch) * -1], up = p, eyeKm = up.map(x => -x * (R + .5)) as [number, number, number], f = { order: [{ id: 'w', albedo: .2, radiusM: R * 1e3 }], eyeKm: [eyeKm] } as never, [x, y, z, w] = skySide(f, cam, 1); expect(w).toBe(1);
+      for (let i = 0; i < 60; i++) { const px = i * 131 % 800, py = i * 77 % 500, ray = [(px - 400) / focal, (py - 250) / focal, -1], l = Math.hypot(...ray), sine = ray.reduce((a, r, k) => a + r * up[k]!, 0) / l + Math.sqrt(1 - (R / (R + .5)) ** 2); if (Math.abs(sine) > .03) expect(Math.sign(x * px + y * py + z)).toBe(Math.sign(sine)); }
+    }
   });
 });
