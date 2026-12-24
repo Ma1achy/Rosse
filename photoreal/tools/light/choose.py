@@ -76,7 +76,7 @@ def score(thing, view, light, seen, kind='ground'):
     if kind == 'ground':
         D = float(np.median(dep[m])); y = shown; planes = [dep < .45 * D, (dep >= .45 * D) & (dep < 2.2 * D), dep >= 2.2 * D]; sh = [p.mean() for p in planes]; me = [float(y[p].mean()) if p.any() else 0. for p in planes]; room = float(np.prod([min(1, x / .10) for x in sh]) ** (1 / 3)); depth = max(.1, room) * (.4 + .3 * min(1, abs(me[1] - me[0]) / .10) + .3 * min(1, abs(me[2] - me[1]) / .15)); spread = bell(s['black'], .02, .34, .15) * bell(s['white'], .0005, .05, .08) * bell(s['stops'], 4.5, 9, 2)
     else: depth = 1.; spread = bell(s['black'], .10, .80, .15) * bell(s['white'], .0005, .05, .08)
-    a, _ = aim(view['eye'], view['look']); off = turn(view['sun'][0], a); e = view['sun'][1]; hour = bell(off, 30, 112, 32) * (bell(e, 1.5, 24, 12) if kind == 'ground' else 1.); r = dict(form=form, sunlit=sunlit, apart=apart, frame=frame, depth=depth, spread=spread, hour=hour); wt = dict(form=1.4, sunlit=1., apart=1., frame=1.2, depth=.7, spread=1., hour=.8)
+    a, _ = aim(view['eye'], view['look']); off = turn(view['sun'][0], a); e = view['sun'][1]; hour = bell(off, 30, 108, 30) * (bell(e, 1.5, 24, 12) if kind == 'ground' else 1.); r = dict(form=form, sunlit=sunlit, apart=apart, frame=frame, depth=depth, spread=spread, hour=hour); wt = dict(form=1.4, sunlit=1., apart=1., frame=1.2, depth=.7, spread=1., hour=.8)
     if night: r['hour'] = 1.; r['form'] = max(form, .6 * apart)
     r = {q: float(v) for q, v in r.items()}; r['total'] = math.exp(sum(wt[q] * math.log(max(v, .03)) for q, v in r.items()) / sum(wt.values())) if fair(view, kind) else 0.
     r.update(film=film, lit=lit, share=share, black=s['black'], white=s['white']); return r
