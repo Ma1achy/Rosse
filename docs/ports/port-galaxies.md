@@ -1,6 +1,6 @@
 # port-galaxies: one gas for every galaxy, uneven discs, groups
 
-24 December 2026, from `foundation-next` 6f6c9646, merged up to 2952a7db. Pictures: branch `cloud/port-galaxies-images`. MEASURED: by the scripts named, on a 4-core server without a graphics card. COUNTED: from the code. **No frame rate was measured, and no real graphics card has drawn any of this.**
+24 December 2026, from `foundation-next` 6f6c9646, merged up to c498408d. Pictures: branch `cloud/port-galaxies-images`. MEASURED: by the scripts named, on a 4-core server without a graphics card. COUNTED: from the code. **No frame rate was measured, and no real graphics card has drawn any of this.**
 
 **In one paragraph.** A merger's tails and bridges, the ring of a Cartwheel, a polar ring and the wake of a jellyfish now carry gas, dust, young stars and glowing gas in the one march. There is one mechanism for all of them. A galaxy is made at rest as always, and a map says where its disc has gone. Parcels of the disc go forward through that map once and leave, on bricks of the one octree, the place they came from. The march then reads the galaxy's own gas maps, layers and star map at that place. Beside it: discs that are uneven in measured amounts, and three or four galaxies under gravity.
 
@@ -20,7 +20,8 @@
 - A texel of a brick holds where its gas came from, how much thinner the sheet has become, and what lies there loose. Where strands from many places meet there is no one origin: that share is drawn as plain gas with the engine's noise and no pattern.
 - The noise is read where the gas is now, not where it came from: eddies are made anew within a turnover.
 - Gas is never lost: what is laid down is the parcels' own mass, 1.000 of it (test).
-- Births follow the column to the power 1.4, so folds shine and thin tails fade.
+- Births follow the gas as it is now. Its density is taken on a lattice of .25 units before and after the move; stars form as the molecular part of the column, which grows past 9 to 14 solar masses a square parsec (Bigiel+2008). Groups leave gas that was drawn out for gas that was pressed together; their number and light stay (test). This is what puts blue knots on a Cartwheel's outer ring, whose gas bears next to none at rest.
+- The glow of diffuse gas follows the thinning alone, as column to the power 1.4.
 - Old stars of a disc go the same way. Before, a merger's unresolved stars stood as two stiff discs. Bulge and halo stay round the core. A wind takes gas and young stars only.
 - After the nuclei have met, stars go to the remnant's body as loose light and gas to its settled disc, by the rules `TidalMap` had.
 
@@ -28,7 +29,7 @@
 
 | | Galaxies | Map |
 |---|---|---|
-| Cartwheel | disc, and the small elliptical that went through | Every orbit was kicked towards the place of passage and swings at its own rate; where neighbours crowd, a ring stands. `encounterMyr` sets the time (170) and the ring moves outwards with it |
+| Cartwheel | disc, and the small elliptical that went through | Every orbit was kicked towards the place of passage and swings at its own rate; where neighbours crowd, a ring stands. The passage is .75 of a scale length off the middle, on a side the seed draws. `encounterMyr` sets the time (170) and the ring moves outwards with it |
 | Polar ring | host, and a second disc of young stars and gas at the given tilt | The second disc's middle opened to 1.15 units, slightly warped |
 | Jellyfish | one disc | Gas outside the radius its gravity can hold goes with the wind, the thinnest first. Clumps lag, which makes strands |
 
@@ -44,7 +45,7 @@ It gets the tables of a trace of gas for frame and heights, and is marked. Its n
 
 Taken from `cloud/galaxy-real`: arms along their length, clump strength, torn layer, turning lanes. From `backup/asymmetry`: lopsided discs, pitch, forks, bars off centre, warps. **Not taken:** `GAMER_SHEETS`, because this engine's noise already peaks on surfaces in every band; the lens in the bar; nests of young groups; finer star clouds.
 
-**It is off in all presets**, so nothing changes until it is asked for. I would switch the catalogue's galaxies and new random ones to 1 at the join.
+**It is off in all presets**, so nothing changes until it is asked for; only a disc that was hit or blown on (Cartwheel, jellyfish) has it at 1 where a scene names no amount. I would switch the catalogue's galaxies and new random ones to 1 at the join.
 
 ### 4. Groups
 
