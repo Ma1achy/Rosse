@@ -1,0 +1,14 @@
+[package]
+name = "small-green"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+rules = { path = "../fungi/rules" }
+planet-water = { path = "../planet-water" }
+[profile.release]
+opt-level = 3
+debug = false
+panic = "abort"
+[profile.test]
+opt-level = 3
+[workspace]
