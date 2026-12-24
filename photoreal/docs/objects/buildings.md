@@ -164,7 +164,7 @@ Counts for a screen 3024 wide with a 60 degree lens (`node cost.ts`, COUNTED; se
 
 | Piece | Exists here | Missing | Depends on |
 |---|---|---|---|
-| Interface with settlements | `plot.ts`, `standing.ts` (dwellings; other uses are built by kind, not yet from a plot) | settlements had not pushed a file, so the interface is untried from their side | settlements |
+| Interface with settlements | `plot.ts`, `standing.ts` (dwellings; other uses are built by kind, not yet from a plot) | `cloud/settlements` copied this interface and the builder as they stood early in the day and sets our houses on its plots near the eye (seen in its document at the end of this job, not tested here). It should take the later repairs: levels that lay the same stones, owners who differ, fitting arches, and `standing.ts`. Its towers are still its own blocks | settlements |
 | Builder in a worker | TypeScript, one thread | output as pages keyed by address; a budget per page | octree pages |
 | Near pieces | meshes of 8 to 24 triangles a stone | instanced stones with a shared set of shapes; culling | raster pass |
 | Middle form | flat pieces with tone | relief and joint width kept in a wall page (height, tone, wetness) | surface pages |
@@ -203,7 +203,7 @@ No photographs could be opened from here, so nothing was laid beside a real one,
 - *Lane*: one far cell of bushes hangs like green mist before the church.
 - *Castle*: only its gate side has been looked at; the yard is empty.
 - *Not drawn*: smoke, worn steps, people, beasts, lit rooms, furniture beyond curtains, dormers in stiff roofs, vaults under the abbey roof, a watermill.
-- *Settlement check*: the picture of a village here is laid out by hand and should be replaced by theirs.
+- *Village*: the lane here is laid out by hand; true villages are those of `cloud/settlements`.
 - *Kinds other than dwellings* take their sizes from their records, not from a `Plot`.
 - *Physics*: hand formulas without earthquakes, snow drifts or settling ground; ruin rates are ours.
 - *Wavelengths*: walls and hulls keep three colour numbers, not spectra. In the near infrared they are guessed from brightness and the sky is left in colour; the thermal sheet uses one warming figure for every built stuff.
