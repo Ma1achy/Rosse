@@ -43,6 +43,8 @@ export class BodyPass {
   /** The grounds of all spheres that have any. */
   land: LandStore;
   private landOf: BodyScene | null = null; private landKey = ''; private landVersion = 0;
+  /** Set by the renderer before write() when the scene has an arrival: changes the suns' light before it goes to the card. */
+  arrive?: (f: BodyFrame, unitM: number, near: number) => void;
   /** Set by tests: pages of the ground kept besides those read. */
   keep: readonly PageName[] = [];
   /** Set by tests to make the pages here, without workers. */
@@ -156,6 +158,7 @@ export class BodyPass {
     const view = new Float32Array([w, h, focal, solidAngleArcsec2 * SR_PER_ARCSEC2, 0, 0, 0, 0]);
     new Uint32Array(view.buffer).set([f.order.length, f.sourceRow.length], 4);
     dev.queue.writeBuffer(this.view, 0, view);
+    if (this.scene.arrival) this.arrive?.(f, unitM, near);
     const data = [f.balls, f.sources, f.pairs, f.cover];
     if (data.some((d, i) => this.buffers[i]?.size !== d.byteLength)) {
       for (const b of this.buffers) b.destroy();

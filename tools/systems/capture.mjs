@@ -40,6 +40,8 @@ try {
   await page.addInitScript(() => { const wait = globalThis.setTimeout; globalThis.setTimeout = (f, ms, ...a) => wait(f, ms === 15000 ? 1e6 : ms, ...a); });
   // And the galaxy itself is thinned to nearly nothing, for its hundred thousand splats take software 40 s a frame.
   if (process.env.WHOLE !== '1' && process.env.STARS !== '1') await page.addInitScript(() => { globalThis.__beforeFrames = s => s.setScene({ params: { scaffoldOnly: true, enableCameraStars: false, enablePopulationStars: false, nStellar: 500, nDustEmit: 0, dust: 0, bulge: 0 } }); });
+  // While a picture is taken the page's own frames wait, or it never finds the queue free.
+  await page.addInitScript(() => { const ask = globalThis.requestAnimationFrame.bind(globalThis), waits = []; globalThis.requestAnimationFrame = f => globalThis.__still ? waits.push(f) : ask(f); globalThis.__hold = on => { globalThis.__still = on; if (!on) for (const f of waits.splice(0)) ask(f); }; });
   // SAY=1: what it is busy with, every 10 s.
   await page.addInitScript(() => { const D = GPUDevice.prototype, busy = globalThis.__busy = new Map(); for (const n of ['createComputePipelineAsync', 'createRenderPipelineAsync']) { const f = D[n]; D[n] = function (d) { const k = `${d.label} ${d.compute?.entryPoint ?? ''}`, p = f.call(this, d); busy.set(k, performance.now()); p.catch(() => {}).finally(() => { (globalThis.__took ??= []).push([k, Math.round(performance.now() - busy.get(k))]); busy.delete(k); }); return p; }; } });
   // SAY=2: also how long each submission holds the card, by the passes in it.
@@ -91,9 +93,10 @@ try {
         return { bodies: scene.spheres.length, land: scene.spheres.filter(x => x.land).map(x => x.id), of: sys.bodies.length };
       }, job);
       await ready().catch(() => { note = 'not ready'; });
-      writeFileSync(join(out, `${job.id}.png`), Buffer.from(await page.evaluate(async () => { await window.__galaxySession.picture(); const p = await globalThis.__offscreen.readOffscreen(document.getElementById('galaxy-canvas')), to = new OffscreenCanvas(p.width, p.height); to.getContext('2d').putImageData(new ImageData(p.data, p.width, p.height), 0, 0); const b = new Uint8Array(await (await to.convertToBlob({ type: 'image/png' })).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); }), 'base64'));
-      console.log(JSON.stringify({ id: job.id, ...info, note, s: Math.round((Date.now() - t0) / 1000), ...job.hash && { linear: createHash('sha256').update(Buffer.from(await page.evaluate(async () => (await window.__galaxySession.readback({ stage: 'scene' })).b64), 'base64')).digest('hex').slice(0, 24) }, ...job.read && { read: await page.evaluate(job.read) } }));
-    } catch (e) { bad++; console.log(job.id, 'FAILED', e.message.slice(0, 1500)); }
+      writeFileSync(join(out, `${job.id}.png`), Buffer.from(await page.evaluate(async () => { globalThis.__hold(true); await window.__galaxySession.picture(); const p = await globalThis.__offscreen.readOffscreen(document.getElementById('galaxy-canvas')), to = new OffscreenCanvas(p.width, p.height); to.getContext('2d').putImageData(new ImageData(p.data, p.width, p.height), 0, 0); const b = new Uint8Array(await (await to.convertToBlob({ type: 'image/png' })).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); }), 'base64'));
+      const row = JSON.stringify({ id: job.id, ...info, note, s: Math.round((Date.now() - t0) / 1000), ...job.hash && { linear: createHash('sha256').update(Buffer.from(await page.evaluate(async () => (await window.__galaxySession.readback({ stage: 'scene' })).b64), 'base64')).digest('hex').slice(0, 24) }, ...job.read && { read: await page.evaluate(job.read) } });
+      await page.evaluate(() => globalThis.__hold(false)); console.log(row);
+    } catch (e) { bad++; console.log(job.id, 'FAILED', e.message.slice(0, 1500)); await page.evaluate(() => globalThis.__hold(false)).catch(() => {}); }
   }
   clearInterval(say);
 } finally { await browser.close(); await server.close(); }

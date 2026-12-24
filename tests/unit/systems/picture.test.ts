@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { briskHeat } from '../../../src/photometric/body/brisk';
 import { groundHeat } from '../../../src/photometric/body/land/heat';
+import { easing, pointLight } from '../../../src/photometric/body/arrive';
+import { compileBandLut } from '../../../src/photometric/spectra';
+import { defaultSessionState } from '../../../src/session/renderer-session';
 import { dayOf } from '../../../src/photometric/body/warm';
 import { bodyTraceCode } from '../../../src/photometric/body/pass';
 import { ACROSS, LEVELS, profile, RINGS } from '../../../src/photometric/body/ring';
@@ -68,6 +71,19 @@ describe('the quick heat of far bodies', () => {
       const suns = [{ sinLatitude: .2, longitude: 0, watts: 1000 }], soil = { inertia, takes: [.85], emits: () => .9 }, a = briskHeat(suns, spin, soil), b = groundHeat(suns, spin, [soil]);
       for (const r of [12, 18, 24]) { const day = [...a.slice(r * 73, r * 73 + 73)], slow = [...b.slice(r * 73, r * 73 + 73)]; expect(Math.max(...day) / Math.max(...slow), `noon ${spin} ${inertia}`).toBeCloseTo(1, 0); expect(Math.abs(Math.max(...day) / Math.max(...slow) - 1)).toBeLessThan(.12); const sent = day.slice(1).reduce((s, T) => s + .9 * 5.670374e-8 * T ** 4 / 72, 0), slat = Math.sin((r / 36 - .5) * Math.PI), clat = Math.sqrt(1 - slat * slat); let taken = 0; for (let i = 0; i < 72; i++) taken += 850 * Math.max(slat * .2 + clat * Math.sqrt(.96) * Math.cos(i * Math.PI / 36), 0) / 72; expect(sent / taken).toBeCloseTo(1, 2); }
     }
+  });
+});
+describe('the hand-over from a point of the star field to its suns', () => {
+  it('begins with the very light of the point in every channel and ends with the suns\' own', () => {
+    const s = make(3, { light: 900, age: 9 }), frame = systemFrame(s, sceneFrame(K), [1, 2, .1]), unitM = K * 1000 * 3.0856775814913673e16, near = .015, point: V3 = [8, 5, 2].map(x => x * 1e-3) as V3;
+    let last: number[] | null = null;
+    for (const share of [1, .8, .5, .3, .2, .12, .099, .01]) {
+      const scene = placed(s, frame, 0n, [share * near * unitM, 0, 0], 8), cam = Object.assign(defaultCamera(640, 400), place(scene, K, [share * near * unitM, 0, 0], [-1, 0, 0], [0, 0, 1], 40)) as CameraState, f = bodyFrame(scene, cam, flightFrames(K, systemFrames(scene)), bands), own = [0, 1, 2].map(c => f.sourceRow.reduce((a, _, k) => a + f.sources[8 * k + c]!, 0) * (AU_M / unitM) ** 2);
+      const g = easing(f, point.map((x, c) => x * own[c]!/ 1e-3 / 5) as V3, unitM, near); if (share === 1) [8, 5, 2].forEach((x, c) => expect(g[c]! / (x / 5)).toBeCloseTo(1, 2)); if (share < .1) expect(g).toEqual([1, 1, 1]);
+      if (last) g.forEach((x, c) => expect(Math.abs(Math.log(x))).toBeLessThanOrEqual(Math.abs(Math.log(last![c]!)) + 1e-9)); last = g;
+    }
+    // The table's own numbers: a million suns at a distance of one.
+    const obs = defaultSessionState(64, 64, 'milky_way').obs, l = pointLight({ light: 1e-3, logAge: 9.7, metals: 0, measured: false }, compileBandLut(obs).lut, 2, 1); expect(l.every(x => x > 0 && Number.isFinite(x))).toBe(true); expect(pointLight({ light: 1e-3, logAge: 9.7, metals: 0, measured: true }, compileBandLut(obs).lut, 2, 1)[0] / l[0]).toBeCloseTo(.5, 9);
   });
 });
 describe('rings', () => {

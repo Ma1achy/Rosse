@@ -69,6 +69,7 @@ import dustClosureWgsl from '../shaders/photometric/dust-closure.wgsl?raw';
 import dustClosureMarchWgsl from '../shaders/photometric/dust-closure-march.wgsl?raw';
 import dustClosureReadWgsl from '../shaders/photometric/dust-closure-read.wgsl?raw';
 import layerFrontWgsl from '../shaders/photometric/body/front.wgsl?raw';
+import { ease } from './body/arrive';
 import { BodyPass } from './body/pass';
 import { systemFrames, type BodyScene } from './body/scene';
 import { flightFrames } from './scene/frames';
@@ -1946,6 +1947,7 @@ export class RenderResources {
     f32[75] = Number(allowTiles && virtual && obs.presentMode === 1 && !dbgMode &&
       this.camOpticsF32[8] === 0 && this.camOpticsF32[9] === 0);
     f32[67] = Math.min(2, Math.hypot(.5, guiding));
+    this.body.arrive = this.body.scene?.arrival ? (f, unitM, near) => ease(this.body.scene!, f, obs, this.populationWeights.scale, (obs.distanceMpc * 1000 / (1 + obs.redshiftZ) ** 2 / scale) ** 2, unitM, near) : undefined;
     this.body.write(effCamera, flightFrames(scale, this.body.scene ? systemFrames(this.body.scene) : undefined), nearClip, grid.solidAngleArcsec2,
       { channels: channelBands(obs), z: bandRedshift(obs) }, this.frameSeconds);
     f32.set(this.body.cfg, 76);

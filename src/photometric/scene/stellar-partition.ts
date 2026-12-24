@@ -6,6 +6,8 @@ import { RADIATIVE_SPLAT_3D_FLOATS as stride, Word } from '../types';
  * The renderer calls this every frame: it reuses its output and keeps each
  * slot's softplus while that slot's log amplitude is unchanged. */
 export class PopulationWeights {
+  /** The one weight of all stars but the measured ones, as of the last call. */
+  scale = 1;
   private out = new Float32Array(0);
   private amp = new Float32Array(0);
   private lum = new Float64Array(0);
@@ -61,7 +63,7 @@ export class PopulationWeights {
       if (i < split && base[(i-first)*stride + Word.dust_or_neb]! < 0) measured += lum;
       else total += weights[i]! * lum;
     }
-    const scale = total > 0 ? Math.max(0, budget - measured) / total : 0;
+    const scale = this.scale = total > 0 ? Math.max(0, budget - measured) / total : 0;
     for (let i = start; i < end; i++) {
       if (i < split && base[(i-first)*stride + Word.dust_or_neb]! < 0) continue;
       weights[i] = weights[i]! * scale;
