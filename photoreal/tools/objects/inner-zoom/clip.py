@@ -40,7 +40,7 @@ def deepink(a, sink=1.): lo = np.percentile(a, .5); t = np.log(np.maximum(a, lo)
 STAGES = [(light, 5.5e-4, 'light, camera'), (sem, 9e-7, 'electrons, scanning (SEM)'), (probe, 2.2e-9, 'probe (AFM), height in false colour'), (drawn, 0, 'drawn: density of charge, computed')]
 def weights(f):
     L, left, out = math.log10(f), 1., []
-    for i, (s, down, _) in enumerate(STAGES): w = left * (blendw(L, down) if down else 1.); w = w * w * (3 - 2 * w) if 0 < w < 1 and i < 3 else w; out.append(w); left -= w
+    for i, (s, down, _) in enumerate(STAGES): b = blendw(L, down) if down else 1.; w = left * b * b * (3 - 2 * b); out.append(w); left -= w
     return out
 def key(k, tmp):
     o = os.path.join(tmp, 'key%03d.npy' % k)

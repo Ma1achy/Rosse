@@ -31,7 +31,7 @@ static V path(V o, V d, D px, D spread, Rng &r) {
 static D sem(V p, V n, int g, V view, V det, D px, uint32_t seed) {
   D c = clamp(-dot(n, view), .08, 1), tilt = std::min(1 / c, 3.2) - 1, side = .5 + .5 * dot(n, det); Rng r{seed}; int N = 10; D open = 0; if (px < .4) { for (int i = 0; i < N; i++) { V d = ball((i + r()) / N, r()); if (dot(d, n) < 0) d = -d; D s = px * std::pow(40., (i + r()) / N) * 1.5, f = solid(grains[g], p + d * s, std::max(px, s * .3)); open += clamp(.5 + .75 * f / s, 0, 1); } }
   else for (int i = 0; i < N; i++) { V d = ball((i + r()) / N, r()); if (dot(d, n) < 0) d = -d; Hit h; D reach = 60 * px; if (!trace(p + n * (px * .6), d, h, px * 1.5, 0, reach)) open += 1; else open += .55 * h.t / reach; } open /= N;
-  return grains[g].se * (.34 + .30 * tilt + .34 * side) * (.12 + .88 * std::pow(open, 1.25));
+  return grains[g].se * (.34 + .30 * tilt + .34 * side) * ((px < .4 ? .42 : .12) + (px < .4 ? .58 : .88) * std::pow(open, 1.25));
 }
 int main(int c, char **v) {
   // out w h field(um) mode(light|sem) spp tilt(deg) aperture(um) sun-height sun-side [origin of time]
