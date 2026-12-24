@@ -99,6 +99,8 @@ export class OpenMap extends PlaceMap {
  */
 export class WindMap extends PlaceMap {
   readonly starsStay = true;
+  // The wind presses ten to twenty times as hard as an outer disc's own weight, and gas turns molecular as the pressure rises (Blitz & Rosolowsky 2006).
+  readonly molecularAt = 5;
   private readonly to: Vec3;
   constructor(place: VtPlace, readonly o: { strength: number; angle: number; dip: number; reach: number; seed: number; winding: 1 | -1 }) {
     super(place);

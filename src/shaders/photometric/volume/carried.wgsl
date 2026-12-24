@@ -117,7 +117,10 @@ fn star_local(p: vec3f, fp: f32, world: vec3f) -> Light {
   if (!cg_has(stellar_sys)) { return star_in_disc(p, fp, world); }
   var j = spectrum(0u) * bulge_density(p, fp, fp) + spectrum(1u) * halo_density(p, fp);
   let c = cg_read(stellar_sys, p);
-  if (vt_systems[stellar_sys].key.y != 0u) {
+  // Gas without one place of origin bears its share of the young as well: as much of their light as it is of the gas.
+  let gas = bitcast<f32>(vt_systems[stellar_sys].key.y);
+  if (c.gas > 0.0) { j += (spectrum(5u) + spectrum(7u)) * (c.gas * abs(gas)); }
+  if (gas < 0.0) {
     j += cg_disc_stars(p, fp).old;
     if (c.one > 0.0) { j += cg_disc_stars(c.at, fp).young * (c.one * c.thin); }
     return j;

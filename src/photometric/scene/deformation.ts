@@ -100,6 +100,8 @@ export interface DeformationMap {
   cellSize?(px: number, py: number): number;
   /** Old stars are not moved: only gas, and what is born in it. */
   readonly starsStay?: boolean;
+  /** Gas column (solar masses a square parsec) at which half of it is molecular and bears stars, where something presses on it; 12 in a disc left alone. */
+  readonly molecularAt?: number;
   /** Dust left after the starburst consumed its share of the gas (1 = all; see `gasFraction`). */
   readonly dustRemaining?: number;
 }

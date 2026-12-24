@@ -61,6 +61,8 @@ export interface CarriedField {
   left: number;
   /** Of all gas: laid down over given, and the share that is in one sheet. */
   kept: number; single: number;
+  /** All the gas given, in the units of `texels`: dust column times area. */
+  given: number;
 }
 
 const CH = 9;
@@ -227,14 +229,14 @@ function pack(level: number, h: number, held: Float32Array[], bricks: Map<number
       for (let k = 0; k < 4; k++) { texels[2 * block * b + to + k] = one(m[o + k]!); texels[2 * block * b + block + to + k] = one(m[o + 4 + k]!); }
     }
   }
-  return { level, edge: N * h, left: 1, starsStay: false, cells: Int32Array.from(cells), texels, lo, hi, kept: laid * h ** 3 / Math.max(given, 1e-30), single: single / Math.max(laid, 1e-30) };
+  return { given, level, edge: N * h, left: 1, starsStay: false, cells: Int32Array.from(cells), texels, lo, hi, kept: laid * h ** 3 / Math.max(given, 1e-30), single: single / Math.max(laid, 1e-30) };
 }
 
 /**
  * Stars born a unit of area at a gas column (solar masses a square parsec; any unit out): as its molecular part, at one rate, and
  * atomic gas turns molecular past 9 to 14 (Bigiel+2008). So the outer gas of a disc bears next to none until it is pressed together.
  */
-const born = (column: number) => column / (1 + (12 / column) ** 3);
+const born = (column: number, half = 12) => column / (1 + (half / column) ** 3);
 
 /**
  * Where the young of a carried disc were born: stars form in the gas as it is now, so groups leave gas that was drawn out for gas
@@ -265,7 +267,7 @@ export function birthplaces(map: DeformationMap, where: VtPlace, column: (r: num
     const press = Math.min(12, dense[1]! / Math.max(dense[0]!, 1e-30));
     was += rest[i * nF + j] = r * born(there);
     // Stars a unit of gas: the disc at rest holds `press` times less of it a unit of area.
-    is += now[i * nF + j] = r * born(there * press) / Math.max(press, 1e-6);
+    is += now[i * nF + j] = r * born(there * press, map.molecularAt) / Math.max(press, 1e-6);
   }
   if (!(was > 0 && is > 0)) return (x, y) => [x, y];
   let more = 0;
