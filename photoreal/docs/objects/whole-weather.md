@@ -53,6 +53,8 @@
 
 ## 2. The laws
 
+**A fault worth knowing.** A share of a window taken with `fract()` is negative for negative places; its root was not a number, and one such sample blackened a whole evening through the stored light. Shares now use `rem_euclid`, and a test asks every layer of half a year for a number.
+
 **The air** (`state.rs`). Season and day are closed forms of the star's height. Lows live in eight slots round the globe, one new each three days in each slot, six days of life, with a warm front that runs east and a cold front that trails and catches up. Damp layers aloft are patches with windows of their own. The day's heat fills the wedge under a stable profile, which gives the depth of stirred air; at night a chilled skin grows as the root of the hours. A sea breeze runs inland 3 to 9 hours after sunrise. Waves behind a ridge follow its height, the wind across it and the air's stiffness.
 
 **Vapour decides what shows.** The water a cloud can hold follows Clausius and Clapeyron by volume, not by share. That one factor is what keeps the dust world free of thunderstorms and lets Titan rain.
@@ -197,13 +199,13 @@ Each judge was new, saw one numbered sheet and nothing else, and was asked: whic
 | 7 | 16 special kinds | trails 62, night fog 60, sea fog 58, night-shining 50 | 32 | detail inside bodies | rougher shelf, roll and waves; smoke without stripes; darker exposure for storms |
 | 8 | 9, from the ground and the air | dusk 50, front from above 45 | 27 | crisp cauliflower at every size | two more sizes of lobe tried: edges only, small clouds eaten; dropped |
 | 9 | 9 | sea fog 35; skies alone 55 | 20 | **replace the ground** | finer waves near the eye; the land is not this job's |
-| 10 | 9 frames of the day and the front, sky and land scored apart | skies: 60, 55, 45, 45 | sky 38, land under 15 | **replace the land** | - |
+| 10 | 9 frames of the day and the front, sky and land scored apart | skies: 60, 55, 45, 45 | sky 38, land under 15 | **replace the land** | a fault found: ground under thick cloud got too little sky light, and over snow almost none (the difference of two clear skies went below nothing). Mended in `sky-light/src/look.rs`; all land pictures drawn again. **No judge has seen them since** |
 
 **Names:** the judges named the genus we meant in about three of four pictures. They took altocumulus for stratocumulus most often (nothing in a picture tells its height), the breaking waves for fog, and the shelf for a bank.
 
 ## 10. What still gives it away
 
-1. **The land.** Smeared grass, dark near field, ridges like cut paper. Nine of ten judges named it. It should come from `living-ground` and `ground-close`.
+1. **The land.** Smeared grass, ridges like cut paper, no trees one could count. Nine of ten judges named it. It should come from `living-ground` and `ground-close`.
 2. **Smooth bodies.** Lobes of 100 to 300 m on a tower do not shade one another. Neither more star steps nor more lobes helped, so the cause is the stored light: its cells are 200 to 500 m wide. The next pass should try cells of 60 to 100 m in a shell near the surface.
 3. **One softness everywhere.** Growing tops should be hard, dying ones torn. The state knows which is which (`vigour`, `life`); the shape uses it too little.
 4. Altocumulus and stratocumulus cells are too alike in size, like pebbles.
@@ -211,11 +213,11 @@ Each judge was new, saw one numbered sheet and nothing else, and was asked: whic
 6. Virga, shelf tiers, funnel, pileus, banner cloud and breaking waves are weak, as the table says. Asperitas is missing.
 7. The horizon of far layers from above ends in a ruled line where the plan's pages stop at 175 km.
 8. Heaps end 6 to 26 km away; from above one sees the edge of their field.
-9. The near sea has marbled rings in some pictures.
+9. Close to a storm its block shows: straight upright edges in the sky in the last third of the storm clip. Single flakes and drops near the eye hardly show.
 10. Too much rain and snow on the plains; too many storms on the prairie.
 11. **Only four visible bands.** No near or thermal infrared, no radar sheet, though the state holds water, ice, size and warmth. That order of the owner is **not met** here. `planet-weather` has such a sheet for its own storm.
 12. Titan's red falls in a methane line of our band; its colour in the picture is a guess and is marked so.
-13. Clips are small and slow to make, and between frames everything is worked out afresh. Reuse between frames is untested.
+13. Clips are 800 x 450, not the 1920 asked for, with 30 to 48 drawn pictures each, blended to 24 a second; in the day and the front each is some twenty minutes after the last, so clouds jump rather than drift. They are slow to make, and between frames everything is worked out afresh. Reuse between frames is untested.
 14. Plants, water and animals do not read this wind yet, and most close scenes of `planet-weather` still use the stand-in climate.
 
 ## 11. Sources
