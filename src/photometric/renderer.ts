@@ -174,7 +174,7 @@ import { observingSite } from './observe/budget';
 import { displayLevels, lookLevel, meterWeights, PRESS_STRETCH } from './observe/tone';
 import { lookFor } from '../graph/looks';
 import { filmUse, type FilmUse } from '../graph/film-curve';
-import { litBalls } from './body/develop';
+import { litBalls, sunGlare } from './body/develop';
 import { LookPass } from './gpu/look';
 import { VtTree } from './volume/tree';
 import { surroundingGalaxies } from './scene/dark-surroundings';
@@ -672,7 +672,7 @@ export class RenderResources {
   private opticalFrame: FrameTelemetry | null = null;
   private filmSceneKey?: string;
   private readonly camOpticsF32 = new Float32Array(64);
-  private readonly autoExpUniF32 = new Float32Array(52);
+  private readonly autoExpUniF32 = new Float32Array(56);
   private lastAutoExpEnabled = false;
   /** The share of the way that exposure and display levels go to this frame's reading. */
   lightShare = 1;
@@ -2149,6 +2149,7 @@ export class RenderResources {
     // Display black and white levels: quantiles of the frame and the
     // white margin above the upper one (one rule for every device).
     ae.set(displayLevels(obs),36);
+    ae.set(seen ? sunGlare(seen, camera, this.filmShare(camera, obs).share) : [0, 0, 0, 0], 52);
     ae[39] = 4 * Math.ceil((camera.width - 1) / 4) * Math.ceil((camera.height - 1) / 4);
     ae.set(lookLevel(obs),40);
     ae.set(meterWeights(obs),44);

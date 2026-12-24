@@ -13,7 +13,7 @@ try {
   const page = await browser.newPage(); page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('page:', m.text().slice(0, 1800)); }); page.on('pageerror', e => { bad++; console.log('error:', e.message, e.stack?.slice(0, 500)); });
   await page.route('**/empty.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' })); await page.goto(server.resolvedUrls.local[0] + 'empty.html');
   for (const { id, ask, ...v } of JSON.parse(readFileSync(jobs, 'utf8'))) try {
-    const t = Date.now(), r = await page.evaluate(async ([v, ask]) => { const m = await import('/tests/light/alone.ts'); return ask ? { info: await m[ask](v) } : m.png(v); }, [v, ask]); if (r.b64) writeFileSync(join(out, `${id}.png`), Buffer.from(r.b64, 'base64'));
+    const t = Date.now(), r = await page.evaluate(async ([v, ask]) => { const m = await import('/tests/light/alone.ts'); const r = await m[ask ?? 'png'](v); return r.b64 ? r : { info: r }; }, [v, ask]); if (r.b64) writeFileSync(join(out, `${id}.png`), Buffer.from(r.b64, 'base64'));
     if (r.info.bad || r.info.errors?.length) bad++; console.log(id, JSON.stringify(r.info), Math.round((Date.now() - t) / 100) / 10, 's');
   } catch (e) { bad++; console.log(id, 'FAILED', e.message.slice(0, 1800)); }
 } finally { await browser.close(); await server.close(); }

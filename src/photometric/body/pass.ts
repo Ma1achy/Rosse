@@ -10,7 +10,7 @@ import packedLightWgsl from '../../shaders/photometric/packed-light.wgsl?raw';
 import { cameraFocalPx, cameraRotationMatrix, type CameraState, type FlightFrames } from '../../core/camera';
 import { resolveWgslModule } from '../gpu/wgsl-modules';
 import { AIR_FLOATS, airTables } from './air';
-import { bodyFrame, starsFrom, type Bands, type BodyFrame } from './frame';
+import { bodyFrame, starsFrom, viewAxes, type Bands, type BodyFrame } from './frame';
 import { LandStore, type LandOptions } from './land/store';
 import type { PageName } from './land/table';
 import type { V3 } from './light';
@@ -19,9 +19,11 @@ import { greyGlow } from './warm';
 import { RingLayer, withRings } from './ring';
 import { COLUMNS, ROWS } from './land/heat';
 import { SunViews } from './sunview';
+import { HEAD_FLOATS as LAMP_HEAD, ROWS as LAMP_ROWS, WIDE as LAMP_WIDE, lampTable, shining } from './lamps';
+import lampsWgsl from '../../shaders/photometric/body/lamps.wgsl?raw';
 
 export const bodyTraceCode = () => resolveWgslModule('body/trace.wgsl', {
-  'body/trace.wgsl': traceWgsl, 'body/light.wgsl': lightWgsl, 'body/air.wgsl': airWgsl, 'body/land.wgsl': landWgsl, 'body/sunview.wgsl': sunviewWgsl, 'packed-light.wgsl': packedLightWgsl,
+  'body/trace.wgsl': traceWgsl, 'body/light.wgsl': lightWgsl, 'body/air.wgsl': airWgsl, 'body/land.wgsl': landWgsl, 'body/sunview.wgsl': sunviewWgsl, 'body/lamps.wgsl': lampsWgsl, 'packed-light.wgsl': packedLightWgsl,
 });
 const M_PER_PC = 3.0856775814913673e16, SR_PER_ARCSEC2 = (Math.PI / 648000) ** 2;
 /** Strips the picture is traced in, a pass each, so that no single one holds the graphics card for long. */
@@ -61,6 +63,7 @@ export class BodyPass {
   private airOf = '';
   /** What stands between the suns and the places near the eye (sunview.ts). */
   readonly suns: SunViews; private sunsBind = true;
+  private readonly lampHead: GPUBuffer; private readonly lamps: GPUTexture; private lit = false;
   private buffers: GPUBuffer[] = [];
   private bg: GPUBindGroup | null = null;
   private readonly strips: { rows: GPUBuffer; bg?: GPUBindGroup }[];
@@ -71,6 +74,8 @@ export class BodyPass {
     this.air = device.createBuffer({ label: 'air', size: AIR_FLOATS * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     this.strips = Array.from({ length: STRIPS }, () => ({ rows: device.createBuffer({ label: 'body strip', size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }) }));
     this.suns = new SunViews(device, bodyTraceCode);
+    this.lampHead = device.createBuffer({ label: 'lamps', size: LAMP_HEAD * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.lamps = device.createTexture({ label: 'lamps', format: 'rgba32float', size: [LAMP_WIDE, LAMP_ROWS], usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
     this.front = device.createTexture({ label: 'layer front', size: [1, 1], format: 'rgba32float',
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
     this.size(1, 1);
@@ -175,8 +180,10 @@ export class BodyPass {
     // Only air shows them, and only near enough to see a mountain's.
     const airy = f.order.findIndex(s => s.air), close = airy >= 0 && Math.hypot(...f.eyeKm[airy]!) < 1.3 * f.order[airy]!.radiusM / 1e3;
     this.suns.write(f, close ? airy : -1, close ? this.land.row(f.order[airy]!.id) ?? -1 : -1, camera, frames, this.land.count, seconds === Infinity);
+    this.writeLamps(f, camera, frames, bands, 1 / focal);
     if (!this.bg) this.sunsBind = true;
     this.bg ??= dev.createBindGroup({ layout: this.pipe.getBindGroupLayout(0), entries: [...this.entries(),
+      { binding: 21, resource: { buffer: this.lampHead } }, { binding: 22, resource: this.lamps.createView() },
       { binding: 19, resource: { buffer: this.suns.sheets } }, { binding: 20, resource: this.suns.texture.createView({ dimension: '2d-array' }) },
       { binding: 0, resource: { buffer: this.view } },
       { binding: 16, resource: this.warm.createView({ dimension: '2d-array' }) },
@@ -218,6 +225,18 @@ export class BodyPass {
     this.device.queue.writeBuffer(this.air, 0, new Uint32Array([Math.max(row, 0)]));
   }
 
+  /** The lamps of the ball the eye is nearest to, of those that have any. */
+  private writeLamps(f: BodyFrame, camera: CameraState, frames: FlightFrames, bands: Bands, pixel: number): void {
+    const row = f.order.findIndex(s => s.lamps?.length), s = f.order[row], solid = s && frames.solid?.find(x => x.frame.id.endsWith('/' + s.id));
+    if (!s || !solid?.ground) { if (this.lit) this.device.queue.writeBuffer(this.lampHead, 0, new Float32Array(LAMP_HEAD)); this.lit = false; return; }
+    const axes = viewAxes(camera, frames, solid.ground), view = (v: V3) => axes.map(a => a[0] * v[0] + a[1] * v[1] + a[2] * v[2]) as V3, back = (v: ArrayLike<number>) => [0, 1, 2].map(i => axes[0]![i]! * v[0]! + axes[1]![i]! * v[1]! + axes[2]![i]! * v[2]!) as V3, n = f.order.length;
+    const eye = back(f.eyeKm[row]!.map(x => -x)), suns = f.sourceRow.map(r => { const o = (row * n + r) * 4, v = back(f.pairs.subarray(o, o + 3)), l = Math.hypot(...v); return v.map(x => x / l) as V3; }), all = shining(s.lamps!, view, eye, suns, bands, pixel);
+    this.lit = all.length > 0; if (!this.lit) { this.device.queue.writeBuffer(this.lampHead, 0, new Float32Array(LAMP_HEAD)); return; }
+    // The cells lie on the level ground under the middle of the lamps' light.
+    const sum = all.reduce((a, l) => a + l.light[1], 0) || 1, mid = [0, 1, 2].map(i => all.reduce((a, l) => a + l.at[i]! * l.light[1], 0) / sum) as V3, c = mid.map((x, i) => x - f.eyeKm[row]![i]!) as V3, d = Math.hypot(...c), up = c.map(x => x / d) as V3, a = Math.abs(up[1]) < .9 ? [0, 1, 0] : [1, 0, 0], x = [a[1]! * up[2] - a[2]! * up[1], a[2]! * up[0] - a[0]! * up[2], a[0]! * up[1] - a[1]! * up[0]], l = Math.hypot(...x), X = x.map(v => v / l) as V3, Y = [up[1] * X[2] - up[2] * X[1], up[2] * X[0] - up[0] * X[2], up[0] * X[1] - up[1] * X[0]] as V3, t = lampTable(all, X, Y, up, mid, row);
+    this.device.queue.writeBuffer(this.lampHead, 0, t.head); this.device.queue.writeTexture({ texture: this.lamps }, t.texels, { bytesPerRow: 16 * LAMP_WIDE }, [LAMP_WIDE, LAMP_ROWS]);
+  }
+
   /** Buffers and textures that the trace and the views from the suns both read. */
   private entries(): GPUBindGroupEntry[] {
     return [...this.buffers.map((buffer, i) => ({ binding: 1 + i, resource: { buffer } })),
@@ -244,7 +263,7 @@ export class BodyPass {
   }
 
   destroy(): void {
-    this.land.destroy(); this.rings?.destroy(); this.suns.destroy();
+    this.land.destroy(); this.rings?.destroy(); this.suns.destroy(); this.lampHead.destroy(); this.lamps.destroy();
     for (const t of [this.light, this.through, this.dist, this.front, this.warm]) t?.destroy();
     for (const b of [this.view, this.air, ...this.strips.map(x => x.rows), ...this.buffers]) b.destroy();
   }

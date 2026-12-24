@@ -84,7 +84,7 @@ export function draft(r: Relief, eye: V3, heading: number, pitch: number, half: 
   // Three planes, by distance, and how unlike they are; the farthest has the sky's light before it.
   const seen = Array.from(far).map((x, i) => [x, light[i]!] as const).filter(x => x[0] < Infinity), d = seen.map(x => x[0]).sort((x, y) => x - y), D = d[Math.floor(.55 * d.length)]!, plane = [seen.filter(x => x[0] < .4 * D), seen.filter(x => x[0] >= .4 * D && x[0] < 2.5 * D), seen.filter(x => x[0] >= 2.5 * D)], mean = plane.map(p => p.length ? p.reduce((n, x) => n + x[1], 0) / p.length : NaN), room = plane.reduce((n, p) => n * Math.min(1, p.length / (.08 * DW * DH)), 1) ** (1 / 3), unlike = (x: number, y: number) => Number.isFinite(x - y) ? Math.min(1, Math.abs(x - y) / 1.2) : 0;
   const depth = Math.max(.1, room) * (.5 + .25 * unlike(mean[0]!, mean[1]!) + .25 * unlike(mean[1]!, mean[2]!)), all = seen.map(x => x[1]).sort((x, y) => x - y), stops = all[Math.floor(.95 * all.length)]! - all[Math.floor(.05 * all.length)]!;
-  const o: Draft = { form, sunlit: bell(lit / land, .15, .6, .14), depth, spread: bell(stops, 2.2, 7, 1.2), frame: bell(share, .42, .74, .12), hour: bell(off, 30, 112, 32) * bell(high, 1.5, 24, 12), score: 0 };
+  const o: Draft = { form, sunlit: bell(lit / land, .15, .6, .14), depth, spread: bell(stops, 2.2, 7, 1.2), frame: bell(share, .42, .74, .12), hour: bell(off, 48, 112, 28) * bell(high, 1.5, 24, 12), score: 0 };
   const w = { form: 1.4, sunlit: 1, depth: 1, spread: 1, frame: 1, hour: .8 } as const; let n = 0, s = 0; for (const k of Object.keys(w) as (keyof typeof w)[]) { n += w[k]; s += w[k] * Math.log(Math.max(o[k], .03)); } o.score = Math.exp(s / n); return o;
 }
 

@@ -68,6 +68,11 @@ fn air_on(b: Ball, eye: vec3f, d: vec3f, start: f32, end: f32) -> Haze {
   if (t1 <= t0) { return o; }
   // In the air the steps grow with the distance; from outside they are even.
   let inside = length(eye) < top;
+  if (inside && lamp_head.half > 0.0) {
+    // Of the lamps about the eye, in the air it stands in.
+    let h = max(length(eye) - b.radius, 0.0);
+    o.light = lamps_glow(b.id, d, t1, exp(-h / air.scale) * air.gas.rgb + air_dust(h) * air.scatter.rgb);
+  }
   var before = t0;
   for (var i = 0u; i < AIR_STEPS; i++) {
     let x = f32(i + 1u) / f32(AIR_STEPS);

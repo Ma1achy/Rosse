@@ -16,9 +16,10 @@ const SUN_CELLS = 256.0;
 @group(0) @binding(20) var sun_view: texture_2d_array<f32>;
 
 struct Open { ground: f32, veil: f32 }   // share of the sun's light that passes each
+// A texel stands for ground of many heights: a place counts as in its shadow from three quarters of a texel behind it.
 fn open_at(cell: vec2i, layer: u32, w: f32) -> vec2f {
   let t = textureLoad(sun_view, clamp(cell, vec2i(0), vec2i(i32(SUN_CELLS) - 1)), layer, 0);
-  return vec2f(select(0.0, 1.0, w >= t.x), t.y * clamp((t.z - w) / max(t.z - t.w, 1e-6), 0.0, 1.0));
+  return vec2f(select(0.0, 1.0, w + 1.5 / SUN_CELLS * sun_sheets[layer].half >= t.x), t.y * clamp((t.z - w) / max(t.z - t.w, 1e-6), 0.0, 1.0));
 }
 // What a source's light has met on the way to p. `fine`: the four texels about it by their nearness; else the nearest one, for places that are averaged anyway.
 fn sun_open(body: u32, k: u32, p: vec3f, fine: bool) -> Open {

@@ -9,6 +9,7 @@ import { galacticDirection, SUN_POSITION, MILKY_WAY_KPC_PER_UNIT } from '../milk
 import { sceneFrame } from '../scene/frames';
 import { thinAir, type Air } from './air';
 import type { V3 } from './light';
+import type { Lamp } from './lamps';
 import type { Ring } from '../../universe/systems/record';
 import { finestLevel } from './land/cube';
 import { groundHeight, world, type Land } from './land/relief';
@@ -29,6 +30,8 @@ export interface Sphere {
   land?: Land;
   /** Its air, held by this gravity (m s-2). */
   air?: Air; gravity?: number;
+  /** What people or lava light there: on where the sun is down (lamps.ts). */
+  lamps?: readonly Lamp[];
   /** Flat rings about its equator, with the temperature of their grains (ring.ts). */
   ring?: Ring & { kelvin: number };
   /** Turning about `pole` (system axes) once in `periodS`. */

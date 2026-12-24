@@ -413,6 +413,7 @@ fn land_light(hit: LandHit, body: u32, d: vec3f) -> vec3f {
     let whole = l.whole.y * lands.bodies[ground].watts[k].x;
     watts[k] = whole * vec2f(max(dot(n_view, l.dir), 0.0) * l.share.y, max(dot(n, sun), 0.0));
   }
+  if (lamp_head.half > 0.0) { lit += lamps_on(body, d * hit.far, n_view, hit.at); }
   let sent = lie.sent * (lit / 3.14159265 + land_around());
   // Every soil glows at its own heat. A slope has the days of the level ground that faces the same way, and so its heat, kept through
   // the night too. A shadow cools it as a sudden loss of light does after `shade` seconds (a steady loss of heat into deep ground: Carslaw and Jaeger 1959, 2.9).

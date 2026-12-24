@@ -15,3 +15,11 @@ export function litBalls(f: BodyFrame, camera: Pick<CameraState, 'width' | 'heig
     return [{ radiusPx: focal * Math.tan(Math.min(a, 1.5)), offPx: focal * Math.tan(Math.min(off, 1.5)), halfPx: half, inside, sunUp: up }];
   });
 }
+/** Angle about a sun that a film's meter leaves out, radians: the aureole of dusty air is brighter than any ground out to some twenty degrees. */
+export const GLARE = 20 * Math.PI / 180;
+/** Place of the strongest sun in the picture, the radius about it that is not metered, pixels, and how much that counts. */
+export function sunGlare(f: BodyFrame, camera: CameraState, share: number): [number, number, number, number] {
+  const row = f.sourceRow[0]; if (row === undefined || share <= 0) return [0, 0, 0, 0];
+  const c = f.eyeKm[row]!, d = Math.hypot(...c), ahead = -c[2] / d; if (ahead < .15) return [0, 0, 0, 0];
+  const focal = cameraFocalPx(camera); return [camera.width / 2 + focal * c[0] / -c[2], camera.height / 2 + focal * c[1] / -c[2], focal * Math.tan(GLARE) / ahead, share];
+}

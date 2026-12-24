@@ -1,6 +1,7 @@
 // #import ../packed-light.wgsl
 // #import ./light.wgsl
 // #import ./sunview.wgsl
+// #import ./lamps.wgsl
 // #import ./air.wgsl
 // #import ./land.wgsl
 
@@ -49,6 +50,7 @@ fn leaving(b: Ball, normal: vec3f, mu: f32) -> vec3f {
     if (has_air(b.id)) { sum += l.light * sun_open(b.id, k, normal * b.radius, true).veil * air_beam(0.0, up, b.radius) * up + l.whole * air_sky(0.0, dot(normal, l.dir)); }
     else { sum += l.light * up; }
   }
+  if (lamp_head.half > 0.0) { sum += lamps_on(b.id, b.dir * b.dist + normal * b.radius, normal, normal); }
   return warm(b, normal) + b.albedo * sum / 3.14159265;
 }
 
