@@ -1,64 +1,67 @@
-// The one file that says how an object's address is packed. Another job (catalogue numbers, picture
-// codes) may adopt it or replace it; nothing else in src/share knows the layout.
-import type { Address, Vec3 } from '../universe/interface';
+// How a link names an object: the packing of src/names/pack.ts, which is taken unchanged from
+// cloud/names-and-search, in bits instead of bytes, with room for presets, which have no lattice address.
+import { packGalaxy, packInner, packPoint, unpackGalaxy, unpackInner, unpackPoint, type Body, type Inner, type Where } from '../names/pack';
+import type { Address } from '../universe/interface';
 import { BitReader, BitWriter, need } from './bits';
 
 /** Where an object hangs. Each part is reached through the one before it. */
 export interface ObjectAddress {
-  /** A galaxy found by the catalogue: lattice level and cell, then [slot, satellite, satellite of that]. */
-  galaxy?: Address;
-  /** Or an entry with a number of its own (presets, the Milky Way): see ENTRIES in tables.ts. */
-  entry?: number;
-  /** The star system's own number in its galaxy, below 2^53. */
-  star?: number;
-  /** Planet, moon, moon of that. */
-  body?: number[];
+  /** A galaxy found by the catalogue. */ galaxy?: Address;
+  /** Or an entry with a number of its own (presets, the Milky Way): see ENTRIES in tables.ts. */ entry?: number;
+  /** The cluster of galaxies round it, or the black hole at its centre. */ as?: 'cluster' | 'hole';
+  /** A star or nebula in it. */ inner?: Inner;
+  /** Planet, moon, ring or place of that star. */ body?: Body;
 }
-export const MAX_LEVEL = 15, MAX_SATELLITES = 3, MAX_BODIES = 3;
-/** Cells of a level reach 16 Gpc each way, farther than first light. */
-const cellBits = (level: number) => level + 6;
+/** A whole number after its length in bits. */
+const putBig = (w: BitWriter, n: bigint) => { const bits = n ? n.toString(2).length : 0; if (bits > 160) throw new RangeError('Address out of range'); w.vary(bits, 5); for (let i = bits - 1; i >= 0; i--) w.bit(((n >> BigInt(i)) & 1n) === 1n); };
+const getBig = (r: BitReader) => { const bits = r.vary(5, 160), n = r.big(bits); need(!bits || n >> BigInt(bits - 1) === 1n, 'address not in its shortest form'); return n; };
+/** The packed forms are asked to come out the same again, so one object has one spelling and nonsense is refused. */
+function whole<T>(n: bigint, open: (n: bigint) => T, pack: (t: T) => bigint): T {
+  let t: T | undefined;
+  try { t = open(n); if (pack(t) !== n) t = undefined; } catch (e) { if (!(e instanceof RangeError || e instanceof SyntaxError)) throw e; }
+  need(t !== undefined, 'no such address');
+  return t!;
+}
+const SMALL = ['star', 'planet', 'moon', 'ring', 'place'] as const;
 
 export function writeAddress(w: BitWriter, a: ObjectAddress): void {
   if (a.galaxy && a.entry !== undefined) throw new RangeError('An address has a galaxy or an entry, not both');
-  if (!a.galaxy && a.entry === undefined && (a.star !== undefined || a.body?.length)) throw new RangeError('A star needs its galaxy');
-  if (a.star === undefined && a.body?.length) throw new RangeError('A body needs its star');
-  w.uint(a.galaxy ? 1 : a.entry !== undefined ? 2 : 0, 2);
-  if (a.galaxy) {
-    const { level, cell, path } = a.galaxy;
-    if (!path.length || path.length > 1 + MAX_SATELLITES) throw new RangeError('Path too long');
-    w.uint(level, 4);
-    for (const c of cell) w.int(c, cellBits(level));
-    w.vary(path[0]!, 2).uint(path.length - 1, 2);
-    for (const p of path.slice(1)) w.vary(p);
-  } else if (a.entry !== undefined) w.vary(a.entry);
-  else return;
-  w.bit(a.star !== undefined);
-  if (a.star === undefined) return;
-  if (!Number.isSafeInteger(a.star)) throw new RangeError('Star number out of range');
-  w.vary(a.star, 7);
-  const body = a.body ?? [];
-  if (body.length > MAX_BODIES) throw new RangeError('Too many bodies');
-  w.uint(body.length, 2);
-  for (const b of body) w.vary(b);
+  const open = !a.galaxy && a.entry === undefined;
+  if (open && (a.inner || a.as) || !a.inner && a.body || a.inner && a.as) throw new RangeError('Part of the address is missing');
+  w.uint(open ? 0 : a.galaxy ? 1 : 2, 2);
+  if (open) return;
+  if (a.galaxy) putBig(w, packGalaxy(a.galaxy)); else w.vary(a.entry!);
+  w.uint(a.inner ? 1 : a.as === 'cluster' ? 2 : a.as === 'hole' ? 3 : 0, 2);
+  if (!a.inner) return;
+  putBig(w, packInner(a.inner));
+  const b = a.body ?? {}, point = b.point !== undefined;
+  w.bit(!!a.body);
+  if (!a.body) return;
+  for (const k of SMALL) { w.bit(b[k] !== undefined); if (b[k] !== undefined) w.vary(b[k]); }
+  w.bit(point);
+  if (b.point) putBig(w, packPoint(b.point));
 }
-
 export function readAddress(r: BitReader): ObjectAddress {
   const kind = r.uint(2), a: ObjectAddress = {};
   need(kind < 3, 'unknown kind of address');
-  if (kind === 0) return a;
-  if (kind === 1) {
-    const level = r.uint(4), cell = [0, 0, 0].map(() => r.int(cellBits(level))) as Vec3, path = [r.vary(2, 0xffff)];
-    for (let n = r.uint(2); n > 0; n--) path.push(r.vary(4, 0xffff));
-    a.galaxy = { level, cell, path };
-  } else a.entry = r.vary(4, 0xffff);
-  if (r.bit()) {
-    a.star = r.vary(7);
-    const n = r.uint(2);
-    if (n) a.body = Array.from({ length: n }, () => r.vary(4, 0xffff));
-  }
+  if (!kind) return a;
+  if (kind === 1) a.galaxy = whole(getBig(r), unpackGalaxy, packGalaxy); else a.entry = r.vary(4, 0xffff);
+  const more = r.uint(2);
+  if (more > 1) a.as = more === 2 ? 'cluster' : 'hole';
+  if (more !== 1) return a;
+  a.inner = whole(getBig(r), unpackInner, packInner);
+  if (!r.bit()) return a;
+  const b: Body = {};
+  for (const k of SMALL) if (r.bit()) b[k] = r.vary(4, 0xffffff);
+  if (r.bit()) b.point = whole(getBig(r), unpackPoint, packPoint);
+  need(Object.keys(b).length > 0, 'an empty body');
+  a.body = b;
   return a;
 }
-export const sameGalaxy = (a: ObjectAddress, b: ObjectAddress) => (a.galaxy || a.entry !== undefined) && JSON.stringify([a.galaxy, a.entry]) === JSON.stringify([b.galaxy, b.entry]);
+/** For the names and the search of cloud/names-and-search; null for presets and open space. */
+export const toWhere = ({ galaxy, as, inner, body }: ObjectAddress): Where | null => galaxy ? { galaxy, ...(as && { as }), ...(inner && { inner }), ...(body && { body }) } : null;
+const has = (a: ObjectAddress) => a.galaxy !== undefined || a.entry !== undefined;
+export const sameGalaxy = (a: ObjectAddress, b: ObjectAddress) => has(a) && a.entry === b.entry && (a.galaxy === b.galaxy || !!a.galaxy && !!b.galaxy && packGalaxy(a.galaxy) === packGalaxy(b.galaxy));
 export type FrameName = 'universe' | 'galaxy' | 'system' | 'body';
 /** The frame an address names, whose unit its offsets are in. */
-export const frameOf = (a: ObjectAddress): FrameName => a.body?.length ? 'body' : a.star !== undefined ? 'system' : a.galaxy || a.entry !== undefined ? 'galaxy' : 'universe';
+export const frameOf = (a: ObjectAddress): FrameName => a.body && (a.body.planet !== undefined || a.body.moon !== undefined || a.body.star !== undefined) ? 'body' : a.inner ? 'system' : has(a) ? 'galaxy' : 'universe';

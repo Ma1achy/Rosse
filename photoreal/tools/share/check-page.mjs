@@ -1,0 +1,33 @@
+// Drives the test page in a browser: [CHROMIUM=path] node tools/share/check-page.mjs http://localhost:5191 [screenshot.png]
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const base = process.argv[2] + '/tools/share/page.html', b = await chromium.launch({ executablePath: process.env.CHROMIUM }), c = await b.newContext({ permissions: ['clipboard-read', 'clipboard-write'], viewport: { width: 1100, height: 900 } }), p = await c.newPage(), bad = [];
+p.on('pageerror', e => bad.push(String(e)));
+await p.goto(base); await p.waitForSelector('[data-ready]');
+const said = () => p.locator('#opened').textContent(), check = (what, ok) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) bad.push(what); };
+const line = async n => (await p.locator('#links').textContent()).split('\n')[n].split(/\s+/)[2];
+const exact = await line(0), short = await line(1);
+await p.evaluate(h => { location.hash = h; }, new URL(exact).hash); await p.waitForFunction(() => document.getElementById('opened').textContent.includes('"exact"')); check('a link opened while the page runs', (await said()).includes('sunlike star'));
+await p.goto('about:blank'); await p.goto(short); await p.waitForSelector('[data-ready]'); check('a short link opened fresh', (await said()).includes('"short"'));
+await p.selectOption('#design', 'edge'); await p.waitForTimeout(800);
+await p.click('#share'); await p.waitForFunction(() => document.getElementById('sent').textContent); check('sent by ' + await p.locator('#sent').textContent(), (await p.locator('#sent').textContent()) === 'copied-both');
+await p.evaluate(() => { document.getElementById('opened').textContent = ''; }); await p.locator('body').click({ position: { x: 5, y: 5 } }); await p.keyboard.press('Control+V');
+await p.waitForFunction(() => document.getElementById('opened').textContent, null, { timeout: 25000 }); check('picture and link pasted back', (await said()).includes('sunlike star'));
+const drop = (kind, data) => p.evaluate(async ([kind, data]) => {
+  const d = new DataTransfer(); document.getElementById('opened').textContent = '';
+  if (kind === 'picture') d.items.add(new File([await (await fetch(document.getElementById('shown').src)).blob()], 'x.png', { type: 'image/png' })); else if (kind === 'file') d.items.add(new File([data], 'a.png', { type: 'image/png' })); else d.setData(kind, data);
+  document.body.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true }));
+  while (!document.getElementById('opened').textContent) await new Promise(r => setTimeout(r, 50));
+  return document.getElementById('opened').textContent;
+}, [kind, data]);
+check('picture dropped', (await drop('picture')).includes('"ok": true'));
+check('link dropped', (await drop('text/uri-list', exact)).includes('"exact"'));
+check('a file that is no picture is refused', (await drop('file', '<svg onload=alert(1)>')).includes('not a PNG'));
+await p.evaluate(() => { window.hit = 0; });
+const src = await p.evaluate(async () => { const r = new FileReader(); r.readAsDataURL(await (await fetch(document.getElementById('shown').src)).blob()); await new Promise(d => { r.onload = d; }); return r.result; });
+check('picture from another window, by its address', (await drop('text/html', `<img src="${src}" onerror="window.hit=1"><script>window.hit=1</` + 'script>')).includes('"ok": true'));
+check('its page ran nothing', (await p.evaluate(() => window.hit)) === 0);
+await p.click('#all'); await p.waitForSelector('#table[data-done]', { timeout: 170000 });
+const rows = await p.locator('#table tr').allTextContents(); check(`through every service in the browser: ${rows.filter(r => r.includes('right place')).length} of ${rows.length}`, !rows.some(r => r.includes('WRONG')));
+if (process.argv[3]) await p.screenshot({ path: process.argv[3], fullPage: true });
+await b.close(); console.log(bad.length ? bad : 'all well'); process.exit(bad.length ? 1 : 0);

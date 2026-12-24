@@ -75,7 +75,7 @@ export async function readBlob(b: Blob): Promise<Read> {
 }
 /** What a paste or a drop holds: a file first, then a link, then the address of a picture in another window. */
 export async function readTransfer(d: DataTransfer): Promise<Read> {
-  const files = [...d.files].slice(0, 4), texts = [d.getData('text/uri-list'), d.getData('text/plain')], html = d.getData('text/html').slice(0, 200_000);   // read now: the browser empties `d` after the event
+  const files = [...d.files].slice(0, 4), texts = [d.getData('text/uri-list'), d.getData('text/plain')], html = d.getData('text/html').slice(0, 20_000_000);   // read now: the browser empties `d` after the event
   let last: Read = { ok: false, why: 'no place found' };
   for (const f of files) { last = await readBlob(f); if (last.ok) return last; }
   for (const t of texts) { if (!t) continue; const r = readText(t); if (r.ok) return r; if (r.why !== 'no place found') last = r; }

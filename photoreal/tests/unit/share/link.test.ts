@@ -3,6 +3,7 @@ import { BitReader, BitWriter, Damaged, crc32c, from10, from62, to10, to62 } fro
 import { digitsHash, exactHash, link, readText } from '../../../src/share/link';
 import { LIMIT, TooLong, pack, unpack, withoutPlace, type ShareRecord } from '../../../src/share/record';
 import { LETTERS32, readShortCode, shortBits, shortCode, spaced, type ShortPlace } from '../../../src/share/short';
+import { fromPicture, toPicture } from '../../../src/share/picture-record';
 import { EDITED, EXAMPLES } from '../../../src/share/scenes';
 import { SETTINGS } from '../../../src/share/tables';
 import { GF256, checks, mend } from '../../../src/share/rs';
@@ -116,6 +117,18 @@ describe('exact links', () => {
     const at = EXAMPLES[0]!.short!.at, base = EXAMPLES[0]!.record;
     for (const s of ['<b>x</b>', 'a.example', 'https://x', 'a\u202eb', 'line\nbreak', 'x'.repeat(49), 'a\u0301\u0301\u0301\u0301\u0301', ' x', '$(x)', '`x`']) expect(() => pack({ ...base, edits: [{ at, rename: s }] }), s).toThrow(RangeError);
   });
+});
+
+it('goes to the record of a picture and back', () => {
+  const d = dice(21);
+  let kept = 0;
+  for (let k = 0; k < 2000; k++) {
+    const r = randomRecord(d);
+    let c; try { c = toPicture(r); } catch (e) { expect(e).toBeInstanceOf(RangeError); continue; }
+    kept++;
+    const b = fromPicture(c, r.fov); expect(b.place!.at).toEqual(r.place!.at); expect(b.place!.offset).toEqual(r.place!.offset); expect(b.seed).toEqual(r.seed); expect(b.time!.seconds).toBe(r.time!.seconds); expect(b.time!.parts).toBe(r.time!.parts);
+  }
+  expect(kept).toBeGreaterThan(1200);
 });
 
 describe('short codes', () => {

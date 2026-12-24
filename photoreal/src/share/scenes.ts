@@ -29,7 +29,7 @@ const fromKept: Example[] = kept.map(s => {
 });
 const galaxy = { level: 10, cell: [107, 334, 77] as Vec3, path: [0] }, entry = (id: string) => ({ entry: ENTRIES.indexOf(id) });
 const look = turnOf([0.62, -0.71, -0.33], [0.1, 0.2, 0.97]);
-const world = { galaxy, star: 48_210_733_921, body: [2] }, moon = { ...world, body: [4, 1] }, star = { galaxy, star: 48_210_733_921 };
+const inner = { family: 'sunlike star', cell: [412, -388, 6] as Vec3, index: 3 } as const, star = { galaxy, inner }, world = { ...star, body: { planet: 2 } }, moon = { ...star, body: { planet: 4, moon: 1 } };
 const made: Example[] = [
   { name: 'today: Milky Way from inside', clearance: 0.01, record: { world: 1, seed, fov: 55, place: { at: entry('milky_way'), offset: [-8.178, 0.0123, 0.0208] }, turn: look, time: { seconds: 0n },
     camera: { device: DEVICES.indexOf('human_eye') } }, short: { world: 1, seed, at: entry('milky_way'), fov: 55, hours: 0, view: { kind: 'round', radii: 0.6, lat: 0, lon: 180 } } },
@@ -45,10 +45,10 @@ const made: Example[] = [
   { name: 'moon, long lens, thermal infrared', made: true, clearance: 380, record: { world: 1, seed: home, fov: 1.2, place: { at: moon, offset: [1702.5, 330.25, -88.125] }, turn: look, time: { seconds: -81_233_004_551n }, camera: { focus: 380 }, light: { bands: [8.6, 10.8, 12], palette: 3, exposure: 2 } },
     short: { world: 1, seed: home, at: moon, fov: 1.2, hours: -22_564_723, view: { kind: 'round', radii: 1.5, lat: -3, lon: 11 } } },
   { name: 'journey to a star, half way', made: true, clearance: 5, record: { world: 1, seed, fov: 75, place: { at: star, offset: [18211.4, -90021.7, 410.2] }, turn: look, time: { seconds: 88_401_220n, delay: 1 },
-    journey: { from: { at: world, offset: [7000.5, 10.25, -3] }, to: { galaxy, star: 48_210_733_999 }, start: 5_403_122n, law: 0, g: 1, aboard: 61_000_000 } },
+    journey: { from: { at: world, offset: [7000.5, 10.25, -3] }, to: { galaxy, inner: { ...inner, cell: [413, -388, 6] as Vec3, index: 0 } }, start: 5_403_122n, law: 0, g: 1, aboard: 61_000_000 } },
     short: { world: 1, seed, at: star, fov: 75, hours: 24556, view: { kind: 'round', radii: 60000, lat: 0, lon: -78 } } },
 ];
 const many = structuredClone(made[3]!);
 export const EDITED: Example = { ...many, name: 'river bank with 40 edits', record: { ...many.record, edits: Array.from({ length: 40 }, (_, i) =>
-  i % 4 === 0 ? { at: { ...star, body: [i % 5] }, rename: `Quiet water ${i}` } : i % 4 === 1 ? { at: { ...star, body: [i] }, hide: true as const } : { at: world, setting: 30 + i, value: 0.37 + i }) } };
+  i % 4 === 0 ? { at: { ...star, body: { planet: i % 5 } }, rename: `Quiet water ${i}` } : i % 4 === 1 ? { at: { ...star, body: { planet: i } }, hide: true as const } : { at: world, setting: 30 + i, value: 0.37 + i }) } };
 export const EXAMPLES: Example[] = [...fromKept, ...made, { ...many, name: 'river bank with 3 edits', record: { ...many.record, edits: EDITED.record.edits!.slice(0, 3) } }, EDITED];

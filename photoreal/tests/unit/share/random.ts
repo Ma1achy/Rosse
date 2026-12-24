@@ -1,5 +1,7 @@
 // Seeded chance and random records for the share tests.
 import type { ShareRecord, Value } from '../../../src/share/record';
+import { FAMILIES, type Body } from '../../../src/names/pack';
+import type { ObjectAddress } from '../../../src/share/address';
 import type { Vec3 } from '../../../src/universe/interface';
 
 export function dice(seed: number) {
@@ -10,15 +12,20 @@ export function dice(seed: number) {
 export type Dice = ReturnType<typeof dice>;
 export const BASE = 'https://example.github.io/Rosse/';
 const f = Math.fround, any = (d: Dice) => (d.next() - 0.5) * 10 ** (d.below(18) - 4);
-export function address(d: Dice, open = true) {
+export function address(d: Dice, open = true): ObjectAddress {
   if (open && d.some(0.2)) return {};
-  const level = d.below(16), reach = 2 ** (level + 5);
-  const a = d.some(0.7) ? { galaxy: { level, cell: [0, 0, 0].map(() => d.below(2 * reach) - reach) as Vec3, path: Array.from({ length: 1 + d.below(4) }, () => d.below(200)) } } : { entry: d.below(70) };
+  const cell = (r: number) => [0, 0, 0].map(() => d.below(2 * r + 1) - r) as Vec3;
+  const a: ObjectAddress = d.some(0.7) ? { galaxy: { level: 6 + d.below(7), cell: cell(10 ** (1 + d.below(5))), path: [d.below(12), ...Array.from({ length: d.below(3) }, () => (4096 + 64 * d.below(80) + d.below(15)) * 4096 + d.below(5))] } } : { entry: d.below(70) };
+  if (d.some(0.4)) return d.some(0.8) ? a : { ...a, as: d.some(0.5) ? 'cluster' : 'hole' };
+  a.inner = { family: FAMILIES[d.below(FAMILIES.length)]!, cell: cell(5 ** d.below(6)), index: d.below(50) };
   if (d.some(0.4)) return a;
-  const s = { ...a, star: Math.floor(d.next() * 2 ** d.below(53)) };
-  return d.some(0.4) ? s : { ...s, body: Array.from({ length: 1 + d.below(3) }, () => d.below(100)) };
+  const b: Body = { planet: d.below(14) }, depth = d.below(25);
+  if (d.some(0.4)) b.moon = 1 + d.below(90);
+  if (d.some(0.2)) b.star = 1 + d.below(3);
+  if (d.some(0.1)) b.point = { face: d.below(6), depth, x: d.below(2 ** depth), y: d.below(2 ** depth) };
+  return { ...a, body: b };
 }
-const place = (d: Dice) => { const at = address(d); return { at, ...('galaxy' in at || 'entry' in at ? {} : { cell: [0, 0, 0].map(() => d.below(60000) - 30000) as Vec3 }), offset: [any(d), any(d), any(d)] as Vec3, ...(d.some(0.3) ? { height: f(d.next()) } : {}) }; };
+const place = (d: Dice) => { const at = address(d); return { at, ...(at.galaxy || at.entry !== undefined ? {} : { cell: [0, 0, 0].map(() => d.below(60000) - 30000) as Vec3 }), offset: [any(d), any(d), any(d)] as Vec3, ...(d.some(0.3) ? { height: f(d.next()) } : {}) }; };
 const value = (d: Dice): Value => [() => d.some(0.5), () => d.below(1e6) - 5e5, () => any(d), () => f(any(d)), () => d.below(1000) / 100, () => 'Ärger im 北 ' + d.below(9), () => 'jwst_hex'][d.below(7)]!();
 function turn(d: Dice) { const q = [0, 0, 0, 0].map(() => d.next() - 0.5) as [number, number, number, number], l = Math.hypot(...q); return q.map(x => x / l) as typeof q; }
 export function randomRecord(d: Dice): ShareRecord {

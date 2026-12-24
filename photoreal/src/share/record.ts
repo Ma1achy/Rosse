@@ -233,10 +233,10 @@ export class TooLong extends RangeError { constructor(readonly bytes: number, re
 /** Edits usually sit close together: 0 the same object, 1 the same galaxy, 2 anywhere. */
 function writeNear(w: BitWriter, a: ObjectAddress, before: ObjectAddress): void {
   if (JSON.stringify(canon(a)) === JSON.stringify(canon(before))) { w.uint(0, 2); return; }
-  if (sameGalaxy(a, before) && a.star !== undefined) { w.uint(1, 2); writeAddress(w, { entry: 0, star: a.star, body: a.body }); return; }
+  if (sameGalaxy(a, before) && a.inner) { w.uint(1, 2); writeAddress(w, { entry: 0, inner: a.inner, body: a.body }); return; }
   w.uint(2, 2); writeAddress(w, a);
 }
-const canon = (a: ObjectAddress) => [a.galaxy && [a.galaxy.level, a.galaxy.cell, a.galaxy.path], a.entry, a.star, a.body?.length ? a.body : undefined];
+const canon = (a: ObjectAddress) => [a.galaxy && [a.galaxy.level, a.galaxy.cell, a.galaxy.path], a.entry, a.as, a.inner && [a.inner.family, a.inner.cell, a.inner.index], a.body && [a.body.star, a.body.planet, a.body.moon, a.body.ring, a.body.place, a.body.point]];
 function readNear(r: BitReader, before: ObjectAddress): ObjectAddress {
   const k = r.uint(2);
   need(k < 3, 'unknown kind of address');
