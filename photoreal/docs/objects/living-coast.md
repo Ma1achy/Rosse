@@ -143,7 +143,7 @@ Strips of nine frames, one second apart, are in `rounds/` of the pictures branch
 
 Shingle did not improve after round 8 in the judges' eyes. Cove was judged once (95 %), the pool twice (94 %, 97 %, the worst), the reef pass as a still once (93 %).
 
-**Pops** (`steady.py`, largest change from frame to frame over the median): strand 1.5, storm 1.4, stack 1.4, pool 1.7. Shingle 3.0, which rises evenly over 40 frames as the wash covers the stones: no pop.
+**Pops** (`steady.py`, largest change from frame to frame over the median): strand 1.5, storm 1.4, stack 1.4, pool 1.7, cove 1.4, reef pass 1.2. Shingle 3.0, which rises evenly over 40 frames as the wash covers the stones: no pop.
 
 ## 10. From all heights
 
