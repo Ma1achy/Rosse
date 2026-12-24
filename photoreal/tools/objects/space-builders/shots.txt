@@ -9,4 +9,7 @@ belts|belts|calm=1 phase=-25 far=2.6e7 lens=26 towns=14 turn=2.6|ev=2.6
 ring|ring|sunaz=160 sunup=14 eh=5 cloud=0.2|ev=2.5
 swarm|swarm|ez=190 ex=-2 ln=-0.35 lens=22|ev=2.0
 span|span|alt=5e5 sunup=30 sunaz=-20 ex=75 ey=-95 ez=110 lz=-40 roll=0 lens=20|ev=2.2
-cold|kin|who=cold calm=3 far=66 lz=-4|ev=3.4
+cold|kin|who=cold calm=3 far=66 lz=-4|ev=3.9
+water|kin|who=water far=78|ev=1.7
+wing|kin|who=wing far=74 lz=0 gx=14 gy=24 gz=-6|ev=1.7
+thick|swarm|fill=0.35 ez=-260 ex=-1 ey=0.2 la=0.35 ln=1 lu=0.12 lens=24|ev=2.2

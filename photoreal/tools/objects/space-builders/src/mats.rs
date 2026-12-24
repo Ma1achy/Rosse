@@ -44,7 +44,7 @@ mats! {
     FOULED = m("steel under sea growth", [0.05, 0.10, 0.14, 0.13, 0.25, 0.1, 0.05, 0.03], 0.03, false, 0.85, Pat::Fouled, 1.0);
     SAND = m("sea sand", [0.15, 0.24, 0.30, 0.35, 0.4, 0.4, 0.35, 0.05], 0.02, false, 0.95, Pat::Rock, 0.7);
     MIRROR = m("thin aluminium mirror", [0.90, 0.91, 0.91, 0.90, 0.87, 0.95, 0.97, 0.98], 0.9, true, 0.04, Pat::Mirror, 40.0);
-    SAILCELL = Mat { temp: 0.0, ..m("collector face", [0.05, 0.05, 0.045, 0.045, 0.06, 0.2, 0.3, 0.1], 0.04, false, 0.12, Pat::Panel, 900.0) };
+    SAILCELL = Mat { temp: 0.0, ..m("collector face", [0.04, 0.034, 0.026, 0.022, 0.05, 0.2, 0.3, 0.1], 0.05, false, 0.16, Pat::Panel, 900.0) };
     SAILBACK = m("collector back", [0.10, 0.12, 0.13, 0.13, 0.14, 0.12, 0.1, 0.05], 0.04, false, 0.5, Pat::Panel, 900.0);
     SILK = m("spun strand", [0.18, 0.32, 0.36, 0.37, 0.4, 0.4, 0.3, 0.15], 0.05, false, 0.35, Pat::Weave, 0.5);
     SHELL = m("grown shell", [0.12, 0.26, 0.34, 0.42, 0.5, 0.5, 0.4, 0.1], 0.05, false, 0.3, Pat::Shell, 1.4);
