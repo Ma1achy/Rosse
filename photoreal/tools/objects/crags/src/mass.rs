@@ -28,9 +28,13 @@ use crate::{m::*, noise::*, relief::*};
     pub column: f32,
     /// joint set strikes, radians
     pub strike: [f32; 2],
+    /// chips lost from the faces of blocks, depth in their own size
+    pub chip: f32,
     /// largest block, m
     pub big: f32,
 }
+/// Largest chip, m.
+const CHIP: f32 = 4.2;
 #[derive(Clone, Copy)] struct Level { l: f32, keep: f32, luck: f32, wear: f32, a: V, b: V, c: V, seed: u32, bound: f32 }
 #[derive(Clone, Copy, Debug, Default)] pub struct Bed { pub id: u32, pub kind: u8, /** 0 soft .. 1 hard */ pub hard: f32, /** height in the bed 0..1, and its thickness, m */ pub up: f32, pub thick: f32 }
 pub struct Mass { pub rel: Relief, pub rock: Rock, pub seed: u32, lv: Vec<Level>, reach: f32, whole: f32, /** thin beds: foot heights */ pub beds: Vec<f32>, warp: Vec<(f32, f32, u32)> }
@@ -43,6 +47,8 @@ pub struct Row { pub n: i32, pub l: f32, pub r: f32, /** middle */ pub c: f32 }
 /// Many-sided cell: middle, way to the nearest face, name.
 #[inline] fn poly(p: V, s: u32) -> (V, f32, u32) { let (i, j, k) = (p.0.floor() as i32, p.1.floor() as i32, p.2.floor() as i32); let mut c = [(V::default(), 0u32); 27]; let mut b = (9.0f32, 0usize); let mut n = 0; for d in -1..=1 { for q in -1..=1 { for a in -1..=1 { let h = hash(i + a, j + q, k + d, s); let t = |b: u32| 0.05 + (0.9 / 1023.0) * (h >> b & 1023) as f32; let m = V((i + a) as f32 + t(0), (j + q) as f32 + t(10), (k + d) as f32 + t(20)); let r = m - p; let l = r.dot(r); if l < b.0 { b = (l, n); } c[n] = (m, h); n += 1; } } }
     let m = c[b.1].0; let mut e = 9.0f32; for (q, _) in c.iter() { let g = *q - m; let l = g.dot(g); if l < 1e-9 { continue; } let h = (*q + m) * 0.5 - p; e = e.min(h.dot(g) / l.sqrt()); } (m, e.max(0.0), c[b.1].1) }
+/// Name of the grain at p.
+#[inline] pub fn chip_name(p: V, s: u32) -> u32 { poly(p, s).2 }
 /// Flat chips, each with its own tilt and set-back: broken stone. About -1..1.
 #[inline] pub fn chips(p: V, s: u32) -> f32 { let (i, j, k) = (p.0.floor() as i32, p.1.floor() as i32, p.2.floor() as i32); let (mut b, mut o, mut g) = (9.0f32, V::default(), 0u32); for c in -1..=1 { for q in -1..=1 { for a in -1..=1 { let h = hash(i + a, j + q, k + c, s); let t = |b: u32| 0.05 + (0.9 / 1023.0) * (h >> b & 1023) as f32; let d = V(p.0 - (i + a) as f32 - t(0), p.1 - (j + q) as f32 - t(10), p.2 - (k + c) as f32 - t(20)); let l = d.dot(d); if l < b { b = l; o = d; g = h; } } } } (bit(g, 4) - 0.5) + 1.3 * 2.0 * (o.0 * (bit(g, 5) - 0.5) + o.1 * (bit(g, 6) - 0.5) + o.2 * (bit(g, 7) - 0.5)) }
 /// The same in the plane, for columns.
@@ -58,7 +64,7 @@ impl Mass {
         // thin beds, thickness lognormal
         let mut beds = vec![]; let (lo, hi) = (rel.lo - 900.0, rel.hi + 900.0); let mut z = lo; let mut i = 0; while z < hi { beds.push(z); let u = find(&rel.unit, z); let t = match u.kind { 0 => 3.4, 1 => 0.9, _ => 0.28 } * (0.8 * bell(hash(i, 3, 3, seed), 1)).exp(); z += t.max(0.08); i += 1; }
         let mut warp = vec![]; let mut l = 34.0f32; let mut k = 0; while l > 0.004 { warp.push((l, rock.wavy * l.powf(0.85), seed.wrapping_mul(17) + 900 + k)); l *= 0.40; k += 1; }
-        Mass { whole: b, reach: b + rock.eaten * 2.0, rel, rock, seed, lv, beds, warp }
+        Mass { whole: b, reach: b + rock.eaten * 2.0 + rock.chip * CHIP * 3.0, rel, rock, seed, lv, beds, warp }
     }
     pub fn bed(&self, p: V) -> Bed { self.bed_at(self.rel.lie.up(p)) }
     #[inline] fn bed_at(&self, y: f32) -> Bed { let i = self.beds.partition_point(|b| *b <= y).max(1) - 1; let z = self.beds[i]; let t = self.beds.get(i + 1).map_or(1.0, |n| n - z); let u = find(&self.rel.unit, z); let id = hash(i as i32, 7, 1, self.seed); let hard = sat(match u.kind { 0 => 0.95, 1 => 0.62, _ => 0.18 } + 0.32 * (bit(id, 1) - 0.5)); Bed { id, kind: u.kind, hard, up: sat((y - z) / t), thick: t } }
@@ -81,11 +87,19 @@ impl Mass {
         let f = V(q.dot(g.a), q.dot(g.b), q.dot(g.c)); let sh = V(1.0, 1.0, r.shape[2].max(0.5)); let u = V(f.0 / l, f.1 / l, f.2 / (l * sh.2)); let (m, e, h) = poly(u, g.seed + 1); let d = m - u; (q + (g.a * d.0 + g.b * d.1) * l + g.c * (d.2 * l * sh.2), e * l * sh.2.min(1.0), h, 0.0)
     }
     /// How shattered the rock is here, 0.2 sound .. 2 crushed: joints come in swarms.
-    pub fn broken(&self, p: V) -> f32 { (0.95 * vn(p * (1.0 / 95.0), self.seed + 77).0 + 0.75 * vn(p * (1.0 / 31.0), self.seed + 78).0).exp().min(2.0) }
+    pub fn broken(&self, p: V) -> f32 { (1.9 * vn(p * (1.0 / 120.0), self.seed + 77).0 + 1.0 * vn(p * (1.0 / 37.0), self.seed + 78).0 - 0.15).exp().min(2.0) }
     /// Is p rock, seen with blocks down to `fp` metres; and how far one may go with no face between.
     pub fn at(&self, p: V, fp: f32) -> Ask {
         let far = self.rel.away(p); if far > 0.0 { return Ask { v: -far - 1.0, safe: far + 0.5 }; } let m0 = self.rel.depth(p); if m0.abs() > self.reach { let c = self.rel.clear(p); if c > self.reach { return Ask { v: m0, safe: c - self.reach + 0.5 }; } if m0.abs() > 1.5 * self.reach { return Ask { v: m0, safe: 0.25 * (m0.abs() - self.reach) }; } }
-        let q = self.bent(p, fp); let broken = self.broken(p); let step = (broken * 0.75).min(1.0).powf(1.0 + 1.5 * self.rock.calm.max(0.0)); let up = self.rel.lie.up(q); let mut v = 0.0f32; let mut rest = 1.0f32; let mut face = [(0f32, 0f32); 32]; let mut nf = 0; /* faces near by: way to each, and the most that crossing it can change */ let mut qc = q; let mut before = self.whole; if self.rock.column > 0.0 { let k = smooth(1.2, 2.4, self.rock.column / fp); if k > 0.0 { let (c, e, _) = self.column(q); qc = q + (c - q) * k; face[nf] = (e, before); nf += 1; let x = 1.0 - e / (0.09 * self.rock.column); if x > 0.0 { v -= k * 0.14 * self.rock.column * x; } } }
+        let broken = self.broken(p); let mut q = self.bent(p, fp); let mut l = CHIP; let c = self.rock.chip * (0.45 + 0.55 * broken); let mut a = Ask::default(); let flat = self.rock.shape[2].max(0.35).min(1.0);
+        // chips move a face by less than their own depth: far from every face the coarse answer stands, and finer ones are asked only near
+        for stage in 0..4 { a = self.stand(q, m0, broken, fp); let left = 1.75 * 2.0 * c * l; if a.safe > left { a.safe -= left; return a; } let to = [1.3f32, 0.17, 0.02, 0.0][stage]; if l < 1.4 * fp || l < 0.0025 { break; }
+            while l > to && l > 1.4 * fp && l > 0.0025 { let k = smooth(1.4, 3.0, l / fp); let (_, _, h) = poly(V(p.0 / l, p.1 / l, p.2 / (l * flat)), self.seed + 610 + (l * 1000.0) as u32); let t = |b: u32| (h >> b & 1023) as f32 * (2.0 / 1023.0) - 1.0; let x = bit(h, 3); q += V(t(0), t(10), t(20)) * (c * l * k * (0.12 + 0.88 * x * x * x)); l *= 0.47; } }
+        a.safe = 0.0; a
+    }
+    /// The sum over blocks, for a place already moved by chips and waves.
+    fn stand(&self, q: V, m0: f32, broken: f32, fp: f32) -> Ask {
+        let step = (broken * 0.75).min(1.0).powf(1.0 + 1.5 * self.rock.calm.max(0.0)); let up = self.rel.lie.up(q); let mut v = 0.0f32; let mut rest = 1.0f32; let mut face = [(0f32, 0f32); 32]; let mut nf = 0; /* faces near by: way to each, and the most that crossing it can change */ let mut qc = q; let mut before = self.whole; if self.rock.column > 0.0 { let k = smooth(1.2, 2.4, self.rock.column / fp); if k > 0.0 { let (c, e, _) = self.column(q); qc = q + (c - q) * k; face[nf] = (e, before); nf += 1; let x = 1.0 - e / (0.09 * self.rock.column); if x > 0.0 { v -= k * 0.14 * self.rock.column * x; } } }
         if self.rock.eaten > 0.0 { let b = self.bed_at(up); let k = smooth(1.2, 3.0, b.thick / fp); v -= self.rock.eaten * (b.thick.min(3.0) * (0.55 - b.hard)) * k; let e = b.up.min(1.0 - b.up) * b.thick; face[nf] = (e, 2.0 * self.rock.eaten); nf += 1; v -= 0.10 * self.rock.eaten * b.thick.min(1.0) * k * (1.0 - e / (0.06 + 0.10 * b.thick)).max(0.0); }
         for g in &self.lv { let k = smooth(1.3, 2.8, g.l / fp); if k <= 0.0 { break; } let (m, e, h, gap) = self.block(g, if g.l > self.rock.column * 1.45 { qc } else { q }, up, broken); let keep = g.keep * k * if g.l > 20.0 { 1.0 } else { step }; rest -= keep; let soft = if g.l > 20.0 { 1.0 } else { broken };
             v += keep * self.rel.depth(m) + soft * k * g.luck * luck(h, 1); let x = 1.0 - e / (self.rock.wide * g.l); if x > 0.0 { v -= k * g.wear * x * x; } if gap > 0.0 { v -= k * 0.10 * g.l * gap; } face[nf] = (e, before); nf += 1; before = g.bound;
@@ -99,8 +113,10 @@ impl Mass {
     pub fn work(&self, fp: f32) -> (usize, usize) { (self.lv.iter().filter(|g| g.l > 2.0 * fp).count(), self.warp.iter().filter(|g| g.0 > 1.6 * fp).count()) }
 }
 /// The rocks. Numbers from the document's table of measured blocks, beds and joints, marked there as read, second hand or ours.
-pub const LIMESTONE: Rock = Rock { name: "limestone", shape: [1.1, 0.9, 0.8], order: 0.42, keep: 0.36, luck: 0.19, calm: -0.12, wear: 0.035, wide: 0.055, open: 0.25, wavy: 0.060, eaten: 0.18, column: 0.0, strike: [0.45, 1.95], big: 34.0 };
-pub const GRANITE: Rock = Rock { name: "granite", shape: [1.5, 0.9, 1.9], order: 0.70, keep: 0.20, luck: 0.21, calm: 0.45, wear: 0.07, wide: 0.16, open: 0.30, wavy: 0.042, eaten: 0.0, column: 0.0, strike: [0.30, 1.75], big: 60.0 };
-pub const SANDSTONE: Rock = Rock { name: "sandstone", shape: [1.5, 1.1, 0.62], order: 0.90, keep: 0.50, luck: 0.15, calm: 0.30, wear: 0.06, wide: 0.16, open: 0.28, wavy: 0.034, eaten: 0.75, column: 0.0, strike: [0.70, 2.25], big: 44.0 };
-pub const SCHIST: Rock = Rock { name: "schist", shape: [1.7, 1.1, 0.24], order: 0.86, keep: 0.46, luck: 0.17, calm: 0.05, wear: 0.03, wide: 0.10, open: 0.15, wavy: 0.050, eaten: 0.22, column: 0.0, strike: [0.20, 1.60], big: 46.0 };
-pub const BASALT: Rock = Rock { name: "basalt", shape: [1.0, 1.0, 0.8], order: 0.35, keep: 0.42, luck: 0.18, calm: 0.15, wear: 0.05, wide: 0.10, open: 0.10, wavy: 0.022, eaten: 0.0, column: 2.0, strike: [0.45, 1.95], big: 48.0 };
+pub const LIMESTONE: Rock = Rock { name: "limestone", shape: [1.1, 0.9, 0.8], order: 0.42, keep: 0.36, luck: 0.19, calm: -0.12, wear: 0.035, wide: 0.055, open: 0.25, wavy: 0.060, eaten: 0.18, column: 0.0, strike: [0.45, 1.95], chip: 0.13, big: 34.0 };
+/// Limestone in even beds with marl between: more of its breaks follow bed and joint.
+pub const BEDDED: Rock = Rock { name: "bedded limestone", shape: [1.3, 0.9, 0.55], order: 0.80, keep: 0.40, luck: 0.16, calm: 0.0, wear: 0.030, wide: 0.06, open: 0.25, wavy: 0.050, eaten: 0.45, column: 0.0, strike: [0.45, 1.95], chip: 0.12, big: 30.0 };
+pub const GRANITE: Rock = Rock { name: "granite", shape: [1.5, 0.9, 1.9], order: 0.70, keep: 0.20, luck: 0.21, calm: 0.45, wear: 0.07, wide: 0.16, open: 0.30, wavy: 0.042, eaten: 0.0, column: 0.0, strike: [0.30, 1.75], chip: 0.075, big: 60.0 };
+pub const SANDSTONE: Rock = Rock { name: "sandstone", shape: [1.5, 1.1, 0.62], order: 0.90, keep: 0.50, luck: 0.15, calm: 0.30, wear: 0.06, wide: 0.16, open: 0.28, wavy: 0.034, eaten: 0.75, column: 0.0, strike: [0.70, 2.25], chip: 0.075, big: 44.0 };
+pub const SCHIST: Rock = Rock { name: "schist", shape: [1.7, 1.1, 0.24], order: 0.86, keep: 0.46, luck: 0.17, calm: 0.05, wear: 0.03, wide: 0.10, open: 0.15, wavy: 0.050, eaten: 0.22, column: 0.0, strike: [0.20, 1.60], chip: 0.14, big: 46.0 };
+pub const BASALT: Rock = Rock { name: "basalt", shape: [1.0, 1.0, 0.8], order: 0.35, keep: 0.42, luck: 0.18, calm: 0.15, wear: 0.05, wide: 0.10, open: 0.10, wavy: 0.022, eaten: 0.0, column: 2.0, strike: [0.45, 1.95], chip: 0.08, big: 48.0 };

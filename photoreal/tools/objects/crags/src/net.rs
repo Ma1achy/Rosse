@@ -4,13 +4,13 @@
 use crate::{m::*, mass::*, scene::*};
 use std::collections::HashMap;
 /// The view the grid is made for: eye, middle direction in plan, directions (radians) across and up, first distance, share of distance per step.
-pub struct Fan { pub eye: V, pub az: Vec<f32>, pub el: Vec<f32>, pub r0: f32, pub far: f32, pub step: f32 }
+pub struct Fan { pub eye: V, pub az: Vec<f32>, pub el: Vec<f32>, pub r0: f32, pub far: f32, /** cell across, and along, as shares of the distance: along may be longer, for the skin's place in a cell is found exactly */ pub step: f32, pub along: f32 }
 impl Fan {
     /// Cells `c` radians wide inside +-`half` across and `lo`..`hi` up, coarser beyond as far as `out` and `top`.
     pub fn new(eye: V, mid: f32, half: f32, lo: f32, hi: f32, c: f32, out: f32, top: f32, r0: f32, far: f32) -> Fan { let grow = |edge: f32, end: f32| { let mut o = vec![]; let (mut a, mut d) = (edge, c); while a < end { d = (d * 1.06).min(c * 9.0); a += d; o.push(a); } o }; let side = grow(half, out); let mut az: Vec<f32> = side.iter().rev().map(|a| mid - a).collect(); let n = (2.0 * half / c).ceil() as usize; az.extend((0..=n).map(|i| mid - half + 2.0 * half * i as f32 / n as f32)); az.extend(side.iter().map(|a| mid + a));
-        let n = ((hi - lo) / c).ceil() as usize; let mut el: Vec<f32> = (0..=n).map(|i| lo + (hi - lo) * i as f32 / n as f32).collect(); el.extend(grow(hi, top)); Fan { eye, az, el, r0, far, step: c } }
+        let n = ((hi - lo) / c).ceil() as usize; let mut el: Vec<f32> = (0..=n).map(|i| lo + (hi - lo) * i as f32 / n as f32).collect(); el.extend(grow(hi, top)); Fan { eye, az, el, r0, far, step: c, along: 1.6 * c } }
     #[inline] fn dir(&self, i: usize, j: usize) -> V { let (a, e) = (self.az[i], self.el[j]); V(a.sin() * e.cos(), a.cos() * e.cos(), e.sin()) }
-    #[inline] fn r(&self, k: u32) -> f32 { self.r0 * ((1.0 + self.step).ln() * k as f32).exp() }
+    #[inline] fn r(&self, k: u32) -> f32 { self.r0 * ((1.0 + self.along).ln() * k as f32).exp() }
 }
 /// Any solid: above 0 inside, and how far no face can be.
 pub trait Solid: Sync { fn at(&self, p: V, fp: f32) -> Ask; }
@@ -21,11 +21,11 @@ impl Line { #[inline] fn on(&self, k: u32) -> bool { let n = self.turn.partition
 pub struct Skin { pub pos: Vec<V>, pub nrm: Vec<V>, pub fp: Vec<f32>, pub tri: Vec<Vec<[u32; 3]>>, /** questions put to the solid */ pub asked: u64 }
 pub fn skin(f: &Fan, s: &dyn Solid) -> Skin {
     let t0 = std::time::Instant::now(); let tell = std::env::var("COUNT").is_ok();
-    let (w, h) = (f.az.len(), f.el.len()); let kmax = ((f.far / f.r0).ln() / (1.0 + f.step).ln()) as u32; let wide = |i: usize, j: usize| { let a = f.az[(i + 1).min(w - 1)] - f.az[i.max(1) - 1]; let e = f.el[(j + 1).min(h - 1)] - f.el[j.max(1) - 1]; 0.5 * a.max(e) }; let count = std::sync::atomic::AtomicU64::new(0);
+    let (w, h) = (f.az.len(), f.el.len()); let kmax = ((f.far / f.r0).ln() / (1.0 + f.along).ln()) as u32; let wide = |i: usize, j: usize| { let a = f.az[(i + 1).min(w - 1)] - f.az[i.max(1) - 1]; let e = f.el[(j + 1).min(h - 1)] - f.el[j.max(1) - 1]; 0.5 * a.max(e) }; let count = std::sync::atomic::AtomicU64::new(0);
     // along each direction: where rock begins and ends. A step is as long as the solid says is safe.
     let line: Vec<Line> = par(h, |j| { let mut n = 0u64; let row = (0..w).map(|i| { let d = f.dir(i, j); let c = wide(i, j); let dull = std::cell::Cell::new(1.0f32); let ask = |r: f32, n: &mut u64| { *n += 1; s.at(f.eye + d * r, r * c * dull.get()) }; let mut k = 0u32; let a = ask(f.r(0), &mut n); let mut on = a.v > 0.0; let mut l = Line { first: on, turn: vec![] }; let mut safe = a.safe; let mut r = f.r(0);
-        let ln = (1.0 + f.step).ln(); let side = f.az[(i + 1).min(w - 1)] - f.az[i.max(1) - 1] > 2.2 * f.step; let mut least = if side { 2 } else { 1 }; let mut deep = 0.0f32;
-        loop { let dr = r * f.step; let hop = if safe > dr { (((r + safe) / f.r0).ln() / ln).floor() as u32 } else { 0 }.max(k + least); let (k0, r0) = (k, r); k = hop; if k > kmax { break; } r = f.r(k); if on { deep += r - r0; if deep > 14.0 * r * c && least < 4 { least = 4; dull.set(3.0); } } let a = ask(r, &mut n); let q = a.v > 0.0;
+        let ln = (1.0 + f.along).ln(); let side = f.az[(i + 1).min(w - 1)] - f.az[i.max(1) - 1] > 2.2 * f.step; let mut least = if side { 2 } else { 1 }; let mut deep = 0.0f32;
+        loop { let dr = r * f.along; let hop = if safe > dr { (((r + safe) / f.r0).ln() / ln).floor() as u32 } else { 0 }.max(k + least); let (k0, r0) = (k, r); k = hop; if k > kmax { break; } r = f.r(k); if on { deep += r - r0; if deep > 14.0 * r * c && least < 4 { least = 4; dull.set(3.0); } } let a = ask(r, &mut n); let q = a.v > 0.0;
             if q != on { let (mut lo, mut hi) = (r0, r); for _ in 0..(if k - k0 > 1 { 6 } else { 4 }) { let m = 0.5 * (lo + hi); if (ask(m, &mut n).v > 0.0) == on { lo = m; } else { hi = m; } } let m = 0.5 * (lo + hi); let at = (((m / f.r0).ln() / ln).floor() as u32).max(k0).min(k - 1); l.turn.push((at, m)); on = q; } safe = a.safe; } l }).collect::<Vec<_>>(); count.fetch_add(n, std::sync::atomic::Ordering::Relaxed); row }).into_iter().flatten().collect();
     if tell { eprintln!("along {:.1} s", t0.elapsed().as_secs_f32()); }
     // cells
