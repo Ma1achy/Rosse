@@ -1,7 +1,7 @@
 """laws.py: what the bodies elsewhere can bear, how fast they go, what they eat, and how many a valley feeds. Read from the grown records, so a changed body changes the numbers.
 Laws and constants (PRIOR unless said): peak force on a leg pi m g /(2 n duty); bone breaks at 180 MPa in bending, kept to a third in walking and to 100 MPa at full run;
 heart: 13.3 kPa over the head's own blood column, 40 kPa the most a heart is given (giraffe: about 30); speed from the Froude number, stride 2.3 h Fr^.3 (Alexander 1976, S29), share of time a foot is down .52 Fr^-.14;
-heat at rest 3.4 m^.75 W, through a day 2.5 times that; skin .11 m^.65 m2; still air 3 W/m2/K times density^.5, wind Nu = .024 Re^.805, radiation 4 e s T^3. Share of green food within reach that is eaten: .12 (OURS). Bone's share of a shank's half width: .60 (OURS).
+heat at rest 3.4 m^.75 W, through a day 2.5 times that, a slow grazer in the heat 1.6 times (OURS); skin .11 m^.65 m2; still air 3 W/m2/K times density^.5, wind Nu = .024 Re^.805, radiation 4 e s T^3. Share of green food within reach that is eaten: .12 (OURS). Bone's share of a shank's half width: .60 (OURS).
 usage: python3 elsewhere/laws.py [test]"""
 import math, re, subprocess, sys
 from pathlib import Path
@@ -24,7 +24,7 @@ def cool(w, m, fins, dT, still=False):  # W given off with the skin dT warmer th
     A = .11 * m**.65 + fins; L = .3 * m**(1 / 3) * .5; nu = 1.6e-5 * 1.2 / w['rho']; h = max(3 * w['rho']**.5, 0 if still else .024 * (w['wind'] * L / nu)**.805 * .026 / L) + 4 * .96 * 5.67e-8 * (273 + w['T'])**3; return A * h * dT
 def row(n):
     w, legs, lean, meat, share, _ = KIND[n]; d = read(n); g = w['g']; m = d['m']; hp = 1060 * g * max(0, d['head'] - d['heart']) / 1e3 + 13.3; v = math.sqrt(.25 * g * d['hip']); run = fastest(g, legs, d, lean); st = 2.3 * d['hip'] * .25**.3
-    Q = 2.5 * 3.4 * m**.75; dT = Q / cool(w, m, d['fins'], 1); bare = Q / cool(w, m, 0, 1); eat = Q * 86400 / (.55 * (.5 if meat < 1 else .8) / .5 * 18e6) if meat < 1 else Q * 86400 / (.8 * 22e6)
+    Q = (1.6 if n == 'kilnback' else 2.5) * 3.4 * m**.75; dT = Q / cool(w, m, d['fins'], 1); bare = Q / cool(w, m, 0, 1); eat = Q * 86400 / (.55 * (.5 if meat < 1 else .8) / .5 * 18e6) if meat < 1 else Q * 86400 / (.8 * 22e6)
     green = w['grow'] / 1e3 * 1e8 * .12 * share; many = green / (eat * 365) if meat < 1 else None
     return dict(name=n, world=w['name'], m=m, most=most(g, legs, d, lean), heart=hp, tall=(40 - 13.3) / 1.06 / g, head=d['head'] - d['heart'], walk=v, stride=st, run=run, heat=Q, dT=dT, bare=bare, eat=eat, many=many, fins=d['fins'], earth=1060 * 9.81 * max(0, d['head'] - d['heart']) / 1e3 + 13.3)
 def table():

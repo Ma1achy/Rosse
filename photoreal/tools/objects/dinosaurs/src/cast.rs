@@ -147,7 +147,7 @@ pub fn cover(o: &One, p: &Posed, eye: &Eye, inv: &(dyn Fn(V) -> V + Sync), scale
         let g = g * (1.0f32).min(2.2 / g.len().max(1e-6));
         (w(x + n * h), w((n - g).unit()), o.hide.stuff(r, r_n, q, k, &rg, seam, tone), [0.0, 0.0])
     });
-    let col = m.stuff.iter().enumerate().map(|(i, s)| byte(u(shade::skin3(s, &shade::Band::SEEN)), (i as f32 * 0.618_034).fract())).collect();
+    let col = m.stuff.iter().enumerate().map(|(i, s)| byte(u(shade::skin3(s, &seen())), (i as f32 * 0.618_034).fract())).collect();
     let mat = m.tri.iter().map(|t| { let r = m.stuff[t[0] as usize].rough; (0..5).min_by(|a, b| (LEVELS[*a] - r).abs().total_cmp(&(LEVELS[*b] - r).abs())).unwrap() as u32 }).collect();
     let n = m.pos.len();
     Sheet { m: Mesh { p: m.pos.iter().map(|p| u(*p) * scale).collect(), n: m.nrm.iter().map(|p| u(*p)).collect(), t: m.tri }, uv: vec![[0.0; 2]; n], col, mat }
@@ -168,6 +168,10 @@ pub fn mats(h: &Hide) -> Vec<Mat> {
     o
 }
 
+/// The band skins are coloured for: what eyes see, or, with `near=1`, the near infrared at 850 nm.
+pub static NEAR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+pub fn seen() -> shade::Band { if NEAR.load(std::sync::atomic::Ordering::Relaxed) { shade::Band::NEAR } else { shade::Band::SEEN } }
+
 /// Everything the tracer needs of one animal in a pose.
 pub fn dress(o: &One, fr: Vec<Fr>, eye: &Eye, inv: &(dyn Fn(V) -> V + Sync), scale: f32, coarse: f32) -> Animal {
     let b = o.body();
@@ -183,7 +187,7 @@ pub fn dress(o: &One, fr: Vec<Fr>, eye: &Eye, inv: &(dyn Fn(V) -> V + Sync), sca
                 let p = q.m.p[i];
                 let k = noise(p * 9.0) + 0.5 * noise(p * 31.0);
                 let s = o.hide.horn[0].mix(&o.hide.horn[1], smooth(0.15, 0.95, h.uv[i][0] + 0.12 * k));
-                byte(u(shade::skin3(&Stuff { mel: s.mel * (1.0 + 0.30 * k + 0.25 * own), ..s }, &shade::Band::SEEN)), (i as f32 * 0.618).fract())
+                byte(u(shade::skin3(&Stuff { mel: s.mel * (1.0 + 0.30 * k + 0.25 * own), ..s }, &seen())), (i as f32 * 0.618).fract())
             };
             (6, (0..h.m.p.len()).map(paint).collect())
         };
@@ -198,7 +202,7 @@ pub fn dress(o: &One, fr: Vec<Fr>, eye: &Eye, inv: &(dyn Fn(V) -> V + Sync), sca
     let web = crate::hide::line_of_list(&o.coat, "web");
     if let Some(l) = web {
         let s = Stuff { mel: l.or("mel", 0.9), yel: l.or("yel", 0.3), red: l.or("red", 0.4), blue: 0.03, ..Default::default() };
-        for q in creature_generator::web::sheets(b, &p.fr, &|x, y| u(shade::skin3(&Stuff { mel: s.mel * (0.75 + 0.35 * noise(V(x * 9.0, y * 5.0, 2.0)) + 0.5 * x * (1.0 - y)), ..s }, &shade::Band::SEEN)), 0.35) {
+        for q in creature_generator::web::sheets(b, &p.fr, &|x, y| u(shade::skin3(&Stuff { mel: s.mel * (0.75 + 0.35 * noise(V(x * 9.0, y * 5.0, 2.0)) + 0.5 * x * (1.0 - y)), ..s }, &seen())), 0.35) {
             let n = q.p.len();
             a.sheets.push(Sheet { uv: vec![[0.0; 2]; n], col: q.c.iter().enumerate().map(|(i, c)| byte(*c, (i as f32 * 0.618).fract())).collect(), mat: vec![8; q.t.len()], m: Mesh { p: q.p.iter().map(|p| *p * scale).collect(), n: q.n, t: q.t } });
         }
@@ -226,6 +230,7 @@ pub fn run(a: &[String]) {
     let t0 = std::time::Instant::now();
     let over: HashMap<&str, &str> = a.iter().filter_map(|x| x.split_once('=')).collect();
     let cast = parse(&read(&a[0]), &|_| String::new());
+    NEAR.store(over.get("near").is_some_and(|x| *x == "1"), std::sync::atomic::Ordering::Relaxed);
     let out = &a[1];
     std::fs::create_dir_all(out).unwrap();
     let num = |k: &str, d: f32| over.get(k).map_or(d, |x| x.parse().unwrap());
