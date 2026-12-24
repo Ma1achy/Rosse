@@ -23,3 +23,11 @@ Search for these and read them yourself; the notes here are pointers, not facts 
 - Every striking feature earns its keep: food, warmth, mates, defence, travel.
 - Life shapes land and sea, and they shape life: reefs, peat, bored rock, floats, shade.
 - Beauty and calm as often as strangeness.
+
+## A world that never turns (owner's direction, 24 December)
+
+The owner: "life on terminator of a tidally locked planet!", with the Isla Project (https://www.oliverbutdigital.com and its films) as inspiration. It shows a planet of a red dwarf as a nature documentary: wind without end, shadows that never move, most life in the strip between the hot side and the dark side, creatures explained by how they get their energy. All rights are reserved by its maker: watch and read it, name it as a source, and copy no creature, plant, name, scene or drawing.
+
+**Its own signature idea is life that feeds on the motion of the wind through sail-like organs. Leave that idea to it.** Our moorling of Lyre holds a line in the wind to catch food that drifts by; keep it plainly different in form and in how it lives.
+
+What to take is the method: one fact about the sky, followed to the end. With a fixed sun, a place's light, warmth and shade are its fate, so where a thing stands matters more than when. Teach by showing: a creature, how it gets by, what threatens it, in a place that explains it.
