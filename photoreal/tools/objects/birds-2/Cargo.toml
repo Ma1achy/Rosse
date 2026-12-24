@@ -1,0 +1,21 @@
+[package]
+name = "rosse-birds-2"
+version = "0.1.0"
+edition = "2021"
+description = "Finished birds: skeleton, flesh, skin and the feather system, seen by a small path tracer. No packages."
+[lib]
+path = "src/lib.rs"
+[[bin]]
+name = "birds-2"
+path = "src/main.rs"
+[dependencies]
+rosse-feathers = { path = "../feathers" }
+rosse-motion = { path = "../motion" }
+body = { path = "../body" }
+[profile.release]
+opt-level = 3
+debug = false
+panic = "abort"
+[profile.test]
+opt-level = 2
+[workspace]
