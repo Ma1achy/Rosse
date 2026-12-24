@@ -3,7 +3,7 @@ import json, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); rd = lambda f: [json.loads(l) for l in open(os.path.join(H, f)) if l.strip()]
 raw = [dict(r, by=b.upper()) for b in 'abc' for r in rd(f'raw-{b}.jsonl')]; sci, tw = rd('science.jsonl'), rd('twins.jsonl')
 assert len(raw) == len(sci) == len(tw) == 120 and all(a['name'].lower() == b['name'].lower() == c['name'].lower() for a, b, c in zip(raw, sci, tw))
-DRAWN = {f[:-5] for f in os.listdir(os.path.join(H, '..', 'records'))}; seen = set(); n = 0; out = []
+DRAWN = {f[:-5] for f in os.listdir(os.path.join(H, '..', 'records')) if not f.startswith('tmp-')}; seen = set(); n = 0; out = []
 for r, s, t in zip(raw, sci, tw):
     name = r['name'][0].upper() + r['name'][1:]; twin = t['status'] == 'twin' and t['keep'].split(' ')[0].lower() != r['name'].lower() or r['name'] == 'Viridel' and r['by'] == 'B'
     r.update(Name=name, new=not twin and t['status'] != 'seen', drawn=name.lower() in DRAWN)
