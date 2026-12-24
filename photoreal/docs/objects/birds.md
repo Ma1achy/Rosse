@@ -85,15 +85,15 @@ Not built: fleeing as a motion, hunters, weather, roosts at dusk.
 
 | Mallard, wings open | Triangles | Feathers and parts | MB |
 |---|---|---|---|
-| detail 1, to about 5 m | 716 535 | 12 874 | 23.4 |
-| 0.3, about 22 m | 105 937 | 5 726 | 4.1 |
-| 0.1 | 23 665 | 1 866 | 1.1 |
-| 0.05 | 7 917 | 687 | 0.31 |
-| 0.004, over 100 m | 1 664 | 199 | 0.08 |
+| detail 1, to about 5 m | 790 942 | 14 379 | 25.9 |
+| 0.3, about 22 m | 116 270 | 6 585 | 4.6 |
+| 0.1 | 25 109 | 2 106 | 1.1 |
+| 0.05 | 8 221 | 825 | 0.33 |
+| 0.004, over 100 m | 1 730 | 228 | 0.08 |
 
-Detail follows the size of one feather on screen, at 3024 pixels and 60 degrees.
+MB assumes packed data (36 bytes a point, 6 a triangle, 96 a feather); the tracer itself holds more. Detail follows the size of one feather on screen, at 3024 pixels and 60 degrees.
 
-**10 000 birds.** 72 shared shapes (6 birds x 12 steps of the beat), one matrix each (48 bytes, 0.48 MB in all). At 1 400 to 1 700 triangles a bird that is about 15 million triangles placed, **too many for the budget of 1 ms**. Still needed: a form of about 40 triangles for birds under 12 pixels, then the density form. `live::cover` gives the share of a pixel that a flock covers, but it is not drawn yet.
+**10 000 birds.** 72 shared shapes (6 birds x 12 steps of the beat), one matrix each (48 bytes, 0.48 MB in all). The flock picture held 112 183 triangles and placed 15.6 million, **too many for the budget of 1 ms**. Still needed: a form of about 40 triangles for birds under 12 pixels, then the density form. `live::cover` gives the share of a pixel that a flock covers, but it is not drawn yet.
 
 **Shader steps for one feather pixel, reference tracer:** one pattern, up to 9 reflectances, 2 noise reads for the edge, 4 for tone and barbs. An engine version should store the pigment result per feather and band.
 
@@ -138,9 +138,9 @@ Worst first.
 5. **Weak kinds:** golden eagle (nape feathers like loose chips), eider (crumpled back), hummingbird, owls.
 6. **Outlines.** Not every kind can be told by shape alone. Mallard, teal, pochard and shoveler are close to each other. So are the two gulls and the fulmar, and the robin, blue tit and goldfinch.
 7. **Closed wings** of floating birds are almost hidden. The mallard's green wing patch shows as a scrap.
-8. **One kind, one look.** The 48 mallards differ in size, sex, pose and dose. They do not yet differ in age, wear or moult.
+8. **One kind.** The 48 mallards differ in size, sex, dose and what they are doing. They do not yet differ in age, wear or moult.
 9. **Waterline** is a clean cut, with no wetting or rise of the water against the feathers.
-10. **Take-off clip:** splashes come and go between frames, and the last frames glide more than they climb.
+10. **Take-off clip:** splashes come and go between frames.
 11. **Seeds** give mixtures of relations, some with patchwork coats (9, 14, 27 and 41 on the sheet).
 12. **Grain.** 8 to 48 rays a pixel, no smoothing. The lake is the noisiest.
 13. **Thermal picture** has flat temperatures: one value for the coat, bill, eyes and legs. `coat_temp` gives the law but is not used in the picture yet. Feathers reflect 4 % there (OURS).
