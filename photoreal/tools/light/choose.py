@@ -60,7 +60,7 @@ def bell(x, a, b, w): return math.exp(-(max(a - x, 0, x - b) / w) ** 2)
 def key(light, seen, m, view, night=False):
     """What the exposure is set on: the thing's sunlit faces; when none are lit, the light behind it, so that it stands as a shape; at dusk the whole thing. -> light, zone"""
     y = light @ F.LUM; g = lambda k: float(np.exp(np.log(np.maximum(y[k], 1e-9)).mean())); lit = m & (seen[..., 0] > .5) & (seen[..., 1] > .3); e = view['sun'][1]; low = min(0., (e - 8) * .055)       # evening is printed as evening
-    if lit.sum() > max(12, .05 * m.sum()): return g(lit), .8 + low
+    if lit.sum() > max(12, .05 * m.sum()): return g(lit), .8 + low + 1.1 * max(0., 1 - lit.sum() / (.4 * m.sum()))      # where the sun finds only the gables one opens up for the street below them
     ring = binary_dilation(m, iterations=max(2, y.shape[1] // 12)) & ~m
     if e > 0 and ring.sum() > 12 and g(ring) > 1.5 * (g(m) if m.any() else 0): return g(ring), 1.0 + low
     return (g(m) if m.sum() > 12 else F.lit_key(y)), (-.7 if e < 0 else -.4)
