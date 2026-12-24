@@ -71,10 +71,11 @@ export interface Crater {
 }
 export const REACH = 3;          // ejecta drawn to three radii
 
-function make(c: V3, D: number, n1: number, l: CraterLaw, id: number): Crater {
+/** `bare`: without its rays, which the height does not ask for. */
+export function make(c: V3, D: number, n1: number, l: CraterLaw, id: number, bare = false): Crater {
   const s = shape(D, l);
   return { size: D / 1000 * 18 / (transition(l) / 1000), c, R: D / 2, n1, depth: s.depth, rim: s.rim, complex: s.complex, left: wearLeft(wear(n1, D, l)), fill: l.wet ? smooth(l.wet[0], l.wet[1], n1) * (0.35 + 0.5 * ((id >>> 10) & 1023) / 1023) : 0,
-    fresh: exact.exp(-n1 / Math.min(PER_GYR * 0.7, 0.06 * lifetime(D, l))) * smooth(30, 1500, D), id, ph: (id & 1023) / 163 };
+    fresh: bare ? 0 : exact.exp(-n1 / Math.min(PER_GYR * 0.7, 0.06 * lifetime(D, l))) * smooth(30, 1500, D), id, ph: (id & 1023) / 163 };
 }
 
 /** Diameter with the production law's own slope inside an octave. */
@@ -97,47 +98,66 @@ export function basins(R: number, n1: number, l: CraterLaw, seed: number, dmax =
   return out;
 }
 
-/** Every crater from TOP down to dmin whose ejecta touch the ball (c, rad) on a sphere of radius R.
- *  The lattice cell is 2 REACH radii of the largest crater in the octave, so at most 8 cells hold one point. */
-export function gather(c: V3, rad: number, R: number, n1: number, l: CraterLaw, seed: number, dmin: number, out: Crater[], reaches = REACH): void {
+/** One octave of the lattice that craters are strewn on: what is the same for all its cells. The cell is 2 REACH radii of the octave's largest crater, so at most 8 cells hold one point. */
+export interface Octave { D: number; o: number; S: number; h: number; mean: number; /** exposure of the oldest that still shows */ oldest: number; share: number; power: number }
+export function octaves(R: number, n1: number, l: CraterLaw, dmin: number): Octave[] {
+  const out: Octave[] = [];
   for (let D = TOP / 2, o = 18; D >= Math.max(dmin, l.dmin) && D > 0.01; D /= 2, o--) {
     if (D > R) continue;
-    const reach = REACH * D, S = Math.min(2 * reach, R / 2), h = S / 2;
+    const S = Math.min(2 * (REACH * D), R / 2), h = S / 2;
     // The shell |r - R| < h/... of the cells is flattened onto the sphere: uniform in area when thin.
     const mean = density(D, n1, l) * S * S * S / (2 * h);
     if (mean <= 0) continue;
-    const q = rad + reaches * D;
+    const k = exact.log2(production(D / 1000, l.mars) / production(2 * D / 1000, l.mars));
+    out.push({ D, o, S, h, mean, oldest: Math.min(n1, lifetime(D * 1.35, l)), share: 1 - exact.pow(2, -k), power: -1 / k });
+  }
+  return out;
+}
+/** A crater by place, width, exposure and name, before its shape is worked out. */
+export interface Strewn { v: V3; d: number; n1: number; id: number; made?: Crater }
+/** The craters of one cell. */
+export function cell(q: Octave, x: number, y: number, z: number, R: number, l: CraterLaw, seed: number): Strewn[] {
+  const out: Strewn[] = [], { S, h } = q, mr = exact.hypot((x + 0.5) * S, (y + 0.5) * S, (z + 0.5) * S);
+  if (Math.abs(mr - R) > h + 0.87 * S) return out;
+  const id = hash4(x, y, z, seed + q.o * 7919), r = new Rand(id);
+  for (let k = r.poisson(q.mean); k > 0; k--) {
+    const p: V3 = [(x + r.u()) * S, (y + r.u()) * S, (z + r.u()) * S], u = r.u(), a = r.u();
+    const pr = len(p); if (Math.abs(pr - R) > h) continue;
+    const d = q.D * exact.pow(1 - u * q.share, q.power);
+    if (d >= l.dmin) out.push({ v: scale(p, R / pr), d, n1: a * q.oldest, id: hash4(id | 0, k, q.o, 3) });
+  }
+  return out;
+}
+/** Every crater from TOP down to dmin whose ejecta touch the ball (c, rad) on a sphere of radius R. */
+export function gather(c: V3, rad: number, R: number, n1: number, l: CraterLaw, seed: number, dmin: number, out: Crater[], reaches = REACH): void {
+  for (const t of octaves(R, n1, l, dmin)) {
+    const { D, S, h } = t, q = rad + reaches * D;
     const x0 = Math.floor((c[0] - q - h) / S), x1 = Math.floor((c[0] + q + h) / S), y0 = Math.floor((c[1] - q - h) / S), y1 = Math.floor((c[1] + q + h) / S), z0 = Math.floor((c[2] - q - h) / S), z1 = Math.floor((c[2] + q + h) / S);
-    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const mr = exact.hypot((x + 0.5) * S, (y + 0.5) * S, (z + 0.5) * S);
-      if (Math.abs(mr - R) > h + 0.87 * S) continue;
-      const id = hash4(x, y, z, seed + o * 7919), r = new Rand(id);
-      for (let k = r.poisson(mean); k > 0; k--) {
-        const p: V3 = [(x + r.u()) * S, (y + r.u()) * S, (z + r.u()) * S], u = r.u(), a = r.u();
-        const pr = len(p); if (Math.abs(pr - R) > h) continue;
-        const v = scale(p, R / pr);
-        if (exact.hypot(v[0] - c[0], v[1] - c[1], v[2] - c[2]) > q) continue;
-        const d = draw(D, u, l);
-        if (d < l.dmin) continue;
-        out.push(make(v, d, a * Math.min(n1, lifetime(D * 1.35, l)), l, hash4(id | 0, k, o, 3)));
-      }
-    }
+    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++)
+      for (const k of cell(t, x, y, z, R, l, seed)) if (!(exact.hypot(k.v[0] - c[0], k.v[1] - c[1], k.v[2] - c[2]) > q)) out.push(make(k.v, k.d, k.n1, l, k.id));
   }
 }
 
 /** Craters dug by blocks thrown out of a larger one: chains and clusters along rays, 2 to 6 radii out. Shallow, and of
  *  the parent's age. Numbers and sizes: largest about 4 % of the parent (Allen 1979, PRIOR); slope -4 (PRIOR). */
 export function secondaries(k: Crater, l: CraterLaw, R: number, c: V3, rad: number, dmin: number, out: Crater[]): void {
-  const D = 2 * k.R; if (k.left < 0.35 || k.size < 25 || 0.04 * D < dmin) return;
-  const r = new Rand(hash4(k.id | 0, 5, 5, 77)), n = scale(k.c, 1 / len(k.c)), e = exact.hypot(n[0], n[1]) || 1, E: V3 = [-n[1] / e, n[0] / e, 0], N: V3 = [-n[2] * n[0] / e, -n[2] * n[1] / e, e];
+  if (throws(k, dmin)) for (const t of thrown(k, R, dmin)) if (!(exact.hypot(t.v[0] - c[0], t.v[1] - c[1], t.v[2] - c[2]) > rad + 1.5 * t.d)) { const s = makeThrown(t, l); s.fresh *= 0.3; out.push(s); }
+}
+export const throws = (k: Crater, dmin: number) => !(k.left < 0.35 || k.size < 25 || 0.04 * (2 * k.R) < dmin);
+/** Their shape: shallower than what falls from the sky. */
+export function makeThrown(t: Strewn, l: CraterLaw, bare = false): Crater { const s = make(t.v, t.d, t.n1, l, t.id, bare); s.depth *= 0.6; s.rim *= 0.7; return s; }
+/** All those of one crater, wherever they fell. */
+export function thrown(k: Crater, R: number, dmin: number): Strewn[] {
+  const D = 2 * k.R, out: Strewn[] = [], r = new Rand(hash4(k.id | 0, 5, 5, 77)), n = scale(k.c, 1 / len(k.c)), e = exact.hypot(n[0], n[1]) || 1, E: V3 = [-n[1] / e, n[0] / e, 0], N: V3 = [-n[2] * n[0] / e, -n[2] * n[1] / e, e];
   for (let q = 0; q < 90; q++) {
     const a = 6.2832 * r.u(), r0 = 2 + 3.8 * exact.pow(r.u(), 1.3), m = 4 + Math.floor(14 * r.u()), run = 0.05 + 0.5 * exact.sq(r.u()), turn = 0.25 * r.n(), big = 0.014 + 0.026 * exact.sq(r.u());
     for (let i = 0; i < m; i++) {
       const d = D * big * exact.pow(1 - r.u() * 0.75, 1.2) * Math.sqrt(3 / r0), t = r0 + run * i / m + 0.02 * r.n(), b = a + turn * 0.2 * i / m + 0.012 * r.n() / r0; if (d < dmin) continue;
-      const x = k.R * t * exact.cos(b) / R, y = k.R * t * exact.sin(b) / R, p: V3 = [n[0] + E[0] * x + N[0] * y, n[1] + E[1] * x + N[1] * y, n[2] + E[2] * x + N[2] * y], v = scale(p, R / len(p));
-      if (exact.hypot(v[0] - c[0], v[1] - c[1], v[2] - c[2]) > rad + 1.5 * d) continue; const s = make(v, d, k.n1 * 0.999, l, hash4(q, i, 6, k.id | 0)); s.depth *= 0.6; s.rim *= 0.7; s.fresh *= 0.3; out.push(s);
+      const x = k.R * t * exact.cos(b) / R, y = k.R * t * exact.sin(b) / R, p: V3 = [n[0] + E[0] * x + N[0] * y, n[1] + E[1] * x + N[1] * y, n[2] + E[2] * x + N[2] * y];
+      out.push({ v: scale(p, R / len(p)), d, n1: k.n1 * 0.999, id: hash4(q, i, 6, k.id | 0) });
     }
   }
+  return out;
 }
 
 /** Running state at one point: height, exposure of the ground, ray brightness, and the younger craters covering it. */
