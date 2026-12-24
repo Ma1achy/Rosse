@@ -4,7 +4,10 @@
  "title": "Tall timber town",
  "base": "glued frame shown behind glass, loggias",
  "world": "cool cities, 2040 to 2100",
- "years": [2040, 2100],
+ "years": [
+  2040,
+  2100
+ ],
  "clime": "shire",
  "craft": 1.05,
  "stores": {
@@ -14,9 +17,15 @@
  },
  "plan": {
   "kind": "house",
-  "w": [14, 26],
+  "w": [
+   14,
+   26
+  ],
   "d": 14,
-  "storeys": [6, 12],
+  "storeys": [
+   6,
+   12
+  ],
   "high": 3.2,
   "grow": 1,
   "raise": 0.2,
@@ -25,7 +34,7 @@
   "party": true
  },
  "wall": {
-  "name": "glulam",
+  "name": "planks*0.390/0.262/0.140",
   "t": 0.3,
   "band": "glulam",
   "foot": "concrete",
@@ -53,7 +62,10 @@
   "share": 1,
   "fill": "iron",
   "strip": true,
-  "grid": [3, 1],
+  "grid": [
+   3,
+   1
+  ],
   "frame": "glulam",
   "back": 0.2,
   "door": {
@@ -86,15 +98,35 @@
  },
  "colour": {
   "wall": [
-   [0.4, 0.27, 0.15]
+   [
+    0.4,
+    0.27,
+    0.15
+   ]
   ],
   "wood": [
-   [0.4, 0.27, 0.15],
-   [0.26, 0.2, 0.14]
+   [
+    0.4,
+    0.27,
+    0.15
+   ],
+   [
+    0.26,
+    0.2,
+    0.14
+   ]
   ],
   "accent": [
-   [0.05, 0.13, 0.1],
-   [0.3, 0.09, 0.03]
+   [
+    0.05,
+    0.13,
+    0.1
+   ],
+   [
+    0.3,
+    0.09,
+    0.03
+   ]
   ],
   "alike": 0.4
  },

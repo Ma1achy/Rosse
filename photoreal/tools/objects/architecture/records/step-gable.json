@@ -4,7 +4,10 @@
  "title": "Canal houses with worked gables",
  "base": "narrow plot, big windows, hoist at the top",
  "world": "the Low Countries",
- "years": [1600, 1760],
+ "years": [
+  1600,
+  1760
+ ],
  "clime": "shire",
  "craft": 0.6,
  "stores": {
@@ -13,9 +16,15 @@
  },
  "plan": {
   "kind": "house",
-  "w": [5.2, 8.4],
+  "w": [
+   5.2,
+   8.4
+  ],
   "d": 12,
-  "storeys": [3, 4],
+  "storeys": [
+   3,
+   4
+  ],
   "high": 3.5,
   "grow": 0.9,
   "raise": 0.9,
@@ -37,7 +46,7 @@
   "eaves": 0.02,
   "verge": 0,
   "timber": "pine",
-  "gable": "step"
+  "gable": "step|neck|bell|spout|step"
  },
  "open": {
   "w": 1.15,
@@ -45,7 +54,10 @@
   "sill": 0.6,
   "share": 1,
   "fill": "sash",
-  "grid": [4, 5],
+  "grid": [
+   4,
+   5
+  ],
   "frame": "pine+whitelead",
   "dress": "ashlar",
   "rise": -0.07,
@@ -80,15 +92,35 @@
  },
  "colour": {
   "wall": [
-   [0.6, 0.57, 0.48]
+   [
+    0.6,
+    0.57,
+    0.48
+   ]
   ],
   "wood": [
-   [0.6, 0.58, 0.52]
+   [
+    0.6,
+    0.58,
+    0.52
+   ]
   ],
   "accent": [
-   [0.025, 0.05, 0.03],
-   [0.15, 0.025, 0.02],
-   [0.02, 0.02, 0.022]
+   [
+    0.025,
+    0.05,
+    0.03
+   ],
+   [
+    0.15,
+    0.025,
+    0.02
+   ],
+   [
+    0.02,
+    0.02,
+    0.022
+   ]
   ],
   "alike": 0.2
  },
