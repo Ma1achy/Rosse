@@ -20,6 +20,8 @@ pub trait Script {
     fn frights(&self, from: i64, to: i64) -> Vec<(i64, i64)>;
     /// Push of the ground, m/s^2.
     fn slope(&self, p: V) -> V;
+    /// Whether a body can stand there: dry and not too steep.
+    fn open(&self, _p: V) -> bool { true }
 }
 /// Where the run-up of block k begins: 8 s early, or 8 s before a fright that would otherwise fall into the run-up. A start in the middle of a fright is what groups forget worst. Never more than 24 s.
 pub fn begins(s: &dyn Script, k: i64) -> i64 {

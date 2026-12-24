@@ -28,7 +28,7 @@ impl Test {
     }
     fn plain(&self, i: usize, t: f64) -> Plain {
         let at = |t: f64| { let (p, v) = self.mid(t); let f = v.unit(); let s = V(-f.1, f.0, 0.0); let q = self.slot(i, t); p + f * q.0 + s * q.1 + Z * q.2 };
-        let h = 1e-3; Plain { p: at(t), v: (at(t + h) - at(t - h)) * (0.5 / h) }
+        let h = 1e-3; Plain { p: at(t), v: (at(t + h) - at(t - h)) * (0.5 / h), here: true }
     }
     fn threat(&self, t: f64) -> Vec<Threat> {
         let Some(ts) = self.scare else { return vec![] };
@@ -48,7 +48,7 @@ impl Test {
         for n in from..=to * 30 {
             if n >= -30 { out.push(a.clone()); }
             let t = n as f64 / 30.0;
-            let pl: Vec<Plain> = (0..self.n).map(|i| if self.places { self.plain(i, t + H) } else { let (p, v) = self.mid(t + H); Plain { p, v } }).collect();
+            let pl: Vec<Plain> = (0..self.n).map(|i| if self.places { self.plain(i, t + H) } else { let (p, v) = self.mid(t + H); Plain { p, v, here: true } }).collect();
             let whim = |i: usize| { let s = self.seed ^ (i as u64 * 7 + 1); V(wander(t * 0.5, s), wander(t * 0.5, s ^ 0x55), 0.5 * wander(t * 0.5, s ^ 0xAA)) };
             self.k.law.step(&a, &mut b, &|i| pl[i], &whim, &self.threat(t), &|p| if self.rough && self.k.law.ground { Test::land(p) } else { O });
             std::mem::swap(&mut a, &mut b);

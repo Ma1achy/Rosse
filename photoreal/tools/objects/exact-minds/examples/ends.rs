@@ -5,7 +5,7 @@ pub struct Grazing { pub n: usize, pub seed: u64, pub a: V, pub b: V }
 impl Script for Grazing {
     fn count(&self) -> usize { self.n }
     fn law(&self) -> Law { Law { gap: 2.8, speed: 1.2, fast: 12.0, pull: 1.8, with: 0.8, off: 1.6, whim: 0.4, lag: 0.2, ground: true } }
-    fn plain(&self, i: usize, step: i64) -> Plain { let q = places::on_ground(i, 3.0); let own = V(wander(step as f64 / 400.0, self.seed ^ i as u64), wander(step as f64 / 400.0, self.seed ^ i as u64 ^ 99), 0.0) * 0.6; Plain { p: q + own + if step < CALM + 300 { self.a } else { self.b }, v: O } }
+    fn plain(&self, i: usize, step: i64) -> Plain { let q = places::on_ground(i, 3.0); let own = V(wander(step as f64 / 400.0, self.seed ^ i as u64), wander(step as f64 / 400.0, self.seed ^ i as u64 ^ 99), 0.0) * 0.6; Plain { p: q + own + if step < CALM + 300 { self.a } else { self.b }, v: O, here: true } }
     fn whim(&self, i: usize, step: i64) -> V { V(wander(step as f64 / 60.0, self.seed ^ i as u64 ^ 7), wander(step as f64 / 60.0, self.seed ^ i as u64 ^ 8), 0.0) }
     fn threats(&self, _: i64) -> Vec<Threat> { vec![] }
     fn frights(&self, _: i64, _: i64) -> Vec<(i64, i64)> { vec![] }

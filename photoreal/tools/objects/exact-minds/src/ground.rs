@@ -81,18 +81,18 @@ impl Sq for f64 { fn powi_(self, n: i32) -> f64 { self.dpowi(n) } }
 
 /// A way laid smoothly over the cells of a path, read by the distance gone.
 #[derive(Clone, Debug)]
-pub struct Way { p: Vec<V>, at: Vec<f64>, pub len: f64 }
+pub struct Route { p: Vec<V>, at: Vec<f64>, pub len: f64 }
 const CUT: usize = 6;
-impl Way {
-    pub fn new(g: &Ground, a: V, b: V) -> Way {
+impl Route {
+    pub fn new(g: &Ground, a: V, b: V) -> Route {
         let (c, _) = g.path(a, b);
         let mut k: Vec<V> = vec![a];
         if c.len() > 2 { k.extend(c[1..c.len() - 1].iter().map(|c| Ground::middle(*c))); }
         k.push(b);
-        Way::through(&k)
+        Route::through(&k)
     }
     /// Runs near the points and through both ends (a cubic B-spline).
-    pub fn through(k: &[V]) -> Way {
+    pub fn through(k: &[V]) -> Route {
         // twice softened first: cells make stairs
         let mut k = k.to_vec();
         for _ in 0..2 { let o = k.clone(); for i in 1..k.len().max(1) - 1 { k[i] = (o[i - 1] + o[i] * 2.0 + o[i + 1]) * 0.25; } }
@@ -105,7 +105,7 @@ impl Way {
         let mut at = vec![0.0];
         for i in 1..p.len() { at.push(at[i - 1] + (p[i] - p[i - 1]).len()); }
         let len = at[at.len() - 1];
-        Way { p, at, len }
+        Route { p, at, len }
     }
     /// Place and direction after s metres.
     pub fn read(&self, s: f64) -> (V, V) {
@@ -144,7 +144,7 @@ mod tests {
         let wet = (0..N * N).filter(|c| g.cost[*c as usize] == 0).count();
         println!("{:.1} % closed", wet as f64 * 100.0 / (N * N) as f64);
         let mut n = 0;
-        for i in 0..40u64 { let p = |k| V((chance(i, k) - 0.5) * 6000.0, (chance(i, k + 9) - 0.5) * 6000.0, 0.0); let (a, b) = (p(1), p(2)); if !g.open(a) || !g.open(b) { continue; } let (c, o) = g.path(a, b); assert!(o <= NODES); if *c.last().unwrap() != Ground::cell(b) { continue; } n += 1; let w = Way::new(&g, a, b); assert!((w.read(0.0).0 - a).len() < 1e-6 && (w.read(w.len).0 - b).len() < 1e-6); }
+        for i in 0..40u64 { let p = |k| V((chance(i, k) - 0.5) * 6000.0, (chance(i, k + 9) - 0.5) * 6000.0, 0.0); let (a, b) = (p(1), p(2)); if !g.open(a) || !g.open(b) { continue; } let (c, o) = g.path(a, b); assert!(o <= NODES); if *c.last().unwrap() != Ground::cell(b) { continue; } n += 1; let w = Route::new(&g, a, b); assert!((w.read(0.0).0 - a).len() < 1e-6 && (w.read(w.len).0 - b).len() < 1e-6); }
         assert!(n > 10);
     }
 }

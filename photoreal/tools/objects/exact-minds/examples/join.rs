@@ -17,7 +17,7 @@ impl Test {
 impl Script for Test {
     fn count(&self) -> usize { self.n }
     fn law(&self) -> Law { self.law }
-    fn plain(&self, i: usize, step: i64) -> Plain { let at = |t: f64| { let (p, v) = self.mid(t); let f = v.unit(); let s = V(-f.1, f.0, 0.0); let q = self.slot(i, t); p + f * q.0 + s * q.1 + Z * q.2 }; let (t, h) = (sec(step), 1e-3); Plain { p: at(t), v: (at(t + h) - at(t - h)) * (0.5 / h) } }
+    fn plain(&self, i: usize, step: i64) -> Plain { let at = |t: f64| { let (p, v) = self.mid(t); let f = v.unit(); let s = V(-f.1, f.0, 0.0); let q = self.slot(i, t); p + f * q.0 + s * q.1 + Z * q.2 }; let (t, h) = (sec(step), 1e-3); Plain { p: at(t), v: (at(t + h) - at(t - h)) * (0.5 / h), here: true } }
     fn whim(&self, i: usize, step: i64) -> V { let t = sec(step); let s = self.seed ^ (i as u64 * 7 + 1); V(wander(t * 0.5, s), wander(t * 0.5, s ^ 0x55), 0.5 * wander(t * 0.5, s ^ 0xAA)) }
     fn threats(&self, step: i64) -> Vec<Threat> { let Some(s) = self.scare else { return vec![] }; if (step - s).abs() > 90 { return vec![]; } let (p, v) = self.mid(sec(s)); let a = v.1.datan2(v.0) + 1.1 + chance(self.seed, 3); let hv = V(a.dcos(), a.dsin(), 0.0) * (0.8 * self.law.fast); vec![Threat { p: p + hv * sec(step - s), v: hv, fear: 5.0 * self.law.gap * smooth(90.0, 60.0, (step - s).abs() as f64) }] }
     fn frights(&self, from: i64, to: i64) -> Vec<(i64, i64)> { self.scare.iter().map(|s| (s - 90, s + 90)).filter(|(b, e)| *e >= from && *b <= to).collect() }

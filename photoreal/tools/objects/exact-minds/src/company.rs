@@ -6,8 +6,11 @@ pub const H: f64 = 1.0 / 30.0;
 pub const MOST: usize = 64;
 
 /// Where the plan would have a member at one step, with no reaction: its plain pose.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Plain { pub p: V, pub v: V }
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Plain { pub p: V, pub v: V, /** False before its birth and after its death: it then stands nowhere and nobody heeds it. */ pub here: bool }
+impl Default for Plain { fn default() -> Plain { Plain { p: O, v: O, here: true } } }
+/// Where the absent are kept, each in a place of its own out of everyone's reach.
+pub fn nowhere(i: usize) -> Plain { Plain { p: V(1e7 + 1e4 * i as f64, 1e7, 0.0), v: O, here: false } }
 /// What reacts: place, speed, and the push of the muscles, which lags.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct One { pub p: V, pub v: V, pub a: V }
@@ -82,11 +85,12 @@ impl Law {
     pub fn step(&self, old: &[One], new: &mut Vec<One>, plan: &dyn Fn(usize) -> Plain, whim: &dyn Fn(usize) -> V, fear: &[Threat], slope: &dyn Fn(V) -> V) {
         new.clear();
         for i in 0..old.len() {
-            let me = old[i];
-            let (want, alarm) = self.push(i, old, &plan(i), whim(i), fear, slope(me.p));
+            let (me, pl) = (old[i], plan(i));
+            if !pl.here || me.p.0 > 5e6 { new.push(One { p: pl.p, v: pl.v, a: O }); continue; }
+            let (want, alarm) = self.push(i, old, &pl, whim(i), fear, slope(me.p));
             let a = me.a + (want - me.a) * (H / (self.lag + H));
             let v = me.v + a * H;
-            let top = mix(1.6 * self.speed.max(plan(i).v.len()), self.fast, alarm).max(1.15 * plan(i).v.len());
+            let top = mix(1.6 * self.speed.max(pl.v.len()), self.fast, alarm).max(1.15 * pl.v.len());
             let s = v.len();
             // untouched below 0.85 of the top, then rounded off
             let c = 0.85 * top;

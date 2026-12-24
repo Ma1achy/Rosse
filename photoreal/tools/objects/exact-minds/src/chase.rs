@@ -66,11 +66,16 @@ impl Hunt {
         let mut best: Option<(f64, Run)> = None;
         let tries = match self.way { Way::Free | Way::Field(..) => 1, _ => TRIES };
         for take in 0..tries {
+            // it cannot lie in wait in a lake
+            let (den, _) = self.begin(take);
+            if !matches!(self.way, Way::Free | Way::Field(..)) && !(0..5).all(|k| s.open(mixv(den, self.a, k as f64 / 5.0))) && take + 1 < tries { continue; }
             let mut r = self.play(s, first, take, true);
             steps += r.over as u64; seen += 1;
             let ok = r.catch.is_some() == self.caught || matches!(self.way, Way::Free | Way::Field(..));
             let cost = match self.way { Way::Nearest(e, t) => { let p = r.one(self.target, r.over).p; (p - e).flat().len() + 4.0 * ((r.over - CALM) as f64 * H - t).abs() } _ => { // the herd should already be about where it will gather
-                let m = (0..r.n).fold(O, |q, i| q + r.one(i, r.over).p) * (1.0 / r.n as f64); ((m - self.b).flat().len() - 45.0).max(0.0) } };
+                let (mut m, mut k, mut wet) = (O, 0.0, 0);
+                for i in 0..r.n { let p = r.one(i, r.over).p; if p.0 < 5e6 { m += p; k += 1.0; for st in (r.burst..=r.over).step_by(15) { if !s.open(r.one(i, st).p) { wet += 1; } } } }
+                ((m * (1.0 / f64::max(k, 1.0)) - self.b).flat().len() - 75.0).max(0.0) + 100.0 * wet as f64 } };
             let cost = if ok { cost } else { cost + 1e6 };
             if best.as_ref().map_or(true, |b| cost < b.0) { r.take = take; r.right = ok; best = Some((cost, r)); }
             if matches!(self.way, Way::Told) && best.as_ref().unwrap().0 <= 0.0 { break; }
@@ -102,8 +107,7 @@ impl Hunt {
         let weak = self.weak(take);
         let c = |i: usize, u: u64| pick(self.seed ^ 0xC4A5E, take as i64 * 64 + i as i64, u);
         let mut old: Vec<One> = (0..n).map(|i| { let q = s.plain(i, first); One { p: q.p, v: q.v, a: O } }).collect();
-        let to = (self.a - den).flat().unit();
-        old.push(One { p: den, v: to * 0.5, a: O });
+        old.push(One { p: den, v: O, a: O });
         let mut new: Vec<One> = Vec::with_capacity(n + 1);
         let mut at = Vec::with_capacity(LONG as usize * (n + 1));
         let mut catch: Option<(i64, V)> = None;
@@ -135,6 +139,7 @@ impl Hunt {
             new.clear();
             for i in 0..n {
                 let me = old[i];
+                if !plan[i].here { new.push(One { p: plan[i].p, v: O, a: O }); continue; }
                 let (gone, own) = (i == self.target && catch.is_some(), i == self.target);
                 let mut a;
                 if gone {
@@ -188,7 +193,7 @@ impl Hunt {
             let q = old[self.target];
             let a = if st < burst {
                 let creep = mix(0.55, 1.1, smooth(20.0, 45.0, d.len())) * if d.len() < 14.0 { 0.2 } else { 1.0 };
-                (d.flat().unit() * creep - h.v) * 1.5
+                (d.flat().unit() * (creep * smooth(0.0, 60.0, st as f64)) - h.v) * 1.5
             } else if !done {
                 let l = d.flat().len();
                 let ahead = (l / 12.0).min(0.9);
