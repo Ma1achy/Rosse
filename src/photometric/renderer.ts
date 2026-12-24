@@ -2299,6 +2299,15 @@ export class RenderResources {
     catch { this.stopBuilder(); }
   }
 
+  /** Makes a scene that is wanted for certain, in the worker, while the present one is drawn. What was being made ahead of need gives way. */
+  makeNext(params: ProceduralGalaxyParams) {
+    const key = catalogueKey(params);
+    if (!this.builder || key === this.lastModelKey || this.prepared?.key === key || this.history.get(key) || (this.pendingSince && this.pendingKey === key)) return;
+    if (this.pendingSince) this.restartBuilder();
+    this.prepared = undefined;
+    this.prefetchScenario(params);
+  }
+
   private editReady?: () => void;
   private pendingSince = 0;
   private prepared?: PreparedScene;

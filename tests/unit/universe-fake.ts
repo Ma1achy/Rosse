@@ -34,11 +34,13 @@ export function entries(): FarEntries {
   });
   return e;
 }
-export function fake(asked: Call[] = []): Post {
+/** `ms`: how long it takes to answer. */
+export function fake(asked: Call[] = [], ms = 0): Post {
   const p: Post = { postMessage(m) {
     const { id, method, args } = m as Call; asked.push(m as Call);
     if (method === 'open') return;
-    queueMicrotask(() => {
+    const later = (f: () => void) => ms ? void setTimeout(f, ms) : queueMicrotask(f);
+    later(() => {
       const reply = (r: Omit<Reply, 'id'>) => p.onmessage?.({ data: { id, ...r } });
       try { reply({ value: method === 'look' ? entries() : method === 'record' ? record(args[0] as Address) : method === 'mean' ? new Float32Array(8 * KNOTS.length).fill(1e6) : null }); } catch (e) { reply({ error: (e as Error).message }); }
     });

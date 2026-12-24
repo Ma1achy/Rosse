@@ -1,7 +1,7 @@
 /** The one bar for everything the visitor waits for: when it shows, how full it is, what it says. No page and no clock of its own. */
 import type { Progress, Step } from '../progress';
 
-const WORDS: Record<Step, string> = { load: 'Loading', make: 'Making the galaxy', prepare: 'Preparing', ground: 'Making the ground' };
+const WORDS: Record<Step, string> = { load: 'Loading', make: 'Making the galaxy', prepare: 'Preparing', ground: 'Making the ground', sky: 'Listing the galaxies' };
 const FIRST = ['load', 'make', 'prepare'] as const;
 /** Seconds each part of a start takes, and shaders the first picture needs, until this browser has measured its own. */
 const USUAL = { load: 4, make: 7.5, prepare: 5, shaders: 40 };

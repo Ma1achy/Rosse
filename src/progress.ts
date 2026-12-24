@@ -1,5 +1,5 @@
 /** How far something is that the visitor waits for. True amounts only; whoever does the work says them, the interface draws them (ui/wait.ts). */
-export type Step = 'load' | 'make' | 'prepare' | 'ground';
+export type Step = 'load' | 'make' | 'prepare' | 'ground' | 'sky';
 export interface Progress {
   step: Step; done: number; of: number;
   /** As sent over the network: here, and all of it. */ megabytes?: [number, number];

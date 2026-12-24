@@ -13,6 +13,7 @@ import { ETA_NOW } from '../universe/cosmology';
 import { KNOTS, type Address, type Cone, type FarEntries, type GalaxyRecord, type Place, type Vec3 } from '../universe/interface';
 import { Pool, type Post } from '../universe/pool';
 import { keep, recall } from '../universe/store';
+import { tellProgress } from '../progress';
 import { MOST_GALAXIES, THIN, axesOf, ballShare, between, firstLight, keyOf, meanWord, pickSpot, plainLight, project, readEntries, skyTable, spots, unresolved, type Counts, type Listing, type Seen, type SkySource, type Spot, type View } from '../universe/sky';
 import { ensureParamDefaults } from './defaults';
 
@@ -21,7 +22,7 @@ export interface Host {
   readonly params: ProceduralGalaxyParams; readonly camera: CameraState; readonly obs: ObsState; qualityTier: ProceduralGalaxyParams['qualityTier'];
   markDirty(): void; markModelDirty(): void; setCameraMode(mode: 'orbit' | 'fly'): unknown;
   /** The star system one is at, in the frame of the galaxy that is the scene. */ readonly starSystem?: { close(): void };
-  readonly renderer: { universe: SkySource | null; canPrepare: boolean; sceneState(p: ProceduralGalaxyParams): 'none' | 'made' | 'shown'; prefetchScenario?(p: ProceduralGalaxyParams): void };
+  readonly renderer: { universe: SkySource | null; canPrepare: boolean; sceneState(p: ProceduralGalaxyParams): 'none' | 'made' | 'shown'; /** In the worker, before anything made ahead of need. */ makeNext?(p: ProceduralGalaxyParams): void };
 }
 /** The same shape as `Where` of cloud/names-and-search: names, numbers and search take and give it. */
 export interface Where { galaxy: Address }
@@ -37,8 +38,9 @@ export const HOME: Address = { level: 10, cell: [107, 334, 77], path: [0] };
 const SHALLOW = 11, DEEPEST = 24;
 /** Depth that shows about twenty galaxies in a cone of this half angle: 55 a square degree to 17.77 (docs/universe-catalogue.md, counts), 10^0.6 more each magnitude. */
 export const firstDepth = (half: number) => Math.max(SHALLOW, Math.min(20, Math.round(17.77 + Math.log10(20 / (55 * 20626.5 * (1 - Math.cos(half)))) / 0.6)));
-/** A question that took longer than this (s) is the last: the next step would take several times as long. */
-const PATIENCE = 60;
+/** Magnitudes past its first depth that a field at rest is listed to. It hangs on the field alone, so a place shows the same sky on every machine. */
+const DEEPER = 2;
+const lastDepth = (half: number) => Math.min(DEEPEST, firstDepth(half) + DEEPER);
 /** Farthest place asked for, Mpc: redshift 10. */
 const FAR = 9600;
 
@@ -212,11 +214,12 @@ export class Universe implements SkySource {
     // Turned out of what was asked for, or gone so far that nearer galaxies must have come up.
     const near = old ? Math.min(...this.galaxies().slice(0, 200).map(s => Math.hypot(...between(moved(this.listing!.from, s.at), at)))) : 0;
     const stale = !old || Math.acos(Math.min(1, dot(axis, old.axis))) + half > old.half || Math.hypot(...between(old.from, at)) > Math.max(0.3 * near, 0.02);
-    if (!stale && this.depth > DEEPEST && Math.abs(Math.log(Math.min(Math.PI, half * 1.5 + 0.002) / old.half)) < 0.3) return;
+    if (!stale && this.depth > lastDepth(old.half) && Math.abs(Math.log(Math.min(Math.PI, half * 1.5 + 0.002) / old.half)) < 0.3) return;
     const wide = Math.min(Math.PI, half * 1.5 + 0.002), first = firstDepth(wide), t0 = performance.now();
     // Another width of field starts anew; the same one keeps the depth it had.
     if (!old || Math.abs(Math.log(wide / old.half)) > 0.3) this.depth = first; else if (stale) this.depth = Math.max(first, this.last.magnitude);
-    const magnitude = this.depth;
+    const magnitude = this.depth, last = lastDepth(wide);
+    tellProgress({ step: 'sky', done: magnitude - first, of: last - first + 1 });
     const cone: Cone = { etaNow: ETA_NOW, s: 1, origin: at, apex: at, axis, cosHalf: Math.cos(wide), chi: [0, FAR], cut: { magnitude } };
     this.asking = true;
     this.pool.look(cone, MOST_GALAXIES).then(async e => {
@@ -226,12 +229,13 @@ export class Universe implements SkySource {
       this.last = { seconds, magnitude, count: e.count };
       this.asked = { from: at, axis, half: wide };
       this.take(e, at);
-      if (e.count * 2.5 > MOST_GALAXIES || seconds > PATIENCE) this.depth = Infinity; else this.depth = magnitude + 1;
+      // Each magnitude shows two and a half times as many: past the list's limit nothing would be gained.
+      if (e.count * 2.5 > MOST_GALAXIES || magnitude >= last) { this.depth = Infinity; tellProgress({ step: 'sky', done: 1, of: 1 }); } else this.depth = magnitude + 1;
       if (seconds > 5) void this.keepTiles().catch(() => {});
       const mean = await this.pool.to(0).mean({ magnitude });
       if (this.stopped) return;
       this.means = { mean, magnitude }; this.version++; this.host.markDirty();
-    }).catch((e: unknown) => { this.asking = false; this.depth = Infinity; this.trouble = `The sky was not listed: ${e instanceof Error ? e.message : e}`; });
+    }).catch((e: unknown) => { this.asking = false; this.depth = Infinity; tellProgress({ step: 'sky', done: 1, of: 1 }); this.trouble = `The sky was not listed: ${e instanceof Error ? e.message : e}`; });
   }
   private take(e: FarEntries, from: Place) {
     this.listing = { from, galaxies: readEntries(e, from) };
@@ -245,8 +249,8 @@ export class Universe implements SkySource {
     const list = spots(this.view(), this.galaxies()), size = (key: string) => list.find(s => s.seen.key === key)?.size ?? 0;
     // Orbiting turns about the scene's own middle, so the scene stays; only flight goes from one to another.
     if (this.host.camera.mode !== 'fly') { if (this.empty || !this.hidden.has(this.stage.key)) this.show(); return; }
-    if (this.next) { this.arrive(); return; }
     const own = this.offScreen() ? Infinity : size(this.stage.key), most = this.limit();
+    if (this.next) { if (own < FOLD * most) this.fold(); this.arrive(); return; }
     const best = list.reduce<Spot | null>((a, s) => s.seen.key !== this.stage.key && s.size > (a?.size ?? most) ? s : a, null);
     if (best && best.size > 1.3 * own) { this.fetch(best.seen.key); return; }
     if (this.empty ? own > most : own >= FOLD * most) this.show(); else this.fold();
@@ -282,12 +286,12 @@ export class Universe implements SkySource {
     q.qualityTier = tier; q.nStellar = b.nStellarMacro; q.nDustEmit = q.dust > 0.01 ? b.nDustMacro : 0;
     return q;
   }
-  private since = 0;
-  private prepare() { this.since = performance.now(); if (this.host.renderer.canPrepare) this.host.renderer.prefetchScenario?.(this.next!.params); this.host.markDirty(); }
+  private prepare() { if (this.host.renderer.canPrepare) this.host.renderer.makeNext?.(this.next!.params); this.host.markDirty(); }
   /** The next scene's catalogue is made: the frame changes with the eye standing still, and the sky draws both until its volumes are made too. */
   private arrive() {
     const r = this.host.renderer, n = this.next!;
-    if (r.canPrepare && r.sceneState(n.params) === 'none' && performance.now() - this.since < 8000) { r.prefetchScenario?.(n.params); return; }
+    // However long the worker takes: the sky draws both until then.
+    if (r.canPrepare && r.sceneState(n.params) === 'none') { r.makeNext?.(n.params); return; }
     const at = this.eye(), rows = this.rows(), { params, obs, camera } = this.host, old = this.unitKpc(), speed = camera.flyVel ?? [0, 0, 0], from = this.stage.axes;
     this.next = null;
     // What was changed by hand stays changed.
@@ -342,16 +346,15 @@ export class Universe implements SkySource {
   private sail(dt: number) {
     const v = this.voyage!;
     // Not past the last stretch before the galaxy itself is there to be seen.
-    const waits = v.u > 0.8 && (this.stage.key !== v.key || this.empty) && !this.trouble && performance.now() - (this.held ||= performance.now()) < 20000;
+    const waits = v.u > 0.8 && (this.stage.key !== v.key || this.empty) && !this.trouble;
     if (!waits) v.u = Math.min(1, v.u + Math.min(dt, 0.1) / v.seconds);
     const way = between(v.from, v.to), total = Math.hypot(...way), x = gone(smooth(v.u), total - v.stop, v.near, v.stop), ahead = unit(way);
     const t = smooth(v.u / 0.3), back = unit(v.rows[2].map((b, i) => b * (1 - t) - ahead[i]! * t) as Vec3);
     // upright as it was, about the new line of sight
     const d0 = v.rows[1], y = unit(d0.map((q, i) => q - dot(d0, back) * back[i]!) as Vec3), right: Vec3 = [y[1] * back[2] - y[2] * back[1], y[2] * back[0] - y[0] * back[2], y[0] * back[1] - y[1] * back[0]];
     this.put(moved(v.from, ahead.map(q => q * x)), t >= 1 || t > 0 ? [right, y, back] : v.rows);
-    if (v.u >= 1) { this.voyage = null; this.held = 0; }
+    if (v.u >= 1 && !waits) this.voyage = null;
   }
-  private held = 0;
 }
 
 /** Bank of a view about the line of sight, against the scene's upright (core/camera.ts). */

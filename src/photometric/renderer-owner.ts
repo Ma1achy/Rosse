@@ -94,7 +94,11 @@ export class RendererOwner {
   /** The catalogue as the sky behind the scene, or null: the painted deep field. It outlives the device. */
   get universe() { return this.gpu.universe; }
   set universe(sky: SkySource | null) { this.gpu.universe = sky; }
-  sceneState(params: ProceduralGalaxyParams) { return this.resources?.sceneState(params) ?? 'none'; }
+  sceneState(params: ProceduralGalaxyParams) {
+    // A catalogue cut down for a weak device is not made ahead (makeNext): it is made when it is drawn.
+    const own = this.bounded(params), state = this.resources?.sceneState(own) ?? 'none';
+    return own !== params && state === 'none' ? 'made' : state;
+  }
   get canPrepare() { return !!this.resources?.canPrepare; }
   /** A star system will be wanted soon: its shaders are made meanwhile. */
   prepareBodies() { void this.resources?.prepareBodies(); }
@@ -214,6 +218,8 @@ export class RendererOwner {
     this.catalogueReduced = limited;
     return actual;
   }
+
+  makeNext(params: ProceduralGalaxyParams) { if (this.bounded(params) === params) this.current.makeNext(params); }
 
   prefetchScenario(params: ProceduralGalaxyParams) {
     if (this.bounded(params) === params) this.current.prefetchScenario(params);

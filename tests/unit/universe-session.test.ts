@@ -4,9 +4,10 @@ import { ensureParamDefaults, makeDefaultObs } from '../../src/session/defaults'
 import { FULL_PX, HOME, Universe, firstDepth, type Host } from '../../src/session/universe';
 import { PRESETS } from '../../src/photometric/generated/config';
 import type { ProceduralGalaxyParams } from '../../src/photometric/types';
+import type { Call } from '../../src/universe/pool';
 import { fake, KEPT, record } from './universe-fake';
 import { between, keyOf } from '../../src/universe/sky';
-import type { Place } from '../../src/universe/interface';
+import type { Cone, Place } from '../../src/universe/interface';
 
 function host(): Host & { made: string[] } {
   const params = ensureParamDefaults(structuredClone(PRESETS.spiral) as ProceduralGalaxyParams), camera = { ...defaultCamera(640, 400), mode: 'fly' as const, flyPos: [0, -12, 5] as [number, number, number], flyQuat: mat3ToQuat([-1, 0, 0, 0, -5 / 13, -12 / 13, 0, -12 / 13, 5 / 13]), fovYDeg: 50 };
@@ -69,6 +70,27 @@ describe('the scene among the galaxies of the catalogue', () => {
     expect(u.empty).toBe(true); expect(u.targets(9).some(t => t.key === keyOf(HOME))).toBe(true);
     h.camera.flyPos = near; u.tick(0.05); expect(u.empty).toBe(false);
     u.close();
+  });
+  it('waits before the goal as long as the worker needs, with both galaxies in the sky and no ray marched', async () => {
+    const h = host(), goal = KEPT[1]!, key = keyOf(goal.at); let made = false, asks = 0;
+    Object.assign(h.renderer, { canPrepare: true, makeNext: () => { asks++; }, sceneState: (p: ProceduralGalaxyParams) => p.ages && !made ? 'none' : 'shown' });
+    const u = new Universe(h, () => fake(), 1);
+    await u.open(); await until(u, () => u.last.count > 0);
+    await u.flyTo({ galaxy: goal.at });
+    for (let i = 0; i < 1500; i++) { u.tick(0.1); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
+    expect(u.travelling).toBe(true); expect(u.stage.key).toBe(keyOf(HOME)); expect(asks).toBeGreaterThan(0); expect(u.empty).toBe(true);
+    const rows = u.targets(9).map(t => t.key); expect(rows).toContain(key);
+    made = true;
+    await until(u, () => !u.travelling && u.stage.key === key && !u.empty);
+    u.close();
+  });
+  it('lists a place to the same depth on every machine', async () => {
+    const depths = async (ms: number) => {
+      const asked: Call[] = [], h = host(), u = new Universe(h, () => fake(asked, ms), 1);
+      await u.open(); for (let i = 0; i < 60; i++) { u.tick(0.05); await new Promise(r => setTimeout(r, ms + 1)); }
+      u.close(); return asked.filter(c => c.method === 'look').map(c => (c.args[0] as Cone).cut.magnitude);
+    };
+    const quick = await depths(0); expect(quick.length).toBeGreaterThan(1); expect(await depths(12)).toEqual(quick);
   });
   it('asks less of a wide field than of a narrow one', () => {
     expect(firstDepth(0.9)).toBe(11); expect(firstDepth(0.01)).toBeGreaterThan(firstDepth(0.1)); expect(firstDepth(1e-5)).toBe(20);
