@@ -73,7 +73,7 @@ Labels: SEARCH = a search summary or abstract was seen, not the full text. PRIOR
 
 **One bold thing.** Each species stresses one of legs, neck, head, tail, bulk or the family's idea by a third to a half, and holds the rest back a little.
 
-**Kin.** Twelve ways of life of one Sel family stand beside a person in `sheets/family-sel-0.png`: all have the drooping tube mouth, rows of spines and green ears, from a 3 t giant to a 185 g flier.
+**Kin.** Twelve ways of life of one Sel family stand beside a person in `sheets/family-sel-0.jpg`: all have the drooping tube mouth, the casque, rows of spines and green ears, from a 2.5 t giant to a 140 g flier.
 
 ## 3. Movement
 
@@ -89,11 +89,29 @@ Hard questions first: does it weigh what it should, stand over its feet, keep it
 
 192 grey bodies from three worlds were judged by eye, one judge, once (`judged/`): 34 turned down. **The outline score is weak.** Fitted on two worlds and tried on the third it kept 28 of 49, 30 of 54 and 54 of 55 good ones, and turned down 13 of 15, 6 of 10 and 2 of 9 bad ones (COUNTED). So it is only allowed to turn away the very worst. What helped was the tangle measure, and mending the cause: legs now fold less, or a pair is lost, before a body is grown.
 
-@@SHEETS@@
+**The sheets** (`sheets/{lyre,sel,vesper}-*`): seeds 1 to 64 of three worlds, nothing taken out by hand. The filter turned away 2, 2 and 4 drawings and drew those seeds again. By my own eye I would keep 55, 58 and 55 of 64 on the covered sheets, 168 of 192; the first unmended round was 49, 54 and 55. The judge is the builder, so take a tenth or two off. None is torn or tangled; the worst are two-legged lurkers and giants on Vesper (seeds 26, 36, 43) and tall three-legged walkers. The sheets repeat themselves: three families times some seventeen ways of life, with changes of size.
 
 ## 5. Numbers of the walk
 
-@@WALK@@
+Twelve seeded worlds, the first walker of each between 12 and 160 kg, unpicked, and the red deer of `animals-2`; rough ground; 60 checks a second for 8 seconds each of walking, going fast, and starting, turning and stopping (COUNTED, `check`).
+
+| Body | Feet | Easy walk, m/s | Slide, mm | Sink, mm | Off, walking | Joint past its end, turning |
+|---|---|---|---|---|---|---|
+| wader-d1ee | 4 | 1.23 | 0.000 | 0.00 | 18 % | 0 deg |
+| wader-f1e9 | 2 | 1.27 | 0.000 | 0.00 | 76 % | 0 deg |
+| leaper-4bcd | 4 | 1.01 | 0.000 | 0.00 | 18 % | 0 deg |
+| maker-9f94 | 3 | 1.36 | 0.000 | 0.00 | 44 % | 0 deg |
+| chaser-623d | 4 | 1.03 | 0.000 | 0.00 | 2 % | 0 deg |
+| wader-718c | 4 | 1.17 | 0.000 | 0.00 | 27 % | 0 deg |
+| lurker-a5d0 | 6 | 0.71 | 0.000 | 0.00 | 0 % | 59 deg |
+| tank-bdef | 5 | 1.26 | 0.000 | 0.00 | 1 % | 0 deg |
+| maker-e881 | 2 | 0.95 | 0.000 | 0.00 | 68 % | 0 deg |
+| maker-353e | 4 | 1.02 | 0.000 | 0.00 | 2 % | 0 deg |
+| wader-8e1d | 2 | 1.84 | 0.000 | 0.00 | 63 % | 0 deg |
+| sifter-1d0f | 4 | 1.51 | 0.000 | 0.00 | 3 % | 0 deg |
+| red-deer | 4 | 1.34 | 0.000 | 0.00 | 3 % | 0 deg |
+
+The sliding is that of the end of the foot bone, which the method pins to its print, so it says that the method holds, not that the skin of a sole never creeps. One six-legged lurker still turns a joint 59 degrees past its end when it swings about on the spot: unmended. Three four-legged ones carry their weight outside their feet for a fifth to a quarter of a walk, because of long necks: better than before (a third and more), not good.
 
 `off` is the share of slow walking in which the middle of mass lies outside the standing feet. For two and three legs that is how walking works (a person does it at every step); for four or more it should be near nought.
 
@@ -103,15 +121,25 @@ Nine ways of life (canopy, understorey, herb, reed, water keeper, wind-eater, tr
 
 ## 7. What can be remixed
 
-- **Records:** `Family` (animals, 24 numbers and choices), `Flora` (plants, 6), `World` (17), and the body record that `record` prints. All come from a seed; a `Family` can also be given by hand in Rust. There is no text file for a family yet.
+- **Records:** `Family` (animals, some thirty numbers and choices), `Flora` (plants, 6), `World` (17), and the body record that `record` prints. All come from a seed; a `Family` can also be given by hand in Rust. There is no text file for a family yet.
 - **Between two:** `Family::between(a, b, t, seed)`; numbers go part of the way, choices come from one or the other.
 - **Lent by name:** idea, face, coat, legs, tail.
-- **Shown:** `sheets/mix-and-lend.png`, two mixes and four loans. All eight stand and walk.
+- **Shown:** `sheets/mix-and-lend.jpg`, two mixes and four loans. All eight stand and walk.
 - **Still a one-off:** the wheel's plates and the rooted cup are makers of their own in `form.rs`. The 36 designs of `aliens-2` walk with this gait and can be drawn, but they do not yet steer the ranges from which families are drawn; the ranges were set by eye.
 
 ## 8. Cost
 
-@@COST@@
+Measured on four cores of a cloud machine, one 70 kg grazer (COUNTED, `cost sel`). Counts, not times, for the graphics card.
+
+| | Points | Triangles | Grown in | Skin laid in a pose |
+|---|---|---|---|---|
+| near | 110 000 | 220 000 | 11 s | 8 ms, four cores |
+| middle | 28 000 | 56 000 | 3 s | 3.3 ms |
+| draft | 14 700 | 29 500 | 0.7 s | 2.3 ms |
+
+- **One pose:** 46 bones in 0.05 ms on one core; the body record is 9 kB.
+- **Fifty animals in a frame:** poses 2.5 ms on one core; at the middle level 2.8 million triangles and 2 300 bone frames. That is too many triangles for a herd. **There is no true coarse level yet:** below the draft the net must stay fine enough to catch thin legs, so asking for less gives the same 25 000 triangles. A level made by joining edges of a finer skin is needed (some 3 000 triangles, 0.15 million for the fifty).
+- **A plant:** 0.1 ms to grow, 91 000 triangles, 5 ms to lay out in the wind on one core; it too needs coarser levels.
 
 ## 9. What we must build in the engine
 
@@ -128,10 +156,10 @@ Build order: skinned bodies near, plants through the existing plant path, coarse
 
 ## 10. What still gives it away
 
-1. Heads are too alike and too close to Earth: most read as horse, tapir or wading bird.
-2. Fur is relief on a skin, not hair; feathers do not exist; down looks like pebbles. The shared coats of `animals-2` are not joined.
+1. Six kinds of skull are not enough, and many bodies still read as horse, wading bird or small dinosaur.
+2. Fur is relief on a skin except on a near animal in a place, where it is short strands; feathers do not exist; down looks like pebbles. The shared coats of `animals-2` are not joined.
 3. Thin legs have no knuckles, tendons or proper toes; hooves on small animals are lost at sheet scale.
-4. One way of life in one family gives one animal with small differences: a sheet of 64 holds some fifty kinds at best.
+4. One way of life in one family gives one animal with small differences.
 5. Three-legged walkers cross their legs when they are tall.
 6. Muscles do not swell in clips (the quick skin is used), and nothing looks about for a reason.
 7. Shares of food, sizes and the likelihood of each idea are ours, not measured.
