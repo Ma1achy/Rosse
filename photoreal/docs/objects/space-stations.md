@@ -11,7 +11,7 @@ Everything here stands under `people` and `imaginedPeople`, off by default. The 
 | Idea, who | Taken for form | Fault found later, and what we did |
 |---|---|---|
 | Wheels for weight: Noordung 1929, von Braun 1952, Langley 1962 (S1 to S4) | `first-wheel`, `hexagon` | 3 turns and more a minute at under 40 m: a runner changes weight by 100 % and more. Kept small and old |
-| Globe: Bernal 1929, O'Neill (S6, S7) | `globe-with-farms` | A turning globe is not steady by itself (S10, S12). Ours is marked as such |
+| Globe: Bernal 1929, O'Neill (S6, S7) | `globe-with-farms` | A turning globe is not steady by itself (S10, S12). A bare ball has 1.00 in our measure, neither steady nor not; the row in the table treats it as a drum with its weight at the waist, which is what would save it |
 | Paired long drums with windows and mirrors: O'Neill (S8) | `pair-valleys` | Later writers drop the windows and swinging mirrors, since one failure darkens all (S8, S10, S11). Kept because day from a mirror is a true and strange light; pairing cures the spin |
 | Wheel with a still shield: NASA SP-413 (S9) | `wheel-valley` | 4.5 t/m2 of shield is now thought thin; 7.6 to 11 is asked for far from a world (S13, S14, S25). In a low orbit over the equator hardly any is needed |
 | Short drum: Globus and others (S10) | `short-drum` | None found; dull outside, best inside |
