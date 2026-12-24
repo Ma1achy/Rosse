@@ -1,0 +1,289 @@
+Sample names, universe 1: 249 as they come, none picked.
+
+Regions of 256 Mpc
+  Tolvari                              region, 256 Mpc out                
+  Zitith                               region, 362 Mpc out                
+  Fillath                              region, 362 Mpc out                
+  Helud                                region, 443 Mpc out                
+  Kepea                                region, 0 Mpc out                  
+  Sempele                              region, 256 Mpc out                
+  Sheluri                              region, 256 Mpc out                
+  Tadum                                region, 362 Mpc out                
+  Glaron                               region, 4040 Mpc out               
+  Tumane                               region, 4382 Mpc out               
+  Sutesith                             region, 4727 Mpc out               
+  Coseonelle                           region, 5075 Mpc out               
+  Ithey                                region, 5425 Mpc out               
+  Sackearay                            region, 5776 Mpc out               
+  Descerena                            region, 6128 Mpc out               
+  Chuldimer                            region, 6481 Mpc out               
+  Zitrasuras                           region, 13106 Mpc out              
+  Iminerar                             region, 13268 Mpc out              
+  Nakkenila                            region, 13452 Mpc out              
+  Thavoulodor                          region, 13657 Mpc out              
+  Eromesen                             region, 13883 Mpc out              
+  Girekirin                            region, 14129 Mpc out              
+  Setuvasith                           region, 14393 Mpc out              
+  Senzuretemi                          region, 14675 Mpc out              
+
+Galaxies near one place (1)
+  Mereka                               elliptical                         UnG 6F3T C0H-P
+  Kehamore                             elliptical                         UnG 6B63 4NA-P
+  Voterovele                           barred spiral                      UnG 9R18 RBH-7
+  Hetuvaro                             merger                             UnG 8YRZ 8CA-J
+  Oullois                              elliptical                         UnG 22TC S2Y4-H
+  Mopelo                               lenticular                         UnG 2D97 WEM4-D
+  Monovai                              lenticular                         UnG 1SB4 VCQ4-K
+  Fouvelle                             elliptical                         UnG 20G8 D564-J
+  Parlanois                            lenticular                         UnG 1QRT 82A4-1
+  Loronot                              spiral                             UnG 1Y7W 7214-2
+  Varele                               barred spiral, companion           UnG 1KRY K06 JG9-K
+  Paurelin                             spiral                             UnG 1Y7W BKQ4-3
+
+Galaxies near one place (2)
+  Kotemin                              lenticular                         UnG 247 RZJ F34-P
+  Ginoremi                             spiral                             UnG 247 RZ3 BE4-7
+  Namotikin                            spiral                             UnG 24K S26 YZ4-K
+  Shendomekin                          barred spiral                      UnG 25B XED R04-W
+  Monzeremin                           spiral                             UnG 26A AKQ FJ4-7
+  Himanato                             barred spiral                      UnG 24Z TB7 MB4-0
+  Horonamara                           disc                               UnG 26W PQ3 W24-K
+  Monzorenemi                          spiral                             UnG 26W PM8 X54-4
+  Suvumeli                             spiral                             UnG 23V T9S N34-1
+  Voruvinuri                           disc                               UnG 25B X5F ZC4-T
+  Goro                                 irregular                          UnG GZW 3WX 4F5-2
+  Konzanara                            clumpy                             UnG H3K WB5 J85-7
+
+Galaxies near one place (3)
+  Baskanath                            lenticular                         UnG HXYG PHM3-V
+  Galturamath                          lenticular                         UnG HVFY WCX3-W
+  Distivir                             disc                               UnG 4GT VR5 5V4-B
+  Nummurer                             spiral                             UnG 4H4 RK4 7B4-C
+  Dralvir                              lenticular, companion              UnG 4PZK 6ZQ6 NS2-E
+  Derkilen                             lenticular                         UnG 4DR MRS YV4-S
+  Hrelvaga                             barred spiral                      UnG 4MJ JJJ 9S4-Z
+  Vastinask                            disc                               UnG 4QD PK3 PN4-A
+  Rundeva                              barred spiral                      UnG 4NG T8N RA4-Q
+  Leaskiren                            spiral                             UnG 4R2 3VN KG4-P
+  Ruleaney                             spiral                             UnG 4EC 5NB HB4-K
+  Fugeligen                            barred spiral                      UnG 4KM EK4 MN4-8
+
+Stars of Paurelin
+  Howivoa                              great star                         UnS 1Y7W BKQ4-257 W0-V
+  Mupovinai                            great star                         UnS 1Y7W BKQ4-61P 00-Y
+  Navitoa                              great star                         UnS 1Y7W BKQ4-MNW0-F
+  Novua                                blue giant                         UnS 1Y7W BKQ4-9BC W1-M
+  Kuhe                                 blue giant                         UnS 1Y7W BKQ4-4Q6 81-N
+  Tiwa                                 blue giant                         UnS 1Y7W BKQ4-9C4 41-G
+  Kute                                 giant                              UnS 1Y7W BKQ4-C3DG 4G2-7
+  Mitua                                giant                              UnS 1Y7W BKQ4-CAMV Z82-R
+  Rinua                                giant                              UnS 1Y7W BKQ4-CHZ3 BG2-V
+  Mawi                                 giant                              UnS 1Y7W BKQ4-CSC6 V82-W
+  Kamu                                 sunlike star                       UnS 1Y7W BKQ4-VTP7 70G5-8
+  Waronua                              sunlike star                       UnS 1Y7W BKQ4-VYMJ CD85-0
+  Wivua                                sunlike star                       UnS 1Y7W BKQ4-W2K9 FKG5-A
+  Wotu                                 sunlike star                       UnS 1Y7W BKQ4-W6JC H585-8
+  Wimivai                              black hole                         UnS 1Y7W BKQ4-C3DG 4G8-8
+
+Nebulae and clusters of Paurelin
+  Moth Nebula                          glowing nebula, wings              UnN 1Y7W BKQ4-4SH 8D-E
+  Quiet Paper Dart Nebula              glowing nebula, wings              UnN 1Y7W BKQ4-PP3 CD-T
+  Font Nebula                          glowing nebula, bowl               UnN 1Y7W BKQ4-BJ5 4D-F
+  Hollyhock Nebula                     glowing nebula, flower             UnN 1Y7W BKQ4-671 RD-N
+  Sunken Marble Nebula                 planetary nebula, eye              UnN 1Y7W BKQ4-611 CE-8
+  Bell Jar Nebula                      planetary nebula, shell            UnN 1Y7W BKQ4-GAJ CE-T
+  Hanging Onion Nebula                 planetary nebula, shell            UnN 1Y7W BKQ4-PH9 ME-7
+  Crochet Nebula                       supernova remnant, web             UnN 1Y7W BKQ4-638 MF-W
+  Far Fishing Net Nebula               supernova remnant, web             UnN 1Y7W BKQ4-PGB MF-B
+  Bowling Ball Nebula                  dark nebula, globe                 UnN 1Y7W BKQ4-3K3 8G-Z
+  Sloe Nebula                          dark nebula, globe                 UnN 1Y7W BKQ4-7J0 GG-W
+  Wandering Seed Tray                  open cluster                       UnK 1Y7W BKQ4-3K3 8B-J
+  Loose Change                         open cluster                       UnK 1Y7W BKQ4-4PK GB-Q
+  Broken Necklace                      open cluster                       UnK 1Y7W BKQ4-60Q 8B-C
+  Old Huma                             globular cluster                   UnK 1Y7W BKQ4-2S8C-G
+  Old Nipinu                           globular cluster                   UnK 1Y7W BKQ4-2VWC-0
+
+Planets and moons of three stars of Paurelin
+  Boiler Room                          steam world                        UnS 1Y7W BKQ4-X2PP YR05-b-2
+  Peppercorn                           moon, rock world                   UnS 1Y7W BKQ4-X2PP YR05-b1-T
+  Long Wave                            ocean world                        UnS 1Y7W BKQ4-X2PP YR05-c-3
+  Feather Bed                          gas dwarf                          UnS 1Y7W BKQ4-X2PP YR05-d-F
+  Varolo                               rock world                         UnS 1Y7W BKQ4-X2PP YR0X-b-F
+  Pamua                                moon, steam world                  UnS 1Y7W BKQ4-X2PP YR0X-b1-Q
+  Mapa                                 moon, rock world                   UnS 1Y7W BKQ4-X2PP YR0X-b2-T
+  Vuroa                                rock world                         UnS 1Y7W BKQ4-X2PP YR0X-c-E
+  Punu                                 desert world                       UnS 1Y7W BKQ4-X2PP YR0X-d-2
+  Kurai                                rock world                         UnS 1Y7W BKQ4-X2PP YR2D-b-S
+  Kumai                                gas giant                          UnS 1Y7W BKQ4-X2PP YR2D-c-R
+  Tavai                                moon, ice world                    UnS 1Y7W BKQ4-X2PP YR2D-c1-0
+  Mutai                                moon, ice world                    UnS 1Y7W BKQ4-X2PP YR2D-c2-D
+  Nopai                                ice world                          UnS 1Y7W BKQ4-X2PP YR2D-d-M
+  Rupai                                moon, ice world                    UnS 1Y7W BKQ4-X2PP YR2D-d1-C
+
+Landmarks on two worlds of Paurelin
+  Sunbreak Plain                       plain                              UnS 1Y7W BKQ4-X2PP YR05-bp1-M
+  Drizzle Plain                        plain                              UnS 1Y7W BKQ4-X2PP YR05-bp2-E
+  Monsoon Plain                        plain                              UnS 1Y7W BKQ4-X2PP YR05-bp3-V
+  Zephyr Hills                         range                              UnS 1Y7W BKQ4-X2PP YR05-bp4-Z
+  Fogbow Plain                         plain                              UnS 1Y7W BKQ4-X2PP YR05-bp5-A
+  Downpour Dunes                       dunes                              UnS 1Y7W BKQ4-X2PP YR05-bp6-G
+  Bowline Plain                        plain                              UnS 1Y7W BKQ4-X2PP YR0X-bp1-S
+  Grommet Dunes                        dunes                              UnS 1Y7W BKQ4-X2PP YR0X-bp2-3
+  Bight Dunes                          dunes                              UnS 1Y7W BKQ4-X2PP YR0X-bp3-P
+  Marlin Dunes                         dunes                              UnS 1Y7W BKQ4-X2PP YR0X-bp4-J
+  Cringle Crater                       crater                             UnS 1Y7W BKQ4-X2PP YR0X-bp5-7
+  Splice Hills                         range                              UnS 1Y7W BKQ4-X2PP YR0X-bp6-X
+
+A peopled world of Paurelin: maps' name and its people's
+  Romele / Jagnois                     their world                        UnS 1Y7W BKQ4-X6RT 7N9N-e-S
+  Sieve Plain / Sarois                 plain                              UnS 1Y7W BKQ4-X6RT 7N9N-ep1-F
+  Steamer Sea / Lagnin                 sea                                UnS 1Y7W BKQ4-X6RT 7N9N-ep2-N
+  Teaspoon Sea / Sagnette              sea                                UnS 1Y7W BKQ4-X6RT 7N9N-ep3-0
+  Sea of Nutcracker / Goulmin          sea                                UnS 1Y7W BKQ4-X6RT 7N9N-ep4-4
+
+Stars of Shendomekin
+  Rondima                              great star                         UnS 25B XED R04-2Y0 M0-9
+  Postrinera                           great star                         UnS 25B XED R04-2NM W0-8
+  Nemeria                              great star                         UnS 25B XED R04-244 80-H
+  Vundora                              blue giant                         UnS 25B XED R04-4PK G1-T
+  Rescor                               blue giant                         UnS 25B XED R04-7J0 G1-P
+  Fulia                                blue giant                         UnS 25B XED R04-BCB G1-F
+  Puca                                 giant                              UnS 25B XED R04-C3DG 4G2-7
+  Vontine                              giant                              UnS 25B XED R04-CAMV Z82-W
+  Ricane                               giant                              UnS 25B XED R04-CHZ3 BG2-T
+  Melor                                giant                              UnS 25B XED R04-CSC6 V82-M
+  Treva                                sunlike star                       UnS 25B XED R04-VTP7 70G5-S
+  Nidera                               sunlike star                       UnS 25B XED R04-VYMJ CD85-9
+  Mentora                              sunlike star                       UnS 25B XED R04-W2K9 FKG5-X
+  Rolum                                sunlike star                       UnS 25B XED R04-W6JC H585-S
+  Medera                               black hole                         UnS 25B XED R04-C3DG 4G8-S
+
+Nebulae and clusters of Shendomekin
+  Red Barn Door Nebula                 glowing nebula, wings              UnN 25B XED R04-611 CD-W
+  Ladle Nebula                         glowing nebula, bowl               UnN 25B XED R04-9BC WD-S
+  Winter Cupped Hand Nebula            glowing nebula, bowl               UnN 25B XED R04-1YJ 3MD-R
+  Swallowtail Nebula                   glowing nebula, wings              UnN 25B XED R04-DS0 0D-M
+  Lost Barrel Hoop Nebula              planetary nebula, ring             UnN 25B XED R04-K7Q 8E-A
+  Fern Head Nebula                     planetary nebula, spiral           UnN 25B XED R04-175 3GE-5
+  Bright Millstone Nebula              planetary nebula, disc             UnN 25B XED R04-1YG 3GE-M
+  Faded Onion Nebula                   supernova remnant, shell           UnN 25B XED R04-BE9 CF-N
+  Bird Nest Nebula                     supernova remnant, threads         UnN 25B XED R04-61P 0F-5
+  Tent Nebula                          dark nebula, cloak                 UnN 25B XED R04-2D2 E8G-W
+  Bell Rope Nebula                     dark nebula, finger                UnN 25B XED R04-9E9 WG-E
+  Hen and Chicks                       open cluster                       UnK 25B XED R04-3KB WB-Q
+  Starlings                            open cluster                       UnK 25B XED R04-4PW WB-1
+  Quiet Night Fishers                  open cluster                       UnK 25B XED R04-611 CB-0
+  Old Trestolane                       globular cluster                   UnK 25B XED R04-Z84C-5
+  Old Tidens                           globular cluster                   UnK 25B XED R04-3RC-C
+
+Planets and moons of three stars of Shendomekin
+  Triscia                              steam world                        UnS 25B XED R04-X2PP YR05-b-D
+  Moltora                              moon, steam world                  UnS 25B XED R04-X2PP YR05-b1-R
+  Piscera                              moon, rock world                   UnS 25B XED R04-X2PP YR05-b2-2
+  Mentora                              desert world                       UnS 25B XED R04-X2PP YR05-c-F
+  Prumora                              ringed gas giant                   UnS 25B XED R04-X2PP YR05-d-Q
+  Vumbera                              moon, ice world                    UnS 25B XED R04-X2PP YR05-d1-2
+  Noscora                              moon, ice world                    UnS 25B XED R04-X2PP YR05-d2-R
+  Troltia                              ice giant                          UnS 25B XED R04-X2PP YR05-e-T
+  Cuscora                              moon, ice world                    UnS 25B XED R04-X2PP YR05-e1-F
+  Prondia                              ringed ice giant                   UnS 25B XED R04-X2PP YR05-f-2
+  Vistera                              moon, ice world                    UnS 25B XED R04-X2PP YR05-f1-Q
+  Uscis                                steam world                        UnS 25B XED R04-X6RT 7N85-b-5
+  Lidora                               steam world                        UnS 25B XED R04-X6RT 7N85-c-7
+  Spur                                 moon, rock world                   UnS 25B XED R04-X6RT 7N85-c1-J
+  Umbor                                rock world                         UnS 25B XED R04-X6RT 7N85-d-Z
+  Ucera                                rock world                         UnS 25B XED R04-X6RT 7N85-e-J
+
+Landmarks on two worlds of Shendomekin
+  Farrier Plain                        plain                              UnS 25B XED R04-X2PP YR05-bp1-4
+  Ostler Plain                         plain                              UnS 25B XED R04-X2PP YR05-bp2-N
+  Cooper Plain                         plain                              UnS 25B XED R04-X2PP YR05-bp3-T
+  Beekeeper Canyon                     canyon                             UnS 25B XED R04-X2PP YR05-bp4-J
+  Shepherd Crater                      crater                             UnS 25B XED R04-X2PP YR05-bp5-X
+  Weaver Crater                        crater                             UnS 25B XED R04-X2PP YR05-bp6-C
+  Monsoon Plain                        plain                              UnS 25B XED R04-X6RT 7N85-bp1-C
+  Cold Snap Plain                      plain                              UnS 25B XED R04-X6RT 7N85-bp2-X
+  Cloudburst Plain                     plain                              UnS 25B XED R04-X6RT 7N85-bp3-J
+  Dewfall Plain                        plain                              UnS 25B XED R04-X6RT 7N85-bp4-T
+  Haar Dunes                           dunes                              UnS 25B XED R04-X6RT 7N85-bp5-N
+  Doldrum Fell                         fire mountain                      UnS 25B XED R04-X6RT 7N85-bp6-4
+
+A peopled world of Shendomekin: maps' name and its people's
+  Vubor / Febesh                       their world                        UnS 25B XED R04-ZDPW NR0X-d-2
+  Pamphlet Sea / Judash                sea                                UnS 25B XED R04-ZDPW NR0X-dp1-B
+  Sea of Ledger / Zubdem               sea                                UnS 25B XED R04-ZDPW NR0X-dp2-T
+  Sea of Footnote / Muzresh            sea                                UnS 25B XED R04-ZDPW NR0X-dp3-N
+  Postscript Sea / Bufrud              sea                                UnS 25B XED R04-ZDPW NR0X-dp4-X
+
+Stars of Fugeligen
+  Cevalal                              great star                         UnS 4KM EK4 MN4-243 W0-9
+  Nilvela                              great star                         UnS 4KM EK4 MN4-24J 40-J
+  Felvilas                             great star                         UnS 4KM EK4 MN4-25E M0-3
+  Lamena                               blue giant                         UnS 4KM EK4 MN4-3K3 81-4
+  Tarthi                               blue giant                         UnS 4KM EK4 MN4-4PK G1-E
+  Thelvuna                             blue giant                         UnS 4KM EK4 MN4-60Q 81-X
+  Tilthur                              giant                              UnS 4KM EK4 MN4-C3DG 4G2-K
+  Tilthena                             giant                              UnS 4KM EK4 MN4-CAMV Z82-8
+  Firthas                              giant                              UnS 4KM EK4 MN4-CHZ3 BG2-E
+  Zitri                                giant                              UnS 4KM EK4 MN4-CSC6 V82-0
+  Thercane                             sunlike star                       UnS 4KM EK4 MN4-VTP7 70G5-D
+  Thimi                                sunlike star                       UnS 4KM EK4 MN4-VYMJ CD85-X
+  Zenthal                              sunlike star                       UnS 4KM EK4 MN4-W2K9 FKG5-9
+  Zalane                               sunlike star                       UnS 4KM EK4 MN4-W6JC H585-D
+  Thirthal                             black hole                         UnS 4KM EK4 MN4-C3DG 4G8-D
+
+Nebulae and clusters of Fugeligen
+  Sunken Sickle Nebula                 glowing nebula, arch               UnN 4KM EK4 MN4-12D 58D-K
+  Hollyhock Nebula                     glowing nebula, flower             UnN 4KM EK4 MN4-1QZ B8D-M
+  Porch Nebula                         glowing nebula, cave               UnN 4KM EK4 MN4-2D1 QCD-J
+  Rusty Candle Row Nebula              glowing nebula, pillars            UnN 4KM EK4 MN4-1CB KGD-A
+  Lonely Drumhead Nebula               planetary nebula, disc             UnN 4KM EK4 MN4-25H 5CE-7
+  Kettle Nebula                        planetary nebula, shell            UnN 4KM EK4 MN4-T4K ME-3
+  Lily Pad Nebula                      planetary nebula, disc             UnN 4KM EK4 MN4-3ME CE-9
+  Loose Wool Nebula                    supernova remnant, threads         UnN 4KM EK4 MN4-9BR GF-P
+  Worn Onion Nebula                    supernova remnant, shell           UnN 4KM EK4 MN4-7Q3 MF-Y
+  Bell Rope Nebula                     dark nebula, finger                UnN 4KM EK4 MN4-9BC WG-Z
+  Winter Sleeping Crow Nebula          dark nebula, bird                  UnN 4KM EK4 MN4-DPY CG-K
+  Wandering Jackdaws                   open cluster                       UnK 4KM EK4 MN4-4PK GB-F
+  Gravel                               open cluster                       UnK 4KM EK4 MN4-BCB GB-T
+  Wandering Pinboard                   open cluster                       UnK 4KM EK4 MN4-GA4 GB-4
+  Old Thinthur                         globular cluster                   UnK 4KM EK4 MN4-18GC-C
+  Old Ilthane                          globular cluster                   UnK 4KM EK4 MN4-19MC-B
+
+Planets and moons of three stars of Fugeligen
+  Indal                                rock world                         UnS 4KM EK4 MN4-X2PP YR0X-b-3
+  Dill                                 moon, steam world                  UnS 4KM EK4 MN4-X2PP YR0X-b1-P
+  Itruna                               rock world                         UnS 4KM EK4 MN4-X2PP YR0X-c-1
+  Imal                                 steam world                        UnS 4KM EK4 MN4-X2PP YR0X-d-S
+  Horehound                            moon, steam world                  UnS 4KM EK4 MN4-X2PP YR0X-d1-C
+  Flint                                rock world                         UnS 4KM EK4 MN4-X6RT 7N85-b-H
+  Crumb                                moon, rock world                   UnS 4KM EK4 MN4-X6RT 7N85-b1-4
+  Ruff                                 ringed gas dwarf                   UnS 4KM EK4 MN4-X6RT 7N85-c-K
+  Whetstone                            rock world                         UnS 4KM EK4 MN4-X6RT 7N85-d-B
+  Hoarfrost                            ice world                          UnS 4KM EK4 MN4-XAV9 M005-b-4
+  Haze                                 gas dwarf                          UnS 4KM EK4 MN4-XAV9 M005-c-6
+  Cake Stand                           ringed ice giant                   UnS 4KM EK4 MN4-XAV9 M005-d-Y
+  Conker                               moon, ice world                    UnS 4KM EK4 MN4-XAV9 M005-d1-B
+  Cold Comfort                         ice world                          UnS 4KM EK4 MN4-XAV9 M005-e-K
+
+Landmarks on two worlds of Fugeligen
+  Fletcher Plain                       plain                              UnS 4KM EK4 MN4-X2PP YR0X-bp1-A
+  Cartographer Crater                  crater                             UnS 4KM EK4 MN4-X2PP YR0X-bp2-V
+  Lamplighter Canyon                   canyon                             UnS 4KM EK4 MN4-X2PP YR0X-bp3-M
+  Ropemaker Crater                     crater                             UnS 4KM EK4 MN4-X2PP YR0X-bp4-W
+  Drover Hills                         range                              UnS 4KM EK4 MN4-X2PP YR0X-bp5-K
+  Roofer Crater                        crater                             UnS 4KM EK4 MN4-X2PP YR0X-bp6-2
+  Sepia Plain                          plain                              UnS 4KM EK4 MN4-X6RT 7N85-bp1-R
+  Russet Fell                          fire mountain                      UnS 4KM EK4 MN4-X6RT 7N85-bp2-9
+  Bottle Green Crater                  crater                             UnS 4KM EK4 MN4-X6RT 7N85-bp3-6
+  Indigo Fell                          fire mountain                      UnS 4KM EK4 MN4-X6RT 7N85-bp4-E
+  Umber Plain                          plain                              UnS 4KM EK4 MN4-X6RT 7N85-bp5-1
+  Oxblood Fell                         fire mountain                      UnS 4KM EK4 MN4-X6RT 7N85-bp6-G
+
+A peopled world of Fugeligen: maps' name and its people's
+  Water Jug / Fapel                    their world                        UnS 4KM EK4 MN4-YBWW 6FM5-e-J
+  Sea of Catboat / Tampin              sea                                UnS 4KM EK4 MN4-YBWW 6FM5-ep1-V
+  Cutter Plain / Bakip                 plain                              UnS 4KM EK4 MN4-YBWW 6FM5-ep2-A
+  Sea of Coble / Trempek               sea                                UnS 4KM EK4 MN4-YBWW 6FM5-ep3-5
+  Dhow Plain / Snekin                  plain                              UnS 4KM EK4 MN4-YBWW 6FM5-ep4-D
+
