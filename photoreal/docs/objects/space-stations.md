@@ -207,12 +207,12 @@ Twelve rounds were drawn; small pictures of each are in `rounds/` of the picture
 | 8 | 7 | 3.6 | planters like confetti; flat patches on the hill | rock only where it is steep |
 | 9 | 6 | 3.2 | end of the drum has no build to it; net of the raft too thin | - |
 | 10 | 6 | 3.2 | discs of dust on the floor; people; the pit's rim | dust gathers at the walls |
-| 11 | FINALROUND
-| 12 | LASTROUND
+| 11, full size | 15 | 4.5 | dolls; confetti of panels on the drum; portholes pasted on; leaning towers | calmer panels, framed portholes, straight towers that taper, ragged edge to the open shield |
+| 12, full size | 11 | 4.2 | dolls; towers alike; white plates askew on the empty ship; black round windows | none: stopped here |
 
 Would they live there (0 to 10): raft by day 7 to 8 every time, wheel by day 6, 7, 8, paired valleys by day 5 to 8, ship's hall 3 to 6, net world 2 to 5. Judges mostly read the size of the interiors within a factor of about two; the outsides were read too small, the wheel by about four times, the net world by seven to twenty.
 
-**Said plainly: the marks for "photograph" did not rise over the rounds.** The interiors got clearer, better lit and better liked as places to live, but they still read as computer pictures.
+**Said plainly:** the mark for "photograph" stayed near 3.5 through ten rounds and reached 4.5 and 4.2 in the last two, mostly because those were drawn at full size with more rays. The best are the ship from outside and the yard (6 to 7), the wheel and the raft's town (5 to 6). Pictures with people near the eye never passed 3. The last pass brought nothing that a judge could see, so the next gain must come from new makers (people, thin things, ground texture), not from more passes.
 
 ## 11. What still gives each away
 
@@ -222,6 +222,7 @@ Would they live there (0 to 10): raft by day 7 to 8 every time, wheel by day 6, 
 - **Net world:** towers are too alike, the hills have a game-map look, and judges could not tell what its dock is for.
 - **Paired valleys:** the village stands on bare paving; the round end needs roads and terraces that lead somewhere.
 - **Cave town:** the pit's rim seen from above looks set on the ground, not broken out of it; the hung mirror looks too light for its legs.
-- **Ship's hall:** walls too smooth; no doors.
+- **Ship's hall:** walls too smooth; no doors; windows look out on plain black.
+- **The planet behind** (from the base branch): small clouds as even white specks, smeared land, much the same view in every outside picture.
 - **Night:** lights are alike, all of one colour; there is no moon- or planet-light in most of them.
 - **Not done:** homes in polar ice; wind; tugs in motion; a quarter shut off inside a living city; cells of the cave town at size; stations at other stars than the red one in the mixes; ultraviolet, radio and X-ray.
