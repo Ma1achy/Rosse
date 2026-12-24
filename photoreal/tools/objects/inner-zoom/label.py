@@ -12,6 +12,8 @@ def label(a, field, tool, what='', scale=None):
     """a: float 0..1 picture; field: metres across; tool: the instrument in plain words; what: one line."""
     im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).convert('RGB'); W, H = im.size; s = scale or max(13, W // 42); d = ImageDraw.Draw(im, 'RGBA'); f, g = ImageFont.truetype(FONT, s), ImageFont.truetype(FONT, int(s * .82)); h = int(s * (2.75 if what else 1.75)); d.rectangle([0, H - h, W, H], fill=(8, 9, 11, 205)); y = H - h + s * .32
     b = nice(field * .24); w = b / field * W; x = W - s * .8 - w; d.rectangle([x, y + s * 1.12, x + w, y + s * 1.12 + max(2, s // 6)], fill=(255, 255, 255, 255)); t = size(b); d.text((x + w / 2 - d.textlength(t, font=g) / 2, y - s * .1), t, font=g, fill=(255, 255, 255)); d.text((s * .7, y - s * .08), tool, font=f, fill=(255, 255, 255))
+    n = int(s * .82)
+    while what and n > 8 and d.textlength(what, font=g) > x - s * 1.7: n -= 1; g = ImageFont.truetype(FONT, n)          # never into the size bar
     if what: d.text((s * .7, y + s * 1.18), what, font=g, fill=(196, 202, 210))
     return im
 def names(im, marks, field):

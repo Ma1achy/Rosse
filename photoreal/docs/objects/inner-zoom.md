@@ -23,7 +23,7 @@ Costs are COUNTED or estimated for a view that fills 3024 x 1890 (5.7 million pi
 | 0.01 to 0.001 m | single grains, net of veins, small animals | grain.h make() | light microscope | parts, 8 reads, 1500 ops, 781 kB; 8.6 G ops a frame | the plain form of a grain gains its skin as octaves grow over a pixel |
 | 0.001 to 0.0001 m | one grain, skin cells, plankton | grain.h skin(), small_life | light microscope | shader, 6 reads, 2600 ops, 195 kB; 14.9 G ops a frame | light gives way to electrons over a third of a decade; the shape is the same function |
 | 0.0001 to 0.00001 m | blows, chips; guard cells; one diatom | grain.h marks() | electrons, scanning (SEM) | shader, 2 reads, 3200 ops, 59 kB; 18.3 G ops a frame | each octave fades in between 1.5 and 4 px |
-| 0.00001 to 0.000001 m | trains of ledges, etch pits; bacteria, chloroplasts | grain.h rise[] | electrons, scanning (SEM) | shader, 2 reads, 3400 ops, 59 kB; 19.4 G ops a frame | trains of 90, 21, 4 and 1 nm, coarsest first |
+| 0.00001 to 0.000001 m | trains of ledges, etch pits; bacteria, chloroplasts | grain.h rise[] | electrons, scanning (SEM) | shader, 2 reads, 3400 ops, 59 kB; 19.4 G ops a frame | trains of 90, 21 and 4 nm, coarsest first |
 | 0.000001 to 1e-7 m | single sheets of the lattice; membranes, viruses | quartz.sheets(), leaf.sheets() | probe (AFM) | shader, 2 reads, 900 ops, 59 kB; 5.1 G ops a frame | a sheet is there where its middle lies under the skin |
 | 1e-7 to 1e-8 m | edges of sheets; proteins and ribosomes in their crowd | atoms(), crowd.cpp | probe (AFM) | parts, 10 reads, 2200 ops, 1953 kB; 12.6 G ops a frame | step heights equal the sum of the atoms that make them |
 | 1e-8 to 1e-9 m | atoms in their order or disorder; molecules | matter.py | drawn view | shader, 10 reads, 700 ops, 20 kB; 4.0 G ops a frame | the probe height is a level of the same density that is drawn next |
@@ -59,7 +59,7 @@ universe > galaxy > star system > body > page > grain > lattice (`address.ts`). 
 | probe | 0.2 nm, 0.05 | height at constant force | heat, line by line | touched |
 | **drawn** | - | numbers from theory, or from very many scattering events | none | it is not a photograph |
 
-`eye` is one parameter of the one camera, automatic unless the person chooses. In every picture the label names it. Light: the picture is path or phase and pigment, blurred by the wave and by defocus (`scope.py`: bright field, interference contrast, dark field, fluorescence). Scanning electrons: brightness by 1/cos of the tilt, thin edges, the side of the detector, hollows that keep their electrons, sharp to 1.5 nm. Through ice: a phase picture a little out of focus, with its rings, at a dose life can bear. Probe: height in one brown scale, called false colour on the picture. **Not built:** ultraviolet, X-ray and polarised light other than the one alien slice exist as rows of the table only.
+`eye` is one parameter of the one camera, automatic unless the person chooses. In every picture the label names it. Light: the picture is path or phase and pigment, blurred by the wave and by defocus (`scope.py`: bright field, interference contrast, dark field, fluorescence). Scanning electrons: brightness by 1/cos of the tilt, thin edges, the side of the detector, hollows that keep their electrons, sharp to 1.5 nm. Through ice: a phase picture a little out of focus, with its rings, at a dose life can bear. Probe: height in one brown scale, called false colour on the picture. **Not built:** ultraviolet and X-ray exist as rows of the table only; polarised light only in the one alien slice.
 
 **Quartz is destroyed by the electrons that could show its atoms** (zeolites, its relatives, fall to glass at 7e3 to 3e4 electrons a square angstrom at room temperature, SEARCH). So its atoms are shown by the probe and drawn, never as an electron photograph.
 
@@ -67,7 +67,7 @@ universe > galaxy > star system > body > page > grain > lattice (`address.ts`). 
 
 | Maker | From | Gives | Exact or not |
 |---|---|---|---|
-| `grain.h` | cell address, seed | which grains lie where, kind (quartz, feldspar, rock, shell, iron ore, garnet), form by 13 cut planes and scoops, skin: blows, chips, scratches, etch pits turned as the crystal says, trains of ledges of 90, 21, 4 and 1 nm | OURS, sizes from surveys of sand (SEARCH). Pits are three-sided on this face |
+| `grain.h` | cell address, seed | which grains lie where, kind (quartz, feldspar, rock, shell, iron ore, garnet), form by 13 cut planes and scoops, skin: blows, chips, scratches, etch pits turned as the crystal says, trains of ledges of 90, 21 and 4 nm | OURS, sizes from surveys of sand (SEARCH). Pits are three-sided on this face |
 | `quartz.sheets`, `atoms` | skin and lattice | terraces, steps, the atoms at a surface | cell published; the surface is cut, not relaxed: real quartz rearranges and takes up water |
 | `matter.py` | formula | quartz, ice with free hydrogens that keep the ice rules, halite, iron, graphene; chlorophyll a from its bond graph; siloxane chains | crystals exact (Si-O 1.604 and 1.613 A, density 2.649; ice .920). Chlorophyll: formula and bonds exact, its shape by springs |
 | `water.cpp` | salt, warmth, seed | 216 waters with ions, moved by a fixed number of seeded steps | first peak of the oxygens at 2.7 to 2.8 A, height 2.5; second at 4.5. Charges cut off, not summed for ever |
@@ -159,6 +159,7 @@ Limits: grains with roundness over .4 turn to pebbles without character; `KINDS`
 2. *Fresh judge.* The copepod's limbs did not show; one diatom changed from dark to bright field and lost its middle; water was noise with a sodium nobody could find; veins vanished between two pictures. Changed: one dark field for the diatom at three sizes; veins and cell shade carried down; a thin cut of water; a cloudy, bristled copepod; facets on the virus.
 3. *Fresh judge.* Sodium lay under an oxygen; sixty swimmers round a diatom that had three in the picture before; the caption of the bond was loose. Changed: the cut goes through sodium and its nearest waters, sodium and nitrogen are named, numbers agree between sizes, whole chlorophyll with its tail. Our own look at the sand: a flat static first picture and marbled steps. Changed: ripples of the wind, a low sun, ledges that no longer fold.
 4. *Fresh judge.* The last sea picture (a proton) was not inside the one before (an oxygen nucleus). Sacks of a pile ended in sawteeth, then in loops one picture later. Of 72 unpicked small creatures the judge would keep 39: three rows were near-copies. Changed: the sea now ends through a hydrogen of the water shown; sacks close round their ends in both pictures; outlines, tails, spines and pores vary by seed.
+5. *Fresh judge, all four ladders.* Silica glass has no axis, so needles cannot shine between crossed polarisers; cells, scrolls and beads changed size from one alien picture to the next; books of leaves were called leaves; an unlabelled bond. Our own check found a wrong number in a caption on the inner shell. Changed: dark needles in glowing strained rubber; one size constant and one height function for each thing; names on the silicon and its four oxygens; sharp terraces. Not agreed: that the sand's ledges are unrelated from picture to picture. They are one function at one place; that a judge could not see it is a fault all the same, and the film is the answer to it.
 
 
 ## 11. Weak points
@@ -166,6 +167,9 @@ Limits: grains with roundness over .4 turn to pebbles without character; `KINDS`
 - The leaf is the thinnest at arm's length: its light is worked out on a flat sheet, not traced.
 - Neighbouring pictures of the leaf and sea ladders look at the same address, but the step from light to a slice, and from a membrane's side to its face, is a cut, not one motion. Only sand has the unbroken clip.
 - Electron density is a sum of lone atoms: the build-up of charge in the Si-O bond, a few hundredths of the density, is missing.
+- The film starts at a hand's breadth of sand, not at a hand: no hand was drawn.
+- Light on sand is still a little grainy, and its grains look frosted rather than glassy at 1 mm.
+- Judges still call the copepod, the comb jelly and the pond's desmids drawings.
 - Molecules in the crowd are lumps with the right size and number.
 - Metals and their free electrons, crystal faults other than steps and screws, blood, wood, feather, soil and the animal's own skin are in the research but not drawn.
 - Sizes of the smallest marks on sand were not found; ours are guesses between the published ones.

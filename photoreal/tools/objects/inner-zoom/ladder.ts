@@ -8,7 +8,7 @@ export const LADDER: Step[] = [
   S(1e-2, 1e-3, 'grain', 'single grains, net of veins, small animals', 'grain.h make()', 'light', 'parts', 8, 1500, 8e5, 'the plain form of a grain gains its skin as octaves grow over a pixel'),
   S(1e-3, 1e-4, 'skin', 'one grain, skin cells, plankton', 'grain.h skin(), small_life', 'light', 'shader', 6, 2600, 2e5, 'light gives way to electrons over a third of a decade; the shape is the same function'),
   S(1e-4, 1e-5, 'marks', 'blows, chips; guard cells; one diatom', 'grain.h marks()', 'sem', 'shader', 2, 3200, 6e4, 'each octave fades in between 1.5 and 4 px'),
-  S(1e-5, 1e-6, 'ledges', 'trains of ledges, etch pits; bacteria, chloroplasts', 'grain.h rise[]', 'sem', 'shader', 2, 3400, 6e4, 'trains of 90, 21, 4 and 1 nm, coarsest first'),
+  S(1e-5, 1e-6, 'ledges', 'trains of ledges, etch pits; bacteria, chloroplasts', 'grain.h rise[]', 'sem', 'shader', 2, 3400, 6e4, 'trains of 90, 21 and 4 nm, coarsest first'),
   S(1e-6, 1e-7, 'sheets', 'single sheets of the lattice; membranes, viruses', 'quartz.sheets(), leaf.sheets()', 'probe', 'shader', 2, 900, 6e4, 'a sheet is there where its middle lies under the skin'),
   S(1e-7, 1e-8, 'crowd', 'edges of sheets; proteins and ribosomes in their crowd', 'atoms(), crowd.cpp', 'probe', 'parts', 10, 2200, 2e6, 'step heights equal the sum of the atoms that make them'),
   S(1e-8, 1e-9, 'lattice', 'atoms in their order or disorder; molecules', 'matter.py', 'drawn', 'shader', 10, 700, 2e4, 'the probe height is a level of the same density that is drawn next'),
