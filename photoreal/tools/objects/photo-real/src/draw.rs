@@ -36,7 +36,7 @@ pub fn draw(sc: &Scene, air: &Air, cam: &Cam, spp: u32, look: Look, water: V, ke
                 let (mut l, mut t) = (V::default(), V::all(1.0)); let (mut inside, mut first) = (false, true); let mut trail = [(V::default(), V::default(), V::default(), V::default(), V::default()); 12]; let mut nt = 0; let mut met = 0; let mut gloss = false;
                 for b in 0..12u32 { nr += 1; let hit = sc.trace::<false>(o, d, 1e-4, 1e6);
                     let deep = |air: &Air| (air.beam(0.0) * air.sun.2 + air.even * 3.14159) * V(0.0024, 0.0085, 0.0095); // clear water gives back .25 to 1 % of what enters
-                    let Some(ht) = hit else { if inside { l += t * deep(air); break; } l += t * if first { air.above(cam.eye, d, pair(k, id, 90).0, 96) } else if gloss { air.above(o, d, pair(k, id, 91).0, 48) } else { air.round(d) }; break; };
+                    let Some(ht) = hit else { if inside { l += t * deep(air); break; } l += t * if first { air.above(cam.eye, d, pair(k, id, 90).0, if spp > 30 { 61 } else { 96 }) } else if gloss { air.above(o, d, pair(k, id, 91).0, if spp > 30 { 24 } else { 48 }) } else { air.round(d) }; break; };
                     let mut s = sc.surf(&ht, o, d); if first && s.kind == Kind::Ground && s.big > 0.0 { worn(&mut s, ht.t * px); }
                     if inside { let q = (-(water * ht.t)).exp(); l += t * deep(air) * (V::all(1.0) - q); t = t * q; }
                    

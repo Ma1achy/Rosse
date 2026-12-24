@@ -28,3 +28,5 @@ def test_shadow_setting_is_off():
     assert F().lift == 0
 def test_grain_leaves_the_mean():
     v = np.full((200, 200, 3), .46); o = D.grain(v, F()); assert abs(o.mean() - .46) < 2e-3; assert .002 < o.std() < .02; assert np.allclose(D.grain(v * 0, F()), 0)
+def test_small_table_stands_for_the_curve():
+    import lut; m, w = lut.error(lut.bake(33)); assert m * 255 < 1. and w * 255 < 12

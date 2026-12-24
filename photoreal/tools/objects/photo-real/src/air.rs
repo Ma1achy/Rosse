@@ -53,7 +53,7 @@ impl Air {
     /// Share of the sun that clouds let through to p.
     pub fn open(&self, p: V) -> f32 { match &self.clouds { Some(c) if !self.off.contains('c') => c.sunlit(p), _ => 1.0 } }
     /// Cloud and rain between the eye and land t metres off: what they take and give.
-    pub fn before(&self, o: V, d: V, t: f32, u: f32) -> (f32, V) { let Some(c) = &self.clouds else { return (1.0, V::default()) }; let (l, a, far) = c.along(o, d, t, self.high, self.even, self.even * 0.2, u, 36); (a, l * self.thru(o, d, far)) }
+    pub fn before(&self, o: V, d: V, t: f32, u: f32) -> (f32, V) { let Some(c) = &self.clouds else { return (1.0, V::default()) }; let (l, a, far) = c.along(o, d, t, self.high, self.even, self.even * 0.2, u, 20); (a, l * self.thru(o, d, far)) }
     /// Sunlight on a face square to the sun at height z above the eye's datum.
     pub fn beam(&self, z: f32) -> V { self.star * self.pass(self.alt + z, self.sun.2) * self.clear }
     /// Share let through along a straight stretch from o, length t. Closed form for each exponential layer.

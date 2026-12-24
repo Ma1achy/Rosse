@@ -9,7 +9,7 @@ from globe import screen
 ICY = V.ICY
 SHOTS = {
  # a thin crescent of planet; the rings cross it as a bright line and lay their shadow in bands on what is lit
- 'ring-crescent': dict(kind='saturn', eye=(4.5, -58, 7.6), fov=31, sun=S.sun_at(19, 78), look=(.42, .55, -.05), roll=-17, moons=[V.ring_moon(3.95, -28, .0042, ICY, 5), V.ring_moon(3.08, 170, .0033, ICY, 6)], film=dict(zone=.4)),
+ 'ring-crescent': dict(kind='saturn', eye=(4.5, -58, 7.6), fov=34, sun=S.sun_at(19, 78), look=(.12, .30, -.05), roll=-17, moons=[V.ring_moon(3.95, -28, .0042, ICY, 5), V.ring_moon(3.08, 170, .0033, ICY, 6)], film=dict(zone=-.3)),
 }
 def draw(name, out, w, **o):
     v = dict(SHOTS[name]); film = v.pop('film'); v.update(o); k = v['kind']; h = w * 5 // 8 // 2 * 2; M, T = V.planet(k); la, lo, d = v['eye']
