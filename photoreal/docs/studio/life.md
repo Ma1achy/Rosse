@@ -7,8 +7,8 @@ Living things for imagined worlds, one of three hands (places: `worlds.md`, peop
 1. **124 kinds in 45 webs.** Each web starts from one fact about its place and follows it: who eats light, wind, sound, charge, cold, falling dust or a leak; who eats them; who lives on whom.
 2. **106 forms grown from records** (103 kinds, 3 helpers) by one set of makers with no name of a creature in it. 12 places as finished pictures, 5 clips.
 3. **Every fact was worked out again by a second mind** before it was kept. 27 of the 38 first webs needed a repair, four of them a large one, and one animal was dropped. Section 3 lists them.
-4. **Life answers the other two boards**: fifteen kinds were made for places of studio-worlds and peoples of studio-peoples. With them 24 worlds have place and life, and 17 have all three.
-5. **Not done:** nothing has run on a graphics card, there are no thermal or near infrared sheets, and hearing, scent and sound, on which a third of these lives turn, are only words.
+4. **Life answers the other two boards**: fifteen kinds were made for places of studio-worlds and peoples of studio-peoples. **21 worlds are whole** (place, life and people made for each other by three hands); three more have life and people. The table is on the board, `studio-life.md`. studio-worlds already draws our records in its places.
+5. **Not done:** nothing has run on a graphics card; only one picture was drawn in near infrared and heat; hearing, scent and sound, on which a third of these lives turn, are only words.
 
 ## 2. How they were chosen
 
@@ -417,6 +417,8 @@ All 1600 x 1000, offline drawings, on the picture branch in `pictures/`. Light, 
 | `drycharge` | a hover, eye to eye | the lawn behind is a blur |
 | `falsefloor` | hangfoots walking the underside of the roots | hazy; the feet are hidden |
 
+`sawtooth-three-bands` shows one place in visible light, near infrared (leaves turn bright) and heat (the herd at 294 K stands out of a wood at 281). A change of band asks the same bodies for other wavelengths; nothing is grown again.
+
 Clips, in `clips/`: a tree going up; dawn over the skipcoins; skids over a rise; the flat land getting up at dusk; a hover coming to the lens. Every motion is a formula of time and seed, so any frame can be asked for alone.
 
 `rounds/` holds one sheet for each round of choosing, with the weak ones left in.
@@ -445,7 +447,7 @@ Clips, in `clips/`: a tree going up; dawn over the skipcoins; skids over a rise;
 | Leaping, gliding, rising | closed form in `place.ts` | - | 1 matrix a body |
 | Films | Airy's sum in the tracer | the table of other-life | one read a pixel |
 | Water over life, life under water | tracer; under water is done with thick coloured air | a camera under a true surface | - |
-| Every wavelength | substances hold a value at .9 um | thermal: skin temperatures are not set | `eps` and `T` per part |
+| Every wavelength | substances hold a value at .9 um; `warm` gives a skin its heat (six kinds so far), else that of the air | sun-warmed skins and shade by the hour | `warm` per kind |
 
 **Costs** are counts from the processor, not timings of a card: a hover 48 000 faces near, a tether 47 000, a goblet 30 000, a skipcoin 4 300; at the far level a tenth of that. The dearest places draw 80 to 240 million faces by instance.
 
