@@ -74,7 +74,7 @@
    "habits": {"green": 1, "closed": 0.1, "yard": 0, "straight": 0.1, "hedge": 0, "avenue": 0, "open": 0.7}
   }
  },
- "round": 2,
+ "round": 3,
  "look": {
   "stuff": {
    "fur": {"kind": 4, "refl": [0.2, 0.13, 0.09], "rough": 0.95, "spot": 0.3},

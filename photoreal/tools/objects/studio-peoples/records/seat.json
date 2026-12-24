@@ -72,7 +72,7 @@
    "habits": {"green": 0.3, "closed": 0.6, "yard": 0.2, "straight": 0.9, "hedge": 0, "curl": 0, "avenue": 0, "open": 0.2}
   }
  },
- "round": 2,
+ "round": 3,
  "look": {
   "stuff": {
    "plaswhite": {"refl": [0.5, 0.51, 0.5], "rough": 0.4, "f0": 0.05},

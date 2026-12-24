@@ -15,20 +15,20 @@
   "T": 12,
   "air": "1 bar, nitrogen and oxygen, damp",
   "light": "yellow dwarf, 5700 K, often through drizzle",
-  "needs": "A brown tidal strait 1,300 metres wide with a four-metre tide twice a day, low green farmland on both banks, mudflats, wading birds, and stone quarries on each side of slightly different grey."
+  "needs": "A brown tidal strait 1,300 metres wide with a nine-metre tide twice a day, low green farmland on both banks, mudflats, wading birds, and stone quarries on each side of slightly different grey."
  },
  "tale": {
-  "idea": "Two countries built half a bridge each. One measured its height from high water, the other from low, and the ends miss by four metres. A town of ladders lives in the gap.",
+  "idea": "Two countries built half a bridge each. One measured its height from high water, the other from low, and the ends miss by nine metres. A town of ladders lives in the gap.",
   "body": "Tall and narrow, 1.8 metres, with long arms and hard palms. Gap people are known on both banks by a habit of looking up and down before crossing a room.",
   "senses": "Sharp ears, used to speech through floors. They know the tide by the note of the water against the piers, and will tell you the hour from their beds.",
   "needs": "Everything comes from one bank or the other and is hoisted: flour from the north, cheese from the south. Fresh water is rain off the upper deck, and belongs to whoever is under the drip.",
   "fears": "A ramp. Whoever built one would admit that the other's zero was right, and both treaties forbid it. A survey party with a long plank was once seen off with soup.",
   "beauty": "A ladder worn to the shape of one family's feet. Rungs are never replaced singly. They like joints that nearly fit, and leave a finger of daylight in good furniture.",
-  "together": "Nineteen hundred people, four to a house, on land that is in neither country. They pay no taxes, and decide things on the middle ladder, one person speaking to each rung.",
+  "together": "A hundred and ninety people, four to a house, on land that is in neither country. They pay no taxes, and decide things on the middle ladder, one person speaking to each rung.",
   "quarrel": "They split it. Each side gets exactly half, even of a goat, which then spends alternate weeks. After three centuries of this, few bother to begin with a goat.",
   "memory": "Two calendars, two sets of weights and two histories, printed on facing pages. The town's own opinion is in the gutter between the pages, in small type.",
   "dead": "Lowered between the bridges at half tide, when the water stands at a level that neither country uses. The rope is let go when both bells have finished, and these are never together.",
-  "streets": "The upper deck overlaps the lower by 140 metres, and the town is packed in between, 18 metres wide: two low storeys of plank rooms, ladders for lanes, more ladders hung out for sale.",
+  "streets": "The two ends stand fourteen metres apart and nine metres different in height, and the town is packed into that corner: plank boxes hung one above the other, ladders for lanes, more ladders hung out for sale.",
   "fields": "Window boxes, and beans up every ladder that gets sun. Mussels grow on the piers. The south side of the lower deck has one apple tree, in a cart, for reasons of law.",
   "boats": "Flat ferries go by underneath and are the quicker way over. The town depends on people who would sooner climb than ask a ferryman which country he is in.",
   "sky": "The moon, which pulls the tide, is held to be at fault. Each bank has offered it as a compromise. On nights of very low water the whole town goes down to look at the difference.",
@@ -71,7 +71,7 @@
    "habits": {"closed": 1, "yard": 0, "straight": 0.6, "green": 0, "open": 0.02}
   }
  },
- "round": 2,
+ "round": 3,
  "look": {
   "stuff": {
    "mason": {"kind": 2, "refl": [0.4, 0.36, 0.3], "bump": 0.012},

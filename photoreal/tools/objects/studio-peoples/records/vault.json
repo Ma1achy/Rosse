@@ -74,7 +74,7 @@
    "habits": {"green": 1, "closed": 0, "yard": 0, "straight": 0, "hedge": 0, "curl": 0.3, "avenue": 0, "open": 1}
   }
  },
- "round": 2,
+ "round": 3,
  "look": {
   "stuff": {
    "pillar": {"kind": 5, "refl": [0.4, 0.27, 0.16], "tran": [0.3, 0.19, 0.12], "nv": 1.2, "bump": 0.03},

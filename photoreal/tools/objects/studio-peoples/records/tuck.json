@@ -8,7 +8,7 @@
  "state": "living",
  "human": false,
  "honesty": "speculative",
- "broken": "An animal three hundred metres long; at four tenths weight and lying down it need not crush itself, but how it ever stood is left open.",
+ "broken": "An animal a hundred and thirty metres long; at four tenths weight and lying down it need not crush itself, but how it ever stood is left open.",
  "world": {
   "name": "Counterpane",
   "from": "studio",
@@ -25,7 +25,7 @@
   "needs": "Wool, thread, soup, and quiet. The hill gives four megawatts, enough to keep a kilometre of valley at eleven degrees. It is burning its own fat, and has perhaps ten years left.",
   "fears": "A sneeze. Pepper is forbidden, and so are brass, dogs and arguments near the head. The newer fear, spoken only at home, is that it will wake up thin and hungry.",
   "beauty": "Small even stitches, and hush. A snowfall that melts just before it lands on the blanket is watched from benches. Red patches are admired but kept to the feet end.",
-  "together": "Families of six, each owning one patch, twelve metres square, for darning and turning. The head end is looked after by nine elderly people chosen for never having hurried.",
+  "together": "Families of six, each owning one patch, three metres square, for darning and turning. The head end is looked after by nine elderly people chosen for never having hurried.",
   "quarrel": "In writing, since nobody may raise their voice. Notes are passed by a child, who may correct the spelling. Most quarrels lose heart by the third correction.",
   "memory": "Patches. When a child is born, a square of its first blanket is sewn into the big one. The names for years are cloths: the year of blue check, the year of the curtains.",
   "dead": "Tucked in under the hem along the south side, where the ground is soft and never freezes. The hem is let down again and sewn, and somebody hums, very low.",
@@ -33,7 +33,7 @@
   "fields": "Onions, flax and strawberries right up to the hem, in the only thawed soil for 200 kilometres. Sheep are kept beyond the ridge with their bells stuffed.",
   "boats": "Sledges with fur runners over the snow, and ladders on ropes for the blanket. Up there they go barefoot, on the seams, and tell it where they are.",
   "sky": "They look at it to judge snow. One star is thought to be where the sleeper came from, and it is left out of conversation in case somebody up there is looking for it.",
-  "leaves": "A bowl of bare earth in the shape of someone lying on one side, 300 metres long, with flowers round the outline. The snow would have it back in two winters.",
+  "leaves": "A bowl of bare earth in the shape of someone lying on one side, 130 metres long, with flowers round the outline. The snow would have it back in two winters.",
   "orbit": "One green spot a kilometre wide in 200 kilometres of white. In the middle is a square-patterned hill, and it goes up and down by about a metre.",
   "door": "Quilted, with a felt knocker that only the householder can hear. You are handed slippers through a flap before anything is said, and what is said is whispered."
  },
@@ -75,7 +75,7 @@
    "habits": {"green": 0.9, "closed": 0.3, "hedge": 0.2, "straight": 0, "curl": 0.6, "open": 0.2}
   }
  },
- "round": 2,
+ "round": 3,
  "look": {
   "stuff": {
    "patch": {"kind": 4, "refl": [1, 1, 1], "rough": 0.95, "spot": 0.35},
