@@ -70,3 +70,28 @@ class Sky(SC.Scene):
     def colour(s, L):
         """Screen colours in cd/m2. The film stands between the eye that takes this star for white and a daylight film."""
         k = xyz_to_rgb(to_xyz(s.m.E, LAM)); d = xyz_to_rgb(to_xyz(star_irradiance(LAM, 5500., 1., 1.), LAM)); w = (d @ LUM) / d * (((k @ LUM) / k) / ((d @ LUM) / d))**(1 - s.film) if s.film else (d @ LUM) / d; X = xyz_to_rgb(to_xyz(L, LAM)) * np.clip(w, .2, 6.); return X
+    def light(s, A, sky=True, star_seed=3):
+        keep = SC.rgb; SC.rgb = lambda L, w=None: s.colour(L)
+        try: return super().light(A, sky, star_seed)
+        finally: SC.rgb = keep
+    def look(s, W, H, cam, herd=None, spp=2, more=0, q=1., seed=0, flash=(), save=.03):
+        """cam: x y z km, yaw pitch fov roll. The whole frame `spp` times, then pixels with life in them (and their neighbours) `more` times again. Returns mean numbers and the share of pixels with life."""
+        import ctypes as ct; x, y, z, yaw, pitch, fov = cam[:6]; roll = cam[6] if len(cam) > 6 else 0.
+        a = np.hypot(x, y) / s.R; k = np.sin(a) / max(np.hypot(x, y), 1e-9); U = np.array([x * k, y * k, np.cos(a)]); eye = U * (s.R + z); E = np.array([1., 0, 0]) - U[0] * U; E /= np.linalg.norm(E); N = np.cross(U, E); ya, pi, ro = np.radians([yaw, pitch, roll]); f = np.cos(pi) * (np.sin(ya) * E + np.cos(ya) * N) + np.sin(pi) * U; r = np.cos(ya) * E - np.sin(ya) * N; up = np.cross(r, f); r, up = np.cos(ro) * r + np.sin(ro) * up, np.cos(ro) * up - np.sin(ro) * r
+        s.cam = (eye, r, up, f, np.tan(np.radians(fov) / 2)); amp = np.zeros(16, np.float32); amp[:len(flash)] = flash; A = np.zeros((H, W, 20)); n = np.zeros((H, W, 1)); s.count = np.zeros(8); h = herd.h if herd is not None else None; on = np.ones((H, W), bool)
+        for i in range(spp + more):
+            o = np.zeros((H, W, 20), np.float32); c = np.zeros(8)
+            if i == spp:
+                m = A[..., 19] > 0; on = m.copy(); on[1:] |= m[:-1]; on[:-1] |= m[1:]; on[:, 1:] |= m[:, :-1]; on[:, :-1] |= m[:, 1:]
+                if not on.any(): break
+            o[..., 19] = np.where(on, 0, -1); C = np.array([*eye, *r, *up, *f, s.cam[4], q, seed * 131 + i, 1, save, .006, 0, 0], float); L = _L(); L.herd_render(s.h, h, W, H, SC._p(C), SC._p(amp), SC._p(o), SC._p(c)); o[..., 19] = np.maximum(o[..., 19], 0); A += o * on[..., None]; n += on[..., None]; s.count += c
+        return A / n
+def _L():
+    L = SC._L
+    if not hasattr(L, '_life'):
+        import ctypes as ct; v, z, f = ct.c_void_p, ct.c_size_t, ct.c_float
+        for nm, a, r in (('herd_render', [v, v, z, z, v, v, v, v], None), ('herd_free', [v], None), ('herd_new', [v, z, v, z, v, z, v, v], v), ('shape_new', [v, z, ct.c_uint64, v, z, v, z, v, z, f], v), ('shape_size', [v, v], None), ('shape_seats', [v, ct.c_uint32, z, ct.c_uint64, f, f, v], z)): g = getattr(L, nm); g.argtypes = a; g.restype = r
+        L._life = True
+    return L
+def develop(X, level=.24, pct=50, contrast=1.3, sat=.95, e=None, grey=.2, scatter=.03):
+    Y = np.maximum(X @ LUM, 0); e = e or level / max(float(np.percentile(Y[Y > .02 * np.percentile(Y, 99)], pct)), 1e-12); X = glare(np.maximum(X, 0), scatter); Y = np.maximum(X @ LUM, 1e-12) * e; return film(X * (np.maximum(Y / grey, 1e-3)**(contrast - 1))[..., None], e, sat=sat)
