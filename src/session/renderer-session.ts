@@ -9,6 +9,7 @@ import { bindCamera, instrumentFor, placeTarget } from '../core/camera-state';
 import { luminosityDistanceMpc } from '../photometric/scene/cosmology';
 import { flightFrames } from '../photometric/scene/frames';
 import { systemFrames, type BodyScene } from '../photometric/body/scene';
+import { StarSystemHost } from './star-system';
 import { galaxyScale, renderGrid } from '../photometric/scene/units';
 import { INITIAL_SCENARIO } from '../photometric/generated/config';
 // One renderer session: the GPU device and renderer, plus the scene, camera and instrument state
@@ -200,8 +201,11 @@ export class RendererSession {
     scenarioId?: string,
   ): Promise<RendererSession> {
     const renderer = new PhotometricGalaxyRenderer(canvas);
+    const state = initial(renderer);
+    renderer.first = state.params;
     const backend = await renderer.init();
-    return new RendererSession(renderer, backend, initial(renderer), scenarioId);
+    renderer.first = undefined;
+    return new RendererSession(renderer, backend, state, scenarioId);
   }
 
   /** The scene's place among the galaxies of the catalogue (session/universe.ts), while `obs.universeSky` is on. */
@@ -223,6 +227,15 @@ export class RendererSession {
     this.universe?.tick(dt, fly);
   }
 
+  /** A system made from a seed or a star of the galaxy (star-system.ts); none until one is opened. */
+  readonly starSystem = new StarSystemHost(this);
+  /** Its bodies in the frames of the camera; in the picture only when `shown`. */
+  showSystem(scene: BodyScene, shown: boolean): void {
+    this.renderer.bodies = shown ? scene : null;
+    this.system = systemFrames(scene);
+    ride(this.camera, this.flightFrames());
+    this.markDirty();
+  }
   /** Put a star system in the scene, or take it out. */
   setBodies(scene: BodyScene | null): void {
     this.renderer.bodies = scene;
@@ -318,6 +331,7 @@ export class RendererSession {
       if (specObsPatch?.[key] === undefined) Object.assign(obs, {[key]: sky[key]});
     }
     this.scenarioSky = {};
+    this.renderer.freshScene?.();
     if (scenarioId) {
       this.useScenario(findScenario(scenarioId));
     }
@@ -617,7 +631,7 @@ export class RendererSession {
   private lightShare(now: number, snapshot: boolean): number {
     const seconds = this.frameSeconds === undefined ? Math.min(.1, Math.max(0, now - this.lastDrawn) / 1000) : this.dirty ? this.frameSeconds : 0;
     this.lastDrawn = now;
-    const key = JSON.stringify([this.obs, this.activeScenario?.id, !!this.renderer.bodies]), from = this.lightCamera;
+    const key = JSON.stringify([this.obs, this.activeScenario?.id, !!this.renderer.bodies && !this.starSystem?.system]), from = this.lightCamera;
     const cut = snapshot || key !== this.lightKey || !from || jumped(from, this.camera, this.flightFrames()) ||
       (this.lightCut && this.refining && cameraViewKey(from) === cameraViewKey(this.camera));
     this.lightKey = key;
@@ -633,12 +647,15 @@ export class RendererSession {
 
   /** frame(now) would draw: something changed, content is still refining, or exposure is adapting. */
   wantsFrame(now: number): boolean {
+    // It waits for shaders: they call when they are made.
+    if (this.lastTelemetry?.held && !this.dirty) return false;
     const film = this.obs.filmDevice && this.obs.filmDevice !== 'telescope';
     const adapting = film && this.obs.filmAutomatic && this.obs.presentMode===1 && now<this.adaptUntil;
     return Boolean(this.dirty || this.moreToCome || this.continuousRender || adapting || this.lightLeft > 0);
   }
 
   frame(now: number, snapshot = false): FrameTelemetry | null {
+    if (this.starSystem?.system && (this.dirty || snapshot)) this.starSystem.update();
     const film = this.obs.filmDevice && this.obs.filmDevice !== 'telescope';
     const metering = film ? this.obs.filmAutomatic : this.obs.exposureProgram && this.obs.exposureProgram!=='M';
     if (!(this.wantsFrame(now) || snapshot)) {
@@ -722,7 +739,9 @@ export class RendererSession {
     this.refining =
       tel.hierarchy.spawnsThisFrame > 0 ||
       Boolean(tel.dustAccumulating);
-    this.boot.firstFrameMs ??= performance.now();
+    // The exposure's jump to a new instrument belongs to the first frame that shows it.
+    if (tel.held) this.lightKey = '';
+    if (!tel.held) this.boot.firstFrameMs ??= performance.now();
     if (!this.refining && !this.dirty) this.boot.settledMs ??= performance.now();
     return tel;
   }
