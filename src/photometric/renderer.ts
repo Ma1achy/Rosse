@@ -1713,6 +1713,7 @@ export class RenderResources {
     }
     // The catalogue as the sky (universe/sky.ts, docs/ports/port-universe.md): its own lists in the same buffers.
     const universe = obs.enableDeepField !== false && !fixture ? this.owner.universe : null;
+    const between = !!universe?.empty;
     if (universe) { lensSky.extraUniformF32[13] = universe.density; lensSky.extraUniformF32[24] = 0; }
     const fieldIds = obs.surveyPreset === 'custom_lambda' ? [] : obs.bandIds;
     const fieldWaves = Array.from(lensSky.extraUniformF32.slice(16, 19));
@@ -1831,7 +1832,8 @@ export class RenderResources {
         kpcPerUnit: galaxyScale(params), vol: volBytes, ism: params,
       });
       this.dustVolume.writeUniforms(this.device.queue, effCamera,
-        new Float32Array(volBytes.buffer, volBytes.byteOffset, 24), true, this.currentData.structureCtx);
+        // Between galaxies the volume is off: it is written empty once, and neither rays nor stored pages are read.
+        new Float32Array(volBytes.buffer, volBytes.byteOffset, 24), !between, this.currentData.structureCtx);
     } else {
       this.device.queue.writeBuffer(this.volUniformBuf, 0, this.zeroVolUniform);
       this.dustVolumeVol = null;
@@ -1915,9 +1917,6 @@ export class RenderResources {
       void this.dustVolume.prepareFlows();
       activeSlots += flows.upload(this.device.queue, this.splatsBuf!, this.lodWeightsBuf!, this.lodWeightsCpu, activeSlots, effCamera);
     }
-    const between = !!universe?.empty;
-    if (between !== this.betweenGalaxies) { this.betweenGalaxies = between; this.dustVolume.markInputsChanged(); }
-    // Between galaxies nothing of the scene is drawn: no ray is marched and no point.
     if (between) activeSlots = 0;
     u32[60] = activeSlots >>> 0;
     u32[61] = params.seed >>> 0;
@@ -1949,7 +1948,7 @@ export class RenderResources {
     f32.set(this.body.cfg, 76);
     // The march counts depth from the camera's numeric origin.
     this.body.at[2]! -= shift;
-    this.dustVolume.setHidden(between ? Float32Array.of(-1e6 * rCam[6]!, -1e6 * rCam[7]!, -1e6 * rCam[8]!, 1e-3, 0, 0, 0, 0) : this.body.hidden);
+    this.dustVolume.setHidden(this.body.hidden);
     this.owner.sanitise(f32.subarray(0, 60));
     this.owner.sanitise(f32.subarray(64));
     this.device.queue.writeBuffer(this.obsBuf, 0, this.obsBytes);
@@ -2276,7 +2275,6 @@ export class RenderResources {
     return out;
   }
 
-  private betweenGalaxies = false;
   /** Nothing of a scene with these parameters is still to be made before it can be shown: 'made' its catalogue, 'shown' its volumes too. */
   sceneState(params: ProceduralGalaxyParams): 'none' | 'made' | 'shown' {
     const key = catalogueKey(params);

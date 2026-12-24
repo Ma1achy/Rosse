@@ -39,7 +39,7 @@ A click tells what is there, a double click flies to it. `Universe.pick`, `targe
 
 | File | Hook |
 |---|---|
-| `photometric/renderer.ts` | Sky lists and mean from `owner.universe` when set; no painted neighbours then; no rays and no points while `empty`; `sceneState`, `canPrepare`, `makeNext` |
+| `photometric/renderer.ts` | Sky lists and mean from `owner.universe` when set; no painted neighbours then; the volume off and no points while `empty`; `sceneState`, `canPrepare`, `makeNext` |
 | `photometric/renderer-owner.ts`, `gpu/context.ts` | `universe` beside `bodies`; it outlives the device |
 | `photometric/physics/galaxy-model.ts` | The record's mass and shares |
 | `photometric/types.ts`, `export.ts`, `graph/observe.ts`, `ui/schema.ts` | The two settings, their stage and their line |
