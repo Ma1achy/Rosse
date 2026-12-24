@@ -53,13 +53,13 @@ class Things:
     def horned(s, x, y, a, L, z, k, pig):
         w = s.v.at(x, y, a, L * .8, z)
         if not w: return
-        X, Y = w[1:3]; D = L * .26; t = ball(X, Y, D * .6, D * .55); horn = lambda x0, y0, c, ln, r: rod_curve(X, Y, x0, y0, c, ln, r); t = np.maximum(t, horn(D * .4, 0, 0, L * .62, D * .12)); t = np.maximum(t, horn(-D * .3, D * .3, .9, L * .36, D * .10)); t = np.maximum(t, horn(-D * .3, -D * .3, -.9, L * .30, D * .10)); s.v.add(w, .045, t); s.v.add(w, .09, np.exp(-(X / (D * .06)) ** 2) * (np.abs(Y) < D * .5) * 1.4); s.dots(w, X, Y, lambda u, v: (u / D) ** 2 + (v / D) ** 2 < .24, 20, (D * .5, D * .5), D * .07, pig, k, .5)
+        X, Y = w[1:3]; D = L * .26; A, B = D * (.45 + .3 * s.r(k, 1)), D * (.40 + .25 * s.r(k, 2)); h1, h2, h3, c0 = .45 + .30 * s.r(k, 3), .12 + .40 * s.r(k, 4), .10 + .40 * s.r(k, 5), .3 + 1.1 * s.r(k, 6); t = ball(X, Y, A, B); horn = lambda x0, y0, c, ln, r: rod_curve(X, Y, x0, y0, c, ln, r); t = np.maximum(t, horn(D * .4, 0, .08 * (s.r(k, 7) - .5), L * h1, D * .12)); t = np.maximum(t, horn(-D * .3, D * .3, c0, L * h2, D * .10)); t = np.maximum(t, horn(-D * .3, -D * .3, -c0 * .8, L * h3, D * .10)); s.v.add(w, .045, t); s.v.add(w, .09, np.exp(-(X / (D * .06)) ** 2) * (np.abs(Y) < D * .5) * 1.4); s.dots(w, X, Y, lambda u, v: (u / D) ** 2 + (v / D) ** 2 < .24, 20, (D * .5, D * .5), D * .07, pig, k, .5)
         if s.v.px < 1.2: d1, *_ = cells(X / 3.2, Y / 3.2, 330 + k); s.v.add(w, .06, .5 * soft(.35, .15, d1) * (t > .5))
     def ciliate(s, x, y, a, L, z, k, pig):
         w = s.v.at(x, y, a, L * .72, z)
         if not w: return
         X, Y = w[1:3]; q = X / (L / 2); wd = L * (.16 + .08 * s.r(k, 1)); h = wd * np.sqrt(np.clip(1 - q * q, 0, 1)) * (1 + .22 * q + .10 * np.sin(q * 4)); Y2 = Y - .1 * wd * np.sin(q * 2.5); t = 2 * np.sqrt(np.maximum(h * h - Y2 * Y2, 0)); s.v.add(w, .022, t, haze=.0012); s.v.add(w, .07, .9 * np.exp(-((np.abs(Y2) - h) / max(.6, s.v.px)) ** 2) * (np.abs(q) < 1))
-        out = np.abs(Y2) - h; lean = X + 3.2 * np.sin(X * .16 + 5 * s.r(k, 2)); comb = .5 + .5 * np.cos((lean + out * .6) * 2 * math.pi / max(1.9, s.v.px * 2.6)); s.v.add(w, .16, 1.0 * comb ** 3 * (out > -1) * (out < 9 * (.7 + .3 * np.sin(X * .23))) * (np.abs(q) < 1.02)); s.v.add(w, .035, ball(X + L * .06, Y2 - wd * .1, L * .14, wd * .42), DUST, .012)
+        out = np.abs(Y2) - h; lean = X + 3.2 * np.sin(X * .16 + 5 * s.r(k, 2)); comb = .5 + .5 * np.cos((lean + out * .6) * 2 * math.pi / max(1.9, s.v.px * 2.6)); s.v.add(w, .16, 1.0 * comb ** 3 * (out > -1) * (out < min(9, L * .06) * (.7 + .3 * np.sin(X * .23))) * (np.abs(q) < 1.02)); s.v.add(w, .035, ball(X + L * .06, Y2 - wd * .1, L * .14, wd * .42), DUST, .012)
         gx, gy = X - L * .10, Y2 - wd * .62; s.v.add(w, -.020, ball(gx * .9 + gy * .5, gy, L * .17, wd * .30)); s.v.add(w, .10, 1.2 * np.exp(-((np.hypot(gx / (L * .17), gy / (wd * .34)) - 1) * wd * .3 / 1.2) ** 2) * (gy < 0))      # the groove to its mouth
         for e in (-1, 1):
             for j in range(7): an = j * .8976 + e; rr = np.hypot(X - e * L * .30, Y2); s.v.add(w, -.03, 3.2 * np.exp(-((((np.arctan2(Y2, X - e * L * .30) - an + math.pi) % (2 * math.pi)) - math.pi) * rr / 1.5) ** 2) * (rr > wd * .28) * (rr < wd * .62) * (np.abs(Y2) < h))
@@ -76,9 +76,9 @@ class Things:
         if not w: return
         X, Y = w[1:3]
         if s.r(k, 1) < .5:                                                                                     # a crescent
-            Y2 = Y + .55 * X * X / L; q = X / (L * .5); h = L * .085 * np.clip(1 - np.abs(q) ** 2.6, 0, 1) ** .8; t = 2 * np.sqrt(np.maximum(h * h - Y2 * Y2, 0)); ridge = .72 + .28 * np.cos(Y2 / np.maximum(h, .1) * 7); s.v.add(w, .035, t, None); s.v.add(w, .02, t * ridge * (np.abs(X) > L * .018) * (np.abs(q) < .86), pig, .085); [s.v.add(w, .08, ball(X - c * L * .38, Y2, 2.6)) for c in (-.75, -.45, -.2, .2, .45, .75)]
+            bow = .15 + .75 * s.r(k, 5); fat = .055 + .06 * s.r(k, 6); Y2 = Y + bow * X * X / L; q = X / (L * .5); h = L * fat * np.clip(1 - np.abs(q) ** 2.6, 0, 1) ** .8; t = 2 * np.sqrt(np.maximum(h * h - Y2 * Y2, 0)); ridge = .72 + .28 * np.cos(Y2 / np.maximum(h, .1) * 7); s.v.add(w, .035, t, None); s.v.add(w, .02, t * ridge * (np.abs(X) > L * .018) * (np.abs(q) < .86), pig, .085); [s.v.add(w, .08, ball(X - c * L * .38, Y2, 2.6)) for c in (-.75, -.45, -.2, .2, .45, .75)]
         else:                                                                                                  # two halves, notched and lobed
-            D = L * .38; th = np.arctan2(np.abs(Y), np.abs(X) - D * .08); r = np.hypot(np.abs(X) - D * .08, Y); lob = D * (.88 + .09 * np.cos(th * 9) + .05 * np.cos(th * 18)); gap = .022 * D * np.clip((np.abs(Y) - D * .15) / (D * .3), 0, 1.5); m = (r < lob) & (np.abs(X) > gap); deep = np.minimum(1, (np.abs(X) - gap) / (D * .05) + 1.0 * (np.abs(Y) < D * .15)); t = np.where(m, np.sqrt(np.clip(1 - (r / lob) ** 4, .0, 1)) * D * .22 * np.sqrt(np.clip(deep, 0, 1)), 0); s.v.add(w, .035, t); s.v.add(w, .02, t * (.75 + .25 * np.cos(th * 9)) * (r < lob * .92), pig, .12); s.v.add(w, .04, ball(X, Y, D * .13)); [s.v.add(w, .07, ball(np.abs(X) - D * (.2 + .5 * s.r(k, i, 3)), Y - D * (s.r(k, i, 4) - .5), 2.6)) for i in range(5)]
+            D = L * .38; th = np.arctan2(np.abs(Y), np.abs(X) - D * .08); r = np.hypot(np.abs(X) - D * .08, Y); nl = (4, 6, 9, 12)[int(4 * s.r(k, 7))]; dp = .05 + .09 * s.r(k, 8); lob = D * (.93 - dp + dp * np.cos(th * nl) + dp * .55 * np.cos(th * nl * 2)) * (1 - .22 * (s.r(k, 9) - .3) * np.cos(th) ** 2); gap = .022 * D * np.clip((np.abs(Y) - D * .15) / (D * .3), 0, 1.5); m = (r < lob) & (np.abs(X) > gap); deep = np.minimum(1, (np.abs(X) - gap) / (D * .05) + 1.0 * (np.abs(Y) < D * .15)); t = np.where(m, np.sqrt(np.clip(1 - (r / lob) ** 4, .0, 1)) * D * .22 * np.sqrt(np.clip(deep, 0, 1)), 0); s.v.add(w, .035, t); s.v.add(w, .02, t * (.75 + .25 * np.cos(th * nl)) * (r < lob * .92), pig, .12); s.v.add(w, .04, ball(X, Y, D * .13)); [s.v.add(w, .07, ball(np.abs(X) - D * (.2 + .5 * s.r(k, i, 3)), Y - D * (s.r(k, i, 4) - .5), 2.6)) for i in range(5)]
     def thread(s, x, y, a, D, z, k, pig):
         w = s.v.at(x, y, a, 4000, z)
         if not w: return
@@ -95,11 +95,11 @@ class Things:
     def plate(s, x, y, a, D, z, k, pig):
         w = s.v.at(x, y, a, D * .6, z)
         if not w: return
-        X, Y = w[1:3]; rings = 3; R = D / 2; st = R / (rings + .5)
+        X, Y = w[1:3]; rings = 2 + int(3 * s.r(k, 1)); open_ = s.r(k, 2); R = D / 2; st = R / (rings + .5)
         for i in range(rings + 1):
-            n = 1 if i == 0 else 5 * i + (i > 1)
+            n = 1 if i == 0 else 5 * i + (i > 1) + (s.r(k, i, 3) > .6)
             for j in range(n):
-                t = 2 * math.pi * (j + .3 * i) / n; dx, dy = X - i * st * math.cos(t), Y - i * st * math.sin(t); u, v = dx * math.cos(t) + dy * math.sin(t), dy * math.cos(t) - dx * math.sin(t); notch = np.abs(v) > (u - st * .05) * .55 if i == rings else True; b = ball(u, v, st * .56, st * .54) * notch; b = np.minimum(b, st * .5); s.v.add(w, .04, b); s.v.add(w, .02, b * (np.hypot(u + st * .08, v) < st * .42), pig, .20); s.v.add(w, .06, ball(u + st * .1, v, st * .13))
+                t = 2 * math.pi * (j + .3 * i + .22 * (s.r(k, i, j, 4) - .5)) / n; q2 = i * st * (1 + .10 * (s.r(k, i, j, 5) - .5)); dx, dy = X - q2 * math.cos(t), Y - q2 * math.sin(t); u, v = dx * math.cos(t) + dy * math.sin(t), dy * math.cos(t) - dx * math.sin(t); notch = np.abs(v) > (u - st * (.05 - .25 * open_)) * (.35 + .5 * open_) if i == rings else True; b = ball(u, v, st * (.58 - .10 * open_), st * (.56 - .12 * open_)) * notch; b = np.minimum(b, st * .5); s.v.add(w, .04, b); s.v.add(w, .02, b * (np.hypot(u + st * .08, v) < st * .42), pig, .20); s.v.add(w, .06, ball(u + st * .1, v, st * .13))
     def beads(s, x, y, a, D, z, k, pig):
         n = 40 + int(50 * s.r(k, 1)); w = s.v.at(x, y, a, n * D * .5, z)
         if not w: return
