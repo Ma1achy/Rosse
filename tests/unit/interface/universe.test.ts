@@ -40,6 +40,16 @@ it('comes back to the last place of a saved universe, and pictures lead into the
   m.open('made', { slot: '1' }); row('enter').run!(); await settled(); expect(engine.universe).toBe(20713); expect(asked).toHaveLength(2);
   engine.begin(1, 'spiral'); expect(engine.restore(kept)).toBe(true); expect(engine.universe).toBe(20713);
 });
+it('holds how common life is in its record; its last view, a copy and a step back only follow', async () => {
+  const { m, engine, row } = begun(); m.rows(); m.universe!.draft!.seed = 20713; row('create').run!(); await settled(); const a = engine.shelf.list[0]!; engine.setCommon({ imagined: .3 }); m.universe!.stamp(); expect(a.imagined).toBe(.3);
+  // Changed on its page while one is elsewhere: the view it kept says .3, the record .8.
+  m.open('made', { slot: '0' }); row('enter').run!(); await settled(); expect(engine.common).toEqual({ imagined: 0, peoples: 0 }); a.imagined = .8; a.peoples = .1;
+  m.open('made', { slot: String(a.id) }); row('enter').run!(); await settled(); expect(engine.universe).toBe(20713); expect(engine.common).toEqual({ imagined: .8, peoples: .1 });
+  engine.history.edit(() => { engine.session.obs.exposureScale = 3; }); engine.setCommon({ peoples: 0 }); expect(engine.history.undo()).toBe(true); expect(engine.common).toEqual({ imagined: .8, peoples: 0 }); expect(engine.history.steps).toBeGreaterThanOrEqual(0);
+  const b = engine.shelf.add({ ...a, name: 'B' }); m.open('made', { slot: String(b.id) }); row('enter').run!(); await settled(); engine.setCommon({ imagined: .5 }); expect([a.imagined, b.imagined]).toEqual([.8, .5]);
+  // The first universe has no record: there it is a step like any other.
+  m.open('made', { slot: '0' }); row('enter').run!(); await settled(); engine.setCommon({ imagined: 1 }); expect(engine.common.imagined).toBe(1); engine.history.undo(); expect(engine.common.imagined).toBe(0);
+});
 it('asks before it deletes, and leaves the pictures of a copy with the same seed', async () => {
   const { m, engine, row } = begun(), dropped: number[] = []; m.out.dropPicture = id => { dropped.push(id); };
   const a = engine.shelf.add({ name: 'A', seed: 7, start: 'spiral' }), v = engine.saved(); m.pictures = [{ ...v, id: 1, universe: 7 }, { ...v, id: 2 }];
