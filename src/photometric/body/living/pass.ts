@@ -54,13 +54,15 @@ export class LivingPass implements PartLayer {
     }
     if (was !== this.showing || this.drawn !== this.clouds.passes) { this.bgs = []; this.drawn = this.clouds.passes; }
     s.write(scene, camera, frames, f, bands, this.showing, ball && p && s.globe && wet(p) && p.waves !== 'off' ? this.waves.update(p, s.globe, ball, scene, camera, frames) : null);
+    if (s.giant.changed) { s.giant.changed = false; this.bgs = []; }
+    if (!!p?.giant !== this.gas) { this.gas = !!p?.giant; this.bgs = []; }
     if (this.waves.changed) { this.waves.changed = false; this.sea = undefined; }
     // Its map, its waves, or clouds that are looked at: a planet of a few pixels has none, and those of the planet before do not count for it.
     this.waits = this.waves.building || !!ball && (s.waiting || looked && this.clouds.settling);
     Object.assign(globalThis, { __livingReady: !this.waits, __livingSeen: this.clouds.seen && !this.waves.building });
     return this.sized(camera.width, camera.height);
   }
-  private drawn: unknown = null;
+  private drawn: unknown = null; private gas = false;
   /** Bound with the trace as its third and fourth group. */
   groups(pipe: GPUComputePipeline): GPUBindGroup[] {
     if (pipe !== this.pipe) { this.pipe = pipe; this.bgs = []; this.sea = undefined; }
@@ -80,9 +82,11 @@ export class LivingPass implements PartLayer {
   entries(): GPUBindGroupEntry[] { return [{ binding: 25, resource: this.mirror.createView() }]; }
   private group(pipe: GPUComputePipeline): GPUBindGroup {
     const s = this.store, k = this.showing ? this.clouds.number & 1 : 0, planes = this.showing ? this.clouds.passes!.history(this.clouds.number) : s.blank, sun = this.showing ? this.clouds.passes!.sunDepth : s.blank.sun;
+    // A ball of gas has its own weather and light in the places of a living ground's.
+    const map = this.gas && s.giant.map || s.weather, cloud = this.gas && s.giant.light || planes.cloud;
     return this.bgs[k] ??= this.device.createBindGroup({ label: 'living', layout: pipe.getBindGroupLayout(2), entries: [
-      { binding: 0, resource: { buffer: s.uniform } }, { binding: 1, resource: s.wrap }, { binding: 2, resource: s.weather.createView({ dimension: '2d-array' }) },
-      { binding: 4, resource: planes.cloud.createView() }, { binding: 5, resource: planes.place.createView() }, { binding: 6, resource: sun.createView() }, { binding: 7, resource: { buffer: s.suns } },
+      { binding: 0, resource: { buffer: s.uniform } }, { binding: 1, resource: s.wrap }, { binding: 2, resource: map.createView({ dimension: '2d-array' }) },
+      { binding: 4, resource: cloud.createView() }, { binding: 5, resource: planes.place.createView() }, { binding: 6, resource: sun.createView() }, { binding: 7, resource: { buffer: s.suns } },
     ] });
   }
   encode(enc: GPUCommandEncoder, between?: () => void): void { if (this.waves.encode(enc)) between?.(); if (this.showing) { this.clouds.encode(enc); between?.(); } }

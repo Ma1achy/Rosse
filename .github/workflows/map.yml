@@ -1,0 +1,35 @@
+name: Map
+on:
+  push:
+    branches: ['suite/giant-maps']
+permissions:
+  contents: read
+jobs:
+  map:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: puffy, rows: 1024 }
+          - { name: helium, rows: 1024 }
+          - { name: spinner, rows: 1024 }
+          - { name: dwarf, rows: 1024 }
+          - { name: spot, rows: 0 }
+          - { name: festoon, rows: 0 }
+          - { name: southpole, rows: 0 }
+          - { name: northpole, rows: 0 }
+          - { name: hexagon, rows: 0 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: |
+          node_modules/.bin/esbuild tools/planetary/giant-maps.ts --bundle --platform=node --format=esm --outfile=giant-maps.mjs
+          mkdir out && node giant-maps.mjs out ${{ matrix.rows }} ${{ matrix.name }} && rm -f out/*.f32 && ls -l out
+        env: { NODE_OPTIONS: '--max-old-space-size=12000' }
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.name }}", path: out/ }
