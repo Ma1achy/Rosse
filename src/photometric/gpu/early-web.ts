@@ -15,8 +15,8 @@ import { retire } from './retired';
 
 interface Block { moved: Int16Array<ArrayBuffer>; span: Float32Array; halos: Float32Array<ArrayBuffer> }
 const HALOS = 512, LEVELS = 7, MOST = 800;
-/** Blocks laid down in one frame at rest, and while the view changes: 2 million and 33 thousand samples each. */
-const AT_REST = 3, MOVING = 48;
+/** Blocks laid down in one frame at rest, and while the view changes: 2 million and 33 thousand samples each; and the most for a frame that waits for them. */
+const AT_REST = 3, MOVING = 48, AT_ONCE = 96;
 
 export class EarlyWeb {
   private readonly pipes: { move: GPUComputePipeline; lay: GPUComputePipeline }; private readonly tones = new Map<GPUTextureFormat, GPURenderPipeline>(); private readonly module: GPUShaderModule;
@@ -69,7 +69,7 @@ export class EarlyWeb {
     const back = this.front === 0 ? 1 : 0, todo = here.slice(0, this.had);
     if (this.at < todo.length) {
       if (this.at === 0) { const e = this.device.createCommandEncoder(); e.clearBuffer(this.sums[back]!); this.device.queue.submit([e.finish()]); }
-      const n = whole ? todo.length : this.fine ? AT_REST : MOVING, sub = this.fine ? v.sub : 1;
+      const n = whole ? AT_ONCE : this.fine ? AT_REST : MOVING, sub = this.fine ? v.sub : 1;
       for (const b of todo.slice(this.at, this.at + n)) this.lay(this.blocks.get(b.name)!, b.cell, v, this.sums[back]!, this.fine ? v.refine : 1, sub);
       this.at += n;
       if (this.at >= todo.length) { this.front = back; this.frontCoarse = !this.fine; }

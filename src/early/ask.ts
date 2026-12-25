@@ -3,7 +3,7 @@ import type { Job, JobSource } from '../engine/jobs';
 import { EARLY_MAKER, type Slab } from './core';
 const elsewhere = (): never => { throw new Error('This is worked out in a worker'); };
 const asked = (estimateMs: number, keep?: string): Job => keep ? { estimateMs, keep, run: elsewhere } : { estimateMs, run: elsewhere };
-export const TIMES = { sky: 90000, spin: 90000, bend: 120000, patch: 120000, bake: 60000, cluster: 60000 } as const, WEB_TIMES = { block: 20000, people: 60000 } as const;
+export const TIMES = { sky: 90000, spin: 90000, bend: 120000, patch: 120000, bake: 60000, cluster: 60000 } as const, WEB_TIMES = { block: 20000, people: 60000, bubble: 120000 } as const;
 export const EARLY: JobSource = { id: 'early', jobs: Object.fromEntries(Object.entries(TIMES).map(([k, ms]) => [k, asked(ms, EARLY_MAKER)])) };
 export const WEB: JobSource = { id: 'web', jobs: Object.fromEntries(Object.entries(WEB_TIMES).map(([k, ms]) => [k, asked(ms)])) };
 

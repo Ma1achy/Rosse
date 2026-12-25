@@ -546,11 +546,11 @@ export function createSchema(session: RendererSession, actions: {
   o('firstLightPolarised', 'Polarisation', {...sheet, read:()=>!!obs.firstLightPolarised, help:'Texture along the direction of polarisation; its depth is the strength.'});
   o('firstLightPatch', 'Deep patch', {...first, read:()=>!!obs.firstLightPatch, help:'16 by 9 degrees with every scale from the shared field and nothing drawn at random.'});
   o('firstLightCluster', 'Cluster in front', {...first, read:()=>!!obs.firstLightCluster, help:'Two merging clusters at redshift 0.3: dark below 217 GHz, bright above.'});
-  o('web', 'Cosmic web', {options:{Off:'off','From 30 Mpc':'picture','From here':'here','Flight outward':'flight'}, read:()=>obs.web ?? 'off', write:v=>{ if (v==='off') delete obs.web; else obs.web=v as 'picture'|'here'|'flight'; },
+  o('web', 'Cosmic web', {options:{Off:'off','From 30 Mpc':'picture','From here':'here','Flight outward':'flight','A first bubble':'bubble'}, read:()=>obs.web ?? 'off', write:v=>{ if (v==='off') delete obs.web; else obs.web=v as NonNullable<typeof obs.web>; },
     help:'Labelled view: matter between the galaxies, violet where its gas is cool, amber where it is hot. Galaxies in their own light, drawn too large. The first view takes minutes.'});
   o('webRedshift', 'Web, redshift', {visibleWhen:()=>obs.web==='picture'||obs.web==='here', range:[0,14,.1], read:()=>obs.webRedshift ?? 0});
   o('webGone', 'Web, distance', {visibleWhen:()=>obs.web==='flight', range:[8,9700,1], unit:'Mpc', read:()=>obs.webGone ?? 17, help:'Outward with the clock stopped: each place is shown at the age its light left.'});
-  o('webGrow', 'Web, size of galaxies', {visibleWhen:()=>!!obs.web, range:[1,12,.5], unit:'×', read:()=>obs.webGrow ?? 6});
+  o('webGrow', 'Web, size of galaxies', {visibleWhen:()=>!!obs.web && obs.web!=='bubble', range:[1,12,.5], unit:'×', read:()=>obs.webGrow ?? 6});
   let savedSky = {enableDeepField:true,deepFieldDensity:.35,enableForegroundStars:false,cirrusStrength:.14};
   const isolated = () => !(obs.enableDeepField && obs.deepFieldDensity) && !obs.enableForegroundStars && !obs.cirrusStrength;
   add('toggleIsolated', 'Isolate galaxy', {caption: () => isolated() ? 'Restore sky' : 'Isolate galaxy', action: () => {

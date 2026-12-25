@@ -17,6 +17,7 @@ fn main() {
         "bake" => small(layer::bake(&t, &layer::Slab { axis: [given[0], given[1], given[2]], half: [given[3], given[4]], du: given[5], dr: given[6], bands: given[7] as usize }, 7, [n(3), n(4)], [n(5), n(6)])),
         "cluster" => small(early::cluster::merger(&t, 960, 540, 32.0 / 60.0 * std::f64::consts::PI / 180.0 / 960.0, n(3), n(4), 110)),
         "deflect" => small(sphere::deflection(&given, n(3))),
+        "fronts" => { let g: Vec<f32> = given[20..].iter().map(|&v| v as f32).collect(); let a = &given; small(early::gas::fronts(&g, n(3), &early::gas::Site { src: [a[0], a[1], a[2]], core: [a[3], a[4], a[5], a[6], a[7]], det: [a[8], a[9]], seed: a[10] as i64 }, a[11], a[12], a[13], a[14], a[15], 128, 256, n(4)..n(5), [a[16], a[17], a[18]], a[19])) }
         _ => panic!(),
     };
     std::io::stdout().write_all(&out.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>()).unwrap();

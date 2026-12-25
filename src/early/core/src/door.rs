@@ -1,5 +1,5 @@
 //! What the page's workers ask. Numbers go in through `room`, tables through `load`; answers lie at `at`, `size` words of 32 bits.
-use crate::{cluster, field, layer, sphere, table::Tables};
+use crate::{cluster, field, gas, layer, sphere, table::Tables};
 use std::cell::RefCell;
 
 #[derive(Default)]
@@ -39,3 +39,14 @@ fn slab(g: &[f64]) -> layer::Slab { layer::Slab { axis: [g[0], g[1], g[2]], half
 /// Angles from the pole of the rings of a sky, the south first.
 #[no_mangle] pub extern "C" fn rings(n: usize) { hall(|h| h.out = sphere::leggauss(n).0.iter().map(|m| m.acos() as f32).collect()) }
 #[no_mangle] pub extern "C" fn merger(w: usize, h: usize, step: f64, row: usize, rows: usize, n: usize) { hall(|a| a.out = cluster::merger(&a.tables, w, h, step, row, rows, n)) }
+fn site(g: &[f64]) -> gas::Site { gas::Site { src: [g[0], g[1], g[2]], core: [g[3], g[4], g[5], g[6], g[7]], det: [g[8], g[9]], seed: g[10] as i64 } }
+/// Given: n^3 cells of matter. Blurred by .9 of a cell, never under .02 of the mean.
+#[no_mangle] pub extern "C" fn blurred(n: usize) { hall(|h| { let mut g: Vec<f32> = h.given.iter().map(|&v| v as f32).collect(); h.given = vec![]; gas::blur(&mut g, n, 0.9); for v in g.iter_mut() { *v = v.max(0.02); } h.out = g; }) }
+/// Given: 11 numbers of the site, n0, cm across, photons a second, seconds, clumping, axis 3, cosine; then the block.
+#[no_mangle] pub extern "C" fn fronts(n: usize, na: usize, nb: usize, row: usize, rows: usize) { hall(|h| { let (a, g) = h.given.split_at(20); let g: Vec<f32> = g.iter().map(|&v| v as f32).collect(); h.out = gas::fronts(&g, n, &site(a), a[11], a[12], a[13], a[14], a[15], na, nb, row..row + rows, [a[16], a[17], a[18]], a[19]); }) }
+/// Given: how many radii, steps and points of the clock; radii, growth, thresholds, raw, true; then the density.
+#[no_mangle] pub extern "C" fn cleared(nx: usize, ny: usize, nz: usize, step: f64) { hall(|h| {
+    let g = &h.given; let (r, s, c) = (g[0] as usize, g[1] as usize, g[2] as usize); let mut at = 3; let mut take = |n: usize| { let v = &g[at..at + n]; at += n; v };
+    let (radii, growth, need, raw, truth) = (take(r), take(s), take(r * s), take(c), take(c)); let d: Vec<f32> = take(nx * ny * nz).iter().map(|&v| v as f32).collect();
+    h.out = gas::cleared(&d, [nx, ny, nz], step, radii, need, growth, (raw, truth));
+}) }

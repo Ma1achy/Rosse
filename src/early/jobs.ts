@@ -3,6 +3,7 @@ import type { JobSource } from '../engine/jobs';
 import { BEND_RINGS, EARLY_MAKER, RINGS, bakePart, clusterPart, deflection, project, skyPiece, type Triple } from './core';
 import { BAKED, PART, PIECE, TIMES, WEB_TIMES, slabSize, type BakeAsk, type PatchAsk, type PieceAsk } from './ask';
 import { PATCH, patchWay, ringAngle, spinOf } from './sky';
+import { bubble } from './first-gas';
 import { blockOf, peopleOf, type BlockAsk, type PeopleAsk } from './web';
 
 const waysOf = (rows: number, cols: number, row0: number, col0: number) => {
@@ -42,4 +43,5 @@ export const EARLY: JobSource = { id: 'early', jobs: {
 export const WEB: JobSource = { id: 'web', jobs: {
   block: { estimateMs: WEB_TIMES.block, run: (a: BlockAsk) => blockOf(a) },
   people: { estimateMs: WEB_TIMES.people, run: (a: PeopleAsk) => peopleOf(a) },
+  bubble: { estimateMs: WEB_TIMES.bubble, run: (a: { seed: number }) => bubble(a.seed) },
 } };

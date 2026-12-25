@@ -4,7 +4,7 @@ import type { Vec3 } from '../universe/interface';
 import { BLOCK } from './view-blocks';
 
 export interface WebObs {
-  /** The web over the picture: from the place of the old pictures, from where the scene is, or along the line outward. */ web?: 'picture' | 'here' | 'flight';
+  /** The web over the picture: from the place of the old pictures, from where the scene is, along the line outward, or a first galaxy in the gas it has cleared (first-gas-view.ts). */ web?: 'picture' | 'here' | 'flight' | 'bubble';
   /** Redshift at which everything stands, for 'picture' and 'here'. */ webRedshift?: number;
   /** cMpc gone along the line of the flight, with the clock stopped. */ webGone?: number;
   /** How many times too large the galaxies are drawn. */ webGrow?: number;
@@ -51,7 +51,7 @@ const slabZ = (x: number) => zAtChi(Math.max(0, (Math.floor(x / SLAB) + .5) * SL
 
 /** `scene`: where the camera is and how it looks, rows right, down, back. */
 export function webViewOf(o: WebObs, seed: number, scene: { eye: Row; rows: readonly ArrayLike<number>[]; tan: number }): WebView | null {
-  if (!o.web) return null;
+  if (!o.web || o.web === 'bubble') return null;
   const grow = o.webGrow ?? 6;
   if (o.web === 'flight') {
     const x = Math.max(8, o.webGone ?? chiAt(STOPS[0][0])), eye: Row = [x, 34, 34], a = .1 * Math.sin(x / 700), z = zAtChi(x);

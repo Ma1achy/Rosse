@@ -8,7 +8,6 @@ import { clear } from '../universe/kernels';
 import { pack, region, sample } from '../universe/field';
 import { D2_NOW, pathFor, type HostTile } from '../universe/hosts';
 import { TILE, type Vec3 } from '../universe/interface';
-import { Web } from '../universe/web';
 import { BLOCK, LEVEL, MARGIN, POINTS, SIDE } from './view-blocks';
 import { between, readEntries, spectrumAt } from '../universe/sky';
 import { ETA_NOW, etaOf } from '../universe/cosmology';
@@ -27,8 +26,9 @@ export interface BlockMade {
   /** Mean and largest displacement, 3 and 3. */ span: Float32Array<ArrayBuffer>;
   /** 12 a halo, from the block's corner: first place and radius; place now and edge; temperature, 0, 0, 0. */ halos: Float32Array<ArrayBuffer>;
 }
-let open: { seed: number; web: Web; sky: Sky } | undefined;
-const held = (seed: number) => open?.seed === seed ? open : open = { seed, web: new Web(seed, 20e6), sky: openCatalogue({ seed, fieldRoom: 20e6, hostRoom: 12e6 }) };
+let open: { seed: number; sky: Sky } | undefined;
+/** One universe a worker. Its fields need room for two lines of four parents (30 MB each), or a block's neighbour makes them all again. */
+const held = (seed: number) => open?.seed === seed ? open : open = { seed, sky: openCatalogue({ seed, fieldRoom: 70e6, hostRoom: 12e6 }) };
 
 /** Haloes whose early matter reaches into a box: `corner` and width, Mpc; what each weighs at z, and where it is then. */
 export function halosIn(sky: Pick<Sky, 'hosts'>, corner: Vec3, wide: number, z: number): number[][] {
@@ -55,9 +55,9 @@ export function halosIn(sky: Pick<Sky, 'hosts'>, corner: Vec3, wide: number, z: 
 }
 
 export function blockOf({ seed, z, cell }: BlockAsk): BlockMade {
-  const { web, sky } = held(seed), D = growth(z), D2 = growth2(z), corner = cell.map(c => c * BLOCK) as Vec3;
+  const { sky } = held(seed), D = growth(z), D2 = growth2(z), corner = cell.map(c => c * BLOCK) as Vec3;
   // The block's level is one finer than the web's finest tiles: made here on what they hold.
-  const lo = cell.map(c => c * POINTS - MARGIN) as Vec3, knot = web.knot(9, cell.map(c => Math.floor(c * BLOCK / TILE)) as Vec3), r = region(seed, LEVEL, lo, SIDE, knot.total, false);
+  const lo = cell.map(c => c * POINTS - MARGIN) as Vec3, knot = sky.knot(9, cell.map(c => Math.floor(c * BLOCK / TILE)) as Vec3), r = region(seed, LEVEL, lo, SIDE, knot.total, false);
   const f = pack(r.total, lo, SIDE, lo, SIDE); clear();
   const n = SIDE ** 3, d = [0, 1, 2].map(() => new Float32Array(n)), span = new Float32Array(6);
   for (let a = 0; a < 3; a++) {
@@ -77,7 +77,7 @@ const SUN = .71 * 3.828e33 / (2.99792458e14 / .6166);
 export interface PeopleAsk { seed: number; z: number; at: Vec3; radius: number }
 /** The engine's own galaxies about a place, 12 numbers each: place, half-light radius (Mpc, comoving); spin axis, 0; light in the old film's three layers, 0. */
 export function peopleOf({ seed, z, at, radius }: PeopleAsk): { rows: Float32Array<ArrayBuffer> } {
-  const place = placeOf(at), e = held(seed).sky.around(place, radius, { etaNow: z > 0 ? etaOf(z) : ETA_NOW, s: 0, origin: place }, 1e11), seen = readEntries(e, place, 8192), rows = new Float32Array(12 * seen.length), from = between({ cell: [0, 0, 0], offset: [0, 0, 0] }, place);
+  const place = placeOf(at), e = held(seed).sky.around(place, radius, { etaNow: z > 0 ? etaOf(z) : ETA_NOW, s: 0, origin: place }, LEAST_HALO), seen = readEntries(e, place, 20000), rows = new Float32Array(12 * seen.length), from = between({ cell: [0, 0, 0], offset: [0, 0, 0] }, place);
   seen.forEach((s, i) => {
     const size = Math.max(s.discKpc * (1 - s.ball[4]!) + s.ballKpc * s.ball[4]!, 1e-3) * 1e-3 * (1 + z), rgb = filmRgb(um => spectrumAt(s, um) * SUN * s.fade);
     rows.set([s.at[0] + from[0], s.at[1] + from[1], s.at[2] + from[2], size, ...s.axis, 0, ...rgb, 0], 12 * i);

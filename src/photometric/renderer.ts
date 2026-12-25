@@ -194,6 +194,7 @@ import { FirstLight, type Eye as FirstEye } from './gpu/first-light';
 import { firstLightOf, standsAt, type FirstLightSettings } from '../early/settings';
 import { zAt } from '../early/far';
 import { EarlyWeb } from './gpu/early-web';
+import { FirstGas } from './gpu/first-gas';
 import { webViewOf, type WebView } from '../early/web-view';
 import { seedOf } from '../names/universe';
 import { NumbersPass } from './gpu/numbers';
@@ -681,7 +682,7 @@ export class RenderResources {
   private lookPass!: LookPass;
   private darkPass?: DarkMatterPass;
   private firstLight?: FirstLight;
-  private earlyWeb?: EarlyWeb; private webDrawn: WebView | null = null;
+  private earlyWeb?: EarlyWeb; private firstGas?: FirstGas; private webDrawn: WebView | null = null;
   /** How the first light is drawn in this frame, and from where; null when no band shows it. */
   private firstDrawn: { settings: FirstLightSettings; eye: FirstEye; waves: number[] } | null = null;
   /** The views of the numbers (observe/numbers.ts), made when one is first asked for. */
@@ -740,6 +741,8 @@ export class RenderResources {
     this.webDrawn = fixture ? null : webViewOf(obs, seedOf(obs), { eye: place?.place ?? [136.5, 224, 123.5], rows: [row(0), row(3), row(6)], tan: camera.width / 2 / focal });
     if (this.webDrawn) (this.earlyWeb ??= this.lease!.scope('The web', () => new EarlyWeb(this.device!))).update(this.jobs, this.webDrawn, camera.width, camera.height, this.dustVolume.converge);
     else if (this.earlyWeb) { this.earlyWeb.destroy(); this.earlyWeb = undefined; }
+    if (obs.web === 'bubble' && !fixture) (this.firstGas ??= this.lease!.scope('The first gas', () => new FirstGas(this.device!))).update(this.jobs, seedOf(obs), camera.width, camera.height, this.dustVolume.converge);
+    else if (this.firstGas) { this.firstGas.destroy(); this.firstGas = undefined; }
     const at = standsAt(obs, place?.at ?? null), settings = fixture ? null : firstLightOf(obs, obs.surveyPreset === 'custom_lambda', waves, zAt(Math.hypot(...at)), at);
     if (!settings) { this.firstDrawn = null; if (this.firstLight?.drop()) this.invalidateBindGroups(); return; }
     const eye: FirstEye = { rows: [row(0), row(3), row(6)], focal, width: camera.width, height: camera.height, at };
@@ -829,7 +832,7 @@ export class RenderResources {
   /** Wait until all submitted WebGPU command buffers have finished executing. */
   /** The dust march is still adding frames to its running mean (the display keeps drawing until it holds). */
   get dustAccumulating(): boolean {
-    if (this.nearGroups.pending || this.firstLight?.pending || this.earlyWeb?.pending) return true;
+    if (this.nearGroups.pending || this.firstLight?.pending || this.earlyWeb?.pending || this.firstGas?.pending) return true;
     // A sky drawn as its mean light while it raced past needs one more frame once it stops.
     return this.dustVolume.accumulating || this.sky.share < 1;
   }
@@ -947,6 +950,7 @@ export class RenderResources {
         if (this.numbersPass) { this.numbersPass.destroy(); this.numbersPass = undefined; gone.push('views of the numbers'); }
         if (this.firstLight?.drop()) { this.invalidateBindGroups(); gone.push('first light'); }
         if (this.earlyWeb) { this.earlyWeb.destroy(); this.earlyWeb = undefined; gone.push('the web'); }
+        if (this.firstGas) { this.firstGas.destroy(); this.firstGas = undefined; gone.push('the first gas'); }
         this.history.clear();
         gone.push('earlier scenes', 'transfer plans');
       } else if (step === 1) {
@@ -3436,6 +3440,10 @@ export class RenderResources {
       const guard = this.frameCtx.guard, draw = () => this.encodeDarkMatter(enc, handFirst ? canvas() : target(), params, camera, obs);
       if (darkOnly(obs) || !guard) draw();
       else if (!guard.skips('dark matter')) guard.run('dark matter', draw);
+    }
+    if (this.firstGas && !this.holding && !this.lack.none && !idle) {
+      const { guard } = this.frameCtx, draw = () => this.firstGas!.encode(enc, target(), this.format, w, h);
+      if (!guard) draw(); else if (!guard.skips('first gas')) guard.run('first gas', draw);
     }
     if (this.webDrawn && this.earlyWeb && !this.holding && !this.lack.none && !idle) {
       const { guard } = this.frameCtx, view = this.webDrawn, draw = () => this.earlyWeb!.encode(enc, target(), this.format, view, w, h);
