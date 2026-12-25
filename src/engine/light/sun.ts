@@ -6,6 +6,7 @@ import type { FramesNow, Seen } from '../items';
 import type { V3 } from '../matter/types';
 import { groundOf } from '../surface/frame';
 import { CARRIED_BYTES } from './carried';
+import { FACE, FACES, LAMP_VIEW_BYTES, LAMP_VIEWS, lampWords, type LampView } from './lamp-view';
 import { SQUARES, SUN_STEP, TEXELS, VIEW_BYTES, dot, middle, noView, sunAxes, viewWords, type SunAxes } from './view';
 
 /** Farther than this from every ground the view hangs in the system's own frame, m. */
@@ -38,38 +39,46 @@ export interface Caster { stamp: number }
 
 export class SunView {
   readonly uniform: GPUBuffer; readonly sampler: GPUSampler;
-  /** Three squares; one texel each until the first thing casts a shadow. */
+  /** Three squares, then a layer for each lamp that has a view, once there has been one; one texel each until the first thing casts a shadow. */
   depth: GPUTexture;
   readonly squares: GPUBuffer[];
-  private drawn: string[] = ['', '', ''];
-  /** Squares to be drawn in this picture. A square counts as drawn when it is recorded, not before (`took`). */
+  private drawn: string[] = [];
+  /** What the shaders get of it now, without what the ground carries (view.ts `viewWords`). */
+  words = noView();
+  /** The same for the trace of the spheres: with the lamps' views behind (body/thingsun.ts). */
+  told = new Float32Array(0);
+  /** Squares, and layers of lamps, to be drawn in this picture. One counts as drawn when it is recorded, not before (`took`). */
   stale: { square: number; key: string }[] = [];
 
   constructor(private readonly device: GPUDevice) {
-    this.uniform = device.createBuffer({ label: 'sun view', size: VIEW_BYTES + CARRIED_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    this.squares = SQUARES.map((_, i) => { const b = device.createBuffer({ label: 'sun square', size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); device.queue.writeBuffer(b, 0, new Uint32Array([i, 0, 0, 0])); return b; });
+    this.uniform = device.createBuffer({ label: 'sun view', size: VIEW_BYTES + CARRIED_BYTES + LAMP_VIEW_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    // The sun's squares, then for each lamp the faces of its picture: layer, number of the lamp, face.
+    this.squares = [...SQUARES.map((_, i) => [i, 0, 0, 0]), ...Array.from({ length: LAMP_VIEWS * FACES }, (_, i) => [SQUARES.length + Math.floor(i / FACES), Math.floor(i / FACES), i % FACES, 0])].map(w => { const b = device.createBuffer({ label: 'sun square', size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); device.queue.writeBuffer(b, 0, new Uint32Array(w)); return b; });
     this.sampler = device.createSampler({ label: 'sun view', compare: 'greater-equal', magFilter: 'linear', minFilter: 'linear' });
-    this.depth = this.make(1);
+    this.depth = this.make(1, SQUARES.length);
     this.off();
   }
-  private make(size: number): GPUTexture {
-    return this.device.createTexture({ label: 'sun depth', format: 'depth32float', size: [size, size, SQUARES.length], usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
+  private make(size: number, layers: number): GPUTexture {
+    return this.device.createTexture({ label: 'sun depth', format: 'depth32float', size: [size, size, layers], usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
   }
   /** Nothing casts a shadow. */
-  off(): void { if (this.stale.length || this.on !== false) { this.on = false; this.stale = []; this.device.queue.writeBuffer(this.uniform, 0, noView()); } }
+  off(): void { if (this.stale.length || this.on !== false) { this.on = false; this.stale = []; this.words = noView(); this.told = this.words; this.device.queue.writeBuffer(this.uniform, 0, this.words); } }
   private on?: boolean;
 
-  /** `casters`: for each square what goes into it. `moving`: something among the casters changes with time. `bare`: the join darkens the ground (join.wgsl). */
-  write(sun: SunNow, casters: readonly (readonly Caster[])[], moving: string, bare: boolean): void {
+  /** `casters`: for each square what goes into it, then for each of the `lamps`, in the order of their rows. `moving`: something among the casters changes with time. `bare`: the join darkens the ground (join.wgsl). */
+  write(sun: SunNow | null, casters: readonly (readonly Caster[])[], moving: string, bare: boolean, lamps: readonly LampView[] = []): void {
     if (casters.every(c => !c.length)) { this.off(); return; }
-    if (this.depth.width !== TEXELS) { retire(this.device, this.depth); this.depth = this.make(TEXELS); this.drawn = ['', '', '']; }
+    const layers = Math.max(this.depth.width === TEXELS ? this.depth.depthOrArrayLayers : 0, SQUARES.length + (lamps.length ? LAMP_VIEWS : 0));
+    if (this.depth.width !== TEXELS || this.depth.depthOrArrayLayers < layers) { retire(this.device, this.depth); this.depth = this.make(TEXELS, layers); this.drawn = []; }
     this.on = true;
-    const on = (v: V3): V3 => [dot(sun.onView[0]!, v), dot(sun.onView[1]!, v), dot(sun.onView[2]!, v)];
-    this.device.queue.writeBuffer(this.uniform, 0, viewWords(0, sun.wide, sun.axes, sun.middles, sun.eyeM, on, sun.world, bare));
-    this.stale = SQUARES.flatMap((_, square) => {
+    const on = (v: V3): V3 => [dot(sun!.onView[0]!, v), dot(sun!.onView[1]!, v), dot(sun!.onView[2]!, v)], rows = lampWords(lamps);
+    this.words = sun && SQUARES.some((_, k) => casters[k]!.length) ? viewWords(0, sun.wide, sun.axes, sun.middles, sun.eyeM, on, sun.world, bare) : noView(); this.words[27] = lamps.length; this.device.queue.writeBuffer(this.uniform, 0, this.words);
+    this.told = new Float32Array([...this.words, ...rows]); if (lamps.length) this.device.queue.writeBuffer(this.uniform, VIEW_BYTES + CARRIED_BYTES, rows);
+    this.stale = [...SQUARES, ...lamps].flatMap((_, square) => {
+      if (square < SQUARES.length && !sun) return [];
       let stamp = casters[square]!.length;
       for (const c of casters[square]!) stamp = Math.imul(stamp ^ c.stamp, 16777619) >>> 0;
-      const key = `${sun.frame}|${sun.axes.z.join()}|${sun.middles[square]!.join()}|${stamp}|${moving}`;
+      const lamp = lamps[square - SQUARES.length], key = `${lamp ? lamp.key : `${sun!.frame}|${sun!.axes.z.join()}|${sun!.middles[square]!.join()}`}|${stamp}|${moving}`;
       return key === this.drawn[square] ? [] : [{ square, key }];
     });
   }
@@ -82,6 +91,13 @@ export class SunView {
   /** This square has been recorded. */
   took(s: { square: number; key: string }): void { this.drawn[s.square] = s.key; }
   /** What was drawn is gone or was refused. */
-  forget(): void { this.drawn = ['', '', '']; }
+  forget(): void { this.drawn = []; }
+  /** The pictures that fill a layer: which numbers they are told, and where in it they lie. */
+  parts(square: number, lamps: readonly LampView[]): { square: number; x: number; y: number; size: number }[] {
+    const n = square - SQUARES.length;
+    if (n < 0) return [{ square, x: 0, y: 0, size: TEXELS }];
+    const first = SQUARES.length + n * FACES;
+    return lamps[n]!.tan ? [{ square: first, x: 0, y: 0, size: TEXELS }] : Array.from({ length: FACES }, (_, f) => ({ square: first + f, x: f % 3 * FACE, y: Math.floor(f / 3) * FACE, size: FACE }));
+  }
   destroy(): void { this.uniform.destroy(); this.depth.destroy(); for (const b of this.squares) b.destroy(); }
 }
