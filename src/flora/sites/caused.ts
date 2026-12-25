@@ -41,8 +41,8 @@ function thrive(name: string, q: number, L: Land, p: Spot, x: number, y: number,
 export class CausedPlace implements Living {
   readonly herbs: readonly string[]; readonly sheds: readonly string[]; readonly autumn: number;
   private readonly land: Country; private readonly stems: Stems<Fallen>; private readonly big: Stems<Fallen>; private readonly soil: V3; private readonly mould: V3; private readonly mossy: V3 = [0.062, 0.088, 0.022]; private readonly mass: number; private readonly green: V3; private readonly o: Placed;
-  constructor(id: string) {
-    const r = CAUSED[id]!(), c = r.ground.cause, recipe: Recipe = r.wood ?? { kinds: [] };
+  constructor(r: Placed) {
+    const c = r.ground.cause, recipe: Recipe = r.wood ?? { kinds: [] };
     this.land = country(r.ground); const [ex, ey] = r.eye, o: Placed = this.o = { ...r, eye: r.wood && r.open ? standpoint(r, this.land, wood(this.land, r.wood, ex - 60, ey - 60, ex + 60, ey + 60)) : r.eye };
     [this.stems, this.big] = [recipe, { ...recipe, young: 0 }].map((w, big) => new Stems<Fallen>((x0, y0, x1, y1) => wood(this.land, w, x0, y0, x1, y1), big ? 288 : undefined)) as [Stems<Fallen>, Stems<Fallen>];
     this.herbs = o.herbs; this.autumn = o.look?.autumn ?? 0; this.sheds = SHEDS.filter(t => recipe.kinds.some(k => k.name === t));
@@ -74,7 +74,7 @@ export class CausedPlace implements Living {
     const [a, b] = this.o.eye;
     for (const s of (large ? this.big : this.stems).in(x0 + a, y0 + b, x1 + a, y1 + b)) {
       const r = Math.hypot(s.x - a, s.y - b);
-      if (r > (s.bush ? 0.5 + s.R * 0.8 : s.S.D * s.age * 0.6 + (s.age < 0.3 ? 0.9 + s.R * 0.4 : 0.6))) yield { x: s.x - a, y: s.y - b, z: s.z - 0.05, stem: s, look: turnOf(this.o.looks?.(s) ?? this.o.look), ...grownFor(s, this.o.browse, ownSpot(s, r)) };
+      if ((this.o.keep?.(s) ?? true) && r > (s.bush ? 0.5 + s.R * 0.8 : s.S.D * s.age * 0.6 + (s.age < 0.3 ? 0.9 + s.R * 0.4 : 0.6))) yield { x: s.x - a, y: s.y - b, z: s.z - 0.05, stem: s, look: turnOf(this.o.looks?.(s) ?? this.o.look), ...grownFor(s, this.o.browse, ownSpot(s, r)) };
     }
   }
   *plants(q: number, band: number, x0: number, y0: number, x1: number, y1: number, amount = 1): Iterable<Sprout> {
@@ -83,8 +83,8 @@ export class CausedPlace implements Living {
     for (const t of few ? clumps(L.seed + 40, 600 + q * 3, dens * 1.5, 4.5, Math.max(0.25, W.patch * 0.14), ...box) : even(L.seed + 41, 600 + q * 3 + f, dens / (fat * fat) * 1.25, ...box)) {
       if (Math.hypot(t.x - a, t.y - b) < (clear ?? 0.5) * (W.n > 15 ? 0.7 : 1) + (TALL[name] ?? 0)) continue;
       const p = L.at(t.x, t.y), k = thrive(name, q, L, p, t.x, t.y, this.stems.light(t.x, t.y));
-      if (U(t.id, 1) > k * amount) continue;
-      yield { x: t.x - a, y: t.y - b, z: (name === 'water-lily' ? L.water! : p.z) - 0.004, up: unit([-p.gx * 0.45, -p.gy * 0.45, 1]), turn: TAU * U(t.id, 5), size: fat * (W.s ?? 1) * Math.exp(0.28 * (Math.sqrt(-2 * Math.log(1 - U(t.id, 2))) * Math.cos(TAU * U(t.id, 3)))) * (0.62 + 0.38 * smooth(0.05, 0.5, k)), form: t.id & 3, own: U(t.id, 4) };
+      if (U(t.id, 1) > k * amount * (1 - 0.93 * (this.o.path?.(t.x, t.y) ?? 0))) continue;
+      yield { x: t.x - a, y: t.y - b, z: (name === 'water-lily' ? L.water! : p.z) - 0.004, up: unit([-p.gx * 0.45, -p.gy * 0.45, 1]), turn: TAU * U(t.id, 5), size: fat * (W.s ?? 1) * (this.o.size?.[name] ?? 1) * Math.exp(0.28 * (Math.sqrt(-2 * Math.log(1 - U(t.id, 2))) * Math.cos(TAU * U(t.id, 3)))) * (0.62 + 0.38 * smooth(0.05, 0.5, k)), form: t.id & 3, own: U(t.id, 4) };
     }
   }
   *borne(x0: number, y0: number, x1: number, y1: number, fine: boolean): Iterable<Borne> {

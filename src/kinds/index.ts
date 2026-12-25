@@ -9,10 +9,10 @@ import { groundPieces } from './ground-pieces/index';
 import { herb } from './herb/index';
 import { laidBuilding } from './laid-building/index';
 import { looseStones } from './loose-stones/index';
+import { madeThing } from './made-thing/index';
+import { oldWorks } from './old-works/index';
 import { rockWall } from './rock-wall/index';
-import { spaceShip } from './space-ship/index';
-import { spaceStation } from './space-station/index';
 import { tree } from './tree/index';
 import { template } from './template/index';
 
-export const KINDS: readonly AnyKind[] = [template, looseStones, groundPieces, laidBuilding, tree, farWood, fern, spaceStation, spaceShip, herb, rockWall, floatingIsle, alienThings, alienAnimal];
+export const KINDS: readonly AnyKind[] = [template, looseStones, groundPieces, laidBuilding, tree, farWood, fern, herb, rockWall, floatingIsle, alienThings, alienAnimal, madeThing, oldWorks];

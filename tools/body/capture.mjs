@@ -104,7 +104,8 @@ try {
           if (j.thing) {
             const [t, l, c] = await Promise.all(['/tools/kinds/site.ts', '/src/kinds/index.ts', '/src/kinds/scenes.ts'].map((x) => import(x))), kind = l.KINDS.find((x) => x.id === j.thing.kind);
             { const g = await import('/src/ground/core.ts'), m = j.thing.over?.maker; if (g.MAKERS.includes(m)) await g.groundSoon(m); }
-            const shown = { ...c.SCENES[j.thing.kind].find((x) => x.name === j.thing.scene), ...j.thing.over };
+            if (j.thing.kind === 'made-thing') await (await import('/src/made/core.ts')).madeSoon();
+            const shown = { ...(c.SCENES[j.thing.kind].find((x) => x.name === j.thing.scene) ?? c.MORE[j.thing.kind]?.().find((x) => x.name === j.thing.scene)), ...j.thing.over };
             s.setCamera(j.thing.round ? t.onRound(scene, k, kind, shown, s.renderer.things, j.thing.round) : t.onWorld(scene, k, kind, shown, s.renderer.things, 'world', j.thing.lift));
             // Others on the same site, moved by `at`; and kinds that fill the ground by themselves.
             for (const w of j.thing.with ?? []) {

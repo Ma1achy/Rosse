@@ -4,14 +4,14 @@ import { PLACES, salinaPools } from './old/wild-worlds/places.ts';
 import { wild } from './old/wild-worlds/record.ts';
 import type { Land } from './old/wild-worlds/land.ts';
 import type { Bare } from './old/living-ground/place.ts';
-import { type AlienId, type LifeId, type StudioId, bareOf, isLife, isStudio, lifeLand, isWild, oldView, sameWorld, stageOf, studioLand } from './places';
+import { type AlienId, type LifeId, type StudioId, bareOf, isFolk, isLife, isStudio, lifeLand, isWild, oldView, sameWorld, stageOf, studioLand } from './places';
 import { drawNoise, earthTone, rockColour } from './rock';
 import type { World } from './old/other-life/matter.ts';
 import { readPlace } from './old/studio-life/place.ts';
 
 /** As far as the land of a place is its maker's own, m. */
-const REACH: Record<ReturnType<typeof sameWorld>, number> = { limn: 26000, tethra: 26000, dyad: 30000, halyard: 30000, mere: 20000, salina: 22000, ebb: 26000, nox: 20000, aloft: 1000, sel: 1500, vesper: 1200, lyre: 1200, rove: 3000, pane: 3000, keel: 1200, umbra: 1500, floor: 285, fungus: 225, patch: 24, belt: 17000 };
-export const alienReach = (id: AlienId): number => isLife(id) ? 17000 : isStudio(id) ? Math.min(26000, stageOf(id).cam.far ?? 26000) : REACH[sameWorld(id)];
+const REACH: Record<ReturnType<typeof sameWorld>, number> = { limn: 26000, tethra: 26000, dyad: 30000, halyard: 30000, mere: 20000, salina: 22000, ebb: 26000, nox: 20000, aloft: 1000, sel: 1500, vesper: 1200, lyre: 1200, rove: 3000, pane: 3000, keel: 1200, umbra: 1500, floor: 285, fungus: 225, patch: 24, belt: 17000, simmer: 26000, basin: 400, stillsea: 400 };
+export const alienReach = (id: AlienId): number => isLife(id) ? 17000 : isFolk(id) ? 880 : isStudio(id) ? Math.min(26000, stageOf(id).cam.far ?? 26000) : REACH[sameWorld(id)];
 export interface AlienGround {
   /** Height, m, for samples `fp` m wide: the bed, where there is water. */ bed(x: number, y: number, fp: number): number;
   /** Level of the water there, m; null: dry. */ water(x: number, y: number, fp: number): number | null;

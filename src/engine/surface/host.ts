@@ -31,6 +31,7 @@ import { Closing, soon } from '../ahead';
 import { Chooser, Detail, NEAR_M, PART_CORNERS, cornersOf, each, levelKey, within, type Draw } from './draws';
 import { around, boxOf, cut, groundOf, headOf, worldOf, type Box } from './frame';
 import { HEAD } from './head';
+import { POOL_MOST_WORDS } from './pool';
 import { LEVEL_ROWS, Pipes } from './pipes';
 import { Planes, type Layer } from './planes';
 import { Points, asPoint, farOnes, whiteOf, type Far } from './points';
@@ -134,6 +135,7 @@ export class ItemHost {
     if (!picked.items.length && !beside.length && !far.length) return no('', this.things.placer.idle);
     const pipes = this.pipes ??= new Pipes(this.device, this.o.onReady), R = this.residents ??= new Residents(this.device, MOST_ITEMS, m => this.table.add(m)), S = this.sun;
     R.next();
+    R.pool.allow(this.roomOf(scene));
     // Until its shaders are here a thing stays a mesh as long as that is large enough.
     const points = far.length && pipes.points && pipes.shared ? far : [], fade = new Map(points.map(x => [x.of, 1 - asPoint(x.of, focal)]));
     this.takeWork(R, [...picked.items, ...beside]);
@@ -206,6 +208,11 @@ export class ItemHost {
     if (this.fields && this.fieldsOf === key) return this.fields;
     this.fieldsOf = key;
     return this.fields = fieldsWith(on, LEVEL_GROUND);
+  }
+  /** Words the pool may have: more only for a scene whose record says that it needs them, and never over what the device lets a shader read as one. */
+  private roomOf(scene: BodyScene): number {
+    const asked = Math.max(0, ...scene.laid?.map(l => l.poolWords ?? 0) ?? []);
+    return asked <= POOL_MOST_WORDS ? POOL_MOST_WORDS : Math.max(POOL_MOST_WORDS, Math.min(asked, Math.floor(this.device.limits.maxStorageBufferBindingSize / 4)));
   }
   private fill(scene: BodyScene, now: FramesNow): NearGround | null {
     const on = this.o.kinds.filter(k => this.things.chosen[k.with ?? k.id]), most = Math.max(0, ...on.flatMap(k => k.place?.layers.map(l => l.reachM) ?? []));

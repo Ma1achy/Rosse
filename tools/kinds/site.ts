@@ -10,7 +10,7 @@ import type { Maker } from '../../src/ground/makers';
 import { direction, faceOf } from '../../src/photometric/body/land/cube';
 import { systemFrames, type BodyScene } from '../../src/photometric/body/scene';
 import { flightFrames } from '../../src/photometric/scene/frames';
-import { onOrbit } from '../../src/craft/orbit';
+import { onOrbit } from '../../src/made/orbit';
 import { placeAt } from '../../src/engine/way';
 import { G, type StarSystem } from '../../src/universe/systems/record';
 

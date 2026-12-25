@@ -1,13 +1,13 @@
 /** All that can make a piece of land to be put into a world, behind the same few questions: the stony places of the wasm (core.ts), those where things grow (src/flora/sites), and the old alien places (src/alien). */
 import { alienGround, alienReach } from '../alien/ground';
 import { ALIENS, alienHere, type AlienId } from '../alien/places';
-import { LIVING, LIVING_REACH, livingPlace, type LivingId } from '../flora/sites/all';
+import { LIVING, LIVING_REACH, isWork, livingPlace, type LivingId } from '../flora/sites/all';
 import { GROUND, MAKERS as STONY, REACH, WIDE, aboutPlace, baseAt, groundAt, groundHere, type Maker as StonyId } from './core';
 
 export type Maker = StonyId | LivingId | AlienId;
 export const MAKERS: readonly Maker[] = [...STONY, ...LIVING, ...ALIENS];
 export const isAlien = (m: Maker): m is AlienId => (ALIENS as readonly string[]).includes(m);
-export const isLiving = (m: Maker): m is LivingId => (LIVING as readonly string[]).includes(m);
+export const isLiving = (m: Maker): m is LivingId => isWork(m) || (LIVING as readonly string[]).includes(m);
 /** Also the ground that lies all over a dry world. */
 export const isStony = (m: Maker): m is StonyId => (STONY as readonly string[]).includes(m) || (WIDE as readonly string[]).includes(m);
 export const reachOf = (m: Maker): number => isLiving(m) ? LIVING_REACH : isAlien(m) ? alienReach(m) : REACH[m]!;

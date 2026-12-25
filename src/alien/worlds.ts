@@ -13,24 +13,24 @@ import { AU_M, SUN_RADIUS_M, systemFrames, type BodyScene, type Sphere } from '.
 import { flightFrames, sceneFrame } from '../photometric/scene/frames';
 import { broadAt } from '../ground/makers';
 import { inFrame, standing } from '../engine/stand';
-import { type AlienId, type AlienView, type LifeId, type StudioId, LIFE_RADIUS_M, isLife, isStudio, oldView, stageOf, isWild, homeWorld, sameWorld } from './places';
+import { type AlienId, type AlienView, type LifeId, type StudioId, LIFE_RADIUS_M, isLife, isStudio, oldView, stageOf, isWild, homeWorld, sameWorld, HOMES, folkOf, folkRadius, isFolk, type FolkPlace } from './places';
 import { readPlace } from './old/studio-life/place.ts';
 import studio from './studio.json';
 import { WILD } from './old/wild-worlds/record.ts';
-import { WORLDS } from './old/alien-lands/world.ts';
 
 type Air = Pick<Planet, 'pressure' | 'gases' | 'warmth' | 'haze' | 'hazeKind'>;
 const SEA = { o2: 0.21, co2: 0.0004 };
 /** Of wild-worlds/airs.py: pressure, gases, warmth at the ground, and the depth of all its hazes together. */
-const AIRS: Partial<Record<AlienId, Air>> = {
+const AIRS: Partial<Record<string, Air>> = {
+  basin: { pressure: 1e7, gases: { co2: 0.97 }, warmth: 483, haze: 0, hazeKind: 'dust' },
   limn: { pressure: 1.2e5, gases: { co2: 0.03 }, warmth: 279, haze: 0.19, hazeKind: 'salt' }, tethra: { pressure: 1.1e5, gases: SEA, warmth: 292, haze: 0.13, hazeKind: 'salt' }, dyad: { pressure: 7.5e4, gases: SEA, warmth: 291, haze: 0.085, hazeKind: 'dust' },
   halyard: { pressure: 8e5, gases: { co2: 0.4 }, warmth: 368, haze: 0.22, hazeKind: 'tar' }, mere: { pressure: 1.6e5, gases: { ch4: 0.05 }, warmth: 94, haze: 4.6, hazeKind: 'tar' }, salina: { pressure: 6.2e4, gases: SEA, warmth: 299, haze: 0.047, hazeKind: 'dust' },
   ebb: { pressure: 1.25e5, gases: SEA, warmth: 290, haze: 0.26, hazeKind: 'salt' }, nox: { pressure: 8.6e6, gases: { h2: 0.87, he: 0.13 }, warmth: 291, haze: 0.1, hazeKind: 'salt' }, aloft: { pressure: 1.43e5, gases: { h2: 0.86, he: 0.14 }, warmth: 294, haze: 0.05, hazeKind: 'salt' },
 };
 /** Share of each globe under water (globe.ts, by eye). */
-const WATER: Partial<Record<AlienId, number>> = { limn: 0.25, tethra: 0.88, dyad: 0.25, halyard: 0.1, salina: 0.28, ebb: 0.62, sel: 0.35, vesper: 0.5, lyre: 0.3, rove: 0.8, pane: 0.2, keel: 0.5, umbra: 0.55, floor: 0.5, fungus: 0.5, patch: 0.5, belt: 0.5 };
+const WATER: Partial<Record<ReturnType<typeof sameWorld> | AlienId, number>> = { simmer: 0.6, stillsea: 0.9,  limn: 0.25, tethra: 0.88, dyad: 0.25, halyard: 0.1, salina: 0.28, ebb: 0.62, sel: 0.35, vesper: 0.5, lyre: 0.3, rove: 0.8, pane: 0.2, keel: 0.5, umbra: 0.55, floor: 0.5, fungus: 0.5, patch: 0.5, belt: 0.5 };
 /** The haze of the views of alien-lands (worlds.ts). */
-const HAZE: Partial<Record<AlienId, number>> = { sel: 0.10, vesper: 0.13, lyre: 0.16, rove: 0.14, pane: 0.10, keel: 0.16, umbra: 0.08, floor: 0.12, fungus: 0.14, patch: 0.05, belt: 0.07 };
+const HAZE: Partial<Record<ReturnType<typeof sameWorld> | AlienId, number>> = { simmer: 0.30, basin: 0, stillsea: 0.05,  sel: 0.10, vesper: 0.13, lyre: 0.16, rove: 0.14, pane: 0.10, keel: 0.16, umbra: 0.08, floor: 0.12, fungus: 0.14, patch: 0.05, belt: 0.07 };
 /** Middle of a place on the ground's cube, some way from the poles, and how its axes are turned. Under a ring of its own the place lies where the old picture has the ring: so far from the equator, which lies `toward`. */
 function siteOf(id: AlienId): { at: [face: number, u: number, v: number]; heading: number } {
   const ring = isStudio(id) && stageOf(id).sky?.find(t => t.of === 'ring') as { lat: number; toward: number } | undefined;
@@ -48,8 +48,9 @@ function lightsOf(v: AlienView): SkyLight[] {
   if (isStudio(id)) return stageOf(id).suns.filter(l => l.seen !== false).map(({ az, el, teff, flux }) => ({ az, el, teff, flux }));
   if (isWild(id)) return WILD[id]!.lights.filter(l => l.seen !== false).map(({ az, el, teff, flux }) => ({ az, el, teff, flux }));
   if (isLife(id)) { const { sky, cams } = readPlace(id), [az, el] = (v.cam && cams[v.cam]?.sun) || sky.sun, [teff, omega] = sky.star; return [{ az, el, teff, flux: omega * SIGMA * teff ** 4 / Math.PI / SOLAR }]; }
+  if (isFolk(id)) { const { light } = folkOf(id).look.place, [az, el] = light.sun as [number, number]; return [{ az, el, teff: (light.K as number | undefined) ?? 5700, flux: ((light.bright as number | undefined) ?? 20) / 20 }]; }
   // Those views carry their sun with them.
-  const view = oldView(v), [az, el] = view.sun as [number, number], w = WORLDS[homeWorld(id)]!;
+  const view = oldView(v), [az, el] = view.sun as [number, number], w = HOMES[homeWorld(id)]!;
   // By night a moon stands for the star (alien-lands/forest.ts `night`): its light on the old scale, where a full sun is 19.6.
   if (view.orb) {
     // The star is behind the giant; its light stands at the brightest place of the ring.
@@ -71,16 +72,22 @@ function lifePlanet(id: LifeId): Planet {
   // One bar of our air over a square metre is 0.097 deep.
   return { seed: 7, gravity: 9.81, age: 4.2, water: readPlace(id).liquid ? 0.6 : 0, warmth: sky.warm ?? 285, pressure: 1.013e5 * sky.gas / 0.097, gases: SEA, haze, hazeKind: falls > 1.4 ? 'clear' : sky.white === undefined ? 'damp' : falls > 0.7 ? 'fine' : 'dust', day: 86400, tilt: 0, clouds: 'off' };
 }
+/** From the record of a people of one idea: its air is told in words, its thickness and haze in the light of its picture. */
+function folkPlanet(id: FolkPlace): Planet {
+  const { world: w, seed, look: { place: { light, water } } } = folkOf(id), bar = w.air.startsWith('none') ? 0 : +(/([\d.]+) bar/.exec(w.air)?.[1] ?? 1), co2 = /carbon dioxide/.test(w.air);
+  return { seed, gravity: Math.max(0.02, 9.81 * w.g), age: 4.2, water: water ? 0.5 : 0, warmth: w.T + 273.15, pressure: bar && 1.013e5 * ((light.thick as number | undefined) ?? 1), gases: co2 ? { co2: 0.9 } : SEA, haze: light.haze as number, hazeKind: 'fine', day: 86400, tilt: 0, clouds: 'off' };
+}
 export function planetOf(id: AlienId): Planet {
+  if (isFolk(id)) return folkPlanet(id);
   if (isStudio(id)) return studioPlanet(id);
   if (isLife(id)) return lifePlanet(id);
-  const w = isWild(id) ? WILD[id]! : WORLDS[homeWorld(id)]!, a: Air = AIRS[id] ?? { pressure: w.p0, gases: SEA, warmth: w.T + 273.15, haze: HAZE[sameWorld(id)] ?? 0.1, hazeKind: 'salt' };
+  const w = isWild(id) ? WILD[id]! : HOMES[homeWorld(id)]!, a: Air = AIRS[id] ?? AIRS[homeWorld(id)] ?? { pressure: w.p0, gases: SEA, warmth: w.T + 273.15, haze: HAZE[sameWorld(id)] ?? 0.1, hazeKind: 'salt' };
   return { seed: w.seed, gravity: w.g, age: 4.2, water: WATER[sameWorld(id)] ?? 0, day: w.day, tilt: 0, ...a, ...w.locked && { still: true }, ...id === 'aloft' && { giant: true } };
 }
 const cross = (a: readonly number[], b: readonly number[]): V3 => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!], unit = (v: readonly number[]): V3 => { const l = Math.hypot(...v); return v.map(x => x / l) as V3; };
 
 export function alienWorld(view: AlienView): BodyScene {
-  const { id } = view, radius = isStudio(id) ? stageOf(id).R : isLife(id) ? LIFE_RADIUS_M : (isWild(id) ? WILD[id]! : WORLDS[homeWorld(id)]!).radius, site = siteOf(id), pc = 5.1, dir = galacticDirection(118, 24), k = pc / (1e3 * MILKY_WAY_KPC_PER_UNIT), at: V3 = [AU_M, 0, 0];
+  const { id } = view, radius = isFolk(id) ? folkRadius(id) : isStudio(id) ? stageOf(id).R : isLife(id) ? LIFE_RADIUS_M : (isWild(id) ? WILD[id]! : HOMES[homeWorld(id)]!).radius, site = siteOf(id), pc = 5.1, dir = galacticDirection(118, 24), k = pc / (1e3 * MILKY_WAY_KPC_PER_UNIT), at: V3 = [AU_M, 0, 0];
   const world: Sphere = livingSphere(planetOf(id), 'world', at, radius);
   if (world.land) world.land = { ...world.land, close: true, place: { maker: id, ...site, alien: view } };
   const frame = childFrame(sceneFrame(MILKY_WAY_KPC_PER_UNIT), { id: `alien-${id}`, kind: 'system', unitPc: PC_PER_KM / 1e3, offset: SUN_POSITION.map((x, i) => x + dir[i]! * k) as V3, radius: 40 * AU_M }), scene: BodyScene = { frame, detailed: 1, time: 0n, spheres: [world] };
@@ -98,7 +105,8 @@ export function alienWorld(view: AlienView): BodyScene {
     scene.spheres.push({ id: 'giant', position: far(d, 4.3e8), radiusM, temperatureK: 0, albedo: 0.45, reflects: [[0.3, 0.2], [0.4, 0.30], [0.5, 0.46], [0.6, 0.56], [0.7, 0.55], [1, 0.35], [2.2, 0.05], [5, 0.05]], spin: { pole, periodS: 3.9e4 }, ring: { inner: 1.24 * radiusM, outer: 2.27 * radiusM, depth: 1.1, ice: 0.95, seed: 5, kelvin: 95 } });
   }
   // A dark giant stands before its star: what little light comes, comes round its rim, from where that shines most (umbra).
-  const orb = isStudio(id) || isLife(id) || isWild(id) ? undefined : oldView(view).orb as number[] | undefined;
+  if (isFolk(id)) { const o = (folkOf(id).look.place.light.orb as number[] | undefined) ?? []; for (let i = 0; i + 7 < o.length; i += 8) { const d = 4e8; scene.spheres.push({ id: `globe ${i / 8 + 1}`, position: far(way(o[i]!, o[i + 1]!), d), radiusM: d * Math.sin(o[i + 2]! * RAD), temperatureK: 0, albedo: 0.4, reflects: [[0.465, o[i + 5]!], [0.55, o[i + 4]!], [0.61, o[i + 3]!]] }); } }
+  const orb = isFolk(id) || isStudio(id) || isLife(id) || isWild(id) ? undefined : oldView(view).orb as number[] | undefined;
   if (orb) { const d = 4e8; scene.spheres.push({ id: 'giant', position: far(way(orb[0]!, orb[1]!), d), radiusM: d * Math.sin(orb[2]! * RAD), temperatureK: 0, albedo: 0.3, reflects: [[0.465, 0.24], [0.55, 0.28], [0.61, 0.32]] }); }
   if (isStudio(id)) for (const t of stageOf(id).sky ?? []) hang(t as unknown as Hung);
   return scene;

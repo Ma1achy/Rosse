@@ -2,6 +2,7 @@
 import { substance } from '../../engine/matter/substances';
 import type { LaidMaterial } from './scene';
 import wgsl from './dress.wgsl?raw';
+import builtWgsl from './built.wgsl?raw';
 import stuffWgsl from './stuff.wgsl?raw';
 
 export const OLD_MAT = 20;
@@ -15,4 +16,5 @@ ${wgsl}
 fn old_f(o: u32) -> f32 { return bitcast<f32>(pool[o]); }
 fn old_v(o: u32) -> vec3f { return vec3f(old_f(o), old_f(o + 1u), old_f(o + 2u)); }
 fn old_mat(o: u32) -> OldMat { return OldMat(u32(old_f(o)), u32(old_f(o + 1u)), u32(old_f(o + 2u)), old_v(o + 4u), old_v(o + 7u), old_f(o + 10u), old_f(o + 11u), old_f(o + 12u), old_f(o + 13u), old_f(o + 14u), old_f(o + 15u), old_f(o + 16u), old_v(o + 17u)); }
-${stuffWgsl}`;
+${stuffWgsl}
+${builtWgsl}`;

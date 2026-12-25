@@ -9,10 +9,13 @@ import { scenes as groundPieces } from './ground-pieces/scenes';
 import { scenes as herb } from './herb/scenes';
 import { scenes as laidBuilding } from './laid-building/scenes';
 import { scenes as looseStones } from './loose-stones/scenes';
+import { scenes as madeThing } from './made-thing/scenes';
+import { madeScenes } from '../made/scenes';
+import { scenes as oldWorks } from './old-works/scenes';
 import { scenes as rockWall } from './rock-wall/scenes';
-import { scenes as spaceShip } from './space-ship/scenes';
-import { scenes as spaceStation } from './space-station/scenes';
 import { scenes as tree } from './tree/scenes';
 import { scenes as template } from './template/scenes';
 
-export const SCENES: Readonly<Record<string, readonly KindScene[]>> = { template, 'loose-stones': looseStones, 'ground-pieces': groundPieces, 'laid-building': laidBuilding, tree, 'far-wood': farWood, fern, 'space-station': spaceStation, 'space-ship': spaceShip, herb, 'rock-wall': rockWall, 'floating-isle': floatingIsle, 'alien-things': alienThings, 'alien-animal': alienAnimal };
+export const SCENES: Readonly<Record<string, readonly KindScene[]>> = { template, 'loose-stones': looseStones, 'ground-pieces': groundPieces, 'laid-building': laidBuilding, tree, 'far-wood': farWood, fern, herb, 'rock-wall': rockWall, 'floating-isle': floatingIsle, 'alien-things': alienThings, 'alien-animal': alienAnimal, 'made-thing': madeThing, 'old-works': oldWorks };
+/** Scenes too heavy to try with every test: grown when asked for. */
+export const MORE: Readonly<Record<string, () => readonly KindScene[]>> = { 'made-thing': madeScenes };

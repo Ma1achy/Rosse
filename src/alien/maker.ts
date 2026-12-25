@@ -1,5 +1,6 @@
 /** The old alien places as a maker of laid scenes (src/craft/laid): their things as they are, and the solids that stand on their land, cut finer the nearer one is. */
-import type { LaidCopy, LaidMaker, LaidMesh, LaidScene, V3 } from '../craft/laid/scene';
+import type { LaidCopy, LaidMaker, LaidScene, V3 } from '../craft/laid/scene';
+import { laidMesh, times } from '../craft/laid/kit';
 import { type Copy, type Laid, cutShape, shapesOf } from '../craft/laid/kind';
 import { net } from './old/alien-lands/net.ts';
 import type { Affine, Mesh, Scene } from './old/living-ground/kit.ts';
@@ -13,8 +14,6 @@ import type { Lamp } from '../engine/surface/lamps';
 import type { Mist } from '../engine/surface/mist';
 import type { Fog } from './old/living-ground/kit.ts';
 
-export const laidMesh = (M: Mesh): LaidMesh => ({ corners: M.nv, triangles: M.nt, p: M.p.a, n: M.q.a, t: M.t.a, c: M.c.a, f: M.f.a, m: M.m });
-const times = (a: Affine, b: Affine): Affine => { const o: number[] = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) o.push(a[4 * r]! * b[c]! + a[4 * r + 1]! * b[4 + c]! + a[4 * r + 2]! * b[8 + c]! + (c === 3 ? a[4 * r + 3]! : 0)); return o; };
 const laid = new WeakMap<Scene, LaidScene>();
 /** Of a view of living light: its resting share, and what has just touched it: place, reach, strength. */
 type Waking = Readonly<Record<string, unknown>> | OldView;
