@@ -62,6 +62,11 @@ describe('the pattern', () => {
     const near = of(.002), far = of(3); expect(near.spread).toBeGreaterThan(.25); expect(near.tilt).toBeGreaterThan(.005);   // 6 degrees and more, as a mean
      expect(far.spread).toBeLessThan(.02); expect(far.tilt).toBeLessThan(.002);
   }, 60000);
+  it('has pebbles on as much of the ground as the pages say, and its soil between them', () => {
+    const N = 900, at = square(N, 30, .002), bare = run(N, at, PATTERN([0, 0, 0, 1, 0, 0, 0, 0], 0), 10);
+    for (const share of [.02, .1, .3]) { const some = run(N, at, PATTERN([0, 0, 0, 1, 0, 0, 0, 0], share), 10); let other = 0; for (let i = 0; i < N; i++) if (Math.abs(some[10 * i]! / bare[10 * i]! - 1) > .02 || Math.abs(some[10 * i + 3]! - bare[10 * i + 3]!) > .02) other++;
+      console.log(`pebbles ${share}: ${(other / N).toFixed(3)} of the places are other than bare soil`); expect(other / N).toBeGreaterThan(.6 * share); expect(other / N).toBeLessThan(1.4 * share + .01); }
+  }, 60000);
   it('says by how much it changes the second soil, and leaves it alone under grass', () => {
     const N = 700, sand = run(N, square(N, 90, .002), PATTERN([.3, .7, 0, 0, 0, 0, 0, 0], 0), 10); let m = 0; for (let i = 0; i < N; i++) m += sand[10 * i + 6]! / N; expect(Math.abs(m - 1)).toBeLessThan(.18);
     const none = run(20, square(20, 9, .002), PATTERN([1, 0, 0, 0, 0, 0, 0, 0], 0), 10); for (let i = 0; i < 20; i++) expect(none[10 * i + 6]).toBe(1);
