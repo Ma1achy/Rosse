@@ -1,6 +1,7 @@
 /** Every single star of the galaxy round an eye, not only those in its picture: for a sky that is bent, or seen from a ship in flight. Each with the light its record gives it in the bands in use (tile-cull-count.wgsl, point stars). */
 import { BAND_LUT_HEADER_VEC4S, BAND_LUT_N_AGE, BAND_LUT_N_Z, LUT_AGE, LUT_FLUX } from '../generated/config';
 import { RADIATIVE_SPLAT_3D_FLOATS, Word } from '../types';
+import { SplatArchetype, SplatFlags, SplatProvenance, metaArchetype, metaFlags, metaProvenance } from '../generated/abi';
 
 /** Cells of star_sky (lens/view.wgsl): longitude and height. */
 export const CELLS = [256, 128] as const;
@@ -17,17 +18,42 @@ export function starLight(s: Float32Array, u: Uint32Array, o: number, lut: Float
     return v;
   }) as [number, number, number];
 }
+/** What decides how much of a source is drawn as a point, as tile-cull-count.wgsl has it. `optics`: the camera's (CameraOpticsUniform); `pixel`: the middle pixel, square arcseconds. */
+export interface Detector { optics: Float32Array; pixel: number }
+const smooth = (a: number, b: number, x: number) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+/** resolved_share: `flux`, nMgy as seen. What is left of it is in the march, and so in the far sky. */
+export function resolvedShare(flux: readonly number[], { optics: o, pixel }: Detector): number {
+  const reads = o[27]!, signal = (flux[0]! * o[16]! + flux[1]! * o[17]! + flux[2]! * o[18]!) * reads, area = Math.max(4, o[1]! * o[1]! / pixel), sky = (o[20]! + o[21]! + o[22]! + 3 * o[23]! ** 2) * reads / o[25]!;
+  return smooth(3, 7, signal / Math.sqrt(Math.max(signal + area * sky, 1e-20)));
+}
+/** Rows of a list that are drawn as points; the rest is marched. */
+export function pointRows(s: Float32Array, count: number): Uint32Array {
+  const u = new Uint32Array(s.buffer, s.byteOffset, s.length), out: number[] = [];
+  for (let i = 0; i < count; i++) { const m = u[i * RADIATIVE_SPLAT_3D_FLOATS + Word.meta]!; if (metaArchetype(m) === SplatArchetype.POINT_STAR || metaFlags(m) & SplatFlags.IS_FOREGROUND_STAR) out.push(i); }
+  return Uint32Array.from(out);
+}
+/** A star measured from the Sun (Hipparcos): its light there holds its dust already, and away from there it is the dust between. The light, and how much of the dust on the way is still to be taken. */
+function measured(s: Float32Array, u: Uint32Array, o: number, eye: readonly number[], light: readonly number[], lut: Float32Array, k: readonly number[], detector: Detector | undefined, far: number): { light: number[]; dust: number } {
+  const score = half(u[o + Word.spec23]! >>> 16), tau = half(u[o + Word.spec23]! & 65535) / 1.085736, pos = [0, 1, 2].map(i => s[o + Word.pos + i]!), sun = [0, 1, 2].map(i => s[o + Word.quat + i]!), from = (a: readonly number[], b: readonly number[]) => Math.max(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!), 1e-7);
+  const distance = from(pos, sun), r = from(pos, eye), dust = smooth(0, .1 * distance, Math.hypot(eye[0]! - sun[0]!, eye[1]! - sun[1]!, eye[2]! - sun[2]!)), la = s[o + Word.log_amp]!, amp = Math.max((la > 20 ? la : Math.log1p(Math.exp(la))) * lut[LUT_FLUX]!, 1e-30);
+  const scale = -s[o + Word.dust_or_neb]! * (distance / r) ** 2, flux = (by: number, t: number) => light.map((l, c) => by * l / amp * Math.exp(-t * (k[c]! - 1))), seen = flux(scale, -1 - score + tau), own = flux(scale * Math.exp(tau), -1 - score);
+  const share = detector ? (1 - smooth(1 / 30, 1 / 10, 8785 / (4 * Math.PI * 206264.806 ** 2) * 16 * detector.pixel)) * resolvedShare(light.map(l => l * (far / r) ** 2), detector) : 1;
+  return { light: seen.map((v, c) => share * (v * (1 - dust) + own[c]! * dust)), dust };
+}
 export interface StarSky { cells: Uint32Array<ArrayBuffer>; stars: Float32Array<ArrayBuffer>; count: number }
-/** `lists`: records, how many, and whether one counts. `eye`: scene units. `far`: scene units at which the table's light is what is seen (the distance it was made for). `past`: nearer than this belongs to the star system by the eye. */
-export function starSky(lists: readonly { records: Float32Array; count: number; weight?: (i: number) => number }[], eye: readonly number[], lut: Float32Array, kExt: readonly number[], far: number, past = 0): StarSky {
-  const stride = RADIATIVE_SPLAT_3D_FLOATS, out: { c: number; v: number[] }[] = []; void LUT_FLUX;
-  for (const { records: s, count, weight } of lists) {
+/** `lists`: records, how many, and whether one counts. `eye`: scene units. `far`: scene units at which the table's light is what is seen (the distance it was made for). `past`: nearer than this belongs to the star system by the eye. A list with `rows` has records of all kinds, and only those are stars. */
+export function starSky(lists: readonly { records: Float32Array; count: number; weight?: (i: number) => number; rows?: Uint32Array }[], eye: readonly number[], lut: Float32Array, kExt: readonly number[], far: number, past = 0, detector?: Detector): StarSky {
+  const stride = RADIATIVE_SPLAT_3D_FLOATS, out: { c: number; v: number[] }[] = [];
+  for (const { records: s, count, weight, rows } of lists) {
     const u = new Uint32Array(s.buffer, s.byteOffset, s.length);
-    for (let i = 0; i < count; i++) {
-      const o = i * stride, w = weight ? weight(i) : 1; if (w <= 0) continue;
+    for (let j = 0; j < (rows?.length ?? count); j++) {
+      const i = rows ? rows[j]! : j, o = i * stride, w = weight ? weight(i) : 1; if (w <= 0) continue;
       const own = s[o + Word.quat + 3] === 2, d = [0, 1, 2].map(k => s[o + Word.pos + k]! - eye[k]! + (own ? s[o + Word.quat + k]! : 0)), r = Math.hypot(...d); if (!(r > past)) continue;
-      const n = d.map(x => x / r), l = starLight(s, u, o, lut, kExt).map(x => x * w * (far / r) ** 2); if (!(l[0]! + l[1]! + l[2]! > 0)) continue;
-      out.push({ c: Math.min(Math.floor((1 - n[2]!) / 2 * CELLS[1]), CELLS[1] - 1) * CELLS[0] + Math.min(Math.floor((Math.atan2(n[1]!, n[0]!) / (2 * Math.PI) + .5) * CELLS[0]), CELLS[0] - 1), v: [...n, r, ...l, 0] });
+      const n = d.map(x => x / r), m = u[o + Word.meta]!, at = starLight(s, u, o, lut, kExt); let dust = 1, l = at.map(x => x * w * (far / r) ** 2);
+      if (metaArchetype(m) === SplatArchetype.POINT_STAR && half(u[o + Word.spec23]! >>> 16) <= -1) { const seen = measured(s, u, o, eye, at, lut, kExt, detector, far); dust = seen.dust; l = seen.light.map(x => x * w); }
+      else if (detector && metaArchetype(m) === SplatArchetype.POINT_STAR && metaProvenance(m) === SplatProvenance.PROCEDURAL_SUB_PSF_LOD && !(metaFlags(m) & SplatFlags.IS_FOREGROUND_STAR)) { const share = resolvedShare(at.map(x => x * (far / r) ** 2), detector); l = l.map(x => x * share); }
+      if (!(l[0]! + l[1]! + l[2]! > 0)) continue;
+      out.push({ c: Math.min(Math.floor((1 - n[2]!) / 2 * CELLS[1]), CELLS[1] - 1) * CELLS[0] + Math.min(Math.floor((Math.atan2(n[1]!, n[0]!) / (2 * Math.PI) + .5) * CELLS[0]), CELLS[0] - 1), v: [...n, r, ...l, dust] });
     }
   }
   out.sort((a, b) => a.c - b.c); const cells = new Uint32Array(CELLS[0] * CELLS[1] + 1), stars = new Float32Array(Math.max(8 * out.length, 8));

@@ -312,6 +312,9 @@ export class NearGroups {
     }
     return s.drawn.tables;
   }
+  /** Whether the stars shown are also kept here, for a sky that is read by direction (lens/points.ts), and those. */
+  copies = false;
+  copy: Float32Array<ArrayBuffer> | null = null;
   /** A list for the present view is still to come. */
   pending = false;
 
@@ -327,7 +330,8 @@ export class NearGroups {
     const was = this.shown?.view;
     // The faintest stars drawn are the nearest, and a step may be only a small part of their distance.
     const step = Math.min(1e-3, .05 * shownTo(lightOf(8), picture.limit) / REACH);
-    const stale = !was || from(was) > step || left(was) < .5 || was.half > 1.5 * wide || Math.abs(was.limit - picture.limit) > .05;
+    const stale = !was || from(was) > step || left(was) < .5 || was.half > 1.5 * wide || Math.abs(was.limit - picture.limit) > .05 || this.copies && !this.copy;
+    if (!this.copies) this.copy = null;
     this.pending = stale;
     if (stale && !this.asked) {
       const view = { eye: [...eye], ahead: [...ahead], half: wide, limit: picture.limit };
@@ -386,6 +390,7 @@ export class NearGroups {
         this.buffer = device.createBuffer({ label: 'near stars', size: Math.min(NEAR_CAP, Math.ceil(n * 1.25)) * bytes, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC });
       }
       device.queue.writeBuffer(this.buffer, 0, fresh.records.buffer, 0, n * bytes);
+      if (this.copies) this.copy = fresh.records.slice(0, n * STRIDE);
       this.spare = fresh.records;
       this.fresh = undefined;
     }

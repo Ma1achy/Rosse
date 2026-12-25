@@ -73,7 +73,7 @@ import dustClosureMarchWgsl from '../shaders/photometric/dust-closure-march.wgsl
 import dustClosureReadWgsl from '../shaders/photometric/dust-closure-read.wgsl?raw';
 import { behindCode, galaxyBehind } from './lens/galaxy-behind';
 import { COPIES, withSecond } from './lens/second-images';
-import { starSky } from './lens/points';
+import { pointRows, starSky } from './lens/points';
 import { readsSky } from './lens/scene';
 import { slideOf } from './lens/slide';
 import type { SkyReader } from './body/hole/layer';
@@ -1650,6 +1650,7 @@ export class RenderResources {
     const weights = this.populationWeights.compute(this.currentData!.resolvedStarLum1e6LsunR,
       this.residentStars!, this.dynamicStarsCpu, this.lodWeightsCpu, first, end, members);
     this.clusters.writeWeights(weights, end);
+    this.pointWeights = weights;
     const dirty = this.dustVolume.noteLodWeights(weights, weights.length);
     const same = this.weightBuffer === this.lodWeightsBuf;
     const lo = same ? dirty.first : 0, hi = same ? dirty.end : weights.length;
@@ -1830,7 +1831,8 @@ export class RenderResources {
     const points = !!this.currentData && !fixture && !(obs.presentMode === 1 && obs.shaderDebugMode);
     if (points) {
       const r = cameraRotationMatrix(camera), co = this.camOpticsF32;
-      this.nearGroups.update({ eye: cameraEye(camera), ahead: [-r[6]!, -r[7]!, -r[8]!], half: Math.atan(.5 * Math.hypot(camera.width, camera.height) / cameraFocalPx(camera)) + (this.body.starBend?.past ?? 0),
+      this.nearGroups.copies = readsSky(this.body.scene?.bent);
+      this.nearGroups.update({ eye: cameraEye(camera), ahead: [-r[6]!, -r[7]!, -r[8]!], half: this.nearGroups.copies ? Math.PI : Math.atan(.5 * Math.hypot(camera.width, camera.height) / cameraFocalPx(camera)) + (this.body.starBend?.past ?? 0),
         limit: pictureLimit(grid.solidAngleArcsec2, detectionLimit(co, Math.max(4, co[1]! ** 2 / grid.solidAngleArcsec2))) }, !this.deferOptics);
     }
     else this.nearGroups.pending = false;
@@ -1910,6 +1912,7 @@ export class RenderResources {
     f32.set(lensSky.skyCfg, 56);
 
     const dbgMode = obs.presentMode === 1 ? (obs.shaderDebugMode ?? 0) : 0;
+    this.membersAt = activeSlots;
     if (this.clusters.sources.length) {
       const co = this.camOpticsF32;
       const beam = Math.max(4, co[1]! ** 2 / grid.solidAngleArcsec2);
@@ -2504,13 +2507,26 @@ export class RenderResources {
     this.body.sky = this.behind?.reader ?? null;
     this.starsRound(params, obs, camera, f32);
   }
+  /** Where the cluster members stand in the frame's list, and the weights that list was last given. */
+  private membersAt = 0;
+  private pointWeights: Float32Array | null = null;
+  private pointsOf: { data: GeneratedSplatBuffers; rows: Uint32Array } | null = null;
+  /** The points that are not field stars, in the order of the frame's list: the model's own, the resident and the sought stars, members of clusters, the young groups near the eye. */
+  private listedPoints(data: GeneratedSplatBuffers) {
+    const weights = this.pointWeights, first = data.count + this.hierarchy.childPoolCapacity, resident = this.residentStars, n = resident ? resident.length / RADIATIVE_SPLAT_3D_FLOATS : 0, near = this.nearGroups.copy;
+    if (this.pointsOf?.data !== data) this.pointsOf = { data, rows: pointRows(data.splats, data.count) };
+    const from = (at: number) => (i: number) => weights?.[at + i] ?? 1, members = this.clusters.sources.length ? this.clusters.members.count : 0;
+    return [{ records: data.splats, count: data.count, rows: this.pointsOf.rows, weight: from(0) }, ...resident ? [{ records: resident, count: n, weight: from(first) }] : [],
+      { records: this.dynamicStarsCpu, count: Math.max(0, this.membersAt - first - n), weight: from(first + n) }, { records: new Float32Array(this.clusters.members.buf.buffer), count: members, weight: from(this.membersAt) }, ...near ? [{ records: near, count: near.length / RADIATIVE_SPLAT_3D_FLOATS }] : []];
+  }
   private skyField: StellarField | null = null;
   /** For a sky through bent space: every single star round the eye, not only those in the picture, sought as the picture's own are, by six looks of a right angle (lens/points.ts). */
   private starsRound(params: ProceduralGalaxyParams, obs: ObsState, camera: CameraState, f32: Float32Array): void {
     const data = this.currentData;
     if (!data || !readsSky(this.body.scene?.bent)) { this.body.stars = null; this.skyField = null; return; }
-    const eye = cameraEye(camera), focal = cameraFocalPx(camera), key = JSON.stringify([this.lastModelKey, eye, focal, transportKey(obs), obs.showAtRest]);
+    const points = this.listedPoints(data), eye = cameraEye(camera), focal = cameraFocalPx(camera), key = JSON.stringify([this.lastModelKey, eye, focal, transportKey(obs), obs.showAtRest, [...this.camOpticsF32.subarray(16, 28)].map(x => x.toPrecision(3)), this.camOpticsF32[1], f32[28], this.nearGroups.copy?.length, this.nearGroups.key, points.map(l => { let sum = 0; for (let j = 0, n = l.rows?.length ?? l.count; j < n; j++) sum += l.weight?.(l.rows ? l.rows[j]! : j) ?? 1; return sum.toPrecision(4); })]);
     if (this.body.stars?.key === key) return;
+    const detector = { optics: this.camOpticsF32.slice(), pixel: f32[28]! };
     const field = this.skyField ??= new StellarField(), reserved = resolvedStarFracOf(params, data.structureCtx), far = Math.sqrt(f32[29]!) * f32[49]!;
     this.body.stars = { key, slide: () => slideOf(obs), stars: () => {
       const { lut, kExt } = compileBandLut(obs), lists = Array.from({ length: 6 }, (_, face) => {
@@ -2519,7 +2535,7 @@ export class RenderResources {
         const count = field.project(data, look, reserved), records = field.list.slice(0, count * RADIATIVE_SPLAT_3D_FLOATS), of = (i: number) => placeOf([0, 1, 2].map(k => records[i * RADIATIVE_SPLAT_3D_FLOATS + Word.pos + k]! - eye[k]!)).face;
         return { records, count, weight: (i: number) => +(of(i) === face) };
       });
-      return starSky(lists, eye, lut, kExt, far, this.body.cfg[2]);
+      return starSky([...lists, ...points], eye, lut, kExt, far, this.body.cfg[2], detector);
     } };
   }
   private starBendBuf: GPUBuffer | null = null;
