@@ -5,14 +5,14 @@
 import { childFrame, PC_PER_KM, type Frame } from '../../core/frames';
 import type { Moment } from '../../universe/clock';
 import { places, turnOf } from '../../universe/systems/orbit';
-import { gravity, luminosity, SUN_KG, type Body, type StarSystem, type V3 } from '../../universe/systems/record';
+import { draw } from '../../core/chain';
+import { gravity, luminosity, SUN_KG, worldSeed, type Body, type StarSystem, type V3 } from '../../universe/systems/record';
 import { acos, Chance } from '../../universe/systems/chance';
 import { thinAir, type Air } from './air';
 import type { Land } from './land/relief';
 import { airOf as livingAir, fromBody, landOf as livingLand, wet, type Planet } from './living/record';
-import { AU_M, holeSphere, sentAt, type BodyScene, type Sphere } from './scene';
-import { DISC_RG } from '../../universe/systems/hole';
-import { thinDisc } from './hole/index';
+import { AU_M, holeSphere, isDisc, sentAt, youngDisc, type BodyScene, type Sphere } from './scene';
+import { discOf } from './hole/index';
 
 /** Bodies drawn at once: the one setting that bounds what a star system costs a picture. */
 export const MOST = 16, MOST_EVER = 32;
@@ -59,7 +59,7 @@ const STREWN_LANDINGS: boolean = false;
 const lands = new WeakMap<Body, Land>(), airs = new WeakMap<Body, Air>();
 function landOf(s: StarSystem, b: Body): Land {
   let l = lands.get(b);
-  if (!l) lands.set(b, l = { seed: 1 + Math.floor(new Chance(s.spec.seed >>> 0, [...b.id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0) >>> 0, 7)).u(0) * 65535), gravity: Number(gravity(b).toPrecision(4)), oldestGyr: Math.min(3.9, Math.max(.1, .9 * s.spec.age)), ...STREWN_LANDINGS ? { strewn: b.air > AIRLESS_PA ? 'mars' as const : 'moon' as const } : {} });
+  if (!l) lands.set(b, l = { seed: b.land ?? 1 + Math.floor(draw(worldSeed(s, b), 'world.land') * 65535), gravity: Number(gravity(b).toPrecision(4)), oldestGyr: Math.min(3.9, Math.max(.1, .9 * s.spec.age)), ...STREWN_LANDINGS ? { strewn: b.air > AIRLESS_PA ? 'mars' as const : 'moon' as const } : {} });
   return l;
 }
 /** Thin air of carbon dioxide with dust; thicker, of nitrogen, with little. Beyond two bars the tables do not hold and none is drawn. */
@@ -86,9 +86,12 @@ function lives(s: StarSystem, b: Body): { planet: Planet; land?: Land; air?: Air
 
 /** The frame of a system that stands at a place of the scene (its units), on the scene's axes. */
 export function systemFrame(s: StarSystem, scene: Frame, offset: V3, id = `system-${s.spec.seed}`): Frame {
-  return childFrame(scene, { id, kind: 'system', unitPc: PC_PER_KM / 1e3, offset, radius: Math.max(200 * AU_M, ...[...s.bodies, ...s.pairs].map(b => 3 * (b.orbit?.a ?? 0)), ...s.bodies.map(b => b.fed ? 200 * b.radius : 0)) });
+  return childFrame(scene, { id, kind: 'system', unitPc: PC_PER_KM / 1e3, offset, radius: Math.max(200 * AU_M, ...[...s.bodies, ...s.pairs].map(b => 3 * (b.orbit?.a ?? 0)), ...s.bodies.map(b => b.fed ? 200 * b.radius : b.birth ? 1e5 * AU_M : 0)) });
 }
 
+/** One record for as long as the body's own is: the picture's tables go by it. */
+const discs = new WeakMap<Body, ReturnType<typeof youngDisc>>();
+function youngOf(b: Body) { let d = discs.get(b); if (!d && isDisc(b.birth)) discs.set(b, d = youngDisc(b.birth)); return d!; }
 const len = (v: readonly number[]) => Math.sqrt(v[0]! * v[0]! + v[1]! * v[1]! + v[2]! * v[2]!);
 /** What is in the picture at `time` for an eye at `eye` (m on the system's axes; none: by their own light alone). */
 export function placed(s: StarSystem, frame: Frame, time: Moment, eye: V3 | null, most = MOST, kept?: string): BodyScene {
@@ -102,9 +105,14 @@ export function placed(s: StarSystem, frame: Frame, time: Moment, eye: V3 | null
   const near = [...all].sort((x, y) => y.size - x.size), first = near.filter((x, i) => !i || x.b.id === kept), rest = [...first, ...all.filter(x => !first.includes(x))].slice(0, Math.max(1, Math.min(most, MOST_EVER) - suns.length)), landed = new Set(near.filter(x => rest.includes(x))
     .filter(x => x.b.make === 'rock' && x.b.radius > 2.5e5 && x.d < LAND_RADII * x.b.radius).slice(0, LANDS).map(x => x.b)), airy = near.find(x => rest.includes(x) && x.d < 3 * LAND_RADII * x.b.radius && airOf(x.b))?.b;
   const at = near.find(x => rest.includes(x)), life = at && at.d < LAND_RADII * at.b.radius ? lives(s, at.b) : null;
-  const spheres: Sphere[] = suns.map(b => {
+  // A black hole that nothing falls into sends no light: the record has it, the picture has nothing to show until it bends what is behind.
+  const spheres: Sphere[] = suns.filter(b => b.fed || b.gone?.kind !== 'black hole').map(b => {
     const [x, y, z] = turnOf(s, b, time).map(flip) as [V3, V3, V3];
-    if (b.fed) return holeSphere(b.id, pos(b.id), thinDisc(b.mass / SUN_KG, b.fed.eddington, DISC_RG, s.spec.seed % 65536), [...x, -y[0], -y[1], -y[2], ...z]);
+    if (b.fed) return holeSphere(b.id, pos(b.id), discOf(b.fed.disc ?? 'thin', b.mass / SUN_KG, b.fed.eddington, s.spec.seed % 65536), [...x, -y[0], -y[1], -y[2], ...z]);
+    // A disc keeps its axes: they do not turn with the star. Right-handed as one sees them, as in birthScene: the scene's own are left-handed.
+    if (b.birth && isDisc(b.birth)) return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature, birth: { disc: youngOf(b), axes: [...flip([1, 0, 0]), ...flip([0, 1, 0]), ...flip([0, 0, 1])], since: s.spec.since ? BigInt(s.spec.since) : 0n } };
+    // A star's leavings are a hot, even ball: no grains, no spots, no flares.
+    if (b.gone) return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature };
     return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature,
       star: { seed: (s.spec.seed ^ Math.imul(b.id.charCodeAt(0), 0x9e3779b1)) >>> 0, gravity: gravity(b), day: Math.abs(b.day), axes: [...x, -y[0], -y[1], -y[2], ...z] } };
   });
