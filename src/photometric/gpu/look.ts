@@ -1,16 +1,25 @@
 import { computePipeline } from './pipelines';
-import { lookLevels, lookMatrix, lookWeights, type Look, type whiteFor } from '../../graph/looks';
+import { filmOf, lookLevels, lookMatrix, lookWeights, type Look, type OldFilm, type whiteFor } from '../../graph/looks';
 
 /** Floats of LookUniform (look-common.wgsl). */
-export const LOOK_FLOATS = 32;
+export const LOOK_FLOATS = 64;
 type White = ReturnType<typeof whiteFor>;
 
-export function lookUniform(look: Look | undefined, height: number, peak: number, white?: White): Float32Array<ArrayBuffer> {
+function setFilm(out: Float32Array, film: OldFilm) {
+  film.mix.forEach((row, i) => out.set(row, 32 + 4*i));
+  if (film.curve) { const { a, b, c, d, e, gain, wide } = film.curve; out.set([a, b, c, d, e, gain, Number(!!wide), 1], 44); } else out[12] = film.power;
+}
+/** `world`: what a world is seen in while the frame's light is a sun's, beside a look for galaxies. */
+export function lookUniform(look: Look | undefined, height: number, peak: number, white?: White, world?: Look): Float32Array<ArrayBuffer> {
   const out = new Float32Array(LOOK_FLOATS);
   if (white) { white.matrix.forEach((row, i) => out.set(row, 20 + 4*i)); out[23] = white.auto ? 2 : 1; }
   if (!look) return out;
   const m = lookMatrix(look.white);
   m.forEach((row, i) => out.set(row, 4*i));
+  const film = filmOf(look), beside = world && filmOf(world);
+  if (look.even) out[35] = 1;
+  if (film) { out[3] = 3; out[7] = peak; setFilm(out, film); return out; }
+  if (world && beside) { setFilm(out, beside); lookMatrix(world.white).forEach((row, i) => out.set(row, 52 + 4*i)); out[55] = 1; if (world.even) out[59] = 1; }
   out[3] = 1 + look.rolloff;
   out[7] = peak;
   out[11] = look.glare;
@@ -108,8 +117,8 @@ export class LookPass {
       { binding: 26, resource: this.sampler }];
   }
 
-  write(look: Look | undefined, height: number, peak: number, white?: White) {
-    const data = lookUniform(look, height, peak, white), key = data.join();
+  write(look: Look | undefined, height: number, peak: number, white?: White, world?: Look) {
+    const data = lookUniform(look, height, peak, white, world), key = data.join();
     if (key !== this.last) this.device.queue.writeBuffer(this.uniform, 0, data);
     this.last = key;
   }

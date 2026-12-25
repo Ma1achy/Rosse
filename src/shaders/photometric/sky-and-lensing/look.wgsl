@@ -44,12 +44,71 @@ fn look_colour(rgb: vec3f, t: f32) -> vec3f {
   return q/max(dot(q,luma),1e-6);
 }
 
+// The development of an old program's pictures (looks.ts OLD_FILMS), for scenes made from them: its mix of layers, then its curve on each. The unit is laid so that light comes in the program's own.
+fn old_film(rgb: vec3f, k: LookUniform) -> vec3f {
+  let c = max(rgb, vec3f(0.0));
+  let x = max(vec3f(dot(k.mix0.xyz, c), dot(k.mix1.xyz, c), dot(k.mix2.xyz, c)), vec3f(0.0));
+  return 1.0 - exp(-pow(x, vec3f(k.tone.x)));
+}
+// Toward grey of the same light until no channel is below zero.
+fn film_inside(c: vec3f, luma: vec3f) -> vec3f {
+  let low = min(c.r, min(c.g, c.b));
+  if (low >= 0.0) { return c; }
+  let y = max(dot(luma, c), 0.0);
+  return vec3f(y) + (c - vec3f(y)) * (y / (y - low + 1e-30));
+}
+// The films of the old worlds: a curve x(ax+b)/(x(cx+d)+e) on each layer.
+fn curved_film(rgb: vec3f, k: LookUniform) -> vec3f {
+  let wide = k.curve_.z > 0.5;
+  var c = film_inside(rgb, vec3f(0.2126, 0.7152, 0.0722));
+  if (wide) { c = max(mat3x3f(0.627404, 0.069097, 0.016391, 0.329283, 0.91954, 0.088013, 0.043313, 0.011362, 0.895595) * rgb, vec3f(0.0)); }
+  let x = k.curve_.y * vec3f(dot(k.mix0.xyz, c), dot(k.mix1.xyz, c), dot(k.mix2.xyz, c));
+  let y = clamp(x * (k.curve.x * x + k.curve.y) / (x * (k.curve.z * x + k.curve.w) + k.curve_.x), vec3f(0.0), vec3f(1.0));
+  if (!wide) { return y; }
+  let out = mat3x3f(1.6605, -0.1246, -0.0182, -0.5876, 1.1329, -0.1006, -0.0728, -0.0083, 1.1187) * y;
+  return film_inside(out, vec3f(0.2126, 0.7152, 0.0722));
+}
+fn any_film(rgb: vec3f, k: LookUniform) -> vec3f {
+  if (k.curve_.y > 0.0) { return curved_film(rgb, k); }
+  return old_film(rgb, k);
+}
+// Light a pixel in the film's unit: the meter's white, or its level of the lit world.
+fn film_unit(k: LookUniform) -> f32 {
+  return 1.0 / max(select(auto_exp_ro[6], auto_exp_ro[148], k.curve_.w > 0.5 && auto_exp_ro[148] > 0.0) * obs.flux_cfg.x, 1e-30);
+}
+// A world as its film shows it, beside a look made for galaxies.
+fn world_output(flux: vec3f, p: vec2f) -> vec4f {
+  var even = 1.0;
+  if (look.q1.w > 0.5) { let x = (p - 0.5 * obs.screen_cfg.xy) * sqrt(obs.flux_cfg.x) / 206264.806; even = pow(1.0 + dot(x, x), 1.5); }
+  let c = max(flux, vec3f(0.0)) * film_unit(look) * even;
+  return look_encode(display_primaries(any_film(vec3f(dot(look.q0.xyz, c), dot(look.q1.xyz, c), dot(look.q2.xyz, c)), look), u_cam_opt.p3 > 0.5));
+}
+fn look_encode(rgb: vec3f) -> vec4f {
+  if (u_cam_opt.opt2.w>1.5) {
+    return vec4f(encode_pq(203.*mat3x3f(0.75383303,0.04574385,-0.00121034,
+      0.19859737,0.94177722,0.01760172,0.0475696,0.01247893,0.98360862)*rgb),1);
+  }
+  return vec4f(srgb_encode(rgb),1);
+}
 fn look_output(flux: vec3f, p: vec2f) -> vec4f {
+  // How far the picture is of a world. It follows as the exposure does, so a flight from one to the other has no cut.
+  var world = 0.;
+  if (look.q0.w > .5) { world = auto_exp_ro[146]; }
+  if (world >= 1.) { return world_output(flux,p); }
+  let seen = own_output(flux,p);
+  if (world <= 0.) { return seen; }
+  return mix(seen,world_output(flux,p),world);
+}
+fn own_output(flux: vec3f, p: vec2f) -> vec4f {
   let unit = 1./max(auto_exp_ro[6]*obs.flux_cfg.x,1e-30);
   let black = auto_exp_ro[5]/max(auto_exp_ro[6],1e-30);
   let k = max(auto_exp_ro[7],1e-3);
   let uv = p/obs.screen_cfg.xy;
-  let sharp = max(flux,vec3f(0))*unit;
+  let sharp = max(flux,vec3f(0))*unit*look_even(p,obs.screen_cfg.xy,obs.flux_cfg.x,look);
+  if (look.m0.w > 2.5) {
+    let lit = sharp*film_unit(look)/unit;
+    return look_encode(display_primaries(any_film(vec3f(dot(look.m0.xyz,lit),dot(look.m1.xyz,lit),dot(look.m2.xyz,lit)),look),u_cam_opt.p3>.5));
+  }
   let sum = textureSampleLevel(look_sum,look_sampler,uv,0.);
   let blur = textureSampleLevel(look_blur,look_sampler,uv,0.).a;
   let local = look.local.x*(sum.a+look.local.w*look_band(look_log(sharp,black,look),blur,look));
@@ -71,9 +130,5 @@ fn look_output(flux: vec3f, p: vec2f) -> vec4f {
   let deep = max(1e-6,-min(delta.r,min(delta.g,delta.b)))/max(t,1e-6);
   let z = max(high,deep);
   let rgb = max(vec3f(t)+delta*pow(1.+z*z*z*z,-.25),vec3f(0));
-  if (u_cam_opt.opt2.w>1.5) {
-    return vec4f(encode_pq(203.*mat3x3f(0.75383303,0.04574385,-0.00121034,
-      0.19859737,0.94177722,0.01760172,0.0475696,0.01247893,0.98360862)*rgb),1);
-  }
-  return vec4f(srgb_encode(rgb),1);
+  return look_encode(rgb);
 }

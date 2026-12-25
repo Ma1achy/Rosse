@@ -184,8 +184,9 @@ import { FramePieces } from './gpu/pieces';
 import { SUBMIT_BUDGET_MS, splitEncoder, type SubmitCut } from './gpu/submit-budget';
 import { deviceMemoryBudget, heapPressured } from './gpu/memory-budget';
 import { observingSite } from './observe/budget';
+import { besideLook, lookIn, sceneLevels, worldMeter, worldShare } from './observe/scene-exposure';
 import { displayLevels, lookLevel, meterWeights, PRESS_STRETCH } from './observe/tone';
-import { lookFor, whiteFor } from '../graph/looks';
+import { whiteFor } from '../graph/looks';
 import { LookPass } from './gpu/look';
 import { VtTree } from './volume/tree';
 import { surroundingGalaxies } from './scene/dark-surroundings';
@@ -694,7 +695,7 @@ export class RenderResources {
   private readonly renew = () => { this.renewed = true; this.opticalFrame = null; this.owner.onOpticsReady?.(); };
   private filmSceneKey?: string;
   private readonly camOpticsF32 = new Float32Array(64);
-  private readonly autoExpUniF32 = new Float32Array(52);
+  private readonly autoExpUniF32 = new Float32Array(60);
   private lastAutoExpEnabled = false;
   /** The share of the way that exposure and display levels go to this frame's reading. */
   lightShare = 1;
@@ -1197,13 +1198,13 @@ export class RenderResources {
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     this.autoExpHistBuf = device.createBuffer({
-      // Pattern counts, surface brightness counts and within-bin flux sums.
-      size: AUTO_EXPOSURE_HIST_BINS * 3 * Uint32Array.BYTES_PER_ELEMENT,
+      // Pattern counts, surface brightness counts, within-bin flux sums and the light of a world.
+      size: AUTO_EXPOSURE_HIST_BINS * 4 * Uint32Array.BYTES_PER_ELEMENT,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
     });
     this.autoExpStateBuf = device.createBuffer({
-      // In use, last reading, that reading's bins, and the share of starlight, in use and read: see auto-exposure-hist.wgsl.
-      size: 4 * (18 + 2 * AUTO_EXPOSURE_HIST_BINS),
+      // In use, last reading, that reading's bins, the share of starlight, and the share and level of a world's look, each in use and read: see auto-exposure-hist.wgsl.
+      size: 4 * (22 + 2 * AUTO_EXPOSURE_HIST_BINS),
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
     });
     device.queue.writeBuffer(this.autoExpStateBuf, 0, new Float32Array([1.0, 1.0, 0.24, 0.0]));
@@ -2181,8 +2182,12 @@ export class RenderResources {
     // white margin above the upper one (one rule for every device).
     ae.set(displayLevels(obs),36);
     ae[39] = 4 * Math.ceil((camera.width - 1) / 4) * Math.ceil((camera.height - 1) / 4);
-    ae.set(lookLevel(obs),40);
+    const lit = { channels: channelBands(obs), z: bandRedshift(obs) }, own = sceneLevels(this.body.scene, obs.look, lit);
+    ae.set(own ? [0, -1, own.white, own.stretch] : lookLevel(obs),40);
     ae.set(meterWeights(obs),44);
+    const beside = besideLook(this.body.scene, obs, lit), focal = cameraFocalPx(camera);
+    ae.set(worldMeter(this.body.scene, beside ?? lookIn(this.body.scene, obs, lit), lit, obs.displayGainMult ?? 1),52);
+    ae[56] = beside && seen ? worldShare(seen.order.flatMap((s,i)=>s.albedo === undefined ? [] : [{eyeKm: seen.eyeKm[i]!, radiusKm: s.radiusM/1e3}]), Math.atan(Math.hypot(camera.width,camera.height)/2/focal), 2*Math.atan(camera.height/2/focal)) : 0;
     // A sun's face is 2^41 times the usual meter's scale. The ideal camera then has no shortest exposure either.
     ae[47] = Number(!!this.body.scene && !obs.exposeForGalaxy);
     if (ae[47] && ae[0] === 2 && !lens) ae[11] = 1e-12*Math.min(1, fNumber**2);
@@ -2895,10 +2900,10 @@ export class RenderResources {
     const h = Math.max(64, Math.floor(camera.height));
     this.dustVolume.setShafts(obs.dustShafts ?? 0);
     const { tilesX, tilesY, numTiles, halfW, halfH } = this.ensureViewportBuffers(w, h, obs.shaderDebugMode === 5, true);
-    const look = lookFor(obs);
+    const seen = { channels: channelBands(obs), z: bandRedshift(obs) }, look = lookIn(this.body.scene, obs, seen);
     if (this.lookPass.prepare(look, w, h)) this.invalidateBindGroups();
     // Without a stated headroom assume two stops, as most HDR screens give.
-    this.lookPass.write(look, h, this.encoding === 'sdr' ? 1 : Math.min(8, Math.max(1, obs.displayHeadroom ?? 4)), whiteFor(obs));
+    this.lookPass.write(look, h, this.encoding === 'sdr' ? 1 : Math.min(8, Math.max(1, obs.displayHeadroom ?? 4)), whiteFor(obs), besideLook(this.body.scene, obs, seen));
     const film = obs.filmDevice && obs.filmDevice !== 'telescope' && !obs.shaderDebugMode
       ? obs.filmDevice : undefined;
     if (film) {

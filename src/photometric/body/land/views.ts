@@ -13,7 +13,31 @@ import { WORLDS as LIVING, airOf } from '../living/record';
 import { geologyOf, oldWorld, siteOf, onOld, type MadeKind } from './made';
 
 /** `eye`, `fwd`, `up`, `sun`: on the world's own old axes, m from its middle; `fov`: degrees from the picture's bottom to its top. */
-export interface LandView { id: string; name: string; made: MadeKind; eye: V3; fwd: V3; up: V3; sun: V3; fov: number; /** Of the weather's clock, for a world with clouds of its own. */ hours?: number; /** A world in its sky: the way to it, how wide half of it stands there (radians), and whether it has bands of cloud. */ behind?: { way: V3; rad: number; giant?: true } }
+export interface LandView { id: string; name: string; made: MadeKind; eye: V3; fwd: V3; up: V3; sun: V3; fov: number; /** Of the weather's clock, for a world with clouds of its own. */ hours?: number; /** Of its picture, stops. */ ev?: number; /** A world in its sky: the way to it, how wide half of it stands there (radians), and whether it has bands of cloud. */ behind?: { way: V3; rad: number; giant?: true } }
+/**
+ * How the old picture of each scene was developed (films: graph/looks.ts OLD_FILMS), and where that stands in the old programs (photoreal/tools/objects):
+ * first-earth       cloud/planet-clouds-4: exposure planet-clouds/sheets3.sh, third number of the picture's line (low-orbit .5, plane .1, globe-full 0), over the key 1.30 / 28000 of develop.py line 18;
+ *                   white planet-clouds/src/render.rs, the last line of Air::load, a white card in open space; drew render.rs, Scene::draw, lines 173 to 178: the mean brightness of a pixel's rays;
+ *                   film develop.py lines 14 to 18, in place of "eye" while the scene is seen in that look.
+ * mars moon ice     cloud/planet-land-2, planet-surfaces/draw.ts and sheets.ts: the look `world` itself. lava too, with the shares and exposures of SHEETS below.
+ * io magma young    cloud/planet-lava, planet-lava/draw.ts lines 103 to 110: `mid`, the light shown as middle grey; the screen's own white (develop.ts).
+ * geology           cloud/planet-geology: one exposure for all.
+ * dry-* water-*     cloud/landforms-dry, cloud/landforms-water: the light of a grey card at the place, by draw.ts line 48 and view.ts `light`.
+ */
+const SHEETS: Readonly<Record<string, Partial<BodyScene>>> = {
+  // sheets.ts lines 95, 90, 110; DARK of lines 65 and 66 is 2.6 / whiteCard(1, .45, 0), 24.5.
+  'lava-night': { exposed: Math.log2(2e5) }, 'lava-orbit': { share: .97 }, 'lava-ground': { share: .99 }, 'lava-field': { exposed: Math.log2(24.5) }, 'lava-air': { exposed: Math.log2(24.5) },
+  'io-day': { greyAt: 300 }, 'io-plume': { greyAt: 170 }, 'io-night': { greyAt: .02 }, 'magma-day': { greyAt: 8e6 }, 'magma-crescent': { greyAt: 9e5 }, 'magma-night': { greyAt: 700 }, young: { greyAt: 9e4 },
+  // .42 / .18 over the light at the place, for a card above the air.
+  'water-coast-air': { exposed: Math.log2(4.677) }, 'water-coast-low': { exposed: Math.log2(6.7) }, 'water-falls-air': { exposed: Math.log2(3.532) }, 'water-falls-low': { exposed: Math.log2(3.195) },
+};
+function oldPicture(v: LandView): Partial<BodyScene> {
+  const own = SHEETS[v.id] ?? {}, site = siteOf(v.made);
+  if (v.made === 'first-earth') return { seenIn: 'eye', white: 'star', film: 'planet-clouds', drew: 'brightness', ...(v.ev === undefined ? {} : { exposed: v.ev }) };
+  if (v.made === 'io' || v.made === 'magma' || v.made === 'young') return { film: 'planet-lava', white: 'screen', ...own };
+  if (geologyOf(v.made)) return { film: 'planet-geology', exposed: 0 };
+  return site ? { film: v.id.startsWith('water-') ? 'landforms-water' : 'landforms', ...own } : own;
+}
 export const LAND_VIEWS = [...views, ...dry, ...water, ...fire] as unknown as readonly LandView[];
 /** What the worlds of one maker have in common, for lists that show each world once. */
 export const worldName = (m: MadeKind) => typeof m === 'string' ? m : 'geology' in m ? m.geology : m.site;
@@ -30,7 +54,7 @@ export function landScene(v: LandView): BodyScene {
   // Io by day has its giant behind it, as wide as it stands in Io's sky.
   const giant = v.id === 'io-day' ? [{ id: 'giant', position: from(v.fwd, 4.217e8), radiusM: 7.15e7, temperatureK: 0, albedo: 0.45, gravity: 24.8, inertia: 20000, planet: LIVING.giant, spin: { pole: [-0.03, 0.02, 1] as V3, periodS: 35730 } }] : [];
   const b = v.behind, FAR_OFF = 3e8, behind = b ? [{ id: 'behind', position: from(b.way, FAR_OFF), radiusM: FAR_OFF * Math.sin(b.rad), temperatureK: 0, albedo: 0.4, gravity: 10, inertia: 20000, ...(b.giant ? { planet: LIVING.giant, spin: { pole: [-0.03, 0.02, 1] as V3, periodS: 35730 } } : {}) }] : [];
-  return { frame, detailed: 1, time: 0n, look: { eye: from(v.eye), fwd: onOld(v.fwd), up: onOld(v.up), fov: v.fov }, ...(v.hours === undefined ? {} : { hours: v.hours }), spheres: [
+  return { frame, detailed: 1, time: 0n, look: { eye: from(v.eye), fwd: onOld(v.fwd), up: onOld(v.up), fov: v.fov }, ...(v.hours === undefined ? {} : { hours: v.hours }), ...oldPicture(v), spheres: [
     { id: 'sun a', position: from(v.sun, radiusM / far), radiusM, temperatureK: w.star.T },
     { id: 'world', position: at, radiusM: w.R, temperatureK: 0, albedo: v.made === 'ice' ? 0.6 : v.made === 'first-earth' ? 0.3 : 0.12, gravity: w.g, ...(sea ? { planet: { ...SEA, gravity: w.g } } : {}), land: { seed: w.seed, gravity: w.g, oldestGyr: w.age, made: v.made }, ...(siteAir ? { air: siteAir } : v.made === 'mars' || geologyOf(v.made)?.geology === 'rust' ? { air: thinAir } : geologyOf(v.made)?.geology === 'terra' ? { air: airOf(SEA)! } : v.made === 'first-earth' ? { air: airOf(LIVING.wet)! } : v.made === 'io' ? { thrown: 'plumes' as const } : v.made === 'young' ? { thrown: 'disc' as const } : {}) }, ...giant, ...behind,
   ] };
