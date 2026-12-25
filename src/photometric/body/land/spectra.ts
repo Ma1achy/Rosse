@@ -40,6 +40,15 @@ export function reflectance(name: Substance, um: number): number {
   while (um > UM[i + 1]!) i++;
   return t[i]! + (t[i + 1]! - t[i]!) * Math.log(um / UM[i]!) / Math.log(UM[i + 1]! / UM[i]!);
 }
+const OWN: ReadonlySet<Substance> = new Set(['leaves', 'snow']);
+/** The same where a world's ground is given a colour (living/record.ts, `ground`): that colour, a darker soil still darker by the root of what parts them. From 0.7 um on it goes over to the soil's own light, which it has from 1.6 um. */
+export function groundSent(name: Substance, um: number, ground?: readonly [number, number, number]): number {
+  const own = reflectance(name, um);
+  if (!ground || OWN.has(name)) return own;
+  const [r, g, b] = ground, between = (x: number, a: number, z: number, p: number, q: number) => p + (q - p) * Math.min(1, Math.max(0, (x - a) / (z - a)));
+  const colour = um < 0.55 ? between(um, 0.465, 0.55, b, g) : between(um, 0.55, 0.61, g, r), like = Math.min(0.95, colour * Math.sqrt(reflectance(name, 0.55) / 0.1));
+  return between(um, 0.7, 1.6, like, own);
+}
 /** The share of all of a black body's light that is sent back. */
 export function sentBack(name: Substance, temperatureK: number): number {
   let sum = 0, all = 0;
