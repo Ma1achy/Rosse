@@ -2,6 +2,7 @@
 import type { Place } from '../old/grow';
 import type { Species as TreeSpecies } from '../old/grow';
 import { type Stem, life, shade, shared, wood as stems } from '../old/place';
+import { numberOf, topless } from '../vary';
 import type { Site } from './site';
 
 export type { Stem };
@@ -24,6 +25,27 @@ export function sharedForms(S: TreeSpecies, bush: boolean, browse = 0): Place[] 
   if (bush) return [0, 1].map(v => ({ age: 0.8, seed: v * 37 + 1 + 5, crowd: 0 }));
   return [...AGES.flatMap((age, ag) => [0, 1].flatMap(cr => [0, 1, 2].map((v): Place => ({ age, seed: v * 37 + ag + 5, crowd: cr * 0.8, ...ag > 1 ? seen(life({ S, id: Math.imul(v * 7 + ag, 0x9E3779B1) >>> 0, age, T: 10, wet: 0.5, bush: false }, browse)) : {} })))), ...AGES.map((age): Place => ({ age, seed: 5, crowd: 0.8, snag: true }))];
 }
+/** Shapes of one kind, age and crowding where each tree is also varied by its own number (../vary.ts): on worlds that nobody drew. Places whose trees are accepted keep `grownFor`. */
+export const POOL = 6;
+/** Of one that has lost its top, where. */
+const BROKEN = 0.68;
+/** All of them, in the order of `pooled`'s `far`: living ones by age, crowding and shape; the dead by age; those without a top, of the two older ages. */
+export function pooledForms(S: TreeSpecies, bush: boolean): { as: Place; stand: number }[] {
+  if (bush) return Array.from({ length: POOL }, (_, v) => ({ as: { age: 0.8, seed: v * 37 + 6, crowd: 0 }, stand: v }));
+  const alive = AGES.flatMap((age, ag) => [0, 1].flatMap(cr => Array.from({ length: POOL }, (_, v) => {
+    // What the years did, without storms: those tore the tops off whole shapes.
+    const { storm: _s, ...years } = ag > 1 ? seen(life({ S, id: Math.imul(v * 7 + ag, 0x9E3779B1) >>> 0, age, T: 10, wet: 0.5, bush: false })) : {} as Partial<Place>, { snag: _d, ...rest } = years;
+    return { as: { age, seed: v * 37 + ag + 5, crowd: cr * 0.8, ...rest }, stand: v }; })));
+  return [...alive, ...AGES.map((age): { as: Place; stand: number } => ({ as: { age, seed: 5, crowd: 0.8, snag: true }, stand: 0 })),
+    ...[2, 3].flatMap(ag => [0, 1].map((cr): { as: Place; stand: number } => ({ as: { age: AGES[ag]!, seed: 37 + ag, crowd: cr * 0.8, broken: BROKEN }, stand: 1 })))];
+}
+const POOLS = new Map<string, ReturnType<typeof pooledForms>>();
+/** The shape of the pool that stands for a stem, with its own number, and what sits on its boughs. */
+export function pooled(s: Stem): ReturnType<typeof grownFor> & { n: number; bears: Partial<Place> } {
+  const k = `${s.S.name},${s.bush}`; let all = POOLS.get(k); if (!all) POOLS.set(k, all = pooledForms(s.S, s.bush));
+  const n = numberOf(s.id), ag = s.bush ? 1 : Math.min(3, Math.floor(s.age * 3.2)), cr = s.crowd > 0.45 ? 1 : 0, v = n % POOL, { snag, ivy, epi, liana } = life(s), far = s.bush ? v : snag ? 48 + ag : ag > 1 && (s.S.form === 'whorl' || s.S.form === 'crown') && topless(n) ? 52 + (ag - 2) * 2 + cr : (ag * 2 + cr) * POOL + v, { as: E, stand: variant } = all[far]!;
+  return { E, variant, size: Math.max(0.8, Math.min(1.25, (s.age / E.age) ** 0.4)), turn: s.yaw, far, n, bears: { ...ivy && { ivy }, ...epi && { epi }, ...liana && { liana }, T: s.T } };
+}
 /** Trees and bushes within a square (old/place.ts `wood`). */
 export const wood = (site: Site, x0: number, y0: number, x1: number, y1: number, o: Woods): Stem[] => stems(site, [...o.trees], x0, y0, x1, y1, { ...o, bushes: o.bushes && [...o.bushes], about: o.about ? [...o.about] : [0, 0, -1] });
 
@@ -35,11 +57,11 @@ export interface Stand<L = never> { stems: Stem[]; fallen?: L[]; light?: (x: num
 export class Stems<L extends { x: number; y: number } = never> {
   private readonly tiles = new Map<string, Stand<L>>();
   private readonly shade = new Map<string, (x: number, y: number) => number>();
-  constructor(private readonly ask: (x0: number, y0: number, x1: number, y1: number) => Stand<L>, /** Width of a tile, m: wide ones ask for less ground twice. */ private readonly tileM = 96) {}
+  constructor(private readonly ask: (x0: number, y0: number, x1: number, y1: number) => Stand<L>, /** Width of a tile, m: wide ones ask for less ground twice. */ private readonly tileM = 96, /** Ground asked for about each tile, m, where the maker looks no farther. */ private readonly round = ROUND) {}
   private tile(i: number, j: number): Stand<L> {
     const k = `${i},${j}`, x = i * this.tileM, y = j * this.tileM, mine = (p: { x: number; y: number }) => Math.floor(p.x / this.tileM) === i && Math.floor(p.y / this.tileM) === j, had = this.tiles.get(k);
     if (had) return keep(this.tiles, k, had);
-    const all = this.ask(x - ROUND, y - ROUND, x + this.tileM + ROUND, y + this.tileM + ROUND);
+    const all = this.ask(x - this.round, y - this.round, x + this.tileM + this.round, y + this.tileM + this.round);
     return keep(this.tiles, k, { ...all, stems: all.stems.filter(mine), fallen: all.fallen?.filter(mine) });
   }
   private *over(x0: number, y0: number, x1: number, y1: number): Iterable<Stand<L>> { for (let j = Math.floor(y0 / this.tileM); j * this.tileM < y1; j++) for (let i = Math.floor(x0 / this.tileM); i * this.tileM < x1; i++) yield this.tile(i, j); }

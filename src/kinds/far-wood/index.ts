@@ -9,6 +9,7 @@ import { cellMiddle } from '../../engine/place';
 import { inFrame, standing } from '../../engine/stand';
 import { packNormal } from '../../engine/surface/ball';
 import floraWgsl from '../../flora/flora.wgsl?raw';
+import varyWgsl from '../../flora/vary.wgsl?raw';
 import { grownFor, type Stem, type Turn } from '../../flora/sites/wood';
 import { TREES } from '../../flora/trees/all';
 import { matterOf } from '../tree/index';
@@ -25,7 +26,7 @@ export const FORMS_VERSION = 'f8a5ce9fdd3d';
 const HEAD = 4, FORM = 8, BLADE = 6, LEAVES = 5;
 
 /** `far`: its form among those of the set. `leaf`: which of the patch's leaf colours. `more`: how much more leaf it bears than its own. `turn`: about z, radians. */
-export interface FarTree { at: V3; turn: number; size: number; far: number; own: number; leaf: number; more: number; tallM: number }
+export interface FarTree { at: V3; turn: number; size: number; far: number; own: number; leaf: number; more: number; tallM: number; /** Its own number and lean (flora/vary.ts `packed`). */ vary?: number }
 /** `fromM`: nothing of it is seen nearer than this; `untilM`: 0: no end. `layer`: where its trees go over into the next form: 1 at GATHER, 0 never. */
 export interface Wood { set: FarSet; bare: number; turned: readonly number[]; tallM: number; fromM: number; seenM: number; gather: 0 | 1 | 2; reachM: number }
 
@@ -48,7 +49,7 @@ function patch(n: number, place: Item<Wood>['place'], set: FarSet, bare: number,
   const wide = (t: FarTree) => 0.8 * t.tallM, pieces: FarTree[] = [], groups: PieceGroup[] = [];
   for (const l of runs.values()) {
     const at = [0, 1, 2].map(i => { const v = l.map(t => t.at[i]!); return (Math.min(...v) + Math.max(...v)) / 2; }) as unknown as V3;
-    groups.push({ count: l.length, at, reachM: Math.max(...l.map(t => 1.25 * t.tallM + Math.hypot(t.at[0] - at[0], t.at[1] - at[1], t.at[2] - at[2]))) }); pieces.push(...l);
+    groups.push({ count: l.length, at, reachM: Math.max(...l.map(t => (t.vary ? 1.5 : 1.25) * t.tallM + Math.hypot(t.at[0] - at[0], t.at[1] - at[1], t.at[2] - at[2]))) }); pieces.push(...l);
   }
   const tall = trees.map(t => t.tallM), most = Math.max(...tall), least = Math.min(...tall);
   return { n, place, data: { set: setOf(set), bare, turned, tallM: most, fromM: 0.75 * (gather === 2 ? gatherM(least) : handOverM(least)), seenM, gather, reachM: Math.max(...trees.map(t => wide(t) + t.tallM + Math.hypot(...t.at))) }, pieces, groups };
@@ -61,7 +62,7 @@ function patches(n: number, place: Item<Wood>['place'], trees: readonly (Omit<Fa
     while (p && !p.turned.includes(t.turned) && p.turned.length >= LEAVES) p = by.get(k += '+');
     if (!p) by.set(k, p = { set: t.set, bare: t.bare, turned: [], trees: [] });
     if (!p.turned.includes(t.turned)) p.turned.push(t.turned);
-    p.trees.push({ at: t.at, turn: t.turn, size: t.size, far: t.far, own: t.own, more: t.more, tallM: t.tallM, leaf: p.turned.indexOf(t.turned) });
+    p.trees.push({ at: t.at, turn: t.turn, size: t.size, far: t.far, own: t.own, more: t.more, tallM: t.tallM, leaf: p.turned.indexOf(t.turned), ...t.vary && { vary: t.vary } });
   }
   return [...by.values()].map((p, i) => patch(n + i, place, p.set, p.bare, p.turned, p.trees, gather, seenM));
 }
@@ -86,7 +87,7 @@ function* sow(ctx: PlaceContext<{ amount: number; sorts: string }>, cell: Cell):
     for (const x of all) { const k = `${Math.floor(x.at[0] / SQUARE)},${Math.floor(x.at[1] / SQUARE)}`, s = squares.get(k), w = leafy(x.t); if (!s) squares.set(k, { x, sum: w }); else { s.sum += w; if (x.t.tallM > s.x.t.tallM || x.t.tallM === s.x.t.tallM && x.t.own > s.x.t.own) s.x = x; } }
     shown = [...squares.values()].map(({ x, sum }) => ({ ...x, more: Math.min(MOST_MORE, sum / Math.max(leafy(x.t), 1e-6)) }));
   }
-  yield* patches(0, { frame: cell.frame, offset: [...origin], turn }, shown.map(({ t, at, more }) => ({ at, turn: about(t), size: t.size, far: t.far, own: t.own, more, tallM: t.tallM, set: t.set, bare: t.bare, turned: t.turned })), layer >= 2 ? 2 : 1, layer === 3 ? AFLOAT_M : layer === 2 ? FAR_M : 0);
+  yield* patches(0, { frame: cell.frame, offset: [...origin], turn }, shown.map(({ t, at, more }) => ({ at, turn: about(t), size: t.size, far: t.far, own: t.own, more, tallM: t.tallM, set: t.set, bare: t.bare, turned: t.turned, ...t.vary && { vary: t.vary } })), layer >= 2 ? 2 : 1, layer === 3 ? AFLOAT_M : layer === 2 ? FAR_M : 0);
 }
 
 /** The order in which the first few of `n` things in a row lie evenly among all: numbers with their bits read backwards. */
@@ -118,10 +119,11 @@ export const farWood = kind({
   levels: OFF.map((share, l) => ({ error: (w: Wood) => ({ lengthM: share * w.tallM, light: 0.01 }), bytes: () => l ? 5e5 : 0, ...l ? { corners: TRUNK + 6 * SOME[l - 1]!, needs: { job: 'forms' } } : { corners: TRUNK + BLOB } })),
   row: { fixed: { open: 'f32', seen: 'f32', gather: 'u32', bark: 'material', ...Object.fromEntries(leafKeys.map(k => [k, 'material' as const])) as Record<'leaf0' | 'leaf1' | 'leaf2' | 'leaf3' | 'leaf4', 'material'> } },
   fixed: (w: Wood) => ({ open: 1 - w.bare, seen: w.seenM, gather: w.gather, bark: matterOf(w.set.species).ridge, ...Object.fromEntries(leafKeys.map((k, i): [string, MaterialRow] => [k, matterOf(w.set.species, w.turned[i] ?? w.turned[0]!).leaf])) }) as never,
-  piece: { row: { fixed: { at: 'vec3f', turn: 'f32', size: 'f32', tall: 'f32', what: 'u32' } }, values: (t: FarTree) => ({ at: t.at, turn: t.turn, size: t.size, tall: t.tallM, what: (t.far | Math.round(255 * t.own) << 8 | t.leaf << 16 | Math.round(t.more * 31) << 20) >>> 0 }) },
+  piece: { row: { fixed: { at: 'vec3f', turn: 'f32', size: 'f32', tall: 'f32', what: 'u32', vary: 'u32' } }, values: (t: FarTree) => ({ at: t.at, turn: t.turn, size: t.size, tall: t.tallM, what: (t.far | Math.round(255 * t.own) << 8 | t.leaf << 16 | Math.round(t.more * 31) << 20) >>> 0, vary: t.vary ?? 0 }) },
   jobs: { forms: { estimateMs: 7000, keep: FORMS_VERSION, of: (w: Wood) => w.set, run: (s: FarSet) => library(s) } },
   fields: { reads: ['land.height', 'water.level', 'climate', 'cover'] },
   gpu: { wgsl: `const FAR_WOOD_OWN = vec3f(${[OWN_M, OWN_HEIGHTS, HAND].map(x => x.toFixed(1)).join(', ')});\nconst FAR_WOOD_SOME = vec4f(${[0, ...SOME].map(x => x.toFixed(1)).join(', ')});
 ${floraWgsl}
+${varyWgsl}
 ${wgsl}` },
 });

@@ -11,25 +11,33 @@ fn tree_pose(it: Head, piece: u32, v: u32) -> Vertex {
     let high = select(0.0, 1.0, k == 2u || k == 4u || k == 5u);
     let a = 1.5707963 * side + 0.785;
     let way = vec3f(cos(a), sin(a), 0.0);
-    return Vertex(size * (way * tree.thick * mix(1.2, 0.35, high) + vec3f(0.0, 0.0, high * 0.75 * tree.crown.z)), way, vec2f(0.25, 0.0), 0u, 0.0, 0.5);
+    corner_sky = tree_sky(tree.open, tree.crown, tree.log, high * 0.75 * tree.crown.z);
+    return Vertex(size * (way * tree.thick * mix(1.2, 0.35, high) + vary_place(vec3f(0.0, 0.0, high * 0.75 * tree.crown.z), tree.vary, tree.crown.x, tree.crown.z).xyz), way, vec2f(0.25, 0.0), 0u, 0.0, 0.5);
   }
   if (it.level == 0u) {
     if (gone > 0.5) { return Vertex(vec3f(0.0), vec3f(0.0, 0.0, 1.0), vec2f(0.5), 1u, 0.0, 0.5); }
     let d = ball_corner(v, 2u);
     let half = 0.5 * (tree.crown.z - tree.crown.y);
     let p = vec3f(0.85 * tree.crown.x * d.xy, tree.crown.y + half * (1.0 + 0.95 * d.z));
-    return Vertex(size * p, d, vec2f(0.5), 1u, clamp(0.55 + 0.35 * d.z, 0.0, 1.0), 0.5);
+    return Vertex(size * vary_place(p, tree.vary, tree.crown.x, tree.crown.z).xyz, d, vec2f(0.5), 1u, clamp(0.55 + 0.35 * d.z, 0.0, 1.0), 0.5);
   }
   if (it.mesh == 0u) {
     let c = flora_corner(it.made + 5u * v);
-    return Vertex(size * c.p, c.n, c.four.yz, 0u, c.four.x, tree.own);
+    corner_sky = tree_sky(tree.open, tree.crown, tree.log, c.p.z);
+    let put = vary_place(c.p, tree.vary, tree.crown.x, tree.crown.z);
+    return Vertex(size * put.xyz, vary_turned(c.n, put.w), c.four.yz, 0u, c.four.x, tree.own);
   }
   let bunch = tree_piece_read(piece).number;
   let g = flora_bunch(it.made, bunch, v);
-  let stays = far_stays(f32(bunch * pool[it.made + 1u] + v / pool[it.made]), tree.own, 1.0 - gone);
+  let stays = far_stays(f32(bunch * pool[it.made + 1u] + v / pool[it.made]), tree.own, vary_density(tree.vary) * (1.0 - gone));
   // Twigs of a shoot are wood, its blades leaf: their corners never mix in one triangle.
-  return Vertex(size * mix(g.mid, g.p, stays), g.n, g.four.zw, select(select(1u, 3u, g.four.x > 0.1), 2u, g.four.x > 0.5), g.lit, clamp(g.tone * 0.6 + g.four.y * 0.5, 0.0, 1.0));
+  // A shoot goes with its bough, whole.
+  let bough = vary_place(g.mid, tree.vary, tree.crown.x, tree.crown.z);
+  return Vertex(size * (bough.xyz + stays * vary_turned(g.p - g.mid, bough.w)), vary_turned(g.n, bough.w), g.four.zw, select(select(1u, 3u, g.four.x > 0.1), 2u, g.four.x > 0.5), g.lit, clamp(g.tone * 0.6 + g.four.y * 0.5, 0.0, 1.0));
 }
+
+// Under its crown and its neighbours' a stem sees what the wood leaves open of the sky, more and more of it the higher up in the crown. Leaves have the depth of their own crown (tree_matter).
+fn tree_sky(open: f32, crown: vec3f, log: f32, high: f32) -> f32 { return select(mix(open, 1.0, smoothstep(crown.y, crown.z, high)), open, log > 0.5); }
 
 fn tree_matter(it: Head, h: Hit, fp: f32) -> Matter {
   let tree = tree_read(it.row);

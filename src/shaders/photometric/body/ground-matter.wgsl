@@ -149,7 +149,10 @@ fn ground_near(o: Lie, off: vec3f) -> Lie {
   let p = vec3f(dot(l, x), dot(l, y), 1e3 * o.high);
   let q = ground_pattern(o.soils, o.strewn.w, p, vec3f(dot(n, x), dot(n, y), dot(n, z)), fp, near_ground.seed + mh(cell.x, cell.y, cell.z, 60u));
   let bent = x * q.n.x + y * q.n.y + z * q.n.z;
-  lie.sent = mix(o.sent, q.sent, w);
+  // The page's own colour, by how much the pattern differs from its soils: ground that a maker painted has a colour that is no soil's (land/placed.ts), and keeps it.
+  var plain = vec3f(0.0);
+  for (var i = 0u; i < 8u; i++) { plain += o.soils[i] * soil_sent(i); }
+  lie.sent = o.sent * mix(vec3f(1.0), q.sent / max(plain, vec3f(1e-4)), w);
   lie.sand = mix(vec3f(1.0), q.sand, w);
   lie.grain = w * (up - bent / max(dot(bent, up), 0.15) - o.slope);
   lie.spread = max(o.spread + 2.0 * w * q.rough2, 0.0);

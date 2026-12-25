@@ -69,15 +69,15 @@ export class UniversePage {
   }
   private enter(u: Made) {
     const e = this.m.engine!;
-    if (!u.last) return this.goInto(u.name, u.seed, u.start);
+    if (!u.last) return this.goInto(u.name, u.seed, u.start, undefined, u);
     this.stamp(); this.m.closePage();
-    if (e.restore({ ...u.last, universe: u.seed })) { this.m.mode = e.mode; this.m.sound('ok'); this.m.tell(u.name, 'green'); } else this.goInto(u.name, u.seed, u.start);
+    if (e.restore({ ...u.last, universe: u.seed })) { this.m.mode = e.mode; this.m.sound('ok'); this.m.tell(u.name, 'green'); } else this.goInto(u.name, u.seed, u.start, undefined, u);
   }
   /** The scene goes on until the first galaxy of the other universe is there. */
-  private goInto(name: string, seed: number, start: Made['start'], then?: () => void) {
+  private goInto(name: string, seed: number, start: Made['start'], then?: () => void, how: Pick<Made, 'imagined' | 'peoples'> = {}) {
     const e = this.m.engine!; if (this.making) return this.m.sound('no');
     this.stamp(); this.making = true; this.m.closePage(); this.m.sound('ok'); this.m.tell('Making ' + name, 'white', 120000);
-    e.begin(seed, start).then(() => { this.making = false; then?.(); this.m.mode = e.mode; this.m.sound('ok'); this.m.tell(name, 'green'); },
+    e.begin(seed, start, how).then(() => { this.making = false; then?.(); this.m.mode = e.mode; this.m.sound('ok'); this.m.tell(name, 'green'); },
       (x: unknown) => { console.error(x); this.making = false; e.history.undo(); this.m.sound('no'); this.m.tell(/Nothing like that within reach/.test(String(x)) ? 'No such galaxy near the middle. Try another start' : name + ' could not be made', 'amber', 8000); });
   }
   /** A universe from a file. False when it is none. */
