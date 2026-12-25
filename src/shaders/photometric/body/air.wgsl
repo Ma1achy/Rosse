@@ -11,6 +11,7 @@ struct AirData {
   mists: array<vec4f, 384>,                    // 64, six rows each
   lamps: array<vec4f, 512>,                    // small lamps of things: place from the eye, m, on the view's axes, and width; light a square metre gets a metre off (lamps_on)
   water: array<vec4f, 3828>,                   // light in a sea, for an eye under it; its fourth number is 0 without one
+  store: array<u32>,                           // the grid of the cloud over an old place, if there is one (mist.wgsl, mist_store)
 }
 @group(0) @binding(15) var<storage, read> air: AirData;
 
@@ -92,7 +93,8 @@ fn air_on(b: Ball, eye: vec3f, d: vec3f, start: f32, end: f32) -> Haze {
     for (var k = 0u; k < min(view.sources, 8u); k++) {
       let up = dot(n, sun_way(BodyPoint(b.id, n, 0.0, h), k));
       if (up < -0.4) { continue; }
-      let l = light_at(BodyPoint(b.id, n, edge, h), k);
+      var l = light_at(BodyPoint(b.id, n, edge, h), k);
+      // #place haze_sun
       let mu = dot(d, l.dir);
       source += l.light * air_beam(h, dot(n, l.dir), b.radius) * (g * 0.0596831 * (1.0 + mu * mu) + m * air.scatter.rgb * air_phase(mu));
       source += l.whole * air_later(h, up) * (g + m * (air.scatter.rgb + air.taken.rgb - air.dust.rgb));
@@ -104,5 +106,6 @@ fn air_on(b: Ball, eye: vec3f, d: vec3f, start: f32, end: f32) -> Haze {
     o.sharp *= exp(-(g + m * air.dust.rgb) * dt);
     if (mist_hits > 0u) { o = mist_met(o, last, t); }
   }
+  if (air.mist.z > 0.0 && air.body == b.id && start <= 0.0 && inside) { o.light += lamps_air((eye + b.dir * b.dist) * 1000.0, d, length(eye) - b.radius, end); }
   return o;
 }

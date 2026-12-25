@@ -14,14 +14,18 @@
 @group(0) @binding(5) var linear: sampler;
 @group(0) @binding(6) var target_: texture_storage_2d<rgba16float, write>;
 @group(0) @binding(7) var<uniform> look: LookUniform;
-struct Step { weight: vec4f } // glare, contrast of this level against the next, glare of the next
+struct Step {
+  weight: vec4f, // glare, contrast of this level against the next, glare of the next, 1 = the last step
+  film: vec4f, // glare of an old film, and of the next level
+}
 @group(0) @binding(8) var<uniform> step_: Step;
 
-fn light(p: vec2i, size: vec2i, unit: f32) -> vec3f {
+fn light(p: vec2i, size: vec2i, unit: f32, most: f32) -> vec3f {
   let q = clamp(p,vec2i(0),size-1);
   let i = u32(q.y*size.x+q.x);
-  if (packs_light(obs)) { return min(unpack_light(bitcast<u32>(flux[i>>2u][i&3u]))*unit,vec3f(6e4)); }
-  return min(max(flux[i].xyz,vec3f(0))*unit,vec3f(6e4));
+  let even = unit*look_even(vec2f(q)+.5,vec2f(size),obs.flux_cfg.x,look);
+  if (packs_light(obs)) { return min(unpack_light(bitcast<u32>(flux[i>>2u][i&3u]))*even,vec3f(most)); }
+  return min(max(flux[i].xyz,vec3f(0))*even,vec3f(most));
 }
 
 @compute @workgroup_size(8,8)
@@ -32,9 +36,16 @@ fn first(@builtin(global_invocation_id) id: vec3u) {
   let unit = 1./max(meter[6]*obs.flux_cfg.x,1e-30);
   let black = meter[5]/max(meter[6],1e-30);
   let w = array(.125,.375,.375,.125);
+  // An old film's lens threw light about only up to so much of it.
+  var most = 6e4;
+  let film = film_share(look,meter[146]);
+  if (film > 0. && look.lens.y > 0.) {
+    let own = select(meter[6],meter[148],look.curve_.w > .5 && meter[148] > 0.);
+    most = exp2(mix(log2(6e4),log2(clamp(look.lens.y*own/max(meter[6],1e-30),1e-3,6e4)),film));
+  }
   var sum = vec4f(0);
   for (var y=0; y<4; y++) { for (var x=0; x<4; x++) {
-    let c = light(2*vec2i(id.xy)+vec2i(x,y)-1,size,unit);
+    let c = light(2*vec2i(id.xy)+vec2i(x,y)-1,size,unit,most);
     sum += w[x]*w[y]*vec4f(c,look_log(c,black,look));
   } }
   textureStore(target_,id.xy,sum);
@@ -59,7 +70,11 @@ fn up(@builtin(global_invocation_id) id: vec3u) {
   let uv = (vec2f(id.xy)+.5)/vec2f(dims);
   let here = textureLoad(source,id.xy,0);
   let next = textureSampleLevel(source,linear,uv,1.);
-  var sum = select(textureSampleLevel(above,linear,uv,0.),vec4f(step_.weight.z*next.rgb,0),step_.weight.z>0.);
-  sum += vec4f(step_.weight.x*here.rgb,step_.weight.y*look_band(here.a,next.a,look));
+  // Glare of the look, or of an old film as far as the picture is developed by one.
+  var w = step_.weight.xz;
+  let film = film_share(look,meter[146]);
+  if (film > 0. && look.lens.x > 0.) { w = mix(w,step_.film.xy,film); }
+  var sum = select(textureSampleLevel(above,linear,uv,0.),vec4f(w.y*next.rgb,0),step_.weight.w>0.);
+  sum += vec4f(w.x*here.rgb,step_.weight.y*look_band(here.a,next.a,look));
   textureStore(target_,id.xy,sum);
 }

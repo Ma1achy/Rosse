@@ -31,7 +31,7 @@ A thing is asked for as `state(address, T, mode)`. Only `clock.ts` turns that in
 
 **A saved picture stores:** world version, seed, edits (or their hash), T, clock mode and its origin, the place as address and offset in its own frame, height above ground, direction, lens, exposure as set, look and bands, aboard clock. About 120 bytes without edits (ESTIMATE).
 
-**Dates a person reads.** *Universe:* billions of years since the start, and "3.2 million years ago". *Home:* the ordinary calendar near the present, plain years far from it. *Any world:* its own year number, day of the year and hour by its sun, read from its orbit and spin; year 1 begins at its northern spring. A world that never turns has a year but no day.
+**Dates a person reads.** *Universe:* billions of years since the start, and "3.2 million years ago". *Home:* the ordinary calendar near the present, plain years far from it. *Any world:* its own year number, day of the year and hour by its sun, read from its orbit and spin; year 1 begins at its northern spring. A world that never turns has a year but no day. The law is `src/universe/calendar.ts`.
 
 ## 2. The law by class
 
