@@ -63,7 +63,13 @@ fn small_seen(p0: vec2f, id: vec2u) -> SmallSeen {
     one = mix(one, vec4f(c.rgb, mix(c.a, 1.0, small.near)), w);
   }
   all += share * one;
-  if (small.cell > 0.0) { all += small.cell * vec4f(textureSampleLevel(small_sheets, land_smooth, (vec2f(id) + 0.5) / view.size * vec2f(small.cell_w, small.cell_h), 4u, 0.0).rgb, 1.0); }
+  if (small.cell > 0.0) {
+    let c = textureSampleLevel(small_sheets, land_smooth, (vec2f(id) + 0.5) / view.size * vec2f(small.cell_w, small.cell_h), 4u, 0.0);
+    // Past the rim of its room the page behind it has the pixel whole; without one the room's own dark goes on.
+    let rim = select(1.0, c.a, small.count > 0.0);
+    all += small.cell * rim * vec4f(c.rgb, 1.0);
+    all = vec4f(all.rgb / max(all.a, 1e-4), 1.0);
+  }
   if (all.a <= 0.0) { return out; }
   // Pages are kept as shown on a screen; the camera wants the light.
   let s = clamp(all.rgb, vec3f(0.0), vec3f(1.0));

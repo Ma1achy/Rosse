@@ -36,8 +36,8 @@ export const SHEET = { width: 2048, height: 1536, layers: 5, tiles: 18, across: 
 const REST_PIXELS: Readonly<Record<string, number>> = { pond: 1.6e6 }, REST_MOST = 3.1e6;
 /** A view that has stood still this long gets its own page, s; a page comes in over so long. */
 const REST_S = 0.35, COME_S = 0.35;
-/** The picture of a cell: at most so wide, so many paths a pixel (the old picture had 40), passes a frame and strips a pass. */
-const CELL_WIDE = 1600, PATHS = 40, CELL_STRIPS = 8;
+/** The picture of a cell: at most so wide, so many paths a pixel (the old picture had 40), and strips of 16 rows a frame, each with a place to cut the submit after it: 25,600 light paths at most between two. */
+const CELL_WIDE = 1600, PATHS = 40, CELL_STRIPS = 24, STRIP_ROWS = 16;
 /** A thing is drawn from this near, m. */
 const REACH_M = 40;
 
@@ -246,14 +246,14 @@ export class SmallLayer implements PartLayer {
 /** The inside of a cell (small/cell.wgsl): one pass of light paths a picture until there are PATHS a pixel. */
 class Crowd {
   private readonly view: GPUBuffer[]; private light: GPUComputePipeline | null = null; private show: GPUComputePipeline | null = null; private sum: GPUBuffer | null = null; private seats: { people: GPUBuffer; balls: GPUBuffer; grid: GPUBuffer; shape: Float32Array } | null = null; private groups: { light: GPUBindGroup[]; show: GPUBindGroup } | null = null;
-  private now = ''; private passes = 0; private wanted = false; private size: [number, number] = [1, 1];
+  private now = ''; private passes = 0; private row = 0; private steps = 0; private wanted = false; private size: [number, number] = [1, 1];
   constructor(private readonly device: GPUDevice, private readonly sheets: GPUTexture, private readonly ready: () => void) {
     this.view = Array.from({ length: CELL_STRIPS }, () => device.createBuffer({ label: 'crowd, view', size: 16 * CrowdRows.rows, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
     const module = device.createShaderModule({ label: 'crowd', code: cellWgsl }), of = (entryPoint: string) => computePipeline(device, entryPoint, { label: entryPoint, layout: 'auto', compute: { module, entryPoint } });
     Promise.all([of('crowd_light'), of('crowd_show')]).then(([a, b]) => { this.light = a; this.show = b; ready(); }, (e: unknown) => console.error('The inside of a cell cannot be drawn.', e));
   }
   get seated() { return !!this.seats; }
-  get any() { return this.wanted || this.passes > 0; }
+  get any() { return this.wanted || this.steps > 0; }
   get waits() { return this.passes < PATHS + 1; }
   rest(): void { this.wanted = false; }
   fill(s: ReturnType<typeof smallWork.jobs.seats.run>): void {
@@ -266,14 +266,14 @@ class Crowd {
     const k = Math.min(1, CELL_WIDE / f.width, SHEET.height / f.height), size: [number, number] = [Math.max(1, Math.round(f.width * k)), Math.max(1, Math.round(f.height * k))], focal = f.focal * size[0] / f.width;
     this.wanted = !!this.seats && !!this.light && !!this.show;
     const now = JSON.stringify([eye.map(x => x.toPrecision(7)), axes.map(a => a.map(x => x.toFixed(6))), size, focal]);
-    if (now !== this.now) { this.now = now; this.passes = 0; }
+    if (now !== this.now) { this.now = now; this.passes = this.row = this.steps = 0; }
     if (size[0] !== this.size[0] || size[1] !== this.size[1] || !this.sum) { retire(this.device, this.sum); this.size = size; this.sum = this.device.createBuffer({ label: 'crowd, light', size: 16 * size[0] * size[1], usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }); this.groups = null; }
     if (!this.wanted) return size;
     // Sharp at the height the old picture was, 8 nm under the top of the room; the lens as wide against that way as there.
     const back = axes[2], sharp = back[2] > 0.05 ? Math.max(4, Math.min(400, (eye[2] + 8) / back[2])) : 60, shape = this.seats!.shape, first = this.passes === 0, block = first ? 4 : 1;
-    const rows = 8 * Math.ceil(size[1] / block / 8 / CELL_STRIPS), row = (v: V3) => xyz(v);
+    const row = (v: V3) => xyz(v);
     this.view.forEach((b, i) => this.device.queue.writeBuffer(b, 0, CrowdRows.write({ eye: { ...row(eye), px: sharp / focal }, right: { ...row(axes[0]), focal }, down: { ...row(axes[1]), lens: 0.016 * 130 * sharp / 264.8 }, back: { ...row(back), sharp }, size: { width: size[0], height: size[1], pass: this.passes, block },
-      lo: { x: shape[0]!, y: shape[1]!, z: shape[2]!, cell: shape[3]! }, n: { x: shape[4]!, y: shape[5]!, z: shape[6]!, first: i * rows * block }, sun: { x: -0.6335, y: 0.562, z: 0.5313, field: 130 } })));
+      lo: { x: shape[0]!, y: shape[1]!, z: shape[2]!, cell: shape[3]! }, n: { x: shape[4]!, y: shape[5]!, z: shape[6]!, first: this.row + i * STRIP_ROWS * block }, sun: { x: -0.6335, y: 0.562, z: 0.5313, field: 130 } })));
     return size;
   }
   encode(enc: GPUCommandEncoder, between?: () => void): void {
@@ -281,14 +281,15 @@ class Crowd {
     const s = this.seats!, entry = (binding: number, buffer: GPUBuffer) => ({ binding, resource: { buffer } }), d = this.device;
     this.groups ??= { light: this.view.map(v => d.createBindGroup({ layout: this.light!.getBindGroupLayout(0), entries: [entry(0, v), entry(1, s.people), entry(2, s.balls), entry(3, s.grid), entry(4, this.sum!)] })),
       show: d.createBindGroup({ layout: this.show!.getBindGroupLayout(0), entries: [entry(0, this.view[0]!), entry(4, this.sum!), { binding: 5, resource: this.sheets.createView({ dimension: '2d', baseArrayLayer: SHEET.cell, arrayLayerCount: 1 }) }] }) };
-    if (this.passes === 0) enc.clearBuffer(this.sum!);
-    const block = this.passes ? 1 : 4, rows = Math.ceil(this.size[1] / block / 8 / CELL_STRIPS);
-    for (let i = 0; i < CELL_STRIPS && i * rows * 8 * block < this.size[1]; i++) {
+    if (!this.steps) enc.clearBuffer(this.sum!);
+    const block = this.passes ? 1 : 4;
+    for (let i = 0; i < CELL_STRIPS && this.row < this.size[1]; i++, this.row += STRIP_ROWS * block) {
       if (i) between?.();
-      const p = enc.beginComputePass({ label: 'crowd, light' }); p.setPipeline(this.light!); p.setBindGroup(0, this.groups.light[i]!); p.dispatchWorkgroups(Math.ceil(this.size[0] / block / 8), rows); p.end();
+      const p = enc.beginComputePass({ label: 'crowd, light' }); p.setPipeline(this.light!); p.setBindGroup(0, this.groups.light[i]!); p.dispatchWorkgroups(Math.ceil(this.size[0] / block / 8), STRIP_ROWS / 8); p.end();
     }
     const p = enc.beginComputePass({ label: 'crowd, shown' }); p.setPipeline(this.show!); p.setBindGroup(0, this.groups.show); p.dispatchWorkgroups(Math.ceil(this.size[0] / 8), Math.ceil(this.size[1] / 8)); p.end();
-    this.passes++;
+    this.steps++;
+    if (this.row >= this.size[1]) { this.row = 0; this.passes++; }
     if (this.waits) this.ready();
   }
   destroy(): void { for (const b of [...this.view, this.sum, this.seats?.people, this.seats?.balls, this.seats?.grid]) b?.destroy(); }

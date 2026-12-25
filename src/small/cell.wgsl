@@ -167,7 +167,7 @@ fn path(at: vec2u) -> vec3f {
   return L * fog + DARK * (1.0 - fog);
 }
 @compute @workgroup_size(8, 8) fn crowd_light(@builtin(global_invocation_id) id: vec3u) {
-  let at = id.xy * crowd.block + vec2u(0u, crowd.first_row);
+  let at = id.xy * crowd.block + vec2u(0u, crowd.first_row);   // the strip that begins at first_row
   if (any(at >= crowd.size)) { return; }
   let l = path(at);
   // A lone path that found the sun by a hair would stand out for long.
@@ -182,5 +182,13 @@ const EXPOSURE = 0.6566;
   if (s.w == 0.0) { let c = id.xy / 4u * 4u; s = sum[c.y * crowd.size.x + c.x]; }
   var y = s.rgb / max(s.w, 1.0) * EXPOSURE;
   y = clamp(y * (2.51 * y + 0.03) / (y * (2.43 * y + 0.59) + 0.14), vec3f(0.0), vec3f(1.0));
-  textureStore(shown, id.xy, vec4f(select(1.055 * pow(y, vec3f(1.0 / 2.4)) - 0.055, 12.92 * y, y < vec3f(0.0031308)), 1.0));
+  // The room ends 1.5 F by 1.2 F wide. Seen from farther off its rim is let go over 12 nm, so that no box stands in the ice; in the old picture's view nothing of that is in sight.
+  let q = (vec2f(id.xy) + 0.5 - 0.5 * vec2f(crowd.size)) / crowd.focal;
+  let d = crowd.right * q.x + crowd.down * q.y - crowd.back;
+  var rim = 1.0;
+  if (crowd.eye.z > 30.0) {
+    let at = abs((crowd.eye - d * ((crowd.eye.z + 8.0) / min(d.z, -1e-3))).xy);
+    rim = smoothstep(0.0, 12.0, min(0.75 * crowd.field - at.x, 0.6 * crowd.field - at.y));
+  }
+  textureStore(shown, id.xy, vec4f(select(1.055 * pow(y, vec3f(1.0 / 2.4)) - 0.055, 12.92 * y, y < vec3f(0.0031308)), rim));
 }
