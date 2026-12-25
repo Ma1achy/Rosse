@@ -8,7 +8,8 @@ import { TURNED } from '../../engine/matter/growing';
 import { LEAF_M, substance } from '../../engine/matter/substances';
 import { madeCell } from '../../engine/made-land';
 import { standing } from '../../engine/stand';
-import { livingPlace } from '../../flora/sites/all';
+import { grownAt } from '../../flora/sites/all';
+import { hasBank } from '../../flora/sites/bank';
 import { grownFor, type Stem, type Turn } from '../../flora/sites/wood';
 import { isLiving } from '../../ground/makers';
 import floraWgsl from '../../flora/flora.wgsl?raw';
@@ -19,7 +20,7 @@ import treeWgsl from './tree.wgsl?raw';
 export { cover, handOverM } from './sown';
 
 /** `size`: over the grown form's; `own`: 0 to 1. `crown`: of the form, its radius and the heights where it begins and ends; `thickM`: half the trunk; for the farthest level. */
-export interface Tree { form: FormKey; /** How far its leaves have turned, in eighths; 0: summer. */ turned?: number; size: number; own: number; reachM: number; /** As the far wood reckons it (sown.ts `tallOf`). */ tallM: number; /** From here on the far wood shows it. */ seenM: number; crown: V3; thickM: number }
+export interface Tree { form: FormKey; /** How far its leaves have turned, in eighths; 0: summer. */ turned?: number; size: number; own: number; reachM: number; /** As the far wood reckons it (sown.ts `tallOf`). */ tallM: number; /** From here on the far wood shows it. */ seenM: number; crown: V3; thickM: number; /** Share of the sky left open at its foot, by its own crown too; all of it when left out. */ open?: number }
 /** The wood, a bunch of leaves, or the far crown: which it is follows from its group's mesh. */
 export interface Part { number: number }
 const WOOD = 0, LEAVES = 1, CROWN = 2;
@@ -59,10 +60,10 @@ function partsOf(key: FormKey): Common {
   shared.set(name, made);
   return made;
 }
-export function treeAt(n: number, place: Item<Tree>['place'], form: FormKey, size: number, own: number, turned = 0): Item<Tree, Part> {
+export function treeAt(n: number, place: Item<Tree>['place'], form: FormKey, size: number, own: number, turned = 0, open = 1): Item<Tree, Part> {
   const { form: same, pieces, groups, reachM, crown, thickM } = partsOf(form);
   const tallM = tallOf(form) * size;
-  return { n, place, data: { form: same, ...turned && { turned }, size, own, reachM: reachM * size * 1.02, tallM, seenM: form.log ? LOG_SEEN * form.log.L : handOverM(tallM), crown, thickM }, pieces, groups, size };
+  return { n, place, data: { form: same, ...turned && { turned }, ...open < 1 && { open }, size, own, reachM: reachM * size * 1.02, tallM, seenM: form.log ? LOG_SEEN * form.log.L : handOverM(tallM), crown, thickM }, pieces, groups, size };
 }
 
 /** A tree for a stem that somebody has (flora/sites/wood.ts `wood`): the grown form that the far wood shows too. */
@@ -77,7 +78,7 @@ export const tree = kind({
   id: 'tree',
   under: ['body'],
   // Only where a place made by hand has them, until the pictures of the free ones hold: then by the climate too.
-  wanted: s => s.spheres.some(x => x.land?.place && (isLiving(x.land.place.maker) || x.land.place.alien)) ? {} : null,
+  wanted: s => s.spheres.some(x => x.land?.place && (isLiving(x.land.place.maker) || hasBank(x.land.place.maker) || x.land.place.alien)) ? {} : null,
   settings: { amount: { default: 1, range: [0, 1], help: 'Share of the trees that the climate would bear.' }, sorts: { default: 'oak', choices: ['oak', 'all', 'river'], help: 'Oaks alone; every tree where the place suits it; or the trees of a river bank.' } },
   place: {
     layers: BANDS.map(b => ({ cellM: b.cellM, reachM: handOverM(b.to) })),
@@ -85,14 +86,15 @@ export const tree = kind({
       const body = ctx.body, band = BANDS[cell.layer ?? 0]!;
       if (!body) return;
       let k = 0;
-      for (const t of treesIn(ctx, cell, band.from >= 20)) if (t.tallM >= band.from && t.tallM < band.to) yield treeAt(k++, { frame: cell.frame, offset: [t.at[0], t.at[1], t.at[2]], turn: standing(t.up, t.turn) }, t.form, t.size, t.own, t.turned);
+      for (const t of treesIn(ctx, cell, band.from >= 20)) if (t.tallM >= band.from && t.tallM < band.to) yield treeAt(k++, { frame: cell.frame, offset: [t.at[0], t.at[1], t.at[2]], turn: standing(t.up, t.turn) }, t.form, t.size, t.own, t.turned, t.open);
       const place = body.land?.place;
       // Logs lie with the trees of the middle band.
-      if (cell.layer !== LOGS || !place || !isLiving(place.maker)) return;
+      if (cell.layer !== LOGS || !place) return;
+      const grown = grownAt(place.maker); if (!grown) return;
       const made = madeCell(body, cell);
-      if (made) for (const g of livingPlace(place.maker).logs(...made.box)) {
+      if (made) for (const g of grown.logs(...made.box)) {
         const p = made.there(g.x, g.y, g.z), l = Math.hypot(...p);
-        if (made.uv(p) && Math.hypot(g.x, g.y) < made.wholeM) yield treeAt(k++, { frame: cell.frame, offset: [p[0], p[1], p[2]], turn: standing([p[0] / l, p[1] / l, p[2] / l], place.heading + g.turn) }, { species: g.species, stand: 0, g: 10, log: g.log }, 1, 0.5);
+        if (made.uv(p) && Math.hypot(g.x, g.y) < made.wholeM) yield treeAt(k++, { frame: cell.frame, offset: [p[0], p[1], p[2]], turn: standing([p[0] / l, p[1] / l, p[2] / l], place.heading + g.turn) }, { species: g.species, stand: 0, g: 10, log: g.log }, 1, 0.5, 0, grown.open?.(g.x, g.y));
       }
     },
   },
@@ -105,13 +107,13 @@ export const tree = kind({
     ...l ? { needs: { job: `wood${l}` } } : { corners: 24 },
     more: [l < 4 ? { corners: 0 } : { needs: { job: `leaves${l}` } }, l === 0 ? { corners: 240 } : l < 4 ? { needs: { job: `crown${l}` } } : { corners: 0 }],
   })),
-  row: { fixed: { crown: 'vec3f', thick: 'f32', size: 'f32', own: 'f32', seen: 'f32', log: 'f32', leaf: 'material', twig: 'material', ridge: 'material', furrow: 'material', crust: 'material', moss: 'material', tip: 'material' } },
-  fixed: (t: Tree) => ({ crown: t.crown, thick: t.thickM, size: t.size, own: t.own, seen: t.seenM, log: Number(!!t.form.log), ...matterOf(t.form.species, t.turned) }),
+  row: { fixed: { crown: 'vec3f', thick: 'f32', size: 'f32', own: 'f32', seen: 'f32', log: 'f32', open: 'f32', leaf: 'material', twig: 'material', ridge: 'material', furrow: 'material', crust: 'material', moss: 'material', tip: 'material' } },
+  fixed: (t: Tree) => ({ crown: t.crown, thick: t.thickM, size: t.size, own: t.own, seen: t.seenM, log: Number(!!t.form.log), open: t.open ?? 1, ...matterOf(t.form.species, t.turned) }),
   piece: { row: { fixed: { number: 'u32' } }, values: (p: Part) => ({ number: p.number }) },
   jobs: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].flatMap(l => {
     const job = (make: (k: FormKey, level: number) => Made) => ({ estimateMs: 400, of: (t: Tree) => t.form, run: (k: FormKey) => make(k, l) });
     return [[`wood${l}`, job(timber)], l < 4 ? [`crown${l}`, job(crown)] : [`leaves${l}`, job(leaves)]];
   })),
   fields: { reads: ['land.height', 'water.level', 'climate', 'cover'], owns: [cover] },
-  gpu: { wgsl: `${floraWgsl}\n${treeWgsl}` },
+  gpu: { wgsl: `${floraWgsl}\n${treeWgsl}`, sky: true },
 });
