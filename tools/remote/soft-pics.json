@@ -1,0 +1,6 @@
+[
+ {"id":"creature","width":400,"height":250,"thing":{"kind":"alien-animal","scene":"threestep stand"}},
+ {"id":"nod","width":378,"height":256,"system":"made fair-race","look":"eye"},
+ {"id":"wet-globe","width":378,"height":236,"world":"wet","sunUp":50,"heightKm":16000,"look":"eye"},
+ {"id":"wet-globe-whole","width":378,"height":236,"world":"wet","sunUp":50,"heightKm":16000,"look":"eye","whole":true}
+]
