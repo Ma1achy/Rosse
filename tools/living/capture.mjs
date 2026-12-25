@@ -1,7 +1,8 @@
 // Living planets in the real engine, without a page: SOFT=1 node tools/living/capture.mjs OUTPUT_DIR jobs.json [WIDTHxHEIGHT]
 // A job: {id, world: 'wet' | 'dry' | 'thick' | 'giant' | null (no system) | 'two-suns' (the built-in one), change? (fields of the record), hours? (of the clock),
 //   sun? (degrees of the sun over the horizon at the place below the eye) with north? (degrees towards the pole), or place? [longitude, latitude] on the ground, height (km over the ground there, or over the sea),
-//   or scene (the id of a scene with its own camera: living/scenes.ts systemOf) instead of world,
+//   or old? (a picture of tests/giants/old-camera.ts: its own scene and camera, nothing else asked),
+//   or scene (the id of a scene with its own camera: living/scenes.ts systemOf; at?: seconds along the way of one that flies, whose jobs then share one scene; live?: taken so many ms after the camera came there, not at rest) instead of world,
 //   turn? (degrees from the sun's side), pitch? (degrees up from level; absent: at the ball's middle), fov?, pose? (tests/body/poses.ts, for two-suns), obs?, wait?, read? (an expression for the line printed)}.
 // WATCH=1: stays, and does jobs.json again each time it is written, on a page loaded anew; a file `stop` beside it ends that.
 // The way of tools/systems/capture.mjs (cloud/port-systems): one page for all jobs; the galaxy's long shaders get empty bodies unless WHOLE=1, so the sky has stars but no glow.
@@ -50,14 +51,30 @@ try { for (let turn = 0, done = 0; !turn || process.env.WATCH === '1' && !exists
   for (const job of JSON.parse(readFileSync(jobFile, 'utf8'))) {
     const t0 = Date.now(); let note = '';
     try {
+      // fly: {from, to (seconds along the way), every (ms)}: after a job with `at` in the same scene the camera flies in real time, and pictures are taken on the way as they stand on the screen: ID-000.png and so on.
+      if (job.fly) {
+        const got = await page.evaluate(async j => {
+          const s = window.__galaxySession, [o, b, u] = await Promise.all(['/tests/body/poses.ts', '/src/photometric/body/land/views.ts', '/src/photometric/scene/units.ts'].map(m => import(m))), k = u.galaxyScale(s.state().params), own = globalThis.__scene, shots = [], laps = [], { from, to, every } = j.fly, began = performance.now(); let last = began;
+          for (let n = 0; ;) {
+            const now = await new Promise(r => requestAnimationFrame(r)), t = from + Math.max(now - began, 0) / 1e3; laps.push(now - last); last = now; if (t > to) break; const v = b.flownScene(j.scene, t).look;
+            s.setCamera({ ...s.state().camera, ...o.place(own, k, v.eye, v.fwd, v.up, j.fov ?? v.fov), width: innerWidth, height: innerHeight, focalLength_mm: undefined });
+            if ((now - began) >= n * every) { n++; const p = await globalThis.__offscreen.readOffscreen(document.getElementById('galaxy-canvas')); shots.push([t, p]); }
+          }
+          const out = []; for (const [t, p] of shots) { const c = new OffscreenCanvas(p.width, p.height); c.getContext('2d').putImageData(new ImageData(p.data, p.width, p.height), 0, 0); const b = new Uint8Array(await (await c.convertToBlob()).arrayBuffer()); let x = ''; for (let i = 0; i < b.length; i += 32768) x += String.fromCharCode(...b.subarray(i, i + 32768)); out.push([t, btoa(x)]); }
+          laps.sort((a, b) => a - b); return { out, frames: laps.length, middle: laps[laps.length >> 1], slowest: laps.at(-1) };
+        }, job);
+        got.out.forEach(([, x], i) => writeFileSync(join(out, `${job.id}-${String(i).padStart(3, '0')}.png`), Buffer.from(x, 'base64')));
+        console.log(JSON.stringify({ id: job.id, pictures: got.out.length, seconds: got.out.map(x => +x[0].toFixed(2)), frames: got.frames, msMiddle: Math.round(got.middle), msSlowest: Math.round(got.slowest) })); continue;
+      }
       const info = await page.evaluate(async j => {
         const s = window.__galaxySession, [o, b, l, g, u, f, c, cube, relief, frames, noise] = await Promise.all(['/tests/body/poses.ts', '/src/photometric/body/scene.ts', '/src/photometric/body/living/scenes.ts', '/src/photometric/body/living/relief.ts', '/src/photometric/scene/units.ts', '/src/photometric/scene/frames.ts', '/src/universe/clock.ts', '/src/photometric/body/land/cube.ts', '/src/photometric/body/land/relief.ts', '/src/core/frames.ts', '/src/photometric/body/land/noise.ts'].map(x => import(x).catch(() => null)));
         const seen = (await import('/src/graph/observe.ts')), seenAs = structuredClone(s.state().obs); (j.look ?? 'eye') && seen.installLook(seenAs, j.look ?? 'eye');
         // um: three wavelengths, red to blue on the screen, in place of the eye's.
         if (j.um) Object.assign(seenAs, { look: undefined, surveyPreset: 'custom_lambda', bandWavelengthsUm: j.um }); else if (seenAs.surveyPreset === 'custom_lambda') seenAs.surveyPreset = 'custom_bands';
         s.setInstrument({ obs: { ...seenAs, freezeDetectorNoise: true, redshiftZ: 0, ...j.obs } });
+        if (j.old) { const v = (await import('/tests/giants/old-camera.ts')).oldScene(j.old, innerWidth, innerHeight); s.setBodies(v.scene); s.setCamera({ ...s.state().camera, ...v.camera, width: innerWidth, height: innerHeight, focalLength_mm: undefined }); return { old: j.old }; }
         if (j.scene) {
-          const own = l.systemOf(j.scene), k = u.galaxyScale(s.state().params), v = own.look; globalThis.__scene = own; globalThis.__framesAt = s.renderer.gpu.frames;
+          const flown = j.at === undefined ? null : (await import('/src/photometric/body/land/views.ts')).flownScene(j.scene, j.at), own = flown ?? l.systemOf(j.scene), k = u.galaxyScale(s.state().params), v = own.look; globalThis.__scene = own; globalThis.__framesAt = s.renderer.gpu.frames;
           s.setBodies(own); s.setCamera({ ...s.state().camera, ...o.place(own, k, v.eye, v.fwd, v.up, j.fov ?? v.fov), width: innerWidth, height: innerHeight, focalLength_mm: undefined }); return { scene: j.scene };
         }
         if (!j.world) { s.setBodies(null); return null; }
@@ -81,7 +98,7 @@ try { for (let turn = 0, done = 0; !turn || process.env.WATCH === '1' && !exists
         s.setCamera({ ...s.state().camera, ...o.place(scene, k, eye, look, top, j.fov ?? 50), ...sized });
         return { ground: Math.round(high), lon: Math.round(Math.atan2(down[1], down[0]) / rad * 10) / 10, lat: Math.round(Math.asin(down[2]) / rad * 10) / 10 };
       }, job);
-      await ready(job.wait).catch(() => { note = 'not ready'; });
+      if (job.live !== undefined) await page.waitForTimeout(job.live); else await ready(job.wait).catch(() => { note = 'not ready'; });
       writeFileSync(join(out, `${job.id}.png`), Buffer.from(await page.evaluate(async () => { await window.__galaxySession.picture(); const p = await globalThis.__offscreen.readOffscreen(document.getElementById('galaxy-canvas')), to = new OffscreenCanvas(p.width, p.height); to.getContext('2d').putImageData(new ImageData(p.data, p.width, p.height), 0, 0); const b = new Uint8Array(await (await to.convertToBlob({ type: 'image/png' })).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); }), 'base64'));
       console.log(JSON.stringify({ id: job.id, ...info, note, s: Math.round((Date.now() - t0) / 1000), frames: await page.evaluate(() => window.__galaxySession.renderer.gpu.frames - (globalThis.__framesAt ?? 0)), land: await page.evaluate(() => globalThis.__landMade), ...job.read && { read: await page.evaluate(job.read) } }));
     } catch (e) { bad++; console.log(job.id, 'FAILED', e.message.slice(0, 1500)); }
