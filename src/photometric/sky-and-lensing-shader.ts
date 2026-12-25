@@ -4,6 +4,7 @@ import skyAndLensingWgsl from '../shaders/photometric/sky-and-lensing.wgsl?raw';
 import bindingsWgsl from '../shaders/photometric/sky-and-lensing/bindings.wgsl?raw';
 import detectorWgsl from '../shaders/photometric/sky-and-lensing/detector.wgsl?raw';
 import acesWgsl from '../shaders/photometric/sky-and-lensing/aces.wgsl?raw';
+import filmsWgsl from '../shaders/photometric/sky-and-lensing/films.wgsl?raw';
 import lookWgsl from '../shaders/photometric/sky-and-lensing/look.wgsl?raw';
 import lookCommonWgsl from '../shaders/photometric/look-common.wgsl?raw';
 import pressWgsl from '../shaders/photometric/sky-and-lensing/press.wgsl?raw';
@@ -34,6 +35,7 @@ export const SKY_AND_LENSING_SOURCES: Readonly<Record<string, string>> = {
   'sky-and-lensing/detector.wgsl': detectorWgsl,
   'sky-and-lensing/aces.wgsl': acesWgsl,
   'sky-and-lensing/display.wgsl': displayWgsl,
+  'sky-and-lensing/films.wgsl': filmsWgsl,
   'sky-and-lensing/look.wgsl': lookWgsl,
   'sky-and-lensing/press.wgsl': pressWgsl,
   'sky-and-lensing/hash.wgsl': hashWgsl,
