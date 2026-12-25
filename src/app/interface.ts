@@ -3,7 +3,7 @@ import { Digicam } from '../ui/digicam';
 import { Glass } from '../ui/glass';
 import { Player } from '../ui/sounds';
 import { gaveUp } from '../ui/say';
-import { Album, readPlace } from '../ui/album';
+import { Album } from '../ui/album';
 import { downloadBlob } from '../ui/download';
 import type { EngineNews } from '../photometric/gpu/context';
 import { onNote } from '../status-banner';
@@ -39,6 +39,8 @@ export function startInterface(script = ''): Interface {
     download: (blob, name) => downloadBlob(blob, name, blob.type),
     openFile: () => pick.click(),
     show: file => { shown.hidden = !file; if (shown.src) URL.revokeObjectURL(shown.src); if (file) shown.src = URL.createObjectURL(file); else shown.removeAttribute('src'); },
+    // Until the engine is there (app/instruments.ts): what is kept of earlier losses.
+    report: async () => { try { const { Losses, lossLines } = await import('../photometric/gpu/losses'); await navigator.clipboard.writeText(['Almagest report, without an engine', 'Browser: ' + navigator.userAgent, 'Losses kept on this device:', ...lossLines(new Losses().all())].join('\n')); return true; } catch { return false; } },
     copyPicture: async file => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]); return true; } catch { return false; } },
     copyView: async hash => { try { await navigator.clipboard.writeText(location.href.split('#')[0] + hash); return true; } catch { return false; } },
     keepPicture: p => album.keep(p),
@@ -58,8 +60,7 @@ export function startInterface(script = ''): Interface {
   const take = async (file: File | undefined) => {
     if (!file) return;
     if (/\.json$/i.test(file.name) || file.type === 'application/json') { if (file.size > 2 ** 22 || !digicam.universe?.take(await file.text())) digicam.tell('No universe in this file', 'amber'); glass.ask(); return; }
-    const place = await readPlace(file).catch((e: unknown) => { console.error(e); return null; });
-    if (place && digicam.engine) digicam.openPicture(place); else digicam.tell(place ? 'Not ready yet' : 'No place in this picture', 'amber');
+    if (digicam.photos) await digicam.photos.drop(file); else digicam.tell('Not ready yet', 'amber');
     glass.ask();
   };
   const open = (file: File | undefined) => { take(file).catch((e: unknown) => { console.error(e); digicam.tell('That picture did not open', 'amber'); glass.ask(); }); };
@@ -69,13 +70,15 @@ export function startInterface(script = ''): Interface {
   addEventListener('drop', e => { if (e.dataTransfer?.files.length) { e.preventDefault(); open(e.dataTransfer.files[0]); } });
   void album.all().then(list => { digicam.pictures = [...digicam.pictures, ...list]; digicam.touch(); glass.ask(); }, (e: unknown) => { console.error(e); digicam.tell('The kept pictures did not open', 'amber', 6000); glass.ask(); });
   addEventListener('almagest:engine', e => {
-    const { state, text, act, label, progress } = (e as CustomEvent<EngineNews>).detail;
+    const { state, text, act, label, progress, seconds, note } = (e as CustomEvent<EngineNews>).detail;
     if (progress) { if (digicam.hear(progress)) glass.ask(); return; }
+    if (note) { digicam.tell(note, 'amber', 10_000); glass.ask(); return; }
     if (state === 'stopped') digicam.opened();
     // While it starts or recovers there may be nothing to do but wait; a button is there when only a click can help.
-    digicam.fault = act || state === 'stopped' ? { text: faultWords(text), ...(act ? { retry: act, label } : {}) } : null;
+    const waits = seconds !== undefined;
+    digicam.fault = act || waits || state === 'stopped' ? { ...(waits ? { text: `${text} Next try in ${seconds} s.`, said: text } : { text: faultWords(text) }), ...(act ? { retry: act, label } : {}) } : null;
     if (state === 'starting') digicam.starting = 'Starting';
-    if (state === 'recovering' && digicam.engine) digicam.tell('Starting again', 'amber', 4000);
+    if (state === 'recovering' && !waits && digicam.engine) digicam.tell('Starting again', 'amber', 4000);
     digicam.touch(); glass.ask();
   });
   // An error is told once in short; the whole of it stays in the console.

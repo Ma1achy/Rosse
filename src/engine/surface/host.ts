@@ -5,24 +5,26 @@
  */
 import { cameraFocalPx, type CameraState, type FlightFrames } from '../../core/camera';
 import { AIR_FLOATS } from '../../photometric/body/air';
+import { rayRows, rayThings } from './rays';
 import type { Bands, BodyFrame } from '../../photometric/body/frame';
 import { airFor, type BodyPass } from '../../photometric/body/pass';
 import type { BodyScene } from '../../photometric/body/scene';
+import { mapNote, waitsForMap } from '../../photometric/body/living/relief';
 import { retire } from '../../photometric/gpu/retired';
 import { Builds } from '../builds';
 import { MOST_ITEMS, inPixels, pick } from '../choose';
 import type { Fields } from '../fields/index';
-import { LEVEL_GROUND, fieldsWith } from '../fields/near';
+import { GROUND_MAP, LEVEL_GROUND, fieldsWith } from '../fields/near';
 import { FramesNow, seen, type Seen } from '../items';
 import type { JobSource, Jobs } from '../jobs';
 import type { AnyKind, Made } from '../kind';
 import { MatterTable } from '../matter/table';
-import type { V3 } from '../matter/types';
 import { cellLevel, placing, settingsOf, type NearGround } from '../place';
 import type { Things } from '../things';
 import { carriedWords } from '../light/carried';
 import { inLight, sunNow, SunView, type SunNow } from '../light/sun';
 import { SQUARES, TEXELS, inSquare, reaches } from '../light/view';
+import { Closing, soon } from '../ahead';
 import { Chooser, NEAR_M, PART_CORNERS, cornersOf, levelKey, within, type Draw } from './draws';
 import { around, boxOf, cut, groundOf, headOf, worldOf, type Box } from './frame';
 import { HEAD } from './head';
@@ -80,7 +82,9 @@ export class ItemHost {
   constructor(private readonly device: GPUDevice, private readonly body: BodyPass, private readonly things: Things, private readonly o: HostOptions) { this.sun = new SunView(device); this.places = placing(o.kinds); this.points = new Points(device); }
 
   /** The layer of what is near, for every pass that reads it. */
-  get layer(): Layer { return this.on && this.planes ? this.planes.layer : this.body; }
+  get layer(): Layer { return !this.on || !this.planes ? this.body : this.mirrors && this.planes.mirrored || this.planes.layer; }
+  /** Things and land stand in the water's mirror in this picture (mirror.wgsl). */
+  private mirrors = false; private rayList: GPUBuffer | null = null; private stills: GPUBuffer[] = []; private still: { lit: GPUBindGroup; strips: GPUBindGroup[] } | null = null; private stillOf: unknown[] = [];
 
   /** After the spheres are written. True: `layer` is another one, and whoever reads it must bind again. */
   write(camera: CameraState, flight: FlightFrames, bands: Bands, solidAngle: number, seconds = Infinity): boolean {
@@ -89,6 +93,9 @@ export class ItemHost {
     const was = this.layer.light;
     this.draws = []; this.casters = [[], [], []]; this.lights = [];
     const wants = !this.things.none;
+    // The spheres' trace notes what its water mirrors, from the next picture on.
+    if (this.body.life) this.body.life.mirrors = wants;
+    this.mirrors = false;
     this.on = wants && this.prepare(camera, flight, bands, solidAngle);
     if (!this.on) { this.sun.off(); this.sun.carry(null); }
     if (!wants) { this.state.why = ''; this.settled(true); }
@@ -98,6 +105,7 @@ export class ItemHost {
   private settled(ready: boolean): void {
     if (this.ready !== ready) { this.ready = ready; Object.assign(globalThis, { __itemsReady: ready }); }
   }
+  private readonly closing = new Closing();
   private get jobs(): Jobs {
     if (!this.jobsMade) { this.jobsMade = this.o.jobs(); this.deaf = this.jobsMade.onDone(this.o.onReady); }
     return this.jobsMade;
@@ -140,6 +148,7 @@ export class ItemHost {
     const chooser = new Chooser(R, () => this.jobs, this.builds, this.noRoom), served = new Map<Seen, Resident>(), cutOne = () => { this.state.cut++; };
     for (const s of [...picked.items, ...beside]) { const r = serve(s); if (r) served.set(s, r); }
     this.draws = within(picked.items.flatMap(s => { const r = served.get(s); return r ? chooser.of(s, r, d => inPixels(d, focal, ERROR_PX), p => boxOf(p, camera, focal, NEAR_M)) : []; }).filter(d => d.box), cutOne);
+    for (const s of served.keys()) { const { kind, item: { data } } = s.entry; for (const j of soon(kind, data, Math.max(s.distM, NEAR_M), this.closing.of(s.entry, s.distM, this.clock), d => inPixels(d, focal, ERROR_PX))) chooser.early(kind, data, j); }
     // Of a thing only the groups that reach the square: a crown over the eye is not drawn whole for the 32 m about it.
     // In the sun view a thing need be no better than a texel shows, however near it is.
     this.casters = SQUARES.map((w, k) => sun && !this.o.leftOut('sun-view') ? within([...served].flatMap(([s, r]) => inSquare(inLight(s, sun, k), s.entry.reachM, w) ? chooser.of(s, r, () => ({ lengthM: w / TEXELS, light: 1 }), p => reaches(inLight(p, sun, k), p.entry.reachM, w) ? HERE : null) : []).filter(d => d.box), cutOne) : []);
@@ -160,7 +169,9 @@ export class ItemHost {
       if (this.planes) retire(this.device, ...this.planes.all());
       this.planes = new Planes(this.device, this.body.light.width, this.body.light.height);
     }
+    const rays = this.mirrored(pipes) ? rayThings(all) : null, rows = rays && rayRows(rays, row, there, m => this.table.add(m));
     this.upload(camera, focal, solidAngle, f, bands, bandsKey, sorts);
+    if (rows) this.lay(rows, rays.length);
     this.sun.carry(this.carried(near));
     return true;
   }
@@ -193,6 +204,11 @@ export class ItemHost {
     const grounds = scene.spheres.flatMap((b): NearGround[] => {
       const frame = groundOf(scene, b.id), at = now.in(frame);
       if (!at || b.albedo === undefined || Math.hypot(...at.eye) * at.metres > b.radiusM + most + 3e4) return [];
+      if (b.land?.planet) {
+        // Nothing is placed on ground that is not known; its map goes to the workers once.
+        if (waitsForMap(b.land, b.radiusM)) return [];
+        const note = mapNote(b.land, b.radiusM); if (note) this.jobs.know(GROUND_MAP, note.map, note);
+      }
       return [{ body: b.id, frame, radiusM: b.radiusM, gravity: b.gravity ?? 0, seed: b.land?.seed ?? 1, land: b.land, eyeM: at.eye.map(x => x * at.metres) as [number, number, number] }];
     });
     this.things.placer.update(on, grounds, k => settingsOf(k, this.things.chosen[k.id]), () => this.jobs, this.places, this.clock);
@@ -242,8 +258,7 @@ export class ItemHost {
 
   /** The air's tables as the spheres have them (body/pass.ts): that buffer is not lent out. */
   private writeAir(f: BodyFrame, bands: Bands, bandsKey: string): void {
-    const d = this.device, row = f.order.findIndex(s => s.air), s = f.order[row], mean = s && this.body.land.mean(s.id, bands);
-    const ground = (mean ?? [0, 1, 2].map(() => s?.albedo ?? 0)).map(x => Math.round(x * 50) / 50) as unknown as V3, key = s ? JSON.stringify([s.air, s.radiusM, s.gravity, ground]) + bandsKey : 'none';
+    const d = this.device, { row, s, ground } = this.body.airy(f, bands), key = s ? JSON.stringify([s.air, s.radiusM, s.gravity, ground]) + bandsKey : 'none';
     this.air ??= d.createBuffer({ label: 'items, air', size: AIR_FLOATS * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     if (key !== this.airOf) {
       // The spheres were written before, in the same picture: their tables are there. If ever not, the last ones stay until they are.
@@ -274,6 +289,27 @@ export class ItemHost {
     };
   }
 
+  /** Is there water whose mirror this picture's trace wrote down, and a shader to fill it? */
+  private mirrored(pipes: Pipes): boolean {
+    const life = this.body.life;
+    if (!life?.mirror || life.mirror.width !== this.body.light.width || life.mirror.height !== this.body.light.height) return false;
+    return !!pipes.mirror;
+  }
+  private lay(rows: Uint32Array<ArrayBuffer>, count: number): void {
+    const d = this.device, P = this.planes!, L = this.pipes!.layout, S = this.sun, usage = GPUBufferUsage.COPY_DST, was = P.mirrored, out = P.withMirror(), rays = this.body.life!.mirror;
+    this.rayList ??= d.createBuffer({ label: 'items, rays', size: rows.byteLength, usage: usage | GPUBufferUsage.STORAGE });
+    d.queue.writeBuffer(this.rayList, 0, rows);
+    P.strips.forEach((s, i) => { d.queue.writeBuffer(this.stills[i] ??= d.createBuffer({ label: 'items, mirror', size: 16, usage: usage | GPUBufferUsage.UNIFORM }), 0, new Uint32Array([count, s.top, s.rows, 0])); });
+    this.mirrors = true;
+    const of = [P, was ?? out, rays, this.body.dist, this.view, ...this.bodies, this.air, this.matter, S.depth];
+    if (this.still && of.length === this.stillOf.length && of.every((x, i) => x === this.stillOf[i])) return;
+    this.stillOf = [P, out, ...of.slice(2)];
+    const buffer = (binding: number, b: GPUBuffer) => ({ binding, resource: { buffer: b } }), texture = (binding: number, t: GPUTexture) => ({ binding, resource: t.createView() });
+    this.still = {
+      lit: d.createBindGroup({ layout: L.mirrorLit, entries: [buffer(0, this.view!), ...this.bodies.map((b, i) => buffer(1 + i, b)), buffer(5, this.rayList), buffer(6, this.matter!), buffer(15, this.air!), buffer(13, S.uniform), { binding: 14, resource: S.depth.createView({ dimension: '2d-array' }) }, { binding: 16, resource: S.sampler }] }),
+      strips: P.strips.map((_, i) => d.createBindGroup({ layout: L.mirror, entries: [buffer(0, this.stills[i]!), texture(1, P.layer.light), texture(2, P.layer.dist), texture(3, rays), texture(4, out.light), texture(5, this.body.dist)] })),
+    };
+  }
   private joinEntries(strip: number): GPUBindGroupEntry[] {
     const P = this.planes!, B = this.body, buffer = (binding: number, b: GPUBuffer) => ({ binding, resource: { buffer: b } }), texture = (binding: number, t: GPUTexture) => ({ binding, resource: t.createView() });
     return [buffer(0, this.eyes[strip]!), texture(1, B.light), texture(2, B.through), texture(3, B.dist), texture(4, P.what), texture(5, P.depth), texture(6, P.layer.light), texture(7, P.layer.through), texture(8, P.layer.dist), buffer(9, P.light)];
@@ -351,14 +387,22 @@ export class ItemHost {
       light.dispatchWorkgroups(Math.ceil(P.width / 8), Math.ceil(strip.rows / 8));
       light.end();
     });
+    // Only when the whole picture is joined: a ray goes from strip to strip.
+    if (this.mirrors) P.strips.forEach((strip, i) => {
+      between?.();
+      const pass = enc.beginComputePass({ label: 'water mirror' });
+      pass.setPipeline(pipes.mirror!); pass.setBindGroup(0, this.still!.lit); pass.setBindGroup(1, this.still!.strips[i]!);
+      pass.dispatchWorkgroups(Math.ceil(P.width / 8), Math.ceil(strip.rows / 8));
+      pass.end();
+    });
   }
 
   /** One of the planes could not be made, or memory is short: they come again with the next picture. */
-  remake(): void { if (this.planes) retire(this.device, ...this.planes.all()); this.planes = null; this.groups = null; this.points.forget(); this.on = false; this.forget(); }
+  remake(): void { if (this.planes) retire(this.device, ...this.planes.all()); this.planes = null; this.groups = null; this.still = null; this.mirrors = false; this.points.forget(); this.on = false; this.forget(); }
   /** A frame was refused: what it was to leave behind on the graphics card is made again. */
   forget(): void { this.builds.forget(); this.sun.forget(); }
   destroy(): void {
     this.deaf?.(); this.sun.destroy(); this.points.destroy(); this.residents?.pool.destroy();
-    for (const x of [...this.planes?.all() ?? [], ...this.eyes, ...this.bodies, this.view, this.air, this.matter, this.parts, this.levelBuffer]) x?.destroy();
+    for (const x of [...this.planes?.all() ?? [], ...this.eyes, ...this.bodies, this.view, this.air, this.matter, this.parts, this.levelBuffer, this.rayList, ...this.stills]) x?.destroy();
   }
 }

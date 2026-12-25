@@ -9,12 +9,12 @@ import { setFocalLength, optics } from '../core/optical-zoom';
 import { filmCamera } from '../photometric/film/camera';
 import { galaxyScale } from '../photometric/scene/units';
 import { twoSuns, type BodyScene, type Sphere } from '../photometric/body/scene';
-import { MILKY_WAY_SCENARIO_ID, SUN_POSITION } from '../photometric/milky-way';
+import { MILKY_WAY_SCENARIO_ID, SUN_POSITION, galacticDirection } from '../photometric/milky-way';
 import { ALL_SCENARIOS, type GalaxyScenarioSpec } from '../photometric/presets';
 import { generateSurpriseGalaxy } from '../photometric/surprise';
 import { NO_FLY_INPUT, type RendererSession } from '../session/renderer-session';
 import { readSystem, type HeldStar, type SavedSystem } from '../session/star-system';
-import { bodyOf, luminosity, periodOf, stars, SUN_KG, type StarSystem } from '../universe/systems/record';
+import { bodyOf, luminosity, periodOf, stars, SUN_KG, type Body, type StarSystem } from '../universe/systems/record';
 import { values, type Value as BodyValue } from '../universe/systems/edit';
 import { fromUnixMs, moment, seconds, steps, toUnixMs, ZERO_UNIX_MS } from '../universe/clock';
 import { missingLight } from '../session/missing-light';
@@ -22,6 +22,30 @@ import { showStatus } from '../status-banner';
 import { USUAL_UNIVERSE, isUniverse, seedOf, universeOf } from '../names/universe';
 import { FIRST, STARTING, Universes, fromFile, randomSeed, toFile } from './universes';
 import { UniversePage } from './universe-page';
+import { DatePage } from './date-page';
+import { SearchPage } from './search-page';
+import { PicturesPage } from './pictures-page';
+import { toSaved, type PlaceRecord } from '../names/place';
+import { Namer } from '../names/name';
+import { isAddress, type GalaxyAt, type Where } from '../names/where';
+import { addressOf } from '../session/universe';
+import { starKind, type Look } from '../search/find';
+import { numberOf } from '../names/number';
+import type { Address } from '../universe/interface';
+import type { Sign } from './rows';
+import { ChangesPage } from './changes-page';
+import { MeasurePage } from './measure-page';
+import { LookPage } from './look-page';
+import { CameraPage } from './camera-page';
+import { makeSystem } from '../universe/systems/make';
+import { wet } from '../photometric/body/living/record';
+import { level } from '../photometric/body/living/globe';
+import { livingPlanet } from '../photometric/body/system';
+import { gasAndBirths, galaxyInput, lightFor, stellarBudget } from '../photometric/physics/galaxy-model';
+import { GalaxyPotential } from '../photometric/physics/potential';
+import { SCENE_RD } from '../photometric/physics/units';
+import type { ProceduralGalaxyParams } from '../photometric/types';
+import { chart } from './chart';
 import type { Digicam } from './digicam';
 import type { Start } from '../session/universe';
 import * as film from './film-parts';
@@ -32,6 +56,7 @@ import { readLink, type ViewerHistory } from './history';
 import * as say from './say';
 import { JETS, PLACES, type Place } from './places';
 import { seededJets } from '../photometric/volume/flow';
+import { SYSTEMS, systemOf } from '../photometric/body/living/scenes';
 import { nextFlare } from '../photometric/body/star';
 import { DISC_RG, SHADOW_RG } from '../universe/systems/hole';
 import { add, cross, dot, facing, flight, len, round, turned, unit, type Flight, type Pose, type Rows, type V3 } from './travel';
@@ -42,17 +67,21 @@ const EYES = 1.7, PACE = 1.4, RUN = 6;
 /** World seconds a second, while time runs in a star system. */
 export const RATES = [1, 60, 600, 3600, 21600, 86400] as const;
 
-export interface Target { id: string; name: string; kind: string; /** m */ distance: number; /** Dots of the camera's picture, or null out of sight. */ at: [number, number] | null }
+export interface Target { id: string; name: string; kind: string; /** A star, or a hole in its place. */ sun: boolean; /** m */ distance: number; /** Dots of the camera's picture, or null out of sight. */ at: [number, number] | null }
 export interface Taken { file: Blob; view: SavedView; eye: V3 }
-export interface SavedView { hash: string; /** Seed of its universe, where that is not the usual one. */ universe?: number; system?: 'two-suns' | SavedSystem; moment: string; place?: { frame: string; offset: V3 }; walking?: boolean; /** Id of the ball turned about. */ about?: string; name: string; when: number }
+export interface SavedView { hash: string; /** Seed of its universe, where that is not the usual one. */ universe?: number; system?: string | SavedSystem; moment: string; place?: { frame: string; offset: V3 }; walking?: boolean; /** Id of the ball turned about. */ about?: string; name: string; when: number }
 export interface Time { kind: 'none' | 'system' | 'merger'; text: string; playing: boolean; rate: string }
 
 const NAMES: Record<string, string> = { 'sun a': 'Sun A', 'sun b': 'Sun B', world: 'World', moon: 'Moon' };
 const KINDS: Record<string, string> = { rock: 'Rocky world', cloud: 'Cloudy world', sea: 'World with a sea', ice: 'Icy world', neptune: 'Ice giant', giant: 'Gas giant', soot: 'Dark world' };
-const kindOf = (s: Sphere, own?: StarSystem | null) => { const b = own && bodyOf(own, s.id); return b ? b.fed ? 'Black hole' : b.kind === 'star' ? 'Star' : b.kind === 'comet' ? 'Comet' : b.kind === 'moon' ? 'Moon' : KINDS[b.make]! : plainKind(s); };
+const kindOf = (s: Sphere, own?: StarSystem | null) => { const b = own && bodyOf(own, s.id); return b ? b.fed ? 'Black hole' : b.kind === 'star' ? starWords(b) : b.kind === 'comet' ? 'Comet' : b.kind === 'moon' ? 'Moon' : KINDS[b.make]! : plainKind(s); };
+const airOf = (pa: number) => pa > 0 ? 'Air ' + (pa >= 100 ? say.value(pa / 1e5) + ' bar' : say.value(pa) + ' Pa') : 'No air';
+const suns = (kg: number) => { const m = kg / SUN_KG; return m >= 1e9 ? say.value(m / 1e9) + ' billion suns' : m >= 1e6 ? say.value(m / 1e6) + ' million suns' : say.value(m) + (m === 1 ? ' sun' : ' suns'); };
+/** A star by its surface and size (search/find.ts), in one or two words. */
+const starWords = (b: Pick<Body, 'temperature' | 'radius'>) => ({ 'red dwarf': 'Red dwarf', 'sunlike star': 'Yellow star', 'white star': 'White star', 'blue star': 'Blue star', 'giant star': 'Giant star' })[starKind(b)];
 const plainKind = (s: Sphere) => s.albedo === undefined ? 'Star' : s.id === 'moon' ? 'Moon' : 'Rocky world';
 /** A scene's own words, without the test bench's brackets. */
-export const sceneName = (s: GalaxyScenarioSpec) => s.label.replace(/^[^·]+· /, '').replace(/\s*\([^()]*\)/g, '').trim() || s.label;
+export const sceneName = (s: GalaxyScenarioSpec) => s.label.replace(/ · [a-z].*$/, '').replace(/^[^·]+· /, '').replace(/\s*\([^()]*\)/g, '').trim() || s.label;
 
 interface Trip { way: Flight; u: number; frame: Frame; name: string; speed: number; end?: () => void }
 
@@ -66,7 +95,7 @@ export class Engine {
   /** Values of the scene as it was loaded, for the list of changes. */
   private base = new Map<string, Value>();
   private made: string | null = null;
-  private wanted: { done: (b: Taken) => void; fail: (e: unknown) => void } | null = null;
+  private wanted: { done: (b: Taken) => void; fail: (e: unknown) => void; since?: number } | null = null;
   /** The view a map was opened from. */
   private home: { camera: CameraState; walking: boolean; about: { id: string } | null } | null = null;
   mapped = false;
@@ -79,6 +108,8 @@ export class Engine {
   readonly places: readonly { id: string; name: string; kind: string }[] = [...PLACES, JETS];
   /** Set out as soon as the galaxy's young clusters are known. */
   private toJet = false;
+  /** Star systems that can be opened by name. */
+  readonly systems = SYSTEMS;
   readonly nameOf = sceneName;
   /** What the present bands leave out, in words. */
   missing() { return missingLight(this.session); }
@@ -93,7 +124,7 @@ export class Engine {
     this.keepBase();
   }
   private keepBase() {
-    this.base.clear();
+    this.base.clear(); this.gasGiven = this.session.params.gasFraction !== undefined;
     for (const c of this.controls) if (c.scope === 'params' && c.read) this.base.set(c.id, c.read());
   }
   changed() { this.session.markDirty(); this.onChange(); }
@@ -107,8 +138,13 @@ export class Engine {
   get record(): StarSystem | null { return this.host?.system ?? null; }
   /** Radius of all there is to see of a body, m: a hole's disc is wider than the hole. */
   private wide(b: Sphere) { return this.record && bodyOf(this.record, b.id)?.fed ? b.radiusM * DISC_RG / SHADOW_RG : b.radiusM; }
-  private called(id: string) { return this.record ? bodyOf(this.record, id)?.name ?? id : NAMES[id] ?? id; }
-  private sysName() { const r = this.record; return r ? r.spec.fed ? 'Black hole' : r.bodies[0]!.name === 'Star' || r.bodies[0]!.name === 'Star A' ? 'Star system' : r.bodies[0]!.name + "'s system" : 'Two suns'; }
+  private called(id: string): string { const r = this.record; return !r ? NAMES[id] ?? id : r.spec.fed || `${id}.name` in this.edits ? bodyOf(r, id)?.name ?? id : this.names(r).get(id) ?? bodyOf(r, id)?.name ?? id; }
+  private named: { of: StarSystem | null; seed: number; names: Map<string, string> } = { of: null, seed: -1, names: new Map() };
+  /** The words for every body of the system (names/name.ts), made once. */
+  private names(r: StarSystem) { if (this.named.of !== r || this.named.seed !== this.universe) this.named = { of: r, seed: this.universe, names: new Namer(null, this.universe).bodyNames(this.galaxy(), r.spec, r) }; return this.named.names; }
+  /** The galaxy one is in: its address in the catalogue, or the scene. */
+  private galaxy(): GalaxyAt { const { obs, params, activeScenario } = this.session; return obs.universeSky && obs.universeAt ? addressOf(obs.universeAt) : { scene: activeScenario.id, seed: params.seed }; }
+  private sysName() { const r = this.record; return r ? r.spec.fed ? 'Black hole' : this.called(r.bodies[0]!.id).replace(/ A$/, '') + "'s system" : 'Two suns'; }
   /** The sun that gives a place most light. */
   private sunOf(at: V3): Sphere { const all = this.system!.spheres.filter(s => s.albedo === undefined), light = (s: Sphere) => { const d = add(s.position, at, -1); return s.radiusM ** 2 * s.temperatureK ** 4 / (dot(d, d) || 1); }; return this.sphere('sun a') ?? all.reduce((a, b) => light(b) > light(a) ? b : a); }
   /** The world to go to when none is named: one with a sea, else ground to stand on, else the first. */
@@ -116,10 +152,10 @@ export class Engine {
   private noSystem() { if (this.host?.system) this.host.close(); else this.session.setBodies(null); }
   /** Puts a system from a link or a list in the scene, at the clock's time. */
   private openSystem(x: unknown) {
-    const own = x === 'two-suns' ? null : readSystem(x);
+    const named = systemOf(x), own = named ? null : readSystem(x);
     if (own) { this.host.open(own); return; }
     if (this.host?.system) this.host.close();
-    this.session.setBodies(x === 'two-suns' ? { ...twoSuns(), time: this.session.clock.now } : null);
+    this.session.setBodies(named && { ...named, time: this.session.clock.now });
   }
   /** m in a unit of the scene. */
   get unitM() { return galaxyScale(this.session.params) * 1000 * M_PER_PC; }
@@ -187,38 +223,58 @@ export class Engine {
   distance(): number {
     const n = this.nearest(), c = this.session.camera;
     if (n && this.kind() !== 'Star system') { const h = this.over(n).height; if (this.name() === this.called(n.id)) return h; }
+    // Between the worlds: from the star that they go round.
+    if (this.system && this.kind() === 'Star system') return len(add(this.here().offset as V3, this.mapMiddle(), -1));
     return (c.mode === 'fly' ? len(cameraEye(c) as V3) : c.orbitDistance ?? 0) * galaxyScale(this.session.params) * 1000 * M_PER_PC;
   }
   facts(): string[] {
     const n = this.nearest(), p = this.session.params, out = [this.kind()];
-    if (n && this.name() === this.called(n.id)) { out.push(say.length(this.over(n).height) + (n.albedo === undefined ? ' away' : ' up')); return out; }
+    if (n && this.name() === this.called(n.id)) {
+      if (out[0] === this.name()) out.pop();
+      const b = this.record && bodyOf(this.record, n.id), o = this.over(n);
+      if (this.onGround) return [...out, ...(n.gravity ? [say.value(n.gravity / 9.80665) + ' g'] : []), ...(b ? [airOf(b.air)] : []), this.placeText(), say.length(o.height)];
+      out.push(b?.fed ? suns(b.mass) : say.length(2 * n.radiusM)); return out;
+    }
     if (p.arms >= .5 && !p.mergerActive && p.subjectMode === undefined && this.kind().includes('piral')) out[0] += `, ${Math.round(p.arms)} arms`;
     out.push(say.length(this.distance()) + ' away');
-    if (this.kind() !== 'Star system') out.unshift('Seed ' + p.seed);
+    if (this.kind() !== 'Star system') out.unshift(this.number() ?? 'Seed ' + p.seed);
     return out;
+  }
+  /** On the ground of a world, or low over it. */
+  get onGround() { return this.walking || (this.near()?.height ?? Infinity) < 2e4; }
+  /** Where on the ground, as one can type it: 12.41° N 63.07° E. */
+  placeText(typed = false): string { const n = this.nearest(); if (!n) return ''; const { lat, lon, height } = this.over(n), one = (v: number, p: string, m: string) => Math.abs(v).toFixed(2) + (typed ? ' ' : '° ') + (v < 0 ? m : p); return one(lat, 'N', 'S') + ' ' + one(lon, 'E', 'W') + (typed ? ' ' + (height < 10 ? height.toFixed(1) : Math.round(height)) + ' m' : ''); }
+  /** The number of the galaxy one is in, where the catalogue has it. */
+  number(): string | null { return numberOf({ galaxy: this.galaxy() }); }
+  /** What a star of the galaxy is, before one goes there: its name, its kind, how many planets. The system is made for it, and kept while it is asked for. */
+  private asked: { key: string; star: { name: string; kind: string; planets: number } } = { key: '', star: { name: '', kind: '', planets: 0 } };
+  starInfo(s: HeldStar) {
+    const spec = this.host.ofStar(s), key = this.universe + '/' + spec.seed; if (this.asked.key !== key) { const made = makeSystem(spec), main = stars(made).reduce((a, b) => luminosity(b) > luminosity(a) ? b : a), g = this.galaxy(); this.asked = { key, star: { name: new Namer(null, this.universe).starWord(g, spec), kind: starWords(main), planets: made.bodies.filter(b => b.kind === 'planet').length } }; }
+    return this.asked.star;
   }
   /** What else is known of it: only what its record or its values hold. */
   further(): string[] {
     const n = this.nearest(), r = this.record, p = this.session.params, out: string[] = [], years = (gyr: number) => gyr >= 1 ? say.value(gyr) + ' billion years' : say.value(gyr * 1000) + ' million years';
     if (n && this.name() === this.called(n.id)) {
       const b = r && bodyOf(r, n.id);
-      out.push(say.length(2 * n.radiusM) + ' across');
+      if (b?.fed) return [...out, 'Spin 0', say.value(b.fed.eddington * 1.257e31 * (b.mass / SUN_KG) / (.0572 * 299792458 ** 2) * 31557600 / SUN_KG) + ' suns a year'];
       if (n.gravity && n.albedo !== undefined) out.push(say.value(n.gravity / 9.80665) + ' g');
-      if (n.albedo === undefined && n.temperatureK) out.push(say.grouped(Math.round(n.temperatureK)) + ' K');
+      if (n.albedo === undefined && n.temperatureK) out.push(say.grouped(Math.round(n.temperatureK / 10) * 10) + ' K');
       if (!b || !r) return out;
-      if (b.kind === 'star') out.push(say.value(b.mass / SUN_KG) + ' suns');
+      if (b.kind === 'star') { out.unshift(suns(b.mass)); if (b.day) out.push('Spin ' + say.duration(b.day)); }
       else {
-        if (b.warmth > 0) out.push(Math.round(b.warmth - 273.15) + ' °C');
-        out.push(b.air > 0 ? 'Air ' + (b.air >= 100 ? say.value(b.air / 1e5) + ' bar' : say.value(b.air) + ' Pa') : 'No air');
+        if (b.warmth > 0) out.push(say.heat(b.warmth));
+        out.push(airOf(b.air));
         if (b.day) out.push('Day ' + say.duration(b.day));
         const year = periodOf(r, b.id); if (Number.isFinite(year)) out.push((b.kind === 'moon' ? 'Round in ' : 'Year ') + say.duration(year));
       }
       if (r.spec.age > 0) out.push(years(r.spec.age));
+      if (b.kind === 'star') { const c = r.bodies.filter(x => x.kind === 'planet').length; if (c) out.push(c + (c > 1 ? ' planets' : ' planet')); }
     } else if (this.system && r) {
       const count = (k: string, one: string, more: string) => { const c = r.bodies.filter(b => b.kind === k).length; if (c) out.push(c + ' ' + (c > 1 ? more : one)); };
       count('star', 'star', 'stars'); count('planet', 'planet', 'planets'); count('moon', 'moon', 'moons');
       if (r.spec.age > 0) out.push(years(r.spec.age));
-    } else if (!this.system && p.gasFraction !== undefined) out.push('Gas ' + say.value(p.gasFraction * 100) + ' %');
+    } else if (!this.system && !p.mergerActive && p.subjectMode === undefined && p.intrinsicLum1e6LsunR > 0) { const g = gasAndBirths(p); out.push(suns(stellarBudget(p).stellarMass * SUN_KG), 'Gas ' + Math.round(g.gas * 100) + ' %', say.value(g.births) + ' new suns a year'); }
     return out;
   }
   /** m/s. */
@@ -248,7 +304,7 @@ export class Engine {
   private fit(radius: number, share = .74) { const c = this.view(), half = Math.atan(Math.min(c.width, c.height) / 2 / this.focal()); return Math.max(1.15 * radius, radius / Math.sin(share * half)); }
   /** m covered by a pixel at the distance of what is looked at. */
   perPixel(): number {
-    const n = this.nearest(), about = this.mapped && this.system && this.mapStep ? len(this.here().offset as V3) : n && this.kind() !== 'Star system' && this.name() === this.called(n.id) ? Math.max(this.over(n).height, this.mapped ? n.radiusM : 0) : 0;
+    const n = this.nearest(), about = this.system && (this.mapped ? this.mapStep : this.kind() === 'Star system') ? len(add(this.here().offset as V3, this.mapMiddle(), -1)) : n && this.kind() !== 'Star system' && this.name() === this.called(n.id) ? Math.max(this.over(n).height, this.mapped ? n.radiusM : 0) : 0;
     return (about || this.distance()) / this.focal();
   }
   /** What there is to read off, by name. */
@@ -258,7 +314,7 @@ export class Engine {
     if (n && this.name() === this.called(n.id)) {
       const o = this.over(n);
       out.push(['Height', say.length(o.height)], ['Radius', say.length(n.radiusM)]);
-      if (n.albedo === undefined) out.push(['Surface', say.grouped(n.temperatureK) + ' K']);
+      if (n.albedo === undefined) out.push(['Surface', say.heat(n.temperatureK)]);
       else out.push(['Latitude', say.value(Math.abs(o.lat)) + '° ' + (o.lat < 0 ? 'S' : 'N')], ['Longitude', say.value(Math.abs(o.lon)) + '° ' + (o.lon < 0 ? 'W' : 'E')]);
       if (n.gravity) out.push(['Gravity', say.value(n.gravity) + ' m/s²']);
       if (n.spin) out.push(['Turns in', say.duration(n.spin.periodS)]);
@@ -274,21 +330,24 @@ export class Engine {
     const eye = this.here(s.frame).offset as V3, c = this.session.camera;
     return (this.host?.balls() ?? s.spheres).map(b => {
       const p = this.project(b.position);
-      return { id: b.id, name: this.called(b.id), kind: kindOf(b, this.record), distance: Math.max(0, len(add(eye, b.position, -1)) - b.radiusM), at: p && p[0] >= 0 && p[1] >= 0 && p[0] < c.width && p[1] < c.height ? [p[0], p[1]] as [number, number] : null };
+      return { id: b.id, name: this.called(b.id), kind: kindOf(b, this.record), sun: b.albedo === undefined, distance: Math.max(0, len(add(eye, b.position, -1)) - b.radiusM), at: p && p[0] >= 0 && p[1] >= 0 && p[0] < c.width && p[1] < c.height ? [p[0], p[1]] as [number, number] : null };
     }).sort((a, b) => a.distance - b.distance);
   }
 
   // ---------------------------------------------------------------- scenes
 
-  private leaveAll() { this.toJet = false; this.glide = this.yaw = this.pitch = 0; this.trip = null; this.walking = false; this.about = null; this.playing = false; this.mapped = false; this.home = null; }
+  /** Somebody chose a place: what was left out of the picture there after losses (gpu/losses.ts) comes back. */
+  private wants() { this.session.renderer.askFor?.('living planet', 'black hole'); }
+  private leaveAll() { this.toJet = false; this.landing = null; this.glide = this.yaw = this.pitch = 0; this.trip = null; this.walking = false; this.about = null; this.playing = false; this.mapped = false; this.home = null; }
   loadScene(id: string) {
-    const own = /^system:(\d{1,15})$/.exec(id), place = PLACES.find(p => p.id === id), now = id === JETS.id ? JETS.galaxy : id === 'two-suns' || own || place ? MILKY_WAY_SCENARIO_ID : id;
+    this.wants();
+    const own = /^system:(\d{1,15})$/.exec(id), place = PLACES.find(p => p.id === id), now = id === JETS.id ? JETS.galaxy : systemOf(id) || own || place ? MILKY_WAY_SCENARIO_ID : id;
     this.history.edit(() => {
       this.leaveAll();
       this.noSystem();
       this.session.applyPreset(now);
       this.made = null;
-      if (id === 'two-suns') this.enterSystem();
+      if (systemOf(id)) this.enterSystem(id);
       if (place) this.enterPlace(place);
       if (id === JETS.id) { this.session.setParams({ jets: JETS.count }); this.toJet = true; }
       if (own) this.enterSystem({ seed: Number(own[1]), mass: 1, age: 4.6, metals: 0, at: this.besideSun() });
@@ -298,11 +357,12 @@ export class Engine {
   }
   /** A place some parsecs from the Sun, where the galaxy's night sky is known. */
   private besideSun(): V3 { return [SUN_POSITION[0] + 4e-4, SUN_POSITION[1] - 3e-4, SUN_POSITION[2] + 1e-4]; }
-  private enterSystem(own?: SavedSystem) {
-    this.openSystem(own ?? 'two-suns');
+  private enterSystem(own: string | SavedSystem) {
+    this.openSystem(own);
     this.session.camera.freeZeroGFly = true;
-    const w = this.sphere(this.world)!;
-    this.put(this.near2(w, 3.2, 40));
+    const w = this.sphere(this.world)!, look = this.system?.look;
+    if (look) { this.put({ at: look.eye, rows: facing(look.fwd, look.up) }); Object.assign(this.session.camera, { fovYDeg: look.fov, focalLength_mm: undefined }); }
+    else this.put(this.near2(w, 3.2, 40));
     this.about = { id: w.id };
   }
   private besideJet() {
@@ -348,9 +408,27 @@ export class Engine {
   }
   seeds() { const n = this.session.params.seed; return [1, 2, 3, 4, 5].map(i => (Math.imul(n + i * 7919, 1664525) >>> 0) % 99999 + 1); }
   /** The value a changed one had. */
-  was(c: Control): Value | undefined { return c.scope === 'params' ? this.base.get(c.id) : undefined; }
+  was(c: Control): Value | undefined { return c.scope === 'params' && !(c.id === 'intrinsicLum1e6LsunR' && this.lightFollows()) ? this.base.get(c.id) : undefined; }
+  /** What follows from a galaxy's values, as it was loaded and as it is: mass of its stars and what is born, Suns and Suns a year. */
+  follows() {
+    const now = this.session.params, was = this.loaded();
+    const of = (p: ProceduralGalaxyParams) => ({ mass: stellarBudget(p).stellarMass, births: gasAndBirths(p).births }); return { was: of(was), now: of(now) };
+  }
+  private gasGiven = false;
+  /** Changes a galaxy with the mass of its stars held: more gas or a smaller bulge makes the same mass shine brighter, not weigh less. */
+  holding(id: string, work: () => void) {
+    const p = this.session.params, light = 'intrinsicLum1e6LsunR'; if (this.system || id === light || p.ages || !(p.intrinsicLum1e6LsunR > 0) || !['bulge', 'gasFraction', 'knots', 'quenchRadius', 'seed'].includes(id)) { work(); return; }
+    const mass = stellarBudget(p).stellarMass, before = p.intrinsicLum1e6LsunR; work();
+    const now = lightFor(p, mass) / 1e6, first = Number(this.base.get(light)); if (now > 0) p.intrinsicLum1e6LsunR = Math.abs(now / first - 1) < 1e-6 ? first : Math.abs(now / before - 1) < 1e-6 ? before : now;
+  }
+  /** The light of the stars as it was loaded. */
+  light0() { const v = this.base.get('intrinsicLum1e6LsunR'); if (typeof v === 'number') this.session.params.intrinsicLum1e6LsunR = v; }
+  /** Is the light of the stars another only because of what was changed beside it? */
+  private lightFollows() { const p = this.session.params, first = this.loaded(); return Math.abs(stellarBudget(p).stellarMass / stellarBudget(first).stellarMass - 1) < 1e-4; }
+  /** The values as they were loaded. */
+  private loaded(): ProceduralGalaxyParams { const p = { ...this.session.params } as unknown as Record<string, unknown>; for (const [k, v] of this.base) if (k in p) p[k] = k === 'gasFraction' && !this.gasGiven ? undefined : v; return p as unknown as ProceduralGalaxyParams; }
   changes(): { control: Control; was: Value; is: Value }[] {
-    return this.controls.filter(c => c.scope === 'params' && c.read && this.base.has(c.id)).map(c => ({ control: c, was: this.base.get(c.id)!, is: c.read!() })).filter(x => x.was !== x.is);
+    return this.controls.filter(c => c.scope === 'params' && c.read && this.base.has(c.id) && c.given?.() !== false).map(c => ({ control: c, was: this.base.get(c.id)!, is: c.read!() })).filter(x => x.was !== x.is && !(x.control.id === 'intrinsicLum1e6LsunR' && this.lightFollows()));
   }
 
   // ---------------------------------------------------------------- moving
@@ -364,6 +442,7 @@ export class Engine {
   }
   /** Stops a flight, or whatever still glides. */
   halt() {
+    this.landing = null;
     if (this.trip) { this.trip = null; this.changed(); }
     const c = this.session.camera;
     c.flyVel = [0, 0, 0]; c.goToFlight = null;
@@ -371,7 +450,7 @@ export class Engine {
   private fly(to: Pose, ball: { centre: V3; radius: number }, name: string, end?: () => void, least?: number) {
     const from = this.pose();
     if (this.session.camera.mode !== 'fly') this.session.setCameraMode('fly');
-    this.about = null; this.walking = false; this.playing = false;
+    this.about = null; this.walking = false; this.playing = false; this.landing = null;
     this.trip = { way: flight(from, to, ball, least), u: 0, frame: this.stage, name, speed: 0, end };
     this.changed();
   }
@@ -403,9 +482,84 @@ export class Engine {
     const c = this.session.camera;
     return this.host?.starAt(c.width / 2, c.height / 2, Math.min(c.width, c.height) / 3) ?? null;
   }
+  /** Where one is and which stars are at hand, for the search. */
+  surroundings(): Look {
+    const u = this.session.universe, at = [...convert(cameraPlace(this.session.camera, this.frames), this.frames.scene).offset] as V3, v = this.host?.saved, star = v?.star && v.light ? { seed: v.seed, at: v.at, light: v.light, age: v.age, metals: v.metals } : undefined;
+    return { galaxy: this.galaxy(), ...(u?.ready ? { place: u.eye() } : {}), at, unitPc: this.unitM / M_PER_PC, stars: this.held(at), ...(star ? { star } : {}) };
+  }
+  private near4: { key: string; stars: Look['stars'] } = { key: '', stars: [] };
+  private held(at: V3) { const key = at.map(x => x.toPrecision(5)).join() + this.session.paramsEpoch; if (this.near4.key !== key || !this.near4.stars.length) this.near4 = { key, stars: this.host?.stars(at) ?? [] }; return this.near4.stars; }
+  /** Sets out for what the search found. False where there is no way. */
+  goWhere(w: Where): boolean {
+    const s = w.star;
+    if (!s) {
+      if (!isAddress(w.galaxy)) { this.loadScene(w.galaxy.scene); return true; }
+      const u = this.session.universe; if (!u?.ready) return false;
+      if (this.system) { const at = this.scenePose(); this.history.edit(() => { this.leaveAll(); this.noSystem(); this.session.camera.freeZeroGFly = false; this.put(at, this.frames.scene); }); }
+      this.sail(w.galaxy); return true;
+    }
+    if (this.host?.saved?.star && this.host.saved.seed === s.seed) { this.go(w.body ?? this.record!.bodies[0]!.id); return true; }
+    this.history.edit(() => {
+      const at = this.scenePose(); this.about = null; this.walking = false; this.trip = null;
+      if (this.system) this.noSystem();
+      this.host.open({ seed: s.seed, mass: 1, light: s.light, age: s.age, metals: s.metals, at: s.at, star: true });
+      this.session.camera.freeZeroGFly = true; this.put(at, this.frames.scene);
+    });
+    this.go(w.body && this.sphere(w.body) ? w.body : stars(this.record!).reduce((a, b) => luminosity(b) > luminosity(a) ? b : a).id); return true;
+  }
+  /** Flies to a galaxy of the catalogue, or, where the lens shows it large enough from here, turns to it. */
+  private sail(galaxy: Address) { this.session.universe!.flyTo({ galaxy }).then(way => { if (way) this.turnAlong(unit(way), 'Galaxy'); }).catch((e: unknown) => { console.error(e); showStatus('That galaxy did not open'); }); this.changed(); }
+  /** The small picture of a ball: what it is made of, lit as it is seen from here. */
+  signOf(id: string): Sign {
+    const b = this.record && bodyOf(this.record, id), s = this.sphere(id)!, r = this.rows();
+    if (b?.kind === 'star' || !b && s.albedo === undefined) return b?.fed ? { kind: 'hole' } : { kind: 'star', heat: s.temperatureK < 3900 ? 'red dwarf' : s.temperatureK > 10000 ? 'blue star' : s.temperatureK > 7300 ? 'white star' : '' };
+    const to = unit(add(this.sunOf(s.position).position, s.position, -1)), back = unit(add(this.here().offset as V3, s.position, -1)), side = unit(cross(r[1], back)), down = cross(back, side);
+    return { kind: !b ? id === 'moon' ? 'moon' : 'sea' : b.kind === 'comet' ? 'comet' : b.make === 'rock' && b.warmth > 1000 ? 'lava' : b.make === 'rock' && b.kind === 'moon' ? 'moon' : b.make as Sign['kind'], ring: !!(b?.ring ?? s.ring), sun: [dot(to, side), dot(to, down), dot(to, back)] };
+  }
+  /** Turns to a place of the sky, degrees of the equator's coordinates of 2000. Only the Milky Way has them. */
+  get hasSky() { return this.session.activeScenario.id === MILKY_WAY_SCENARIO_ID; }
+  turnTo(ra: number, dec: number, name: string) {
+    const D = Math.PI / 180, a = (ra - 192.85948) * D, d = dec * D, p = 27.12825 * D, sb = Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(a);
+    const l = 122.93192 * D - Math.atan2(Math.cos(d) * Math.sin(a), Math.sin(d) * Math.cos(p) - Math.cos(d) * Math.sin(p) * Math.cos(a)), look = galacticDirection(l / D, Math.asin(Math.min(1, Math.max(-1, sb))) / D);
+    this.turnAlong(look, name);
+  }
+  private turnAlong(look: V3, name: string) {
+    if (this.session.camera.mode !== 'fly') this.session.setCameraMode('fly');
+    const at = this.pose().at; this.fly({ at, rows: facing(look, Math.abs(look[2]) > .999 ? [0, 1, 0] : [0, 0, 1]) }, { centre: add(at, look), radius: 0 }, name);
+  }
+  /** Which way a place lies from the eye: right, down, back. */
+  towards(at: V3): V3 { const d = unit(add(at, this.here().offset as V3, -1)), r = this.rows(); return [dot(r[0], d), dot(r[1], d), dot(r[2], d)]; }
+  /** The two lines of the net through a place on the world stood by. */
+  netAt(lat: number, lon: number) {
+    const b = this.system && this.standsBy(), solid = b && this.solid(b.id); if (!b || !solid) return null;
+    const eye = this.here().offset as V3, p = (la: number, lo: number): V3 => { const a = la * Math.PI / 180, o = lo * Math.PI / 180; return add(b.position, convertVector([Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)], solid.ground, this.stage) as V3, b.radiusM); };
+    return { name: this.called(b.id), at: p(lat, lon), lines: [[...Array(121).keys()].map(i => p(lat, i * 3 - 180)), [...Array(61).keys()].map(i => p(i * 3 - 90, lon))], sees: (q: V3) => dot(add(q, b.position, -1), add(eye, q, -1)) > 0 };
+  }
   // ---------------------------------------------------------------- the record's numbers
 
   /** What can be changed of a body, as the person reads it. */
+  /** The same system as its seed gives it. */
+  private first: { of: SavedSystem | null; made: StarSystem | null } = { of: null, made: null };
+  get unedited(): StarSystem | null { const s = this.host?.saved ?? null; if (!s) return null; if (!this.first.made || this.first.of?.seed !== s.seed || this.first.of.mass !== s.mass || this.first.of.light !== s.light) this.first = { of: s, made: makeSystem(s) }; return this.first.made; }
+  /** Warmth in the shade of air, K, and length of the year, days, as the seed has them and as they are. */
+  /** Share of a world's surface under open sea and under ice, as the living planet has them (living/record.ts, globe.ts). Null where there never was a sea. */
+  waters(id: string) {
+    const of = (s: StarSystem | null) => {
+      const b = s && bodyOf(s, id); if (!s || !b || b.make !== 'sea') return null;
+      const p = livingPlanet(s, b); if (p.warmth <= 235) return { seas: 0, ice: 1 }; if (!wet(p)) return { seas: 0, ice: 0 };
+      // By warmth at sea level, from the pole to the equator in belts of equal area: ground and sea freeze as they are drawn.
+      let cold = 0; for (let i = 0; i < 200; i++) { const T = level(p, (i + .5) / 200); cold += Math.min(1, Math.max(0, (271 - T) / 7)); } const ice = cold / 200; return { seas: p.water * (1 - ice), ice };
+    }, was = of(this.unedited), now = of(this.record); return was && now ? { was, now } : null;
+  }
+  followsOf(id: string) { const of = (s: StarSystem | null) => { const b = s && bodyOf(s, id); return s && b?.orbit ? { warmth: b.warmth, year: periodOf(s, id) / 86400 } : null; }, was = of(this.unedited), now = of(this.record); return was && now ? { was, now } : null; }
+  /** Where water would neither freeze nor boil on this planet: the inner and the outer edge, and its way round, as places. */
+  mild(id: string): { way: V3[]; edges: V3[][] } | null {
+    const b = this.record && bodyOf(this.record, id), o = this.systemMap()?.orbits.find(x => x.id === id), c = b?.about && this.host.ball(b.about); if (!b || b.kind !== 'planet' || !o || !c || !(b.warmth > 0)) return null;
+    const at = (k: number) => o.points.map(p => add(c.position, add(p, c.position, -1), k)); return { way: o.points, edges: [(b.warmth / 373.15) ** 2, (b.warmth / 273.15) ** 2].map(at) };
+  }
+  valuesBefore(id: string): BodyValue[] { const s = this.unedited; return s ? values(s, id) : []; }
+  /** Puts the whole system back as its seed gave it. */
+  undoEdits() { this.history.edit(() => this.host.edit(Object.fromEntries(Object.keys(this.edits).map(k => [k, undefined])))); this.changed(); }
   valuesOf(id: string): BodyValue[] { return this.record ? values(this.record, id) : []; }
   /** Sets one of them, in the unit shown; undefined puts back what the seed gave. */
   setValue(v: BodyValue, to: number | string | undefined, again = false) {
@@ -430,6 +584,7 @@ export class Engine {
     if (!this.system) this.go('world');
     const near = this.near(), s = near?.s ?? this.sphere(this.world)!, solid = this.solid(s.id), f = this.stage;
     if (!solid) return;
+    if (solid.waits && height < 3e4) { this.land(lat, lon, 3e4); this.landing = [lat, lon, height]; return; }
     const sun = unit(add(this.sunOf(s.position).position, s.position, -1));
     let up: V3;
     if (lat !== undefined && lon !== undefined) { const a = lat * Math.PI / 180, o = lon * Math.PI / 180; up = unit(convertVector([Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)], solid.ground, f) as V3); }
@@ -440,6 +595,8 @@ export class Engine {
     const flat = add(sun, up, -dot(sun, up)), ahead = len(flat) > .05 ? turned(unit(flat), up, 1.1) : unit(cross(up, [0, 0, 1]));
     this.fly({ at: add(s.position, up, s.radiusM + stands + height), rows: facing(add(ahead, up, -.06), up) }, { centre: s.position, radius: s.radiusM + stands }, 'Ground', () => { this.walking = height < 10; }, height);
   }
+  /** Where to land as soon as the heights there are known: until then one comes down to 30 km. */
+  private landing: [lat: number | undefined, lon: number | undefined, height: number] | null = null;
   walk() {
     const n = this.near();
     if (!n || n.height > 4) return this.land();
@@ -503,7 +660,7 @@ export class Engine {
     if (star) return this.goStar(star);
     // A galaxy of the sky, when the sky is the catalogue: the flight is the universe's own (session/universe.ts).
     const far = this.session.universe?.pick(px, py);
-    if (far) { this.session.universe!.flyTo(far.where).catch((e: unknown) => { console.error(e); showStatus('That galaxy did not open'); }); this.changed(); return; }
+    if (far) { this.sail(far.where.galaxy); return; }
     startGoToPoint3D(this.session.camera, screenPointToGalaxyTarget3D(this.view(), px, py, this.session.renderer.getStructureAnchors()));
     this.changed();
   }
@@ -533,7 +690,8 @@ export class Engine {
   private step(dt: number, i: FlyInputState, fast: boolean) {
     const n = this.near();
     if (!n) { this.walking = false; return; }
-    const solid = this.solid(n.s.id)!, r = this.rows(), level = (v: V3) => unit(add(v, n.up, -dot(v, n.up)));
+    const solid = this.solid(n.s.id)!; if (solid.waits) return;
+    const r = this.rows(), level = (v: V3) => unit(add(v, n.up, -dot(v, n.up)));
     const go = add(add([0, 0, 0], level([-r[2][0], -r[2][1], -r[2][2]]), i.forward), level(r[0]), i.right), pace = fast ? RUN : PACE;
     this.stride = len(go) > 1e-6 ? pace : 0;
     if (!this.stride && Math.abs(n.height - EYES) < .002) return;
@@ -544,6 +702,7 @@ export class Engine {
   /** One frame of moving. `keys`: what is held, -1 to 1. */
   tick(dt: number, keys: FlyInputState, fast = false): FlyInputState {
     if (this.toJet) this.besideJet();
+    if (this.landing && !this.trip && !this.solid((this.near()?.s ?? this.sphere(this.world))?.id ?? '')?.waits) this.land(...this.landing);
     const c = this.session.camera, held = Math.abs(keys.forward) + Math.abs(keys.right) + Math.abs(keys.up) + Math.abs(keys.roll) > 1e-4;
     if (this.trip) {
       if (held && !this.mapped) this.halt();
@@ -591,6 +750,8 @@ export class Engine {
   /** The steps of the map: [name, distance over the ball or from the middle]. */
   mapSteps(): string[] { return this.system ? ['World', 'Star system'] : ['Galaxy']; }
   mapStep = 0;
+  /** What the map is of: the world, or the galaxy. The star system has its names in it. */
+  mapName(): string { if (!this.system) return this.name(); const id = this.mapStep ? '' : this.standsBy().id; return this.targets().find(t => t.id === id)?.name ?? ''; }
   openMap() {
     if (this.mapped) return;
     this.home = { camera: structuredClone(this.session.camera), walking: this.walking, about: this.about };
@@ -612,12 +773,14 @@ export class Engine {
       this.fly({ at: add(b.position, dir, this.fit(this.wide(b))), rows: facing([-dir[0], -dir[1], -dir[2]], [0, 0, 1]) }, { centre: b.position, radius: b.radiusM }, 'Map', () => { this.about = { id: b.id }; });
       return;
     }
-    const w = this.standsBy(), own = this.record && this.host.around(w.id), mid = own ? own.at : add([0, 0, 0], w.position, .5), up: V3 = own ? this.host.pole : [0, 0, 1];
+    const w = this.standsBy(), own = this.record && this.host.around(w.id), mid = this.mapMiddle(), up: V3 = own ? this.host.pole : [0, 0, 1];
     // From above the plane that the planets keep to, or over the built-in suns as before.
     const dir = own ? unit(add(up, unit(cross(up, Math.abs(up[0]) < .8 ? [1, 0, 0] : [0, 1, 0])), .7)) : unit([.25, -.55, .8] as V3), at = add(mid, dir, this.fit(own ? own.reach : 1.1 * len(w.position), .9));
     this.fly({ at, rows: facing(add(mid, at, -1), up) }, { centre: w.position, radius: w.radiusM }, 'Map', () => { this.about = null; });
   }
   private homeAt(): V3 { return convert(cameraPlace(this.home!.camera, this.frames), this.stage).offset as V3; }
+  /** What the map of a star system is centred on: the star of the world stood by, or halfway to it in the built-in system. */
+  private mapMiddle(): V3 { const w = this.standsBy(); return (this.record && this.host.around(w.id)?.at) || add([0, 0, 0], w.position, .5); }
   private standsBy(): Sphere {
     const p = this.home ? this.homeAt() : this.here().offset as V3, worlds = this.system!.spheres.filter(s => s.albedo !== undefined);
     return (worlds.length ? worlds : this.system!.spheres).reduce((a, b) => len(add(p, a.position, -1)) < len(add(p, b.position, -1)) ? a : b);
@@ -703,6 +866,9 @@ export class Engine {
     else { const c = this.control('mTime'); if (c?.range) c.write!(Math.min(c.range[1], Math.max(c.range[0], Number(c.read!()) + d * .1))); }
     this.changed();
   }
+  /** The clock of the scene, and that of a kept view, as milliseconds since 1970. */
+  unix() { return toUnixMs(this.session.clock.now); }
+  unixOf(moment: string) { return toUnixMs(BigInt(moment)); }
   toDate(ms: number) { this.setMoment(fromUnixMs(ms)); this.changed(); }
 
   // ---------------------------------------------------------------- colours and exposure
@@ -713,7 +879,7 @@ export class Engine {
 
   // ---------------------------------------------------------------- pictures
 
-  private savedSystem(): 'two-suns' | SavedSystem { return this.host?.saved ?? 'two-suns'; }
+  private savedSystem(): string | SavedSystem { return this.host?.saved ?? this.system?.frame.id ?? 'two-suns'; }
   saved(name = this.name()): SavedView {
     const p = this.system ? cameraPlace(this.session.camera, this.frames) : null;
     const u = this.universe;
@@ -722,6 +888,14 @@ export class Engine {
   /** The universes made on this device. They come with the engine, so that the first screen stays small. */
   shelf = new Universes();
   readonly universes = { first: FIRST, starting: STARTING, seedOf: universeOf, random: randomSeed, toFile, fromFile };
+  picturesPage(m: Digicam) { return new PicturesPage(m); }
+  searchPage(m: Digicam) { return new SearchPage(m); }
+  datePage(m: Digicam) { return new DatePage(m); }
+  /** Draws the map (chart.ts). */ readonly chart = chart;
+  measurePage(m: Digicam) { return new MeasurePage(m); }
+  lookPage(m: Digicam) { return new LookPage(m); }
+  cameraPage(m: Digicam) { return new CameraPage(m); }
+  changesPage(m: Digicam) { return new ChangesPage(m); }
   universePage(m: Digicam, store?: Pick<Storage, 'getItem' | 'setItem'>) { this.shelf = new Universes(store); return new UniversePage(m); }
   /** Seed of the universe one is in. */
   get universe(): number { return seedOf(this.session.obs); }
@@ -736,14 +910,14 @@ export class Engine {
     this.changed();
     return this.session.beginUniverse(start).then(() => { this.changed(); });
   }
-  /** What must be the same for a flight from here to there: the scene, the system in it and the lens. */
-  private stand() { const s = this.session; return JSON.stringify([this.universe, s.obs.universeAt, s.activeScenario.id, s.params, this.system ? this.savedSystem() : null, (this.focal() / s.camera.height).toPrecision(2)]); }
+  /** What must be the same for a flight from here to there: the scene, the system in it and the lens. A link brings the same values in another order. */
+  private stand() { const s = this.session; return JSON.stringify([this.universe, s.obs.universeAt, s.activeScenario.id, Object.entries(s.params).filter(p => p[1] !== undefined).sort((a, b) => a[0] < b[0] ? -1 : 1), this.system ? this.savedSystem() : null, (this.focal() / s.camera.height).toPrecision(2)]); }
   /** Puts back all of a kept view, standing still. `fly`: from here through the scene, where that can be done. */
   restore(v: SavedView, fly = false): boolean {
     if (typeof v?.hash !== 'string' || !/^-?\d{1,30}$/.test(String(v.moment ?? '0'))) return false;
     if (this.home) { Object.assign(this.session.camera, structuredClone(this.home.camera)); fly = false; }
     const here = fly && !this.trip ? { stand: this.stand(), pose: this.pose() } : null;
-    this.leaveAll();
+    this.leaveAll(); this.wants();
     if (!this.history.open(v.hash)) return false;
     if (isUniverse(v.universe) && v.universe !== USUAL_UNIVERSE) this.session.obs.universeSeed = v.universe;
     this.session.clock.now = moment(BigInt(v.moment ?? '0'));
@@ -769,6 +943,13 @@ export class Engine {
       this.walking = walking; this.about = about;
     }, .01);
   }
+  /** A kept view out of the record that a link or a picture carries; what the record does not bring stays as it is here. */
+  fromPlace(r: PlaceRecord): SavedView {
+    const s = 'id' in r.scene ? r.scene : null, scene = s && ALL_SCENARIOS.find(x => x.id === s.id);
+    return { ...toSaved(r, readLink(this.history.hash())!), name: r.system ? '' : scene && s.seed === scene.params.seed ? sceneName(scene) : s ? 'Galaxy ' + s.seed : 'Galaxy', when: 0 };
+  }
+  /** Where a kept view is, in a word or two. */
+  whereOf(v: SavedView): string { return v.system === 'two-suns' ? 'Two suns' : v.system ? 'Star system' : v.name || 'Galaxy ' + (readLink(v.hash)?.params.seed ?? ''); }
   /** What a kept view says of itself, read from it and not from the scene that is open: lens, camera and seed. */
   told(v: SavedView): [string, string][] {
     const s = readLink(v.hash); if (!s) return [];
@@ -797,24 +978,59 @@ export class Engine {
     this.place(x);
     this.about = x.about ?? null;
   }
-  /** The next finished frame as a PNG with its place inside. The frame loop calls `captured`. */
+  /** The settled picture as a PNG with its place inside; of a view that moves, a finished frame. The frame loop calls `captured`. */
   take(): Promise<Taken> {
     if (this.wanted) return Promise.reject(new Error('Busy'));
     return new Promise((done, fail) => {
       const { renderer, obs } = this.session;
-      void Promise.all([renderer.complete(), renderer.filmFetched(obs)]).then(() => { this.wanted = { done, fail }; this.session.markDirty(); }, fail);
+      void Promise.all([renderer.complete(), renderer.filmFetched(obs)]).then(() => { this.wanted = { done, fail }; this.session.showAgain(); }, fail);
     });
   }
   get wantsPicture() { return !!this.wanted; }
+  /** When the frame loop first saw the wish, on its own clock. */
+  askedAt(now: number) { return this.wanted ? this.wanted.since ??= now : now; }
   /** `view`: the place this very frame was drawn from, not where the button was pressed. */
   captured(png: () => Promise<Blob>, view: SavedView) { const w = this.wanted, eye = [...cameraEye(this.session.camera)] as V3; this.wanted = null; if (w) void png().then(file => w.done({ file, view, eye }), w.fail); }
   /** Distance between two points of the picture, m; null when one meets nothing. */
   span(a: V3, b: V3) { return len(add(b, a, -1)) * (this.system ? 1 : this.metres(this.frames.scene)); }
+  /** Is the ground below one with heights? */
+  get hasHeights() { const n = this.near(); return !!n && !!this.solid(n.s.id)?.height; }
+  /** Heights of the ground between two places, m over its ball, evenly along the way. */
+  heights(a: V3, b: V3, n: number): number[] {
+    const s = this.near()?.s, solid = s && this.solid(s.id); if (!s || !solid?.height) return [];
+    const u = unit(add(a, s.position, -1)), v = unit(add(b, s.position, -1)); return Array.from({ length: n }, (_, i) => solid.height!(unit(convertVector(add(add([0, 0, 0], u, 1 - i / (n - 1)), v, i / (n - 1)), this.stage, solid.ground) as V3)));
+  }
+  /** Small balls that a measured place lies on, by name. */
+  ballAt(p: V3) { const t = this.system?.spheres.find(s => len(add(p, s.position, -1)) < 1.05 * s.radiusM); return t ? { id: t.id, name: this.called(t.id), at: t.position } : null; }
+  farFrom(p: V3) { return len(add(p, this.here().offset as V3, -1)); }
+  private wheel: { key: string; kms: number } = { key: '', kms: 0 };
+  /** Lengths of what is before the eye, each as a line in space: the galaxy's light and bar, or a ball's width; and how fast a galaxy turns. */
+  extents(): { name: string; ends: [V3, V3]; metres: number }[] {
+    const n = this.nearest(), r = this.rows();
+    if (this.system) { if (!n || this.kind() === 'Star system') return []; const up = add([0, 0, 0], r[1], n.radiusM); return [{ name: '', ends: [add(n.position, up, -1), add(n.position, up)], metres: 2 * n.radiusM }]; }
+    const p = this.session.params; if (p.mergerActive || p.subjectMode !== undefined || !(p.intrinsicLum1e6LsunR > 0)) return [];
+    // Across the disc where it is not foreshortened. Its light ends where a disc of usual brightness reaches 25 magnitudes a square arcsecond, 3.2 scale lengths.
+    const m = this.metres(this.frames.scene), flat = cross(r[2], [0, 0, 1]), across = len(flat) > .02 ? unit(flat) : r[0], line = (name: string, dir: V3, half: number) => ({ name, ends: [add([0, 0, 0], dir, -half), add([0, 0, 0], dir, half)] as [V3, V3], metres: 2 * half * m }), a = p.barAngleDeg * Math.PI / 180;
+    return [line('', across, 3.2 * SCENE_RD), ...(p.bar > .35 && p.bulge < .8 ? [line('Bar', [Math.cos(a), Math.sin(a), 0], p.barLen)] : [])];
+  }
+  /** Speed of the disc at 2.2 scale lengths, km/s, and a piece of the way it goes there. */
+  turning(): { kms: number; way: V3[] } | null {
+    const p = this.session.params; if (this.system || p.mergerActive || p.subjectMode !== undefined || p.bulge > .8 || !(p.intrinsicLum1e6LsunR > 0)) return null;
+    const key = [this.session.paramsEpoch, p.intrinsicLum1e6LsunR, p.bulge, p.gasFraction, p.seed].join(); if (this.wheel.key !== key) { const g = new GalaxyPotential(galaxyInput(p)); this.wheel = { key, kms: g.circularSpeed(2.2 * g.rd) }; }
+    const r = this.rows(), x = Math.atan2(r[0][1], r[0][0]); return { kms: this.wheel.kms, way: Array.from({ length: 13 }, (_, i) => { const a = x + (i - 6) * .06; return [2.2 * SCENE_RD * Math.cos(a), 2.2 * SCENE_RD * Math.sin(a), 0] as V3; }) };
+  }
   pick(px: number, py: number): V3 | null {
     if (!this.system) return screenPointToGalaxyTarget3D(this.view(), px, py, this.session.renderer.getStructureAnchors()) as V3;
     const c = this.view(), f = cameraFocalPx(c) * (c.digitalZoom ?? 1), r = this.rows(), d = unit(add(add(add([0, 0, 0], r[2], -1), r[0], (px - c.width / 2) / f), r[1], (py - c.height / 2) / f)), eye = this.here().offset as V3;
     let best = Infinity;
     for (const s of this.system.spheres) { const o = add(eye, s.position, -1), b = dot(o, d), q = b * b - dot(o, o) + s.radiusM ** 2; if (q >= 0) { const t = -b - Math.sqrt(q); if (t > 0 && t < best) best = t; } }
+    // Near the ground: the ground itself, or the sea over it, not the smooth ball beneath.
+    const near = this.near(), solid = near && this.solid(near.s.id);
+    if (near && solid?.height) for (let i = 0, t = 0; i < 240 && t < Math.min(best, .2 * near.s.radiusM); i++) {
+      const o = add(add(eye, d, t), near.s.position, -1), gap = len(o) - near.s.radiusM - Math.max(0, solid.height(unit(convertVector(o, this.stage, solid.ground) as V3)));
+      if (gap < Math.max(.02, 1e-4 * t)) return add(eye, d, t);
+      t += Math.max(.02, .5 * gap);
+    }
     return Number.isFinite(best) ? add(eye, d, best) : null;
   }
 }

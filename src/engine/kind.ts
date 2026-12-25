@@ -3,6 +3,7 @@
  * wrong each of its levels is, and gives a few shader functions. The engine chooses the level, asks for the work, draws, lights and joins.
  * docs/adding-a-kind.md walks through one; docs/modules.md has the reasons.
  */
+import type { Land } from '../photometric/body/land/relief';
 import type { FrameKind, Vec3 } from '../core/frames';
 import type { Bands } from '../photometric/body/frame';
 import type { Moment } from '../universe/clock';
@@ -55,7 +56,7 @@ export interface PlaceContext<S = unknown> {
   seed: number;
   settings: S;
   /** The world whose ground this is; absent between worlds. */
-  body?: { id: string; radiusM: number; gravity: number };
+  body?: { id: string; radiusM: number; gravity: number; /** What its relief is made from. */ land?: Land };
   fields: Fields;
   /** 0 to 1, for this cell, this thing and this question, always the same. */
   chance(n: number, question: number): number;
@@ -126,6 +127,10 @@ export interface Kind<S extends RowSpec = RowSpec, R extends object = object, P 
   reachM(item: Item<R, P>): number;
   /** What stands for it when it is too small to be seen as a thing: then it stays, as a point of light. Without this it is left out. */
   point?(r: R): PointForm;
+  /** The body that stands for it where only a ray meets it: in the mirror of water, outside the picture. Upright; `point` when left out. Without either no such ray meets it. */
+  mean?(r: R): PointForm;
+  /** Families of matter that its materials belong to (engine/matter/families), besides `plain`: only these are in its shaders. */
+  matter?: readonly string[];
   /** Coarse to fine. Level 0 is always there: no job, no build. */
   levels: readonly Level<R>[];
 

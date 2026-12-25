@@ -31,6 +31,8 @@ Status: 24 December 2026, design, no code changed. It fits `universe-architectur
 
 **When a port is done (24 December).** Not when its tests pass, but when the engine's own picture stands beside the best old one of this project, at the same view, seed, light and time, and holds; for what moves, a clip beside the clip.
 
+- **From 25 December: the old code itself comes in, and must give the old numbers at the old camera.** A maker in Rust runs unchanged as wasm in a worker (`src/engine/wasm.ts` is the one way to load, hold and version it); TypeScript and WGSL come over whole; what was Python or C++ is ported line by line. A test holds points, sizes, counts, colours or light along rays against the old program's output, with the tolerance said. Without that proof a port is not done, and is not joined as done.
+- Makers that several things share (matter, stone, plants, bodies) are in the engine once.
 - A port may be joined when its code is sound and, switched off, it costs nothing and changes no pixel. It is switched on for visitors only when its verdict is "holds".
 - Each file in `docs/ports` has a line `Reference: name; verdict; missing: ...`. It names the reference by its file name, never by a path on somebody's machine. Verdicts: holds, falls short, not drawn by the engine.
 - Where a picture differs because the physics was mended (no tint, no film trick), the sheet says so. Where the engine once drew something better than now, that is a regression, and it is mended before new content.
@@ -109,6 +111,8 @@ A kind writes functions with its own id in front. **Hard rule: a kind binds noth
 | Planetary nebulae | 0 | their maps are among the tiles (`volume/tiles.ts`) |
 | Stored flows | 2 | the index holds whole numbers, so it cannot share with half floats |
 | Dark matter, crafted gas, clouds, clusters | 0 | rows, or a layer of the front maps |
+
+**Texture budget of the body trace.** 12 with all its parts, held by `tests/unit/body-budget.test.ts`; four stay free for the maps of shadows and what comes. A part's small tables go into the shared ones (`body/tables.ts`).
 
 A new kind gets **no texture of its own**: it asks for room among the tiles (3d, rgba16float), adds a layer to the front maps (2d array, rgba16float) or keeps to rows. An atlas that grows is made only for a scene that needs it. What a volume stores ([volumes.md](volumes.md), `K_fill`) goes among the tiles too, so that volumes that overlap can share one loop without a binding each.
 

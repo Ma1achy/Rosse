@@ -26,6 +26,26 @@ export function installIdeal(o:ObsState) {
   });
 }
 
+/**
+ * What stands in where a film is left out (gpu/losses.ts): the ideal camera, as if it had been chosen. A film takes the meter, the look and
+ * the stack of the camera before it away, so without them the light of a scene meets an exposure that nobody measured.
+ */
+export function withoutFilm(film:ObsState):ObsState {
+  const o:ObsState={...film}, s=SURVEY_PRESETS.hst_true_halpha;
+  Object.assign(o,{filmDevice:undefined, surveyPreset:s.id, viewSurveyMode:'mode_a', telescopeOptics:undefined, bandPalette:undefined, surveyReplay:undefined,
+    luptonQ:s.luptonQ ?? 6.2, gainEPerAdu:undefined, focalLengthM:undefined, fullWellElectrons:undefined, readNoiseElectrons:undefined, skyMagArcsec2:undefined});
+  installIdeal(o);
+  return o;
+}
+
+/** The same for dark matter, whose own shutter (`darkMatterExposure`) hid what the camera was set to: a fixed time chosen for something else, or none. */
+export function withoutDark(dark:ObsState):ObsState {
+  const o:ObsState={...dark, darkMatter:undefined, darkMatterExposure:undefined};
+  if (dark.darkMatterExposure && !dark.surveyReplay && (!dark.exposureProgram || dark.exposureProgram==='M') && (!dark.filmDevice || dark.filmDevice==='telescope'))
+    Object.assign(o,{exposureProgram:'Auto', autoExposure:false, exposureTimeSec:undefined, stackCount:undefined, iso:undefined});
+  return o;
+}
+
 // A look develops the ideal camera's light, received by the eye's cones
 // instead of red, green and blue filters.
 export function installLook(o:ObsState, look:LookId) {
@@ -79,7 +99,7 @@ export function graph(device:Device, direct=false): Graph {
     nodes.find(n=>n.id==='Optics')!.controls.unshift('imaxLens');
     nodes.find(n=>n.id==='Exposure')!.controls.push('incidentLux','cineFrame');
   } else if ('survey' in device && (device.instrument==='alexa65' || (!device.instrument && device.survey==='alexa65_rgb'))) {
-    nodes.find(n=>n.id==='Exposure')!.controls.push('incidentLux','cineFrame','alexaLong');
+    nodes.find(n=>n.id==='Exposure')!.controls.push('incidentLux','cineFrame','alexaLong','filmHandHeld');
   }
   if ('survey' in device && !device.ideal) {
     const id = device.instrument ?? (device.survey === 'custom_bands' || device.survey === 'custom_lambda'
@@ -101,7 +121,7 @@ function parts(film:boolean, direct=false, press=false):Part[] {
     const source = id==='Optics' && direct ? 'Scene' : nodes.at(-1)?.id ?? null;
     nodes.push({id,source,input,output,tap,controls});
   }
-  add('Scene',null,'Radiance','raster','enableDeepField','universeSky','compactBackground','deepFieldDensity','enableForegroundStars','cirrusStrength','toggleIsolated',
+  add('Scene',null,'Radiance','raster','enableDeepField','universeSky','farSky','compactBackground','deepFieldDensity','enableForegroundStars','cirrusStrength','toggleIsolated',
     film?'filmSkyMag':'observerLocation');
   add('Propagation','Radiance','Radiance','scene','enableLensing','lensMode','einsteinRadius','lensAxisRatioQ',
     'lensCoreRadius','lensPaDeg','shearGamma','enableLensedSource','sourceScale','lensLock','sourceOffsetX',
@@ -109,7 +129,7 @@ function parts(film:boolean, direct=false, press=false):Part[] {
   if (film) {
     add('Optics','Radiance','Irradiance',lens,'unlockOptics','focalLength_mm','filmAperture','filmCrop');
     add('Filters','Irradiance','Filtered',lens);
-    add('Exposure','Filtered','Dose',detector,'filmSeconds','meteringMode','filmIndex','filmTracking','filmLong','stackCount');
+    add('Exposure','Filtered','Dose',detector,'filmSeconds','meteringMode','filmIndex','filmTracking','filmHandHeld','filmLong','stackCount');
     add('Medium','Dose',recorded,detector,'filmLeak','filmLeakStyle','filmGrainPerExposure');
     add('Processing',recorded,'Colour','display','filmDevelopmentMin','filmTemperatureC','filmPocket','filmShield','filmPullSpeed',
       'filmAgeYears','filmStorageC','filmDoseMRPerYear','filmDust','filmHair','filmScratches',
@@ -211,12 +231,14 @@ export function compile(g:Graph) {
     o.autoExposure=false;
     o.meteringMode='matrix';
     if (o.tonemapMode==='cinematic_asinh') o.tonemapMode=undefined;
-    for (const k of ['darkMatter','darkMatterMix','darkMatterRange','darkMatterQuantity','darkMatterPlace','darkMatterClumps','darkMatterGas','darkMatterLegend','darkMatterExposure'] as const) delete o[k];
+    for (const k of ['darkMatter','darkMatterMix','darkMatterRange','darkMatterQuantity','darkMatterPlace','darkMatterClumps','darkMatterGas','darkMatterLegend','darkMatterExposure',
+      'numbers','numbersElement','numbersPhase','numbersForm','numbersMix','numbersRamp','numbersLow','numbersHigh','numbersLight','numbersLegend','numbersDetail'] as const) delete o[k];
     delete o.pressProcessing;
     delete o.look;
     delete o.showAtRest;
     delete o.surveyReplay;
     delete o.gainEPerAdu;
+    delete o.filmHandHeld;
     if ('film' in d) {
       // Preserve the projected scale of a distant overview on a film
       // gate. Move along the same optical axis for either controller.
