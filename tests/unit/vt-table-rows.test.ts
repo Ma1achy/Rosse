@@ -12,7 +12,7 @@ import { VT_IDENTITY } from '../../src/photometric/volume/placement';
 import { PN_TABLE_ROWS } from '../../src/photometric/volume/pn-gpu';
 import { SHELLS_MAX } from '../../src/photometric/volume/remnants';
 import { MAX_SYSTEMS, vtSceneVolume, type VtScene } from '../../src/photometric/volume/scene';
-import { eyeRow, gasRow, HII_ROW, PN_ROW, SHELL_ROW, systemRow, TABLE_ROWS } from '../../src/photometric/volume/table-rows';
+import { eyeRow, gasRow, HII_ROW, CELL_ROW, CELL_ROWS, PN_ROW, SHELL_ROW, systemRow, TABLE_ROWS } from '../../src/photometric/volume/table-rows';
 import { madeUpGpu } from './made-up-gpu';
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -20,7 +20,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 it('gives every part its own rows, with none over', () => {
   const parts = [[0, VT_FRAME_ROWS], ...range(MAX_SYSTEMS).flatMap(i => [[systemRow(i), VT_SYSTEM_ROWS], [eyeRow(i), VT_EYE_ROWS], [gasRow(i), VT_GAS_BLOCK_ROWS]]),
-    [HII_ROW, HII_TABLE_ROWS], [SHELL_ROW, VT_SHELL_ROWS * 2 * SHELLS_MAX], [PN_ROW, PN_TABLE_ROWS]].sort((a, b) => a[0]! - b[0]!);
+    [HII_ROW, HII_TABLE_ROWS], [SHELL_ROW, VT_SHELL_ROWS * 2 * SHELLS_MAX], [PN_ROW, PN_TABLE_ROWS], [CELL_ROW, CELL_ROWS]].sort((a, b) => a[0]! - b[0]!);
   expect(parts.reduce((end, [first, n]) => { expect(first).toBe(end); return end + n!; }, 0)).toBe(TABLE_ROWS);
 });
 

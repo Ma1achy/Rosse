@@ -40,20 +40,20 @@ fn hii_reach(row: u32) -> f32 {
   return max(hii_own(row), select(0.0, length(vt_tables[row + HII_GIANT].xyz) + more.y, more.x > 0.0));
 }
 
-// Regions this span meets, clipped to it.
+// Regions this span meets, clipped to it. After vt_prims_march, which collects what is near.
 fn hii_begin(s: VtSpan, ray: VtRay) -> u32 {
   hii_n = 0u;
   hs_on = false;
   hs_t = vec2f(1e30, -1e30);
   for (var k = 0u; k < s.n; k++) {
-    let pr = vt_prim_range(s.node[k]);
-    if (pr.y == 0u) { continue; }
+    let count = vt_near_n(k);
+    if (count == 0u) { continue; }
     let sys = s.sys[k];
     let ol = vt_to_local(sys, ray.o);
     let dl = vt_dir_to_local(sys, ray.d);
     let lw = vt_local_per_world(sys);
-    for (var i = 0u; i < pr.y; i++) {
-      let q = vt_prims_buf[pr.x + i];
+    for (var i = 0u; i < count; i++) {
+      let q = vt_prims_buf[vt_near(k, i)];
       if ((q.kind_flags & 0xFFu) != VT_PRIM_HII) { continue; }
       let seat = vt_hii_seat(q);
       if (seat.share <= 0.0) { continue; }
@@ -227,7 +227,7 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     let warm = sqrt(3.0 * g.y / (12.566371 * HII_RECOMB * max(rs * rs * rs, 1e-6)));
     let y = here_n / (1.6 * here_n / max(hii_x, 1e-3) + 4.0 * warm + 1e-20);
     let ion = 1.0 / (1.0 + y * y * y * y);
-    let glow = ion * cr.glow * window * max(glow0, 0.0) * J * hii_clumps(vt_phi, vt_phi_fp * (*h).pc, R);
+    let glow = ion * cr.glow * window * max(glow0, 0.0) * J * hii_clumps(vt_phi, vt_phi_fp * (*h).pc, R, vt_tables[row + HII_LINES].z < 0.0);
     if (cr.skin > 0.0) {
       let L = hii_layers(row, cr.left, 1.0, 3.0);
       o.add += hii_lines(row, L) * ((*h).show * window * lum.z * cr.skin * ds * per_world * per_world);
