@@ -40,6 +40,8 @@ export const bodyTraceCode = (parts: readonly TracePart[] = []) => withParts(res
 const M_PER_PC = 3.0856775814913673e16, SR_PER_ARCSEC2 = (Math.PI / 648000) ** 2;
 /** Strips the picture is traced in, a pass each, so that no single one holds the graphics card for long. */
 const STRIPS = 8;
+/** How long pages of ground are kept when no star system is in the scene. */
+const GROUND_KEPT_MS = 30_000;
 /** Pixels kept round a covered disc where the march still runs: the raster and the tent read that far. */
 const MARGIN_PX = 8;
 
@@ -113,7 +115,7 @@ export class BodyPass {
   constructor(private readonly device: GPUDevice, private readonly onLand: () => void = () => {}) {
     this.land = new LandStore(device, [], onLand);
     this.tables = new BodyTables(device);
-    this.view = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.view = device.createBuffer({ label: 'body view', size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.air = device.createBuffer({ label: 'air', size: AIR_BYTES, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     this.strips = Array.from({ length: STRIPS }, () => this.strip());
     this.front = device.createTexture({ label: 'layer front', size: [1, 1], format: 'rgba32float',
@@ -218,21 +220,33 @@ export class BodyPass {
     const s = this.scene!, lands = s.spheres.filter(x => x.land), key = JSON.stringify(lands.map(x => [x.id, x.radiusM, x.land]));
     if (key !== this.landKey) {
       if (lands.length && this.landKey.length < 3) { this.land.destroy(); this.land = new LandStore(this.device, lands, this.onLand, { make: this.makePage, layers: this.landLayers }); this.bg = null; }
+      else if (!lands.length) { if (this.landKey.length > 2) this.noGround(); }
       else this.land.scene(lands);
     } else if (s !== this.landOf) this.land.scene(lands);
     this.landKey = key; this.landOf = s;
     this.land.keep = this.keep;
-    if (this.landVersion !== this.land.version) { this.landVersion = this.land.version; this.bg = null; }
+    this.sameLand();
   }
+  /** The store may have grown: its textures are others then. */
+  private sameLand(): void { if (this.landVersion !== this.land.version) { this.landVersion = this.land.version; this.bg = null; } }
+  /** No ground is drawn any more: its pages go, after a while where no system is in the scene at all. */
+  private noGround(): void { this.land.destroy(); this.land = new LandStore(this.device, [], this.onLand); this.landKey = ''; this.landOf = null; this.landVersion = 0; this.bg = null; }
+  private aloneSince = 0;
 
   /** `near`: the star field's usual start, scene units. `seconds` since the last frame, endless after a cut. */
   write(camera: CameraState, frames: FlightFrames, near: number, solidAngleArcsec2: number, bands: Bands, seconds = Infinity): void {
     this.cfg.fill(0); this.at.fill(0); this.hidden.fill(0);
     this.frame = null; this.bands = bands;
-    if (!this.scene) return;
+    if (!this.scene) {
+      this.aloneSince ||= performance.now();
+      if (this.landKey.length > 2 && performance.now() - this.aloneSince > GROUND_KEPT_MS) this.noGround();
+      return;
+    }
+    this.aloneSince = 0;
     this.choose(this.scene);
     this.grounds();
     this.land.update(this.scene, camera, frames, seconds);
+    this.sameLand();
     const means = new Map(this.scene.spheres.flatMap(x => { const mean = this.land.mean(x.id, bands); return mean ? [[x.id, { mean: LivingPass.mean(x, mean), row: this.land.row(x.id)! }] as const] : []; }));
     const dev = this.device, f = this.frame = bodyFrame(this.scene, camera, frames, bands, means);
     const focal = cameraFocalPx(camera), unitM = frames.scene.unitPc * M_PER_PC, w = camera.width, h = camera.height;
@@ -241,7 +255,7 @@ export class BodyPass {
     const data = [f.balls, f.sources, f.pairs, f.cover];
     if (data.some((d, i) => this.buffers[i]?.size !== d.byteLength)) {
       for (const b of this.buffers) b.destroy();
-      this.buffers = data.map(d => dev.createBuffer({ size: d.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }));
+      this.buffers = data.map(d => dev.createBuffer({ label: 'spheres', size: d.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }));
       this.bg = null;
     }
     this.life?.store.choose(f);
