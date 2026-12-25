@@ -46,6 +46,7 @@ const observationFields = [
   'provenanceFilter', 'dustStepsPerSlab', 'dustShafts', 'displayGainMult', 'halphaNarrowbandWeight', 'shaderDebugMode',
   'darkMatter', 'darkMatterMix', 'darkMatterRange', 'darkMatterQuantity', 'darkMatterPlace', 'darkMatterClumps', 'darkMatterGas', 'darkMatterLegend', 'darkMatterExposure',
   'numbers', 'numbersElement', 'numbersPhase', 'numbersForm', 'numbersMix', 'numbersRamp', 'numbersLow', 'numbersHigh', 'numbersLight', 'numbersLegend', 'numbersDetail',
+  'sense', 'senseAt', 'senseLegend',
   'enableDeepField', 'deepFieldDensity', 'universeSky', 'universeSeed', 'universeAt', 'farSky', 'enableForegroundStars', 'spikeMode',
   'enableLensing', 'einsteinRadius', 'lensAxisRatioQ', 'lensCoreRadius', 'lensPaDeg', 'shearGamma',
   'shearPhiDeg', 'enableLensedSource', 'sourceOffsetX', 'sourceOffsetY', 'sourceScale', 'sourceRedshiftZ',

@@ -8,6 +8,7 @@ import {
 
 import type { DarkObs } from './observe/dark-matter-look';
 import type { NumbersObs } from './observe/numbers';
+import type { SenseObs } from '../senses/sense';
 export * from './generated/abi';
 
 // Internal volume quadrature records share the 64-byte upload stride with
@@ -336,7 +337,7 @@ export interface ProceduralGalaxyParams {
   starSubjectBright?: number;
 }
 
-export interface ObsState extends DarkObs, NumbersObs {
+export interface ObsState extends DarkObs, NumbersObs, SenseObs {
   surveyPreset: SurveyPresetId;
   bandIds: [string, string, string];
   /** Bands with a colour each, in place of the three above, which then name the strongest of each channel (observe/band-colours.ts). */
@@ -535,7 +536,7 @@ export interface ObsState extends DarkObs, NumbersObs {
   /** Put the picture down by hand, on paper or a board (drawn/stage.ts). Off when unset. */
   drawn?: import('./drawn/stage').DrawnSettings;
   /** Order of what is laid over the finished picture; unset: dark matter, numbers, then the drawing (graph/chain.ts). */
-  overlays?: ('DarkMatter' | 'Numbers' | 'Drawing')[];
+  overlays?: ('DarkMatter' | 'Numbers' | 'Senses' | 'Drawing')[];
   /** With a look: colour the scene's galaxies as if at rest with the viewer, as they are for anyone near them.
    *  Background galaxies, brightness and scale keep the true redshift. */
   showAtRest?: boolean;

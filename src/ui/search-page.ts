@@ -31,7 +31,7 @@ export class SearchPage {
   /** The worker did not start or broke: said in the list, with a way to start it again. */
   private broke() { const c = this.client; this.failed = true; this.client = null; c?.close(); this.m.sound('no'); this.m.touch(); }
   private again(): Row[] { return this.failed ? [{ id: 'search-retry', name: 'Search did not start', text: 'Retry', apart: true, does: 'Retry', run: () => { this.failed = false; this.page = null; this.m.sound('ok'); this.m.touch(); } }] : []; }
-  readonly tabs = ['Near', 'Galaxies', 'Planets', 'Visited'];
+  readonly tabs = ['Near', 'Galaxies', 'Planets', 'Nebulae', 'Visited'];
 
   // ---------------------------------------------------------------- asking
 
@@ -39,7 +39,7 @@ export class SearchPage {
   private begin() {
     const e = this.m.engine!;
     if (this.page === this.m.page) return;
-    this.page = this.m.page; this.asked = ''; this.hits = []; this.note = '';
+    this.page = this.m.page; this.asked = ''; this.hits = []; this.note = ''; this.counted.clear(); this.counting = null;
     if (!this.failed && (!this.client || this.seed !== e.universe)) { this.client?.close(); const port = this.port(() => this.broke()); this.client = port && new SearchClient(port, this.seed = e.universe); }
     this.client?.scenes(e.scenes.map(s => ({ id: s.id, label: e.nameOf(s), seed: s.params.seed ?? 1 })));
     this.client?.move(e.surroundings());
@@ -64,7 +64,14 @@ export class SearchPage {
     const sign: Sign = star ? /dwarf|star/.test(h.kind) ? { kind: 'star', heat: h.kind } : { kind: /moon/.test(h.kind) ? 'moon' : /gas|hot giant/.test(h.kind) ? 'giant' : /ice giant/.test(h.kind) ? 'neptune' : /ocean/.test(h.kind) ? 'sea' : /ice/.test(h.kind) ? 'ice' : /lava/.test(h.kind) ? 'lava' : /comet/.test(h.kind) ? 'comet' : 'rock' } : { kind: 'galaxy', form: FORMS[h.kind.replace(/ galaxy$/, '')] ?? FORMS.spiral! };
     return { id, name: h.name, lead: h.distance === null ? capital(h.kind) : h.distance === 0 && !star ? 'Here' : say.length(h.distance * M_PER_PC), sign, says: h.kind, run: () => { this.shut(); if (!e.goWhere(w)) return this.m.tell('No way there', 'amber'); this.m.mode = e.mode; this.m.tell(h.name); }, does: 'Go' };
   }
-  private kinds(list: readonly (readonly [string, string, string?])[]): Row[] { return list.map(([name, q, world], i): Row => ({ id: 'kind-' + q, name, sign: world ? { kind: world as Sign['kind'], ring: q.startsWith('ringed') } : { kind: 'galaxy', form: FORMS[q]! }, apart: !i, run: () => { this.m.sound('ok'); this.m.typed(q); }, does: 'Find' })); }
+  /** How many of a kind there are here, by the question that finds them: worlds among the stars at hand, galaxies as a share of those near by. */
+  private counted = new Map<string, string>(); private counting: unknown = null;
+  private count(list: readonly (readonly [string, string, string?])[], share: boolean) {
+    const c = this.client, key = this.m.page && `${this.m.page.tab}`; if (!c || this.counting === key) return;
+    this.counting = key; const page = this.m.page;
+    heard(c.count(list.map(k => k[1])).then(n => { if (this.m.page !== page) return; if (!n) { if (this.counting === key) this.counting = null; return; } list.forEach((k, i) => this.counted.set(k[1], share ? `${Math.round(100 * n.counts[i]! / n.of)} %` : say.grouped(n.counts[i]!))); this.m.touch(); }), 'The counting could not go on');
+  }
+  private kinds(list: readonly (readonly [string, string, string?])[]): Row[] { return list.map(([name, q, world], i): Row => ({ id: 'kind-' + q, name, ...this.counted.has(q) ? { lead: this.counted.get(q)! } : {}, sign: world ? { kind: world as Sign['kind'], ring: q.startsWith('ringed') } : { kind: 'galaxy', form: FORMS[q]! }, apart: !i, run: () => { this.m.sound('ok'); this.m.typed(q); }, does: 'Find' })); }
   private formOf(id: string): Form | null {
     const s = this.m.engine!.scenes.find(x => 'scene-' + x.id === id); if (!s || ['lenses', 'stars_artefacts', 'layered'].includes(s.family)) return null;
     const p = s.params, smooth = /lliptical/.test(s.label) && !p.mergerActive; return { arms: smooth ? 0 : p.arms, armStrength: p.armStrength, pitchDeg: p.pitchDeg, flocc: p.flocc, bulge: smooth ? .95 : p.bulge, bulgeFlat: p.bulgeFlat, bar: p.bar, barLen: p.barLen, ring: p.ring, ringR: p.ringR, dust: p.dust, tilt: s.camera.inclDeg, merging: !!p.mergerActive };
@@ -74,14 +81,16 @@ export class SearchPage {
     const form = this.formOf(r.id); if (form) return { ...r, name: realOf(r.id.slice(6)) ?? r.name, text: undefined, sign: { kind: 'galaxy', form } };
     const t = r.text ?? ''; return { ...r, lead: r.name.startsWith(t) ? undefined : t, text: undefined, sign: /lack hole/.test(t) ? { kind: 'hole' } : /system|Star|Seed|Jets|Detector/.test(t) ? { kind: 'star' } : { kind: 'galaxy', form: FORMS[/^Lens/.test(t) ? 'elliptical' : 'spiral']! } };
   }
+  private nebulae(): Row[] { const m = this.m, e = m.engine!; return e.nebulae().map((s): Row => ({ id: s.id, name: s.name, lead: say.length(s.distance), sign: { kind: 'nebula', heat: s.kind }, says: s.kind, run: () => { this.shut(); m.mode = 'fly'; e.goSight(s); m.tell(s.name); }, does: 'Go' })); }
   visited(p: Picture): Row { return { id: 'visited-' + p.id, name: p.name, lead: say.date(p.when, false), sign: { kind: 'picture', image: p.small }, run: () => this.m.openPicture(p), does: 'Go' }; }
   /** The things of the tab, while nothing is typed. */
   start(tab: number, scenes: () => Row[]): Row[] {
     this.begin();
     const e = this.m.engine!, near = e.targets();
-    if (tab === 3) { this.ask('', 0); return this.m.pictures.map(p => this.visited(p)); }
-    if (tab === 1) { this.ask('', 0); return [...this.kinds(GALAXIES), ...scenes().filter(r => this.formOf(r.id)).map((r, i) => this.scene({ ...r, apart: !i }))]; }
-    if (tab === 2) { this.ask('', 0); return [...near.filter(t => !t.sun).map(t => this.ball(t)), ...this.kinds(WORLDS)]; }
+    if (tab === 3) { this.ask('', 0); return this.nebulae().slice(0, 40); }
+    if (tab === 4) { this.ask('', 0); return this.m.pictures.map(p => this.visited(p)); }
+    if (tab === 1) { this.ask('', 0); this.count(GALAXIES, true); return [...this.kinds(GALAXIES), ...scenes().filter(r => this.formOf(r.id)).map((r, i) => this.scene({ ...r, apart: !i }))]; }
+    if (tab === 2) { this.ask('', 0); this.count(WORLDS, false); return [...near.filter(t => !t.sun).map(t => this.ball(t)), ...this.kinds(WORLDS)]; }
     if (near.length) { this.ask('', 0); return near.map(t => this.ball(t)); }
     this.ask('nearest star', 12); return [...this.hits.map((h, i) => this.hit(h, i)), ...this.again()];
   }
@@ -113,7 +122,7 @@ export class SearchPage {
     const seed = /^(?:seed |galaxy )?(\d{1,6})$/.exec(text);
     if (seed && Number(seed[1]) > 0) out.push({ id: 'seed-found', name: 'Galaxy ' + Number(seed[1]), text: 'Seed', run: () => { m.page = null; m.sound('ok'); e.setSeed(Number(seed[1])); }, does: 'Go' });
     const score = (r: string) => { const n = r.toLowerCase(); return n.startsWith(text) ? 0 : n.split(/[\s·,(]+/).some(w => w.startsWith(text)) ? 1 : text.split(/\s+/).every(w => n.includes(w)) ? 2 : 9; };
-    const pool: Row[] = [...near, ...(e.system ? [] : [{ id: 'go-world', name: 'World', lead: 'Star system', sign: { kind: 'sea' } as const, run: () => m.goTo('world', 'World'), does: 'Go' }]),
+    const pool: Row[] = [...near, ...text.length > 2 ? this.nebulae() : [], ...(e.system ? [] : [{ id: 'go-world', name: 'World', lead: 'Star system', sign: { kind: 'sea' } as const, run: () => m.goTo('world', 'World'), does: 'Go' }]),
       ...m.sceneRows().map(r => this.scene({ ...r, apart: false })), ...m.pictures.map(x => this.visited(x)),
       ...ACTIONS.filter(a => NAMED.has(a.id)).map((a): Row => ({ id: 'do-' + a.id, name: a.label, text: m.sign(a.id), run: () => { m.page = null; m.act(a.id); }, does: 'Do' })),
       m.pathRow(),
@@ -177,6 +186,7 @@ export function draw(d: Dots, s: Sign, x: number, y: number) {
   const star = s.kind === 'star', skin = star ? HEAT[s.heat ?? ''] ?? [1, .93, .78] : SKIN[s.kind] ?? SKIN.rock!, sun = s.sun ?? [-.6, -.35, .7];
   for (let j = 1; j < HIGH - 1; j++) for (let i = 1; i < WIDE - 1; i++) {
     const u = i - cx, v = j - cy, r = Math.hypot(u, v);
+    if (s.kind === 'nebula') { const h = s.heat === 'planetary nebula' ? [.45, .95, .85] as const : s.heat === 'glowing nebula' ? [1, .5, .6] as const : [.95, .55, .4] as const, w = s.heat === 'glowing nebula' ? Math.exp(-((r / 6) ** 2)) : Math.exp(-(((r - 4.4) / 1.2) ** 2)) + .25 * Math.exp(-r / 3); put(i, j, w * (.5 + .7 * dust(i, j)), h); continue; }
     if (star) { put(i, j, r < 3 ? 1 : 2 / (r * r) + (Math.min(Math.abs(u), Math.abs(v)) < .6 && r < 6.5 ? .4 : 0), skin); continue; }
     const R = s.kind === 'moon' ? 4 : s.ring ? 4.6 : 5.5, z = R * R - r * r;
     if (s.ring) { const e = Math.hypot(u, v * 3.2 + u * .35); if (e > 6.5 && e < 12 && (z < 0 || v * 3.2 + u * .35 > 0)) { put(i, j, .8, [.95, .86, .7]); continue; } }
