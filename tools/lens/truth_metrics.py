@@ -4,7 +4,7 @@ import numpy as np
 OLD, OUT = sys.argv[1], sys.argv[2]; sys.path.insert(0, OLD)
 import sheets as Z, spacetimes as S, trace as T, draw as D
 d = T.image_dirs(12, 7, 22., 50.).reshape(-1, 3); wide = np.random.default_rng(5).normal(size=(60, 3)); wide /= np.linalg.norm(wide, axis=1)[:, None]; o = dict(near=d.tolist(), wide=wide.tolist(), cases=[])
-; send = T.launch
+send = T.launch
 
 
 def case(name, m, x, dirs, disc=None, surface=None, t=0., tol=1e-6, **k):
