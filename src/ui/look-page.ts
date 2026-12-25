@@ -21,6 +21,7 @@ export class LookPage {
   /** The ball chosen by a click: its brackets, name, distance, and Go. */
   chosen(d: Dots, e: Engine, laid: Laid) {
     const m = this.m;
+    if (m.observe!.on) return;
     const star = m.starred(), p = star && e.project(star.at), known = p && e.starInfo(star!), t = known ? { id: '', name: known.name, at: p, distance: 0 } : m.aimed(); if (!t) return;
     const lines = known ? [known.kind, known.planets ? known.planets + (known.planets > 1 ? ' planets' : ' planet') : 'No planets'] : [(t as { kind?: string }).kind ?? '', say.length(t.distance)].filter(Boolean);
     const [x, y] = toDots(d, e, t.at!), s = known ? 11 : Math.min(d.h * .4, Math.max(11, e.size(t.id) * d.h + 5)), w = Math.max(measure(t.name), ...lines.map(l => measure(l))) + 4, down = 11 * lines.length;
