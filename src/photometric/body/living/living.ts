@@ -8,7 +8,7 @@ import { viewAxes, type Bands, type BodyFrame } from '../frame';
 import type { V3 } from '../light';
 import { radiance } from '../planck';
 import type { BodyScene, Sphere } from '../scene';
-import { reflectAt, tops } from './giant';
+import { GiantStore, type GiantRows } from '../giants/store';
 import { reflectance } from '../land/spectra';
 import { airWarmth, depthAt, drops, soaks, takenAt } from './gas';
 import { lapse, type Globe } from './globe';
@@ -18,12 +18,12 @@ import { MAP, weatherMap } from './weather';
 import type { LifeJob } from './worker';
 import type { WavePlane } from './waves';
 
-const YEAR = 31536000n << 32n, DAY = 86400n << 32n, HOUR = 3600n << 32n;
+const DAY = 86400n << 32n, HOUR = 3600n << 32n;
 /** Struct Living of body/living/world.wgsl; what each number is stands there. Its tables follow it. */
 export const LivingRows = new Table('LIVING', {
   head: ['body:u32', 'giant:u32', 'clouds:u32', 'waves:u32'], axes: 3, soak: ['r', 'g', 'b', 'bends'], murk: ['r', 'g', 'b', 'freezes'], veil: ['r', 'g', 'b', 'top'], spent: ['r', 'g', 'b', 'gravity'],
-  wind: ['radius', 'sky', 'warmth', 'lapse'], seconds: ['weather', 'waves'], band: ['seed', 'none', 'none2', 'gone'], pale: ['r', 'g', 'b', 'warmth'], dark: ['r', 'g', 'b'], red: ['r', 'g', 'b'],
-  gusts: ['steady', 'gusty', 'x', 'y'], eye: ['high', 'under'], east: ['x', 'y', 'z', 'at'], north: ['x', 'y', 'z', 'at'], sand: ['r', 'g', 'b'],
+  wind: ['radius', 'sky', 'warmth', 'lapse'], seconds: ['weather', 'waves'], band: ['turn', 'inv', 'relief', 'cast'], pale: ['r', 'g', 'b', 'warmth'], dark: ['r', 'g', 'b', 'far'], red: ['rows', 'clouds', 'dyes', 'steep'],
+  gusts: ['steady', 'gusty', 'x', 'y'], eye: ['high', 'under'], east: ['x', 'y', 'z', 'at'], north: ['x', 'y', 'z', 'at'], sand: ['r', 'g', 'b', 'clears'], gas: ['day', 'night', 'shift', 'holes'],
 } as const);
 export const PLANET_BYTES = 16 * LivingRows.rows, TAB = 64, LIVING_BYTES = PLANET_BYTES + TAB * 3 * 16, SUN_BYTES = 5 * 48;
 export type LivingBall = Sphere & { planet: Planet };
@@ -55,10 +55,13 @@ export class LivingStore {
   readonly blank: { cloud: GPUTexture; place: GPUTexture; sun: GPUTexture };
   /** The planet in the picture and its slow map, once that is made. */
   ball: LivingBall | null = null; globe: Globe | null = null;
+  /** Of a ball of gas: its weather and its light. */
+  readonly giant: GiantStore; private gas: GiantRows | null = null;
   private asked = ''; private tabOf = ''; private weatherOf: Globe | null = null; private worker: Worker | null = null; private waits = new Map<number, { done: (d: unknown) => void; lost: (e: Error) => void }>(); private last = 0;
   readonly data = new Float32Array(PLANET_BYTES / 4);
 
   constructor(private readonly device: GPUDevice, private readonly onMap: () => void) {
+    this.giant = new GiantStore(device, onMap);
     const T = GPUTextureUsage.TEXTURE_BINDING, D = GPUTextureUsage.COPY_DST, U = GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST;
     this.uniform = device.createBuffer({ label: 'living', size: LIVING_BYTES, usage: U });
     this.suns = device.createBuffer({ label: 'living suns', size: SUN_BYTES, usage: U });
@@ -74,7 +77,7 @@ export class LivingStore {
     }
     return new Promise((done, lost) => { const id = ++this.last; this.waits.set(id, { done: done as (d: unknown) => void, lost }); this.worker!.postMessage({ id, ...job }); });
   }
-  get waiting() { return !!this.ball && !this.ball.planet.giant && !this.globe && this.refused !== this.asked; }
+  get waiting() { return !!this.ball && (this.ball.planet.giant ? this.giant.waits : !this.globe && this.refused !== this.asked); }
   /** The eye over the mean sea of the living planet, m. */
   eyeHighM = Infinity;
   private refused = '';
@@ -113,15 +116,14 @@ export class LivingStore {
         wind: { radius: b.radiusM / 1e3, sky: Number(!sea || p.clouds === 'off'), warmth: p.warmth, lapse: 1e3 * lapse(p) } });
       const t = scene.time;
       put({ seconds: { weather: seconds((t % DAY + DAY) % DAY), waves: seconds((t % HOUR + HOUR) % HOUR) } });
-      if (p.giant) {
-        // Round once in some 60 days against the inside; the pattern is taken as born on the clock's day, so that it stays wound as much as real ones look.
-        const top = tops(p), sent = (tint: typeof top.pale) => rgb(three(bands, um => reflectAt(tint, um)));
-        put({ band: { seed: p.seed % 1024, none: 0, none2: 0, gone: 2 + 0.6 * Math.sin(2 * Math.PI * seconds(((t % YEAR) + YEAR) % YEAR) / 31536000) },
-          pale: { ...sent(top.pale), warmth: p.warmth }, dark: sent(top.dark), red: sent(top.red) });
-      }
-      put({ sand: rgb(three(bands, um => depthAt(QUARTZ, um) - reflectance('sandstone', um))) });
+      this.gas = p.giant ? this.giant.update(b, f, bands) : null;
+      if (this.gas) for (const [k, v] of Object.entries(this.gas)) u.set(v, LivingRows.float(k as keyof GiantRows));
+      // Until its weather is here a ball of gas is the trace's plain sphere.
+      else if (p.giant) put({ head: { body: 0xffffffff, giant: 0, clouds: 0, waves: 0 } });
+      else put({ sand: { ...rgb(three(bands, um => depthAt(QUARTZ, um) - reflectance('sandstone', um))), clears: 0 } });
       const key = JSON.stringify([p, bands, topM]);
-      if (key !== this.tabOf) { this.tabOf = key; this.device.queue.writeBuffer(this.uniform, PLANET_BYTES, tableOf(p, bands, topM)); }
+      if (p.giant) { this.tabOf = ''; this.device.queue.writeBuffer(this.uniform, PLANET_BYTES, this.giant.tabs); }
+      else if (key !== this.tabOf) { this.tabOf = key; this.device.queue.writeBuffer(this.uniform, PLANET_BYTES, tableOf(p, bands, topM)); }
       if (this.globe && this.weatherOf !== this.globe) { this.weatherOf = this.globe; this.device.queue.writeTexture({ texture: this.weather }, maps.get(this.globe) ?? weatherMap(p, this.globe), { bytesPerRow: MAP[0] * 4, rowsPerImage: MAP[1] }, [MAP[0], MAP[1], 2]); }
     }
     this.device.queue.writeBuffer(this.uniform, 0, u);
@@ -129,6 +131,6 @@ export class LivingStore {
   destroy(): void {
     this.worker?.terminate(); this.worker = null; this.waits.clear();
     for (const t of [this.weather, ...Object.values(this.blank)]) t.destroy();
-    this.uniform.destroy(); this.suns.destroy();
+    this.uniform.destroy(); this.suns.destroy(); this.giant.destroy();
   }
 }

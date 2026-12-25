@@ -10,7 +10,7 @@ export interface Orbit { a: number; e: number; inc: number; node: number; peri: 
 export type Kind = 'star' | 'planet' | 'moon' | 'dwarf' | 'comet';
 /** What a body is made of outside; its light and colour follow from this (place.ts). */
 export type Make = 'star' | 'rock' | 'cloud' | 'sea' | 'ice' | 'neptune' | 'giant' | 'soot' | 'hole';
-export interface Ring { inner: number; outer: number; /** optical depth square to the ring */ depth: number; /** share of ice in its grains */ ice: number; seed: number }
+export interface Ring { inner: number; outer: number; /** optical depth square to the ring */ depth: number; /** share of ice in its grains */ ice: number; seed: number; /** It is one of the systems that are known, with their own edges and depths (photometric/body/rings/systems.ts). */ like?: 'saturn' | 'uranus' | 'neptune' | 'rock' | 'young' }
 export interface Body {
   id: string; name: string; kind: Kind; make: Make;
   /** What it goes round: a body or a pair. The first star, and members of a pair, have none. */
