@@ -21,7 +21,7 @@ import { mix } from './sounds';
 import type { SceneAt, V3 } from './where';
 
 /** Raised when a rule changes what a seed makes (docs/clock.md). */
-export const WORLD = 2;
+export const WORLD = 3;
 export interface PlaceCamera {
   /** Id of the frame `offset` is given in: `system-5`, `two-suns/world/ground`; without it the scene's own, in its units. */ frame?: string; offset: V3;
   /** The whole orientation, roll included: scene axes to camera, x y z w. */ turn: [number, number, number, number];
@@ -82,12 +82,14 @@ function putSystem(w: BitWriter, s: SavedSystem) {
   // What is in a system does not hang on where it stands; a star of the field stands at 32-bit numbers anyway.
   for (const x of s.at) putF32(w, x);
   w.put(s.star ? 1 : 0, 1).put(s.stars === undefined ? 0 : 1, 1); if (s.stars !== undefined) w.put(Math.min(7, Math.max(0, Math.round(s.stars))), 3);
+  w.put(s.crowd === undefined ? 0 : 1, 1); if (s.crowd !== undefined) w.put(s.crowd, 7);
+  w.put(s.dead ? 1 : 0, 1); if (s.dead) putNumber(w, s.dead);
 }
 function getSystem(r: BitReader): SavedSystem {
   const seed = Number(getBig(r, 6, 53)), age = getStarNumber(r, AGE), metals = getStarNumber(r, METALS), mass = r.flag() ? 1 : getNumber(r), kind = r.get(2), light = kind === 1 ? getNumber(r) : kind === 2 ? LIGHT(getF32(r)) : undefined;
   need(kind < 3, 'Not a star');
-  const at = [getF32(r), getF32(r), getF32(r)] as V3, star = r.flag(), stars = r.flag() ? r.get(3) : undefined;
-  return readSystem({ seed, age, metals, mass, at, ...light !== undefined ? { light } : {}, ...star ? { star } : {}, ...stars !== undefined ? { stars } : {} }) ?? bad('Not a system');
+  const at = [getF32(r), getF32(r), getF32(r)] as V3, star = r.flag(), stars = r.flag() ? r.get(3) : undefined, crowd = r.flag() ? r.get(7) : undefined, dead = r.flag() ? getNumber(r) : undefined;
+  return readSystem({ seed, age, metals, mass, at, ...light !== undefined ? { light } : {}, ...star ? { star } : {}, ...stars !== undefined ? { stars } : {}, ...crowd !== undefined ? { crowd } : {}, ...dead ? { dead } : {} }) ?? bad('Not a system');
 }
 
 // ---- where and which way ----
@@ -112,10 +114,10 @@ function getTurn(r: BitReader): PlaceCamera['turn'] {
   need(left > .2, 'Not a direction'); q[big] = Math.sqrt(left); return q;
 }
 /** `scene` is said by leaving the frame out; a system's own frames by the body and whether its ground is meant. */
-const frameParts = (f: string) => { const m = /^(?:system-\d+|[a-z][a-z-]{1,14})(?:\/([^/]+)(\/ground)?)?$/.exec(f); if (!m) throw new RangeError('Not a frame of the scene'); return { body: m[1], ground: !!m[2] }; };
+const frameParts = (f: string) => { const m = /^(?:system-\d+|[a-z][a-z0-9 -]{1,30})(?:\/([^/]+)(\/ground)?)?$/.exec(f); if (!m) throw new RangeError('Not a frame of the scene'); return { body: m[1], ground: !!m[2] }; };
 const root = (s: PlaceRecord['system']) => typeof s === 'string' ? s : `system-${s!.seed}`;
 /** The name of a listed system. Whether there is one of that name is for the engine to say. */
-const NAMED = /^(?!system-|two-suns$)[a-z][a-z-]{1,14}$/;
+const NAMED = /^(?!system-|two-suns$)[a-z][a-z0-9 -]{1,30}$/;
 const sceneKey = (id: string) => mix(...Array.from(id, c => c.codePointAt(0)!));
 let keys: Map<number, string> | undefined;
 /** Scenes by the 32 bits that stand for them. A scene taken out of the engine is not found, rather than mistaken. */

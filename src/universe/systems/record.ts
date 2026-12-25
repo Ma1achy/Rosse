@@ -3,6 +3,9 @@
  * may be edited (edit.ts), and says where everything is at any moment (orbit.ts). Metres, kilograms, seconds, radians, kelvins.
  * Axes are right-handed here, the system's plane square to z; place.ts turns them into the scene's, which are left-handed.
  */
+import { byName, childOf } from '../../core/chain';
+import type { Gone } from './remnant';
+
 export type V3 = [number, number, number];
 
 /** An ellipse for ever. The period follows from its size and the masses. `phase`: share of the orbit done at the clock's zero. */
@@ -10,7 +13,7 @@ export interface Orbit { a: number; e: number; inc: number; node: number; peri: 
 export type Kind = 'star' | 'planet' | 'moon' | 'dwarf' | 'comet';
 /** What a body is made of outside; its light and colour follow from this (place.ts). */
 export type Make = 'star' | 'rock' | 'cloud' | 'sea' | 'ice' | 'neptune' | 'giant' | 'soot' | 'hole';
-export interface Ring { inner: number; outer: number; /** optical depth square to the ring */ depth: number; /** share of ice in its grains */ ice: number; seed: number }
+export interface Ring { inner: number; outer: number; /** optical depth square to the ring */ depth: number; /** share of ice in its grains */ ice: number; seed: number; /** It is one of the systems that are known, with their own edges and depths (photometric/body/rings/systems.ts). */ like?: 'saturn' | 'uranus' | 'neptune' | 'rock' | 'young' | 'wide' }
 export interface Body {
   id: string; name: string; kind: Kind; make: Make;
   /** What it goes round: a body or a pair. The first star, and members of a pair, have none. */
@@ -22,20 +25,32 @@ export interface Body {
   day: number; tilt: number; lean: number; turn: number; locked: boolean;
   /** Mean over the orbit, K; pressure of its air, Pa. */
   warmth: number; air: number;
+  /** Heat of the tides in it, W m-2 of its ground, where that is worth telling. */ tide?: number;
+  /** Half of a double planet: it goes round one of its own kind. */ twin?: true;
+  /** What a star left whose life is over (remnant.ts). */ gone?: Gone;
+  /** Its own seed on the chain (core/chain.ts): what is made on it hangs here. Absent for what a person put there. */ seed?: number;
+  /** Seed of its ground, where a kept record says it (kept.json). */ land?: number;
   ring?: Ring;
-  /** Of a black hole: gas coming in, as a share of the Eddington limit. */
-  fed?: { eddington: number };
+  /** Of a black hole: gas coming in, as a share of the Eddington limit, and which of the discs it makes (hole.ts, DISCS). */
+  fed?: { eddington: number; disc?: 'thin' | 'opaque' | 'thick' };
+  /** Of a star with a disc in which planets form, or belts of debris: which (young.ts). */
+  birth?: string;
 }
 /** Two bodies or pairs going round their common middle. The second as seen from the first follows `orbit`. */
 export interface Pair { id: string; members: [string, string]; about: string | null; orbit: Orbit }
 export interface Belt { id: string; name: string; about: string; inner: number; outer: number; thick: number; inc: number; node: number; mass: number; ice: number }
 export interface Spec { seed: number; /** of the main star, suns */ mass: number; /** Gyr */ age: number; /** log10 of metals over the Sun's */ metals: number; stars?: number;
+  /** The main star is dead: the mass it was born with, suns; `mass` is what is left. */ dead?: number;
+  /** How crowded the place is: sixteenths of a decade over .001 stars a cubic parsec (scene/crowd.ts); as near the Sun when left out. */ crowd?: number;
   /** Light at 0.62 um over the Sun's, for a star seen in the galaxy before one goes there. */ light?: number;
-  /** The main body is a black hole, fed at this share of the Eddington limit (hole.ts). */ fed?: number }
+  /** The main body is a black hole, fed at this share of the Eddington limit (hole.ts). */ fed?: number; /** And its disc; thin when left out. */ disc?: 'thin' | 'opaque' | 'thick';
+  /** One star with this disc (young.ts), and the moment its record holds for, as the clock writes it: later the disc has turned. */ birth?: string; since?: string }
 export interface StarSystem { spec: Spec; bodies: Body[]; pairs: Pair[]; belts: Belt[] }
 
 export const G = 6.6743e-11, AU = 149597870700, SUN_KG = 1.98847e30, SUN_M = 6.957e8, SUN_K = 5772, EARTH_KG = 5.9722e24, EARTH_M = 6.371e6, DAY = 86400, STEFAN = 5.670374419e-8;
 
+/** Seed of a body as a world: land, species and all that stands on it go on from here. */
+export const worldSeed = (s: StarSystem, b: Body): number => childOf(b.seed ?? byName(s.spec.seed, 'body', b.id), 'world');
 export const bodyOf = (s: StarSystem, id: string) => s.bodies.find(b => b.id === id);
 export const pairOf = (s: StarSystem, id: string) => s.pairs.find(p => p.id === id);
 /** Mass of a body or of both halves of a pair. */

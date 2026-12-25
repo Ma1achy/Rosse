@@ -25,6 +25,12 @@ it('shows the last pictures in one line over the bottom line, from the one just 
   const line = r.draw().zones.find(z => z.id === 'line-set')!; expect(Math.max(...seen().map(z => z.y + z.h))).toBeLessThan(line.y + 6);
   r.m.press('set'); expect(r.m.page).toMatchObject({ id: 'picture', slot: '1' }); r.m.act('back'); expect(r.m.page!.id).toBe('strip'); r.m.press('up'); expect(r.m.page!.id).toBe('places');
 });
+it('crosses out a picture whose file is gone, and takes it again at its place', async () => {
+  const r = begun(), old = r.m.pictures[2]!; Object.assign(old, { small: undefined, missing: true }); let took = 0, dropped = 0; r.m.out.hold = then => { setTimeout(then, 20); }; r.m.out.dropPicture = id => { dropped = id; };
+  Object.assign(r.engine, { take: async () => { took = r.engine.unix(); return { file: new Blob([]), view: { ...r.engine.saved('Lake 2'), when: old.when }, eye: undefined }; } });
+  r.m.open('strip', { row: 1 }); expect(r.m.duty().set[0]).toBe('Open'); r.m.press('right'); expect(r.draw().zones.filter(z => z.id.startsWith('line-')).map(z => z.label)).toEqual(['Next', 'Remove', 'Draw again']); shot(r, 'missing');
+  r.m.press('set'); await settled(); expect(Math.abs(took - r.now + 2 * 365 * DAY)).toBeLessThan(1000); expect(dropped).toBe(old.id); expect(r.m.pictures).toHaveLength(9); expect(r.m.pictures).not.toContain(old);
+});
 it('asks then or now where the clock has gone on, flies there with the picture ahead, and leads back to now', () => {
   const r = begun(); r.engine.go(r.engine.targets().at(-1)!.id); r.run(30); r.m.wake(); const p = r.m.pictures[2]!;
   r.m.view(p); r.m.press('set'); expect(r.m.page!.id).toBe('when'); expect(r.m.rows().map(x => x.name)).toEqual(['Then', 'Now']); shot(r, 'when');
