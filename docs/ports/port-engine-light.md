@@ -48,7 +48,7 @@ Body pass alone, 96 x 60, software card, same scene, camera and moment in both; 
 
 **These were drawn with one number of today's engine put back.** foundation-next sums the dust's grains over 400 sizes, the old branch over 28, which left rings of false colour in the haze. That mend has nothing to do with this port and stays. With it the morning view is 1.7 % brighter than the old one, with or without shadows; by blocks of the picture 1 % off in the mean and 4 % at most. A view under an even veil (`veil_on`) of depth .8 was compared with today's grains: 1.0006 in all.
 
-To repeat: `node tools/light/alone.mjs OUT tools/light/old.json` draws four of the views and holds them against the old light by blocks, within a tenth. FINAL
+To repeat: `node tools/light/alone.mjs OUT tools/light/old.json` draws four of the views and holds them against the old light by blocks, within a tenth. Today's engine passes: 3, .6, 1 and 4 % at most.
 
 ## What differs from the old branch, and why
 
@@ -103,7 +103,7 @@ Bindings of the trace with all parts: 13 of 16 textures, 12 of 12 uniform buffer
 |---|---|
 | `tsc --noEmit` | clean |
 | `npx vite build` | builds |
-| Unit suite, once, with software browsers running beside it | 3935 passed, 3 failed, 4 left out by their own marks. SUITE |
+| Unit suite, once, with software browsers running beside it | 3935 passed, 3 failed, 4 left out by their own marks. The same three fail on the untouched foundation-next 6296f345: a browser that should not be found (`soft-browser`), and two in `kinds-slow` that take over their 60 s here |
 | naga over all texts the engine puts together, every mix of the trace's nine parts and the sun view with and without a veil | none refused |
 | `validate:wgsl` | 185 files, none refused |
 | `chrome:wgsl` | CHROME |
