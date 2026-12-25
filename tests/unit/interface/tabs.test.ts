@@ -58,7 +58,7 @@ describe('settings', () => {
     expect(m.tabs()).toEqual(['Controls', 'Video', 'Audio', 'About']);
     expect(ids('Controls')).toEqual(expect.arrayContaining(['stay-fast', 'mouseTurn', 'mouseInvertY', 'bind-map', 'reset'])); expect(ids('Controls', 1)).toEqual(expect.arrayContaining(['padTurn', 'dead', 'curve', 'padInvertY', 'bind-map', 'reset'])); expect(ids('Controls', 2)).toContain('touchTurn');
     for (const sub of [0, 1, 2]) expect(ids('Controls', sub).slice(0, 4)).toEqual(ids('Controls').slice(0, 4));
-    expect(ids('Video')).toEqual(expect.arrayContaining(['resolution', 'frames', 'qualityTier', 'displayGamut', 'size', 'effect', 'fade', 'marks'])); expect(ids('Audio')).toEqual(expect.arrayContaining(['sound', 'volume', 'output', 'volume-interface', 'beeps']));
+    expect(ids('Video')).toEqual(expect.arrayContaining(['resolution', 'frames', 'qualityTier', 'displayGamut', 'size', 'effect', 'hiding-0', 'hiding-1', 'hiding-2', 'hiding-3', 'hide', 'marks', 'hiding-4'])); expect(ids('Audio')).toEqual(expect.arrayContaining(['sound', 'volume', 'output', 'volume-interface', 'beeps']));
     expect(m.rows({ id: 'places', tab: 2, row: 0, top: 0 }).map(r => r.id)).toEqual(expect.arrayContaining(['link', 'file']));
     for (const t of m.tabs()) for (const s of [0, 1, 2]) for (const r of m.rows({ id: 'settings', tab: m.tabs().indexOf(t), sub: s, row: 0, top: 0 })) expect(r.name + (r.text ?? '')).not.toMatch(/splat|32k|undefined/i);
   });

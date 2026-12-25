@@ -4,6 +4,7 @@ import airWgsl from '../../../src/shaders/photometric/body/air.wgsl?raw';
 import waterWgsl from '../../../src/shaders/photometric/body/living/water.wgsl?raw';
 import { livingPart } from '../../../src/photometric/body/living/compose';
 import { bodyTraceCode } from '../../../src/photometric/body/pass';
+import { keyOf } from '../../../src/photometric/body/living/relief';
 import { WORLDS } from '../../../src/photometric/body/living/record';
 import { DEPTHS, HEIGHTS, INDEX, KEPT, SOURCES, STEEPEST, UPS, WATER_ROWS, byGrains, byMolecules, byShore, depthAt, mirror, onLevel, optics, pigment, pure, solve, waterOf, waterSteps, type Water } from '../../../src/photometric/body/living/water';
 
@@ -54,4 +55,8 @@ ${text}
 });
 it('an eye over the waves pays one comparison a ray', () => {
   const t = bodyTraceCode([livingPart]); expect(t).toMatch(/if \(living\.eye\.y > 0\.0 && deep_eye\(normalize\(eye\)\)\) \{ return deep_look\(/); expect(t.match(/deep_look\(/g)!.length).toBe(2); expect(t.match(/deep_eye\(/g)!.length).toBe(2);
+});
+it('has the water that a place names, and leaves every other sea as it was', () => {
+  const open = waterOf(WORLDS.wet), own = { ...WORLDS.wet, sea: { chl: 2, chalk: 0.2 } }; expect(waterOf(own)).toEqual({ ...open, chl: 2, chalk: 0.2 }); expect(waterOf({ ...WORLDS.wet, sea: {} })).toEqual(open);
+  expect(keyOf(own, 6.4e6)).toBe(keyOf(WORLDS.wet, 6.4e6));
 });
