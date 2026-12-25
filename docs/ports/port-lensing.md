@@ -48,6 +48,8 @@ What bends light or moves fast in the old studies, inside the one engine. Old pi
     node tools/lens/draw.mjs OUT 480x300 two-holes fall-in warp-0.7      # the engine's own layer in software, stand-in sky
     python3 tools/lens/truth_path.py OLD OUT                             # and truth_motion, truth_metrics, truth_station, truth_micro: the old programs' numbers
 
+The whole unit suite was run once at the end, on a loaded machine of 4 cores: 3770 tests passed, 5 failed. Three of those (the trace's budget of textures, the table of passes, a word in a script) were mended and run again. Two are left: `soft-browser.test.ts`, "refuses where there is none", fails on the starting branch too on this machine; `made-worlds.test.ts`, "quick enough to ask", ran out of its two minutes and touches nothing of this port; it was not run on the starting branch. tsc and the build are clean, naga and Chrome's compiler refuse no shader text.
+
 The error of some 3e-5 rad on the chip near a spinning hole is that of 32-bit numbers; the old study measured the same.
 
 ## Picture jobs, for a real card
