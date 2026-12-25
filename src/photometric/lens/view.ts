@@ -112,6 +112,8 @@ type Bound = GPUBuffer | GPUBindingResource;
 /** What the renderer gives a layer that reads the sky: every star round the eye, and how light slides. `key`: changes with either. */
 export interface SkyStars { key: string; stars: () => StarSky; slide: () => Slide }
 const ROWS_AT_ONCE = 64;
+/** Kinds whose ray may end on something with a heat: a pipeline with a layout of its own takes no binding that its text does not use. */
+const HEATED = new Set<Kind>(['path', 'cluster', 'flight', 'space']);
 export class BentLayer implements PartLayer {
   readonly part = bentPart;
   sky: SkyReader | null = null; stars: SkyStars | null = null;
@@ -157,7 +159,8 @@ export class BentLayer implements PartLayer {
     const look = BentLookRows.patch({ head: { on: Number(!!have), hide: hide >>> 0, moves: Number(b.kind === 'flight'), kelvin: sun }, um: rgb(um) }).data; q.writeBuffer(this.head, 0, look);
     if (!pipe || !have) { if (this.asking && b.kind === 'cluster') { this.asking = false; this.sky?.ask('bent', [], 0); } return grown; }
     if (bandKey !== this.bandsOf) { this.bandsOf = bandKey; this.keep('heats', bandKey, () => planckRows(bands)); }
-    const skyful = b.kind !== 'cluster', bound: Record<number, Bound> = { 1: this.seen.createView(), 2: this.held.get('heats')!.buffer, ...have.bound }, stars = this.stars!;
+    const skyful = b.kind !== 'cluster', bound: Record<number, Bound> = { 1: this.seen.createView(), ...have.bound }, stars = this.stars!;
+    if (HEATED.has(b.kind)) bound[2] = this.held.get('heats')!.buffer;
     if (skyful) { Object.assign(bound, { 3: this.keep('slide', stars.key, () => stars.slide().rows), ...Object.fromEntries(this.sky!.bindings().map((r, i) => [SKY + i, r])) }); const sky = this.held.get('cells')?.key === stars.key ? null : stars.stars(); bound[4] = this.keep('cells', stars.key, () => sky!.cells); bound[5] = this.keep('stars', stars.key, () => sky!.stars); }
     // White of brightness 1: 10 nMgy a square arcsecond in the middle band, 20 mag, for what has no light in the engine's own units: the study's galaxies far off, and discs of invented holes, which in truth would drown any sky.
     const heats = planckRowAt(bands, 5800), white = heats.map(v => 10 / SR_PER_ARCSEC2 * v / heats[1]!), scale = have.scene ?? viewToScene(f, scene);

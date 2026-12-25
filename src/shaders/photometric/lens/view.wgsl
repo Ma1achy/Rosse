@@ -56,9 +56,10 @@ fn bent_main(@builtin(global_invocation_id) g: vec3u) {
   sum /= f32(n * n);
   // #sky let r = way_at(vec2f(id) + 0.5);
   // #sky if (r.state == BENT_SKY) {
-  // #sky   let a = way_at(vec2f(id) + vec2f(1.5, 0.5)); let b = way_at(vec2f(id) + vec2f(0.5, 1.5)); let q = to_sky(r.dir); let A = to_sky(a.dir) - q; let B = to_sky(b.dir) - q;
+  // #sky   // the neighbour before it at the last column and row, so that none is asked for outside the picture
+  // #sky   let on = select(vec2f(1.0), vec2f(-1.0), vec2f(id) + 1.5 > vec2f(view.right.w, view.up.w)); let a = way_at(vec2f(id) + 0.5 + vec2f(on.x, 0.0)); let b = way_at(vec2f(id) + 0.5 + vec2f(0.0, on.y)); let q = to_sky(r.dir); let A = (to_sky(a.dir) - q) * on.x; let B = (to_sky(b.dir) - q) * on.y;
   // #sky   // where the sky is squeezed so far that a pixel holds many stars, they are too many and too thin to tell
-  // #sky   if (a.state == BENT_SKY && b.state == BENT_SKY && max(dot(A, A), dot(B, B)) < 1.6e-3) { let gc = pow(r.g, view.x.w); sum += vec4f(star_sky(q, A, B, gc) * pow(r.g, 4.0 * view.y.w) / gc, 0.0); }
+  // #sky   if (a.state == BENT_SKY && b.state == BENT_SKY && max(dot(A, A), dot(B, B)) < 1.6e-3 && min(dot(A, A), dot(B, B)) > 0.0) { let gc = pow(r.g, view.x.w); sum += vec4f(star_sky(q, A, B, gc) * pow(r.g, 4.0 * view.y.w) / gc, 0.0); }
   // #sky }
   textureStore(bent_out, id, sum);
 }
