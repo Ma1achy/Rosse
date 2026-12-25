@@ -11,7 +11,7 @@ import type { V3 } from './matter/types';
 import { cellLevel, chanceIn } from './strewn';
 
 /** A world whose ground the eye is near. `eyeM`: from its middle, on the axes that turn with the ground. */
-export interface NearGround { body: string; frame: string; radiusM: number; gravity: number; seed: number; eyeM: Vec3; /** What its relief is made from; none: level ground. */ land?: Land }
+export interface NearGround { body: string; frame: string; radiusM: number; gravity: number; seed: number; eyeM: Vec3; /** How high the ground under the eye lies over the sphere, m; left out: level with it. */ highM?: number; /** What its relief is made from; none: level ground. */ land?: Land }
 
 export { cellLevel };
 /** The middle of a cell, a unit vector, and how far its corners are from it, m. */
@@ -24,9 +24,13 @@ export function cellMiddle(c: Cell, radiusM: number): { dir: V3; reachM: number 
 export const inCell = (c: Cell, u: number, v: number): V3 => { const n = 2 ** c.level; return direction(c.at[0], 2 * (c.at[1] + u) / n - 1, 2 * (c.at[2] + v) / n - 1); };
 
 /** Cells with a part within `reachM` of the ground under the eye. The same for the same eye, in the order of nearness. */
-export function cellsRound(g: NearGround, cellM: number, reachM: number): Cell[] {
-  const l = Math.hypot(...g.eyeM), height = l - g.radiusM, wide2 = reachM ** 2 - Math.max(height, 0) ** 2;
+export const cellsRound = (g: NearGround, cellM: number, reachM: number): Cell[] => cellsAbout(g, cellM, reachM).map(x => x.cell);
+/** With how far each begins from there, m: below 0 where one may stand in it. */
+export function cellsAbout(g: NearGround, cellM: number, reachM: number): { cell: Cell; far: number }[] {
+  const l = Math.hypot(...g.eyeM), height = l - g.radiusM - (g.highM ?? 0), wide2 = reachM ** 2 - Math.max(height, 0) ** 2;
   if (!(wide2 > 0) || !(l > 0)) return [];
+  // Cells wider than the whole world: one has it all, on whichever side the eye is.
+  if (cellM > 4 * g.radiusM) return [{ cell: { frame: g.frame, level: 0, at: [0, 0, 0] }, far: -Infinity }];
   const up = g.eyeM.map(x => x / l) as Vec3, wide = Math.min(Math.sqrt(wide2), g.radiusM), level = cellLevel(g.radiusM, cellM), n = 2 ** level;
   const side = Math.abs(up[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0], e1 = cross(side as unknown as V3, up), k = 1 / Math.hypot(...e1), a = e1.map(x => x * k) as unknown as V3, b = cross(up, a);
   // Near a corner of the cube a cell is a third as wide: so close together no cell is missed.
@@ -37,7 +41,7 @@ export function cellsRound(g: NearGround, cellM: number, reachM: number): Cell[]
     const cell: Cell = { frame: g.frame, level, at: [face, at(u), at(v)] }, m = cellMiddle(cell, g.radiusM);
     found.set(key, { cell, far: Math.hypot(...m.dir.map((x, q) => (x - up[q]!) * g.radiusM)) - m.reachM });
   }
-  return [...found.values()].filter(x => x.far <= wide).sort((x, y) => x.far - y.far || (x.cell.at.join() < y.cell.at.join() ? -1 : 1)).map(x => x.cell);
+  return [...found.values()].filter(x => x.far <= wide).sort((x, y) => x.far - y.far || (x.cell.at.join() < y.cell.at.join() ? -1 : 1));
 }
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
@@ -54,14 +58,17 @@ export interface PlaceAsk { kind: string; cell: Cell; ground: NearGround; settin
 export interface Placed { items: Item<any, any>[] }
 
 /** The work of placing, as a source of the one queue. The list of kinds is handed in: the engine names none. */
-export const placing = (kinds: readonly AnyKind[]): JobSource => ({ id: 'place', jobs: { /** One cell can ask for a whole place of an old maker, a minute's work on a busy machine: the crew gives up only at twenty times this. */ cell: { estimateMs: 15000, run: (a: PlaceAsk): Placed => {
+export const placing = (kinds: readonly AnyKind[]): JobSource => ({ id: 'place', jobs: { /** One cell can ask for a whole place of an old maker, a minute's work on a busy machine: the crew gives up only at twenty times this. */ cell: { estimateMs: 15000, alone: (a: PlaceAsk) => kinds.find(k => k.id === a.kind)?.alone && a.kind, run: (a: PlaceAsk): Placed => {
   const kind = kinds.find(k => k.id === a.kind)!, fields = fieldsWith(kinds.filter(k => a.on.includes(k.id)), groundOfCell(a.ground.land, a.ground.radiusM, a.cell));
   return { items: [...kind.place!.items(placeContext(kind, a.cell, a.ground, fields, a.settings), a.cell)] };
 } } } });
 
-interface Held { kind: AnyKind; cell: Cell; ask: PlaceAsk; there: boolean; /** 0 at the eye, 1 at the end of its layer's reach. */ far: number }
+interface Held { kind: AnyKind; cell: Cell; ask: PlaceAsk; there: boolean; /** 0 at the eye, 1 at the end of its layer's reach. */ far: number; /** How far off it begins, m. */ awayM: number }
 /** Before anything that is not seen yet, behind what is wrong by many pixels: a cell near the eye counts as this many pixels of error. */
 const CELL_PX = 6;
+/** Cells are asked for by their distance, whatever they hold: at so many m that weight has come half way down. What begins farther off than LATE_M is late work (jobs.ts). */
+const HALF_M = 100, LATE_M = 60;
+const weight = (awayM: number): number => CELL_PX * (1 - 0.9 * Math.max(awayM, 0) / (Math.max(awayM, 0) + HALF_M));
 /** Most cells kept at once; over it the farthest of each layer wait. */
 const MOST_CELLS = 3000;
 
@@ -83,10 +90,10 @@ export class Placer {
     if (key !== this.key) {
       if (whole !== this.rest) { for (const h of this.held.values()) this.index.drop(h.cell, h.kind); changed = this.held.size > 0; this.held.clear(); this.rest = whole; }
       const want = new Map<string, Held>();
-      for (const kind of placed) for (const g of grounds) kind.place!.layers.forEach((l, layer) => cellsRound(g, l.cellM, l.reachM).forEach((c, i, all) => {
+      for (const kind of placed) for (const g of grounds) kind.place!.layers.forEach((l, layer) => cellsAbout(g, l.cellM, l.reachM).forEach(({ cell: c, far: awayM }, i, all) => {
         const cell: Cell = { ...c, layer }, name = `${kind.id}|${cellKey(cell)}`, had = this.held.get(name);
         // The eye's own place is no part of the answer: without it the same cell is the same question from everywhere.
-        want.set(name, { kind, cell, there: had?.there ?? false, far: i / all.length, ask: had?.ask ?? { kind: kind.id, cell, ground: { ...g, eyeM: [0, 0, 0] }, settings: settings(kind), on } });
+        want.set(name, { kind, cell, there: had?.there ?? false, far: i / all.length, awayM, ask: had?.ask ?? { kind: kind.id, cell, ground: { ...g, eyeM: [0, 0, 0], highM: undefined }, settings: settings(kind), on } });
       }));
       const list = [...want].sort((a, b) => a[1].far - b[1].far || (a[0] < b[0] ? -1 : 1)).slice(0, MOST_CELLS), next = new Map(list);
       for (const [name, h] of this.held) if (!next.has(name) && h.there) { this.index.drop(h.cell, h.kind); changed = true; }
@@ -98,7 +105,7 @@ export class Placer {
     const queue = jobs(), came = new Map(queue.take<Placed>(source, Infinity).map(d => [d.key, d.made]));
     for (const h of open) {
       const name = jobKey(source, 'cell', h.ask), made = came.get(name), failed = queue.hopeless(name);
-      if (!made && !failed) { queue.ask(source, 'cell', h.ask, CELL_PX * (1 - 0.9 * h.far)); this.waiting++; continue; }
+      if (!made && !failed) { queue.ask(source, 'cell', h.ask, weight(h.awayM), h.awayM > LATE_M); this.waiting++; continue; }
       h.there = changed = true;
       // A cell that failed stays empty: one bad cell must not take the picture with it.
       this.index.put(h.cell, h.kind, made?.items ?? [], clock);

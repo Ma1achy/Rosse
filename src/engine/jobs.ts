@@ -6,15 +6,17 @@
 import type { Shelf } from './shelf';
 
 /** One sort of work. `run` sees the record only, and must end by itself. What it hands back is a plain object; its typed arrays are moved, not copied. */
-export interface Job<R = any, M extends object = object> { estimateMs: number; run(r: R): M; /** Long work, to be kept between visits (shelf.ts): the version of what makes it. */ keep?: string }
+export interface Job<R = any, M extends object = object> { estimateMs: number; run(r: R): M; /** Long work, to be kept between visits (shelf.ts): the version of what makes it. */ keep?: string;
+  /** For a maker that holds so much memory that one worker is enough: all jobs with the same word go to the same one. */ alone?(r: R): string | undefined }
 /** Whoever has work done: a kind, or the ground. The workers find it by its id in their own list (src/kinds/worker.ts). */
 export interface JobSource { id: string; jobs?: Readonly<Record<string, Job>> }
 /** Who does the work: the browser's workers (crew.ts), or a test. `size`: how many jobs it takes at once. */
 export interface Crew { readonly size: number;
   /** What later jobs need and is too large to go with each: every worker gets it once, before its next job. The last two under a `topic` are kept. */ know?(topic: string, name: string, value: unknown): void;
-  run(source: string, job: string, data: unknown, estimateMs: number): Promise<object>; stop(): void }
+  run(source: string, job: string, data: unknown, estimateMs: number, alone?: string, late?: boolean): Promise<object>;
+  /** Whether it has room now for such work. `late`: that of things far off, which can take a minute and is never let into the last worker that is free of it. Left out: whenever there is a place. */ takes?(late: boolean, alone?: string): boolean; stop(): void }
 export interface Done<M extends object = object> { key: string; made: M }
-interface Wish { key: string; source: JobSource; job: string; data: unknown; priority: number }
+interface Wish { key: string; source: JobSource; job: string; data: unknown; priority: number; late: boolean }
 
 const texts = new WeakMap<object, string>();
 /** A record in words, worked out once: records do not change, a changed one is another object. */
@@ -32,8 +34,8 @@ export const madeBytes = (made: object): number => arraysOf(made).reduce((a, b) 
 export class Jobs {
   /** Of the frame that is asking now; and what is left of the wishes of the frame before. */
   private asked = new Map<string, Wish>(); private list: Wish[] = [];
-  /** Name of a job under way, and whose it is. */
-  private readonly running = new Map<string, string>();
+  /** Name of a job under way, whose it is, and whether it is late work. */
+  private readonly running = new Map<string, { id: string; late: boolean }>();
   private readonly failed = new Set<string>();
   private readonly done = new Map<string, Done[]>();
   private readonly hear = new Set<() => void>();
@@ -44,11 +46,11 @@ export class Jobs {
   /** Calls `f` whenever something has come. Returns how to stop that. */
   onDone(f: () => void): () => void { this.hear.add(f); return () => { this.hear.delete(f); }; }
 
-  /** Once a frame, for everything a picture lacks. `priority`: its error on the screen now, px; below 1 for what is not seen yet, more the sooner it will be. */
-  ask(source: JobSource, job: string, data: unknown, priority: number): string {
+  /** Once a frame, for everything a picture lacks. `priority`: its error on the screen now, px; below 1 for what is not seen yet, more the sooner it will be. `late`: what near things need not wait for (Crew.takes). */
+  ask(source: JobSource, job: string, data: unknown, priority: number, late = false): string {
     const key = jobKey(source, job, data), had = this.asked.get(key);
     if (this.running.has(key) || this.failed.has(key) || this.done.get(source.id)?.some(d => d.key === key)) return key;
-    if (had) had.priority = Math.max(had.priority, priority); else this.asked.set(key, { key, source, job, data, priority });
+    if (had) { had.priority = Math.max(had.priority, priority); had.late &&= late; } else this.asked.set(key, { key, source, job, data, priority, late });
     return key;
   }
   /** Ends the asking of `sources` for this frame: their older wishes are forgotten, the new ones join the list. */
@@ -61,10 +63,11 @@ export class Jobs {
   /** As many as the crew takes. Also when one ends, from the last wishes, without waiting for a frame. */
   private next(): void {
     while (this.list.length && this.running.size < this.crew.size) {
-      const w = this.list.splice(this.turn(), 1)[0]!, id = w.source.id;
-      this.running.set(w.key, id);
+      const at = this.turn(); if (at < 0) return;
+      const w = this.list.splice(at, 1)[0]!, id = w.source.id;
+      this.running.set(w.key, { id, late: w.late });
       const end = () => { this.running.delete(w.key); this.next(); for (const f of this.hear) f(); };
-      const { estimateMs, keep } = w.source.jobs![w.job]!, run = () => this.crew.run(id, w.job, w.data, estimateMs);
+      const { estimateMs, keep, alone } = w.source.jobs![w.job]!, run = () => this.crew.run(id, w.job, w.data, estimateMs, alone?.(w.data), w.late);
       (keep && this.shelf ? this.shelf.through(`${keep}|${w.key}`, run) : run()).then(made => {
         this.done.set(id, [...this.done.get(id) ?? [], { key: w.key, made }]); this.count.made++;
         end();
@@ -76,11 +79,12 @@ export class Jobs {
       });
     }
   }
-  /** Whose turn it is: the first of the list, unless its asker holds three quarters of the places and somebody else is waiting. */
+  /** Whose turn it is: the first of the list, unless its asker holds three quarters of the places and somebody else is waiting; late work does not count against its first near one. -1: the crew has no room for any. */
   private turn(): number {
-    const held = new Map<string, number>(), most = Math.max(1, Math.floor(0.75 * this.crew.size));
-    for (const id of this.running.values()) held.set(id, (held.get(id) ?? 0) + 1);
-    return Math.max(0, this.list.findIndex(w => (held.get(w.source.id) ?? 0) < most));
+    const held = new Map<string, number>(), near = new Set<string>(), most = Math.max(1, Math.floor(0.75 * this.crew.size));
+    for (const { id, late } of this.running.values()) { held.set(id, (held.get(id) ?? 0) + 1); if (!late) near.add(id); }
+    const room = (w: Wish) => this.crew.takes?.(w.late, w.source.jobs![w.job]!.alone?.(w.data)) ?? true, fair = this.list.findIndex(w => ((held.get(w.source.id) ?? 0) < most || !w.late && !near.has(w.source.id)) && room(w));
+    return fair >= 0 ? fair : this.list.findIndex(room);
   }
   /** What has come for one asker, up to so many bytes, at least one: in the order of names, so that nothing depends on who was first. */
   take<M extends object = object>(source: JobSource, maxBytes: number): Done<M>[] {
@@ -92,7 +96,7 @@ export class Jobs {
   }
   hopeless(key: string): boolean { return this.failed.has(key); }
   /** Nothing this asker wants is still to come. */
-  idle(source: JobSource): boolean { return !this.list.some(w => w.source.id === source.id) && ![...this.running.values()].includes(source.id) && !this.done.get(source.id)?.length; }
+  idle(source: JobSource): boolean { return !this.list.some(w => w.source.id === source.id) && ![...this.running.values()].some(r => r.id === source.id) && !this.done.get(source.id)?.length; }
   /** Tells every worker something once (Crew.know). */
   know(topic: string, name: string, value: unknown): void { this.crew.know?.(topic, name, value); }
   stop(): void { this.list = []; this.asked.clear(); this.hear.clear(); this.crew.stop(); }
