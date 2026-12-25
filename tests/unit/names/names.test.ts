@@ -78,5 +78,5 @@ describe('names', () => {
     for (const r of REAL) { expect(SCENARIO_BY_ID.has(r.scene), r.scene).toBe(true); expect(a.name({ galaxy: { scene: r.scene, seed: 1 } })!.name).toBe(r.names[0]); }
   });
   it('says what is not there', () => { expect(a.name({ galaxy: { ...HOME, path: [63] } })).toBeNull(); expect(new Namer(null).name({ galaxy: HOME })).toBeNull(); expect(a.name({ galaxy: scene, star: star(3), body: 'Z9' }, makeSystem(specOf(star(3))))).toBeNull(); });
-  it('kinds of worlds follow the record', () => { expect(worldKind({ kind: 'planet', make: 'giant', warmth: 1400 })).toBe('hot giant'); expect(worldKind({ kind: 'planet', make: 'rock', warmth: 280 })).toBe('rock world'); expect(worldKind({ kind: 'dwarf', make: 'ice', warmth: 40 })).toBe('small world'); });
+  it('kinds of worlds follow the record', () => { expect(worldKind({ kind: 'planet', make: 'giant', warmth: 1400 })).toBe('hot giant'); expect([60, 500, 1838].map(warmth => worldKind({ kind: 'planet', make: 'neptune', warmth }))).toEqual(['ice giant', 'gas giant', 'hot giant']); expect(worldKind({ kind: 'planet', make: 'rock', warmth: 280 })).toBe('rock world'); expect(worldKind({ kind: 'dwarf', make: 'ice', warmth: 40 })).toBe('small world'); });
 });

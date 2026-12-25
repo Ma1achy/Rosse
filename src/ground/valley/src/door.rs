@@ -72,8 +72,8 @@ impl Site {
     hold(out); }
 /// All things of the wood, a row of things.rs `ROW` numbers each.
 #[no_mangle] pub extern "C" fn things() { hold(things::list(wood()).into_iter().map(f32::to_bits).collect()); }
-/// Where the bunches of sprays of a crown hang: place and reach, on the crown's own axes, its size 1.
-#[no_mangle] pub extern "C" fn bunches(what: u32, shape: usize) { hold(things::bunches(wood(), what, shape).into_iter().map(f32::to_bits).collect()); }
+/// Where the bunches of sprays of a crown hang: place and reach, m, on the crown's own axes, for a crown so large.
+#[no_mangle] pub extern "C" fn bunches(what: u32, shape: usize, size: f32) { hold(things::bunches(wood(), what, shape, size).into_iter().map(f32::to_bits).collect()); }
 /// The mesh of a thing at a level from 1 to 5: how many numbers of its index, those, and its words (things.rs `made`).
 #[no_mangle] pub extern "C" fn made(what: u32, number: usize, level: usize) { hold(things::made(wood(), what, number, level)); }
 /// Tufts of old straw and new grass whose foot is in the box, one of `thin` (1, 2, 4) and each so much larger: valley.rs `tussocks`, there by its picture's eye, here by box. The engine's own distance thins them.
