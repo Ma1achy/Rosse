@@ -1,0 +1,25 @@
+name: Suite
+on:
+  push:
+    branches: ['suite/**']
+permissions:
+  contents: read
+concurrency:
+  group: suite-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: rustup target add wasm32-unknown-unknown
+      - run: mkdir -p out && bash tools/remote/young.sh
+        env: { NODE_OPTIONS: '--max-old-space-size=6000' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: out, retention-days: 3, if-no-files-found: ignore }
