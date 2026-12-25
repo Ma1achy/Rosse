@@ -86,7 +86,7 @@ MEASURED in the engine, one frame at 384 x 320 (30,720 rays; samples a ray grow 
 | Scene | Samples a ray | Longest walk, nodes |
 |---|---|---|
 | Antennae before, 288 x 256 | 166 | 16 |
-| Antennae | 235 | 38 |
+| Antennae | 304 | 39 |
 | Cartwheel | 101 | 17 |
 | Jellyfish | 167 | 10 |
 
