@@ -31,6 +31,15 @@ const warped = (d: V3, f: number, a: number, s: number): V3 => {
 };
 const sum = (d: V3, f: number, n: number, H: number, s: number) => { let v = 0; for (let k = 0, a = 1; k < n; k++, a *= 2 ** -H, f *= 2.03) v += a * noise(d[0] * f, d[1] * f, d[2] * f, s + 13 * k); return v; };
 
+/** Degrees into a land of this outline, or out of it: less than nought. */
+function inland(o: NonNullable<Planet['outlines']>[number], lat: number, lon: number): number {
+  let near = Infinity, inside = false; const wide = Math.max(0.05, Math.cos(lat * Math.PI / 180));
+  for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
+    const [a, b] = o[i]!, [c, d] = o[j]!, x = (b - lon) * wide, y = a - lat, u = (d - b) * wide, v = c - a, k = clamp(-(x * u + y * v) / (u * u + v * v || 1), 0, 1); near = Math.min(near, Math.hypot(x + k * u, y + k * v));
+    if (a > lat !== c > lat && lon < (d - b) * (lat - a) / (c - a) + b) inside = !inside;
+  }
+  return inside ? near : -near;
+}
 /** Unscaled: how far a place is from being sea, in rms; where ranges stand; how rough the ground is. The shore is taken where the wanted share lies below. */
 export interface Large { land: number; range: number; rough: number }
 export function large(p: Planet, d: V3): Large {
@@ -38,6 +47,11 @@ export function large(p: Planet, d: V3): Large {
   // Plates: ranges run where two slow fields change sign, as belts and not as spots.
   const belt = Math.abs(sum(w, 1.5, 3, 0.9, s + 200)), young = smooth(0.42, 0.02, belt) * smooth(-0.9, 0.5, noise(d[0] * 2.3, d[1] * 2.3, d[2] * 2.3, s + 230)), old = smooth(0.25, 0, Math.abs(sum(w, 2.6, 2, 0.9, s + 260))) * 0.35;
   const range = Math.max(young, old);
+  if (p.outlines) {
+    // Known lands: the shore frays as much as dinosaurs/impact.py had it (a step 1.05 degrees soft, and a tenth of a rough field), and the land rises and the sea falls away from it.
+    const lat = Math.asin(clamp(d[2], -1, 1)) * 180 / Math.PI, lon = Math.atan2(d[1], d[0]) * 180 / Math.PI, deg = Math.max(...p.outlines.map(o => inland(o, lat, lon)));
+    return { land: 0.95 * Math.tanh(0.4 * deg) + 0.16 * sum(d, 1.9, 7, 0.72, s + 100) + 0.1 * range * smooth(0, 2, deg), range: range * smooth(-1, 3, deg), rough: sat(0.25 + 0.9 * range) };
+  }
   // Old wide plates first, then their ragged edges; ranges add a little land and island arcs, and do not make it.
   return { land: 1.0 * sum(w, 0.85, 1, 1, s + 90) + 0.62 * sum(w, 1.9, 7, 0.85, s + 100) + 0.22 * range, range, rough: sat(0.25 + 0.9 * range + 0.18 * noise(d[0] * 9, d[1] * 9, d[2] * 9, s + 270)) };
 }
@@ -92,8 +106,8 @@ export function globe(p: Planet, radiusM: number): Globe {
   // The wanted share of the surface lies below the shore. The nodes crowd at the corners by at most 5: each counts by its own area.
   const by = [...all.keys()].filter(i => i % 7 === 0).sort((a, b) => all[a]! - all[b]!), area = (i: number) => { const m = Math.max(Math.abs(dirs[3 * i]!), Math.abs(dirs[3 * i + 1]!), Math.abs(dirs[3 * i + 2]!)); return m * m * m; };
   const whole = by.reduce((a, i) => a + area(i), 0);
-  let shore = all[by[0]!]! - 1, run = 0;
-  for (const i of by) { run += area(i); if (run > p.water * whole) break; shore = all[i]!; }
+  let shore = p.outlines ? 0 : all[by[0]!]! - 1, run = 0;
+  if (!p.outlines) for (const i of by) { run += area(i); if (run > p.water * whole) break; shore = all[i]!; }
   for (let i = 0; i < n1; i++) h[i] = broad(parts[i]!, shore, p);
   const air = climate(p, h), water = wet(p) && p.rivers !== false ? rivers(p, radiusM, h, dirs, air.rain, air.warmth) : { rivers: new Float32Array(0), lakes: new Float32Array(0) };
   return { shore, ...air, ...water, ...sorted(water.rivers, water.lakes, radiusM), ms: performance.now() - t0 };

@@ -28,7 +28,7 @@ export class CameraPage {
   duty(): Record<Dir, Duty> {
     const m = this.m, rows = this.rows(), r = rows[this.at]!, go = (d: number) => () => { m.camRow = (this.at + d + rows.length) % rows.length; m.sound('move'); m.touch(); }, list = !r.step && r.run && r.id !== 'all';
     const step = (d: number, name: string): Duty => [name, r.step ? again => r.step!(d, again) : null, 'detent'];
-    return { up: ['', go(-1)], down: ['Next', go(1)], left: step(-1, r.share !== undefined ? 'Less' : ''), right: list ? ['Change', () => r.run!()] : step(1, r.share !== undefined ? 'More' : r.step ? 'Change' : ''),
+    return { up: m.observe!.on ? ['Night', () => m.turn('time')] : ['', go(-1)], down: ['Next', go(1)], left: step(-1, r.share !== undefined ? 'Less' : ''), right: list ? ['Change', () => r.run!()] : step(1, r.share !== undefined ? 'More' : r.step ? 'Change' : ''),
       set: r.id === 'all' ? ['Open', () => m.open('gear')] : ['Take', () => m.heard(m.shoot(), 'No picture')] };
   }
 

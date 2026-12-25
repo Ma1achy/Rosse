@@ -1,91 +1,131 @@
 /**
- * Rings of planets in the body trace: flat sheets of grains with their depth by radius in a texture, lit from both sides, shaded by the planet and shading it.
- * Their code goes into the trace only when a scene has rings: without them the shader, its bindings and its buffers are what they were.
+ * Rings of planets in the body trace: flat sheets of grains, lit from both sides, shaded by the planet and by moons, and shading the planet. The model, its light and its
+ * averages are those of cloud/ringed-giants (rings/): this file lays its tables out for the shader. Their code goes into the trace only when a scene has rings: without
+ * them the shader, its bindings and its buffers are what they were.
  */
+import { noteFault } from '../../core/spawn';
 import { Table } from '../../engine/table';
+import { phase, rate } from '../../universe/clock';
 import ringWgsl from '../../shaders/photometric/body/ring.wgsl?raw';
-import type { Ring } from '../../universe/systems/record';
 import { BALL_FLOATS, BallRows, type Bands, type BodyFrame } from './frame';
 import type { V3 } from './light';
 import type { AirNow, PartLayer, TracePart } from './parts';
 import { LAYER_TEXELS, type TableRoom } from './tables';
 import { radiance } from './planck';
-import { sentAt, type BodyScene } from './scene';
+import type { BodyScene, Sphere } from './scene';
+import { LIT, RingBook, showBook, type Under } from './rings/book';
+import { EDGE, edgeTable, HOURS, RADII } from './rings/shade';
+import { LOW, RUNGS, rungOf } from './rings/table';
+import { giantLook } from './giants/look';
 
-/** Ringed planets drawn at once; texels across a ring, and rows of halved ones for smaller pictures of it. */
-export const RINGS = 3, ACROSS = 1024, LEVELS = 6;
+/** Sheets drawn at once, those of the widest ring first. */
+export const SHEETS = 4;
+/** Stretches of the first sheet and of the others: Saturn's rings in steps of 9 km. A row is as long again with its halves. */
+export const ACROSS = [8192, 1024, 1024, 1024] as const;
+/** Rungs of the eye's height held for each of the two strongest suns. */
+export const RUNGS_HELD = [6, 3] as const;
 /** Struct Ring of body/ring.wgsl, and Rings, that holds the list of them. */
-export const RingRows = new Table('RING', { plane: ['x', 'y', 'z', 'inner'], edge: ['outer', 'ball:u32'], bright: ['r', 'g', 'b'], dark: ['r', 'g', 'b'], glow: ['r', 'g', 'b'] } as const);
-export const RingsRows = new Table('RINGS', { head: ['count:u32', 'first:u32'], list: RINGS * RingRows.rows } as const);
-const rgb = (v: ArrayLike<number>) => ({ r: v[0]!, g: v[1]!, b: v[2]! });
-/** Layers of the shared tables (tables.ts) a ring's rows fill. */
-const OF_A_RING = Math.ceil(ACROSS * LEVELS / LAYER_TEXELS);
+export const RingRows = new Table('RING', { pole: ['x', 'y', 'z', 'ball:u32'], east: ['x', 'y', 'z', 'kind:u32'], size: ['r0', 'wide', 'across:u32', 'thick'], part: ['a', 'b', 'c', 'd'], law: ['scale', 'power', 'surge', 'inv'], dust: ['r', 'g', 'b', 'haze'], glow: ['r', 'g', 'b', 'age'],
+  texels: ['common:u32', 'edge:u32', 'shine:u32', 'gap:u32'], first: ['at:u32', 'rung:u32', 'each:u32', 'steps:u32'], second: ['at:u32', 'rung:u32', 'each:u32', 'steps:u32'] } as const);
+export const RingsRows = new Table('RINGS', { head: ['count:u32', 'first:u32'], list: SHEETS * RingRows.rows } as const);
 
-export const ringPart: TracePart = { id: 'rings', module: ringWgsl, tables: RINGS * OF_A_RING, at: {
+const layers = (texels: number) => Math.ceil(texels / LAYER_TEXELS), LOOKS = (i: number) => layers(4 * ACROSS[i]!), COMMON = (i: number) => layers(4 * ACROSS[i]!), OWN = layers(EDGE + 2 * RADII * HOURS);
+/** Where a sheet's runs begin, in layers. */
+export const ROOM = ACROSS.map((_, i) => { let at = 0; for (let k = 0; k < i; k++) at += OWN + COMMON(k) + (RUNGS_HELD[0] + RUNGS_HELD[1]) * LOOKS(k); return { own: at, common: at + OWN, looks: [at + OWN + COMMON(i), at + OWN + COMMON(i) + RUNGS_HELD[0] * LOOKS(i)] as const, each: LOOKS(i), end: at + OWN + COMMON(i) + (RUNGS_HELD[0] + RUNGS_HELD[1]) * LOOKS(i) }; });
+
+export const ringPart: TracePart = { id: 'rings', module: ringWgsl, tables: ROOM[SHEETS - 1]!.end, at: {
   begin: 'rings_meet(d, p, len, pixel);',
   ball: 'if (rings_left > 0u) { rings_upto(ring_limit(b, d, p, len), &light, &through, &dist); }',
   end: 'if (rings_left > 0u) { rings_upto(1e37, &light, &through, &dist); }',
-  light_at: 'l = rings_shade(p, l);',
+  light_at: 'l = rings_shade(p, src, l);',
 } };
 
-const hash = (n: number, seed: number) => { let x = Math.imul(n, 374761393) + Math.imul(seed, 668265263) >>> 0; x = Math.imul(x ^ x >>> 13, 1274126177) >>> 0; return ((x ^ x >>> 16) >>> 0) / 4294967295; };
-function noise(x: number, seed: number, octaves: number): number {
-  let sum = 0, a = 1;
-  for (let k = 0; k < octaves; k++, a *= .72, x *= 2.03) { const y = x + 17.3 * k, j = Math.floor(y), t = y - j, s = t * t * t * (t * (6 * t - 15) + 10); sum += a * ((hash(j, seed + 101 * k) * (1 - s) + hash(j + 1, seed + 101 * k) * s) * 2 - 1); }
-  return sum * .9;
+/** Which rungs to hold for heights of the eye between two cosines: the first, how many a step, how many. Those held stay while they do. */
+export function rungsFor(low: number, high: number, held: number, now?: { rung: number; each: number }): { rung: number; each: number } {
+  const a = Math.floor(rungOf(low)), b = Math.min(Math.ceil(rungOf(high) + 1e-9), RUNGS - 1), each = Math.max(1, Math.ceil((b - a) / (held - 1)));
+  if (now && now.each === each && now.rung <= a && now.rung + (held - 1) * each >= b) return now;
+  // The spare rungs lie on both sides. A wide step may not end on the last rung: what is over it stands at it.
+  return { rung: Math.max(0, Math.min(a - Math.floor(((held - 1) * each - (b - a)) / 2), RUNGS - 1 - (held - 1) * each)), each };
 }
-const edge = (x: number, at: number, w: number) => .5 * (1 + Math.tanh((x - at) / w));
-/** Depth, share of clean bright grains and share of fine dust at `n` places from the inner edge to the outer: ringlets of every size, gaps cleared by small moons, soft ends (cloud/rings-ice-2, ringrecord.py). */
-export function profile(r: Ring, n = ACROSS): Float32Array {
-  const out = new Float32Array(4 * n), gaps = Array.from({ length: 1 + Math.floor(3 * hash(1, r.seed)) }, (_, k) => [.15 + .75 * hash(10 + k, r.seed), .004 + .025 * hash(20 + k, r.seed) ** 2] as const), thick = Math.min(1, r.depth * 4);
-  for (let i = 0; i < n; i++) {
-    const x = (i + .5) / n, broad = noise(4 * x, r.seed, 2), fine = noise(14 * x, r.seed + 7, 6);
-    let depth = r.depth * Math.exp(.75 * broad + .42 * fine) * edge(x, .012, .005) * edge(-x, -.988, .004);
-    for (const [at, w] of gaps) depth *= 1 - .995 * thick * edge(x, at - w, .0015) * edge(-x, -at - w, .0015);
-    // Where little lies, stones darken; thick bands grind themselves clean.
-    out.set([depth, Math.min(1, Math.max(0, .55 + .3 * broad + .1 * fine + .15 * Math.log10(Math.max(r.depth, 1e-3)))), r.depth < .01 ? .6 : .04, 0], 4 * i);
+/** Least and greatest cosine between the picture's rays and a pole on the view's axes. */
+export function heights(f: Pick<BodyFrame, 'width' | 'height' | 'focal'>, pole: V3): [number, number] {
+  let low = 1, high = 0, up = false, down = false;
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) {
+    const x = (i / 8 - .5) * f.width / f.focal, y = (j / 8 - .5) * f.height / f.focal, c = (x * pole[0] + y * pole[1] - pole[2]) / Math.hypot(x, y, 1);
+    if (c < 0) down = true; else up = true; low = Math.min(low, Math.abs(c)); high = Math.max(high, Math.abs(c));
   }
-  return out;
+  return [up && down ? LOW : Math.max(low * .97, LOW), Math.min(Math.max(high * 1.03, 2 * LOW), 1)];
 }
+const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (v: V3): V3 => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; }, xyz = (v: V3) => ({ x: v[0], y: v[1], z: v[2] }), rgb = (v: V3) => ({ r: v[0], g: v[1], b: v[2] });
+/** An axis of the equator that stands still among the stars, from the pole on the system's axes. */
+const across = (pole: V3): V3 => { const p = unit(pole), a: V3 = Math.abs(p[0]) < .9 ? [1, 0, 0] : [0, 1, 0], k = dot(a, p); return unit([a[0] - k * p[0], a[1] - k * p[1], a[2] - k * p[2]]); };
+/** Seconds of an orbit at a radius, in the planet's radii. */
+const orbitS = (s: Sphere, r: number) => 2 * Math.PI * Math.sqrt(r ** 3 * s.radiusM / (s.gravity ?? 9.8));
+/** Sines of the suns' heights go in steps of a tenth of a degree, for tables are made for them. */
+const SINE = 1 / 573;
 
-const ICE = [[.35, .5], [.4, .6], [.48, .78], [.55, .88], [.65, .94], [.9, .95], [1.2, .9], [1.5, .35], [2, .2], [3, .05], [5, .05]] as const, DIRT = [[.35, .06], [.45, .1], [.55, .14], [.65, .18], [.9, .22], [2.2, .25], [5, .08]] as const, STONE = [[.35, .12], [.45, .2], [.55, .29], [.65, .37], [.9, .43], [2.2, .45], [5, .08]] as const;
-const mean = (bands: Bands, c: number, f: (um: number) => number) => { let s = 0, a = 0; for (const [um, w] of bands.channels[c]!) { s += w * f(um / (1 + bands.z)); a += w; } return a ? s / a : 0; };
-
-/** A ring's rows, each half as fine as the one before, in whole layers of the shared tables. */
-export function tableOf(r: Ring): Float32Array<ArrayBuffer> {
-  const out = new Float32Array(4 * LAYER_TEXELS * OF_A_RING); let row = profile(r), n = ACROSS;
-  for (let l = 0; l < LEVELS; l++) {
-    out.set(row, 4 * ACROSS * l);
-    const next = new Float32Array(2 * n); n /= 2;
-    // The mean of what passes, not of the depth: a wide pixel sees through its gaps.
-    for (let i = 0; i < n; i++) { const a = 8 * i, b = a + 4; next[4 * i] = -Math.log((Math.exp(-row[a]!) + Math.exp(-row[b]!)) / 2); next[4 * i + 1] = (row[a + 1]! + row[b + 1]!) / 2; next[4 * i + 2] = (row[a + 2]! + row[b + 2]!) / 2; }
-    row = next;
-  }
-  return out;
-}
-
+interface Held { key: string; book: RingBook | null; wanted: string }
 export class RingLayer implements PartLayer {
   readonly part = ringPart;
-  readonly data: GPUBuffer; private of: string[] = [];
-  constructor(private readonly device: GPUDevice) {
+  readonly data: GPUBuffer;
+  private readonly held = new Map<string, Held>(); private put: string[] = []; private set: ({ rung: number; each: number } | undefined)[] = []; private readonly edge = edgeTable();
+  /** A ring that is in the picture has no tables yet. */
+  waits = false;
+  constructor(private readonly device: GPUDevice, private readonly again: () => void = () => {}) {
     this.data = device.createBuffer({ label: 'rings', size: 16 * RingsRows.rows, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   }
   wanted(scene: BodyScene) { return scene.spheres.some(s => s.ring); }
   entries(): GPUBindGroupEntry[] { return [{ binding: 17, resource: { buffer: this.data } }]; }
-  get bytes() { return this.data.size + RINGS * OF_A_RING * LAYER_TEXELS * 16; }
+  get bytes() { return this.data.size + ringPart.tables! * LAYER_TEXELS * 16; }
+
+  /** The book of a planet's rings, asked for where it is not there; until another one is made the last stays. */
+  private book(s: Sphere, sines: number[], bands: Bands, kelvin: number, fine: boolean): RingBook | null {
+    const key = JSON.stringify([s.ring, s.radiusM, giantLook(s).known, s.albedo, sines.map(x => Math.round(x / SINE)), bands, kelvin, fine]);
+    let h = this.held.get(s.id);
+    if (!h) this.held.set(s.id, h = { key: '', book: null, wanted: '' });
+    if (h.key !== key && h.wanted !== key) {
+      const mine = h, look = giantLook(s), under: Under = { sines, bands, kelvin, inv: look.inv, sends: look.sends(bands, kelvin) }; mine.wanted = key;
+      RingBook.make(s.ring!, s.radiusM, under, [fine ? ACROSS[0] : ACROSS[1], ACROSS[1]]).then(b => { if (mine.wanted === key) { mine.book = b; mine.key = key; showBook(s.id, b); this.again(); } }, (e: unknown) => noteFault('The rings of a planet could not be laid out.', String(e)));
+    }
+    return h.book;
+  }
   /** The rings of this frame, widest in the picture first. */
-  write(f: BodyFrame, bands: Bands, _scene?: BodyScene, _from?: unknown, _air?: AirNow, room?: TableRoom): void {
+  write(f: BodyFrame, bands: Bands, scene?: BodyScene, _from?: unknown, _air?: AirNow, room?: TableRoom): void {
     if (!room) throw new Error('Rings need their place among the tables');
-    if (room.fresh) this.of = [];
-    const ringed = f.order.map((s, row) => ({ s, row, size: s.ring ? s.ring.outer / Math.hypot(...f.eyeKm[row]!) : 0 })).filter(x => x.s.ring).sort((a, b) => b.size - a.size || (a.s.id < b.s.id ? -1 : 1)).slice(0, RINGS), out = new Float32Array(this.data.size / 4);
-    RingsRows.writeSome({ head: { count: ringed.length, first: room.first } }, out);
-    ringed.forEach(({ s, row }, k) => {
-      const r = s.ring!, key = JSON.stringify([r]), pole = row * BALL_FLOATS + BallRows.float('pole'), T = s.ring!.kelvin;
-      if (this.of[k] !== key) { this.of[k] = key; room.put(k * OF_A_RING, tableOf(r)); }
-      const bright = [0, 1, 2].map(c => mean(bands, c, um => r.ice * sentAt(ICE, um) + (1 - r.ice) * sentAt(STONE, um))) as V3, dark = [0, 1, 2].map(c => mean(bands, c, um => sentAt(DIRT, um) * (1 + r.ice))) as V3;
-      RingRows.writeSome({ plane: { x: f.balls[pole]!, y: f.balls[pole + 1]!, z: f.balls[pole + 2]!, inner: r.inner / 1e3 }, edge: { outer: r.outer / 1e3, ball: row }, bright: rgb(bright), dark: rgb(dark),
-        glow: rgb([0, 1, 2].map(c => bands.channels[c]!.reduce((a, [um, w]) => a + w * radiance(T, um, bands.z), 0))) }, out, RingsRows.at.list + k * RingRows.rows);
-    });
+    if (room.fresh) { this.put = []; this.set = []; }
+    const ringed = f.order.map((s, row) => ({ s, row, size: s.ring ? s.ring.outer / Math.hypot(...f.eyeKm[row]!) : 0 })).filter(x => x.s.ring).sort((a, b) => b.size - a.size || (a.s.id < b.s.id ? -1 : 1)).slice(0, SHEETS), out = new Float32Array(this.data.size / 4), n = f.order.length;
+    for (const id of this.held.keys()) if (!ringed.some(x => x.s.id === id)) { this.held.delete(id); showBook(id, null); }
+    let count = 0; this.waits = false;
+    for (const [rank, { s, row }] of ringed.entries()) {
+      const at = row * BALL_FLOATS + BallRows.float('pole'), pole: V3 = [f.balls[at]!, f.balls[at + 1]!, f.balls[at + 2]!], suns = f.sourceRow.slice(0, 4).map(r => { const o = 4 * (row * n + r); return unit([f.pairs[o]!, f.pairs[o + 1]!, f.pairs[o + 2]!]); });
+      const eye = f.eyeKm[row]!, side = -dot(eye, pole), look = giantLook(s), book = this.book(s, suns.map(v => dot(v, pole)), bands, f.order[f.sourceRow[0]!]?.temperatureK ?? 5772, !rank);
+      if (!book) { this.waits = true; continue; }
+      const kelvin = s.ring!.kelvin, warm = [0, 1, 2].map(c => bands.channels[c]!.reduce((a, [um, w]) => a + w * radiance(kelvin, um, bands.z), 0)), [low, high] = heights(f, pole);
+      for (let k = 0; k < book.sheets.length && count < SHEETS; k++, count++) {
+        const S = book.sheets[k]!, i = count, own = ROOM[i]!, texel = (layer: number) => layer * LAYER_TEXELS, name = `${s.id} ${this.held.get(s.id)!.key} ${k}`;
+        // A book made for the first place is too long for another: it is drawn again when its own is made.
+        if (S.across > ACROSS[i]!) { this.waits = true; break; }
+        const fill = (layer: number, layers: number, key: string, data: () => readonly Float32Array[]) => {
+          if (this.put[layer] === key) return; this.put[layer] = key;
+          const whole = new Float32Array(4 * LAYER_TEXELS * layers); let o = 0; for (const d of data()) { whole.set(d, o); o += d.length; } room.put(layer, whole);
+        };
+        fill(own.own, OWN, name, () => [Float32Array.from({ length: 4 * EDGE }, (_, q) => q % 4 < 2 ? this.edge[Math.min((q >> 2) + q % 4, EDGE - 1)]! : 0), book.shine]);
+        fill(own.common, COMMON(i), name, () => [book.commons[k]!]);
+        const looks = suns.slice(0, LIT).map((v, sun) => {
+          const face = side * dot(v, pole) > 0 ? 0 : 1, held = RUNGS_HELD[sun]!, set = this.set[2 * i + sun] = rungsFor(low, high, held, this.set[2 * i + sun]);
+          for (let j = 0; j < held; j++) { const r = Math.min(set.rung + j * set.each, RUNGS - 1); fill(own.looks[sun]! + j * own.each, own.each, `${name} ${sun} ${face} ${r}`, () => [book.look(k, sun, face, r)]); }
+          if (set.each === 1) book.ahead(k, sun, face, set.rung, set.rung + held - 1);
+          return { at: texel(own.looks[sun]!), rung: set.rung, each: set.each, steps: held };
+        });
+        const R = book.rings, none = { at: 0, rung: 0, each: 1, steps: 0 }, kind = k ? 0 : R.kind, still = f.view(across([...s.spin?.pole ?? [0, 0, 1]] as V3)), turn = scene && (kind === 1 || kind === 3) ? 2 * Math.PI * phase(scene.time, rate(orbitS(s, R.par[0]!))) : 0, c = Math.cos(turn), z = Math.sin(turn);
+        // As ring_side: the view's axes are mirrored against space.
+        const beside: V3 = [still[1] * pole[2] - still[2] * pole[1], still[2] * pole[0] - still[0] * pole[2], still[0] * pole[1] - still[1] * pole[0]];
+        RingRows.writeSome({ pole: { ...xyz(pole), ball: row }, east: { ...xyz([0, 1, 2].map(q => c * still[q]! + z * beside[q]!) as V3), kind }, size: { r0: S.sheet.r0 - .5 * S.sheet.dr, wide: S.sheet.tau.length * S.sheet.dr, across: S.across, thick: S.sheet.thick }, part: { a: R.par[0]!, b: R.par[1]!, c: R.par[2]!, d: R.par[3]! },
+          law: { scale: book.scale, power: R.power, surge: R.surge, inv: look.inv }, dust: { ...rgb(book.dust[k]!), haze: look.haze }, glow: { ...rgb(warm.map((x, q) => x * book.glow[k]![q]!) as V3), age: 11 },
+          texels: { common: texel(own.common), edge: texel(own.own), shine: texel(own.own) + EDGE, gap: texel(own.each) }, first: looks[0] ?? none, second: looks[1] ?? none }, out, RingsRows.at.list + i * RingRows.rows);
+      }
+    }
+    RingsRows.writeSome({ head: { count, first: room.first } }, out);
     this.device.queue.writeBuffer(this.data, 0, out);
   }
   destroy(): void { this.data.destroy(); }
