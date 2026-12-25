@@ -17,9 +17,9 @@ struct Eye { size: vec2f, focal: f32, near: f32, top: f32, height: f32, white: f
 @group(0) @binding(5) var sun_depth: texture_depth_2d_array;
 @group(0) @binding(6) var sun_near: sampler_comparison;
 
-// The share of its light that bare ground keeps in the shadow of things. Its own shader adds up all the light it gets and does not know of them, so the
-// strongest sun's part is worked out again here as for level ground. Only right without air, and in light that is sent back, not given off:
-// body.wgsl should call view_share itself, and then this goes (docs/modules.md 2.4).
+// The share of its light that bare ground keeps in the shadow of things, while the trace of the spheres does not ask for it itself (body/thingsun.ts; its shader is still being
+// made, or was refused): `most.z` is 1 then and only then, so that no light is taken twice. The strongest sun's part is worked out again here as for level ground, which
+// is only right without air, and in light that is sent back, not given off.
 fn ground_keeps(p: vec3f) -> f32 {
   if (sun_view.most.z < 0.5) { return 1.0; }
   let b = balls[u32(sun_view.most.y)];

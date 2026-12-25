@@ -14,7 +14,8 @@ fn KIND_pose(it: Head, piece: u32, v: u32) -> Vertex {
   } else {
     let o = it.made + v * 6u;
     p = old_v(o);
-    n = unfolded(unpack2x16snorm(pool[o + 3u]));
+    n = select(unfolded(unpack2x16snorm(pool[o + 3u])), short_way(pool[o + 3u]), LAID_SKIED);
+    if (LAID_SKIED) { corner_sky = f32(pool[o + 3u] >> 24u) / 255.0; corner_pane = pool[it.row + LAID_MATS + OLD_MAT_WORDS * min(pool[o + 5u] >> 29u, 5u)] == bitcast<u32>(21.0); }
     uv = unpack2x16float(pool[o + 4u]);
     let c = pool[o + 5u];
     col = 2.0 * unpack4x8unorm(c).rgb;
@@ -37,7 +38,10 @@ fn KIND_matter(it: Head, h: Hit, fp: f32) -> Matter {
   let g = 2.0 * h.edge;
   let col = g * vec3f(2.0 * f32((h.part >> 3u) & 63u) / 63.0, 1.0, 2.0 * f32((h.part >> 9u) & 63u) / 63.0);
   let n = normalize(h.n);
-  if (m.kind >= 10u) { return stuff_matter(it.row + LAID_MATS + OLD_MAT_WORDS * min(h.part & 7u, 5u), m.kind, col, h.own, h.uv, h.p, n, fp); }
+  if (m.kind == 71u) { return sea_matter(it.row + LAID_MATS + OLD_MAT_WORDS * min(h.part & 7u, 5u), vec2f(f32((h.part >> 3u) & 63u), f32((h.part >> 9u) & 63u)) / 63.0, max(2.0 * g - 0.03, 0.0) / 0.97, h.own, h.uv, h.p, n, normalize(h.p + vec3f(dot(it.at, it.x), dot(it.at, it.y), dot(it.at, it.z))), fp); }
+  if (m.kind == 72u) { return isle_matter(it.row + LAID_MATS + OLD_MAT_WORDS * min(h.part & 7u, 5u), h.uv, h.own, h.p, n, fp); }
+  if (m.kind >= 20u && m.kind < 30u) { return built_matter(m, col, h.own, h.uv, h.p, n, fp); }
+  if (m.kind >= 10u && m.kind < 70u) { return stuff_matter(it.row + LAID_MATS + OLD_MAT_WORDS * min(h.part & 7u, 5u), m.kind, col, h.own, h.uv, h.p, n, fp); }
   let d = old_dress(m, col, h.own, h.uv, h.p, n, fp);
   return old_matter(m, d, m.emit * col * (h.own * select(1.0, old_alive(h.p, 0.7, fp), old_f(it.row + LAID_MATS + OLD_MAT_WORDS * min(h.part & 7u, 5u) + 3u) > 0.0)));
 }

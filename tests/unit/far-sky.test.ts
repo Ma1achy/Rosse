@@ -139,13 +139,13 @@ describe('the far sky switched off', () => {
   const read = (f: string) => readFileSync(new URL(`../../src/shaders/photometric/${f}`, import.meta.url), 'utf8');
   /** A volume of which every word that is asked for is noted. */
   const off = (more: object = {}) => {
-    const asked: string[] = [], own: Record<string, unknown> = { farSky: { ...FAR_SKY }, sky: null, ...more }, proto = DustVolume.prototype as unknown as Record<string, unknown>;
+    const asked: string[] = [], own: Record<string, unknown> = { farSky: { ...FAR_SKY }, bentRays: false, sky: null, ...more }, proto = DustVolume.prototype as unknown as Record<string, unknown>;
     const self: unknown = new Proxy(own, { get: (t, k) => { asked.push(String(k)); if (k in t) return t[k as string]; if (typeof k === 'string' && ['usesSky', 'dropSky'].includes(k)) return proto[k]; throw Error(`off, and yet it wants ${String(k)}`); }, set: (t, k, v) => { t[k as string] = v; return true; } });
     return { asked, own, call: (name: string, ...a: unknown[]) => (proto[name] as (...x: unknown[]) => unknown).apply(self, a) };
   };
   it('is off unless asked for', () => { expect(FAR_SKY.on).toBe(false); });
   it('touches no device, buffer, pass or pipeline, and lets the march go on', () => {
-    const v = off(); expect(v.call('fromSky', {})).toBe(false); expect(new Set(v.asked)).toEqual(new Set(['farSky', 'dropSky', 'sky'])); expect(v.call('usesSky')).toBe(false);
+    const v = off(); expect(v.call('fromSky', {})).toBe(false); expect(new Set(v.asked)).toEqual(new Set(['farSky', 'bentRays', 'dropSky', 'sky'])); expect(v.call('usesSky')).toBe(false);
   });
   it('gives back its memory when it is switched off', () => {
     let gone = 0; const v = off({ sky: { destroy: () => gone++ } }); expect(v.call('fromSky', {})).toBe(false); expect(gone).toBe(1); expect(v.own.sky).toBe(null);
