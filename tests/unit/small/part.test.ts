@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cameraFocalPx, cameraPlace, cameraRotationMatrix, defaultCamera, flyBy, stepFlyCamera, type CameraState } from '../../../src/core/camera';
 import { convert, convertVector } from '../../../src/core/frames';
-import { PageRows, SmallRows, CrowdRows, toned } from '../../../src/photometric/body/small';
+import { pageBands, PageRows, SmallRows, CrowdRows, toned } from '../../../src/photometric/body/small';
 import { systemFrames } from '../../../src/photometric/body/scene';
 import { MILKY_WAY_KPC_PER_UNIT } from '../../../src/photometric/milky-way';
 import { flightFrames } from '../../../src/photometric/scene/frames';
@@ -10,6 +10,7 @@ import { LEAF_HIGH_M, SMALL_SCENES, cameraAt, frameOf, halfOf, smallScene } from
 import { onSheet } from '../../../src/small/thing';
 import { poseAt } from '../../../src/small/way';
 import { moved, smallNow, told } from '../../../src/ui/small';
+import { EYE_WAVELENGTHS_UM } from '../../../src/photometric/physics/cones';
 import smallWgsl from '../../../src/shaders/photometric/body/small.wgsl?raw';
 import cellWgsl from '../../../src/small/cell.wgsl?raw';
 
@@ -45,6 +46,13 @@ describe('a leaf in a star system', () => {
 it('writes its rows as the shaders read them', () => {
   const fields = (text: string, name: string) => { const body = new RegExp(`struct ${name} \\{([\\s\\S]*?)\\n\\}`).exec(text)![1]!.replace(/\/\/.*$/gm, ''); let n = 0; for (const [, t] of body.matchAll(/:\s*(vec4f|vec3f|vec3u|vec2f|vec2u|f32|u32)/g)) n += t!.startsWith('vec') ? Number(t![3]) : 1; return n; };
   expect(fields(smallWgsl, 'SmallPage')).toBe(4 * PageRows.rows); expect(fields(smallWgsl, 'Small')).toBe(4 * SmallRows.rows); expect(fields(cellWgsl, 'Crowd')).toBe(4 * CrowdRows.rows);
+});
+it('gives overlapping bands the colour of the page, white as white', () => {
+  const one = (ums: number[]) => pageBands({ channels: ums.map(u => [[u, 1] as [number, number]]), z: 0 }), bell = (at: number, w: number) => Array.from({ length: 61 }, (_, i) => { const u = 0.4 + i * 0.005; return [u, Math.exp(-(((u - at) / w) ** 2))] as [number, number]; });
+  one([0.61, 0.55, 0.465]).forEach((r, i) => r.forEach((x, j) => expect(x).toBeCloseTo(Number(i === j), 9)));
+  const eye = pageBands({ channels: [bell(0.565, 0.055), bell(0.54, 0.05), bell(0.445, 0.03)], z: 0 }); for (const r of eye) { expect(r.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9); for (const x of r) expect(x).toBeGreaterThanOrEqual(0); }
+  const cones = one([...EYE_WAVELENGTHS_UM]); expect(cones.map(r => r.map(x => Math.round(x * 100) / 100))).toEqual([[0.31, 0.64, 0.05], [0.16, 0.76, 0.09], [0.02, 0.11, 0.87]].map(r => r)); for (const r of cones) expect(r[0]! + r[1]! + r[2]!).toBeCloseTo(1, 12);
+  expect(eye[0]![0]).toBeGreaterThan(eye[1]![0]!); expect(one([1e4, 2e4, 3e4])).toEqual([[1, 0, 0], [1, 0, 0], [1, 0, 0]]);
 });
 it('brings two key pages to one tone, whole at either end', () => {
   const page = (m: number, s: number, m2: number, s2: number) => [m, m, m, s, s, s, m2, m2, m2, s2, s2, s2], [g0, s0] = toned(page(90, 30, 100, 20), page(120, 25, 0, 0), 0), [, , g1, s1] = toned(page(90, 30, 100, 20), page(120, 25, 0, 0), 1);

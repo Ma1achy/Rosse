@@ -16,7 +16,7 @@ export function observer(nm: number): [number, number, number] {
     1.217*g(437, .0845, .0278) + .681*g(459, .0385, .0725)];
 }
 // Hunt-Pointer-Estevez: XYZ to long, middle and short cones. No response is negative.
-const CONES: Mat3 = [[.38971, .68898, -.07868], [-.22981, 1.1834, .04641], [0, 0, 1]];
+export const CONES: Mat3 = [[.38971, .68898, -.07868], [-.22981, 1.1834, .04641], [0, 0, 1]];
 const CONES_XYZ: Mat3 = [[1.9101968, -1.1121239, .2019080], [.3709501, .6290543, -.0000081], [0, 0, 1]];
 
 /**

@@ -11,6 +11,7 @@ import type { Part, Tree } from '../../kinds/tree/index';
 import { stood, type Branch } from '../../small/branch';
 import { cameraPlace, type CameraState, type FlightFrames } from '../../core/camera';
 import { convert } from '../../core/frames';
+import { CONES, EYE_WAVELENGTHS_UM } from '../physics/cones';
 import { computePipeline } from '../gpu/pipelines';
 import { retire } from '../gpu/retired';
 import cellWgsl from '../../small/cell.wgsl?raw';
@@ -70,6 +71,29 @@ export function sheetView(eye: V3, axes: readonly [V3, V3, V3], a: number, b: nu
   const reach = 1.05 * Math.hypot(half[0], half[1]) + Math.hypot(x - middle[0], y - middle[1]), corners = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([p, q]) => { const c = place(p!, q!), l = c ? Math.hypot(...c) : Infinity; if (c && l <= reach) return c; const r = ray(p!, q!), flat = Math.hypot(r[0], r[1]) || 1; return c ? [c[0] * reach / l, c[1] * reach / l] as [number, number] : [r[0] / flat * reach, r[1] / flat * reach] as [number, number]; });
   const field = 2 * a * Math.hypot(...step(R)) / Math.abs(m[2]), S = field;
   return { look: { x, y, corners, field }, plane: [m[2], R[2], D[2]], move: [u[0] / S, u[1] / S, v[0] / S, v[1] / S], from, heightM: Math.abs(h), eye, axes };
+}
+
+/** The lights a screen makes its colours of, by their dominant wavelengths, um: the pages were made to be looked at on one. */
+/** A screen's red, green and blue as CIE XYZ (IEC 61966-2-1). */
+const XYZ = [[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]] as const;
+const SCREEN = [0.6114, 0.5491, 0.4643] as const, LAM = [0.61, 0.55, 0.465] as const;
+/**
+ * What each band gets from a page's red, green and blue, white giving 1. Bands may overlap, as the eye's cones do: a page is then three lines of light, each as strong as makes the three
+ * together white to every band, so that the camera finds the page's own colour again. Where the lines cannot do that (infrared, radio, one narrow band) a band goes by the nearest of the makers' three wavelengths.
+ */
+export function pageBands(bands: Bands): number[][] {
+  // The eye's cones come to the body pass as one wavelength each. What a cone gets of a screen's red, green and blue is known, and nothing of the page's colour is lost.
+  if (bands.channels.every((c, i) => c.length === 1 && Math.abs(c[0]![0] - EYE_WAVELENGTHS_UM[i]!) < 1e-4)) return CONES.map(r => { const v = [0, 1, 2].map(p => r[0]! * XYZ[0]![p]! + r[1]! * XYZ[1]![p]! + r[2]! * XYZ[2]![p]!), all = v[0]! + v[1]! + v[2]!; return v.map(x => x / all); });
+  const near = bands.channels.map(c => { const all = c.reduce((a, [, x]) => a + x, 0) || 1; return c.reduce((a, [um, x]) => {
+    const l = um / (1 + bands.z), [r, g, b] = LAM, q = l >= r ? [1, 0, 0] : l <= b ? [0, 0, 1] : l > g ? [(l - g) / (r - g), (r - l) / (r - g), 0] : [0, (l - b) / (g - b), (g - l) / (g - b)];
+    return a.map((v, i) => v + x / all * q[i]!);
+  }, [0, 0, 0]); });
+  // How much of a line a band takes: its weights as a curve over wavelength.
+  const curve = bands.channels.map(c => { const all = c.reduce((a, [, x]) => a + x, 0) || 1, wide = Math.max(0.02, ...c.slice(1).map(([um], i) => Math.abs(um - c[i]![0]) / (1 + bands.z))); return SCREEN.map(l => c.reduce((a, [um, x]) => a + x / all * Math.max(0, 1 - Math.abs(um / (1 + bands.z) - l) / wide), 0)); });
+  const det = (m: readonly (readonly number[])[]) => m[0]![0]! * (m[1]![1]! * m[2]![2]! - m[1]![2]! * m[2]![1]!) - m[0]![1]! * (m[1]![0]! * m[2]![2]! - m[1]![2]! * m[2]![0]!) + m[0]![2]! * (m[1]![0]! * m[2]![1]! - m[1]![1]! * m[2]![0]!), D = det(curve), top = Math.max(...curve.flat());
+  if (!(Math.abs(D) > 1e-4 * top ** 3)) return near;
+  const power = [0, 1, 2].map(p => det(curve.map(r => r.map((v, i) => i === p ? 1 : v))) / D);
+  return power.every(x => x > 0) ? curve.map(r => r.map((v, p) => v * power[p]!)) : near;
 }
 
 interface Held { page: Page; tone: Float32Array; slot: number; came: number; used: number }
@@ -226,8 +250,7 @@ export class SmallLayer implements PartLayer {
     // An instrument has its own lamp; a leaf in the open has the sun's light, and none by night.
     const open = l.stages.reduce((a, s, i) => a + (s.lamp === false ? w[i]! : 0), 0), day = 1 - open * (1 - Math.min(1, Math.max(0.002, (rise + 0.05) / 0.12)));
     sum = sum.map(x => x * day);
-    const LAM = [0.61, 0.55, 0.465], share = (um: number): V3 => um >= LAM[0]! ? [1, 0, 0] : um <= LAM[2]! ? [0, 0, 1] : um > LAM[1]! ? [(um - LAM[1]!) / (LAM[0]! - LAM[1]!), (LAM[0]! - um) / (LAM[0]! - LAM[1]!), 0] : [0, (um - LAM[2]!) / (LAM[1]! - LAM[2]!), (LAM[1]! - um) / (LAM[1]! - LAM[2]!)];
-    const M = bands.channels.map(c => { const all = c.reduce((a, [, x]) => a + x, 0) || 1; return c.reduce((a, [um, x]) => { const q = share(um / (1 + bands.z)); return a.map((v, i) => v + x / all * q[i]!); }, [0, 0, 0]); });
+    const M = pageBands(bands);
     return [0, 1, 2].map(p => [0, 1, 2].map(b => M[b]![p]! * sum[b]!) as unknown as V3) as unknown as [V3, V3, V3];
   }
 
