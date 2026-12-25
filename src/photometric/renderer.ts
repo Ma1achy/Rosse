@@ -1055,6 +1055,7 @@ export class RenderResources {
     this.body = this.lease!.scope('Bodies', () => new BodyPass(device, this.renew));
     this.dustVolume.onReady = this.renew;
     this.body.landLayers = this.owner.landLayers;
+    this.body.jobs = () => this.jobs;
     this.items = new ItemHost(device, this.body, this.owner.things, {
       kinds: KINDS, jobs: () => this.jobs,
       onReady: this.renew, leftOut: pass => this.owner.faults.passesOut.includes(pass),
