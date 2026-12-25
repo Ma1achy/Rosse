@@ -79,11 +79,12 @@ export function planetOf(id: AlienId): Planet {
 }
 const cross = (a: readonly number[], b: readonly number[]): V3 => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!], unit = (v: readonly number[]): V3 => { const l = Math.hypot(...v); return v.map(x => x / l) as V3; };
 
-export function alienWorld(view: AlienView): BodyScene {
+/** `time`: the moment for which its sky is laid out. */
+export function alienWorld(view: AlienView, time: BodyScene['time'] = 0n): BodyScene {
   const { id } = view, radius = isStudio(id) ? stageOf(id).R : isLife(id) ? LIFE_RADIUS_M : (isWild(id) ? WILD[id]! : WORLDS[homeWorld(id)]!).radius, site = siteOf(id), pc = 5.1, dir = galacticDirection(118, 24), k = pc / (1e3 * MILKY_WAY_KPC_PER_UNIT), at: V3 = [AU_M, 0, 0];
   const world: Sphere = livingSphere(planetOf(id), 'world', at, radius);
   if (world.land) world.land = { ...world.land, close: true, place: { maker: id, ...site, alien: view } };
-  const frame = childFrame(sceneFrame(MILKY_WAY_KPC_PER_UNIT), { id: `alien-${id}`, kind: 'system', unitPc: PC_PER_KM / 1e3, offset: SUN_POSITION.map((x, i) => x + dir[i]! * k) as V3, radius: 40 * AU_M }), scene: BodyScene = { frame, detailed: 1, time: 0n, spheres: [world] };
+  const frame = childFrame(sceneFrame(MILKY_WAY_KPC_PER_UNIT), { id: `alien-${id}`, kind: 'system', unitPc: PC_PER_KM / 1e3, offset: SUN_POSITION.map((x, i) => x + dir[i]! * k) as V3, radius: 40 * AU_M }), scene: BodyScene = { frame, detailed: 1, time, spheres: [world] };
   // Everything in its sky is put where it stands over the place at this moment.
   const ground = systemFrames(scene).solid[0]!.ground, up = direction(...site.at), turn = standing(up, site.heading), foot = unit(convertVector([...up] as V3, ground, frame));
   const way = (az: number, el: number): V3 => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return unit(convertVector(inFrame(turn, [Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), Math.sin(e)]) as V3, ground, frame)); };
