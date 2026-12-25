@@ -3,14 +3,15 @@
  * state.y: how much of the sky over the slope other ground hides, 0 none to 255 all (planet-surfaces/render.ts, open); and on a world that glows by its own melt
  * state.z: root of the share that lies open, height.y: warmth of the crust, K, and cover.x: root of the slopes' spread, which stands in height.y elsewhere.
  */
-import { C, CHANNELS } from '../../../land-makers/planet-surfaces/height.ts';
+import { C } from '../../../land-makers/planet-surfaces/height.ts';
 import { crustT } from '../../../land-makers/planet-surfaces/heat.ts';
 import { lavaGlobe, lavaPlace, nearBy, type WorldKind } from '../../../land-makers/planet-lava/globe.ts';
 import { siteMaker, type Painting as Painting1 } from '../../../land-makers/site.ts';
 import { GEO, geoHeights, geoSheet } from '../../../land-makers/geology';
 import { CELLS, STORE, direction, nodeAt, texelM } from './cube';
+import { paint as mineralPaint } from '../../../land-makers/planet-elements/ground/paint.ts';
 import { coastal, grains, groundSent } from '../../../land-makers/cloud-land.ts';
-import { BRIGHT, geologyOf, lawOf, madeList, madeSheet, onOld, painted, siteOf, type MadeWorld } from './made';
+import { BRIGHT, geologyOf, lawOf, madeList, madeSheet, onOld, painted, reachOf, siteOf, type MadeWorld } from './made';
 import { PAINTED, PAINT_UM } from './paint';
 import { add, clamp, cross, len, sat, scale, unit } from './noise';
 import { HALF, DIRECTIONS, bounds, packShares, type Page } from './pack';
@@ -29,7 +30,7 @@ export function madePage(m: MadeWorld, face: number, level: number, i: number, j
     ...bounds(R, face, level, i, j, (x, y) => s.h[(y + 2) * W + x + 2]!), names: [0, 1, 2, 3, 4], rest: new Float32Array(K) };
   const hidden = closed(m, face, level, i, j, s), shares = new Float64Array(n * K), sum = new Float64Array(K), alb = new Float64Array(K - 1), at = (x: number, y: number) => direction(face, nodeAt(level, x0 + x), nodeAt(level, y0 + y));
   for (let y = 0; y < STORE; y++) for (let x = 0; x < STORE; x++) {
-    const o = (y + 1) * W + x + 1, k = y * STORE + x, d = onOld(at(x + 1, y + 1)), ch = s.c.subarray(o * CHANNELS, (o + 1) * CHANNELS), e = tangent(s, at, R, x + 1, y + 1);
+    const o = (y + 1) * W + x + 1, k = y * STORE + x, d = onOld(at(x + 1, y + 1)), ch = s.c.subarray(o * m.channels, (o + 1) * m.channels), e = tangent(s, at, R, x + 1, y + 1);
     alb.fill(0);
     const g = m.colour!.ground(scale(d, R + s.h[o]!), d, s.h[o]!, len(e), ch, texel, alb), spread = Math.min(s.lost[o]! + g.rough, ROUGHEST);
     let dark = 1;
@@ -49,7 +50,7 @@ export function madePage(m: MadeWorld, face: number, level: number, i: number, j
 
 /** What a maker that gives colours has for the nodes of a sheet: heights, m; three colours; how much slopes too small to draw spread; and of the place: warmth, K, a number of
  *  its own (melt, or the depth of rock cloud, or fresh water as living/relief.ts codes it), and how open a crack it lies in. */
-interface Painting extends Sheet { sent: Float32Array; warm?: Float32Array; second?: Float32Array; crack?: Float32Array }
+interface Painting extends Sheet { sent: Float32Array; warm?: Float32Array; second?: Float32Array; crack?: Float32Array; /** Light of other melt: how much and how hot (lava-places/heat.ts), and share of a mirror's. */ lamp?: Float32Array }
 type Painter = (m: MadeWorld, face: number, level: number, x0: number, y0: number, nx: number, ny: number) => Painting;
 const each = (face: number, level: number, x0: number, y0: number, nx: number, o: number) => onOld(direction(face, nodeAt(level, x0 + o % nx), nodeAt(level, y0 + Math.floor(o / nx))));
 const plain = (x0: number, y0: number, nx: number, ny: number): Sheet => { const none = new Float32Array(0); return { x0, y0, nx, ny, h: new Float64Array(nx * ny), lost: new Float32Array(nx * ny), age: none, fresh: none, held: none, wake: none, rubble: none, m: new Float64Array(0) }; };
@@ -64,6 +65,15 @@ const clouded: Painter = (m, face, level, x0, y0, nx, ny) => {
   return { ...s, sent, second };
 };
 const ways = (face: number, level: number, x0: number, y0: number, nx: number, ny: number) => { const out = new Float64Array(3 * nx * ny); for (let o = 0; o < nx * ny; o++) out.set(each(face, level, x0, y0, nx, o), 3 * o); return out; };
+/** A world of minerals (land-makers/planet-elements): its maker's own ground, and what its skin says of each place by how steep it stands there. */
+const minerals: Painter = (m, face, level, x0, y0, nx, ny) => {
+  const s = { ...madeSheet(m, face, level, x0, y0, nx, ny), uneven: !!reachOf({ made: m.kind }) }, n = nx * ny, CH = m.channels, R = m.old.R, fp = texelM(R, level), sent = new Float32Array(3 * n), alb = new Float64Array(3), at = (x: number, y: number) => direction(face, nodeAt(level, x0 + x), nodeAt(level, y0 + y));
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    const o = y * nx + x, u = onOld(at(x, y)), steep = len(tangent(s, at, R, Math.min(Math.max(x, 1), nx - 2), Math.min(Math.max(y, 1), ny - 2)));
+    s.lost[o]! += mineralPaint(m.skin!, scale(u, R + s.h[o]!), u, s.h[o]!, steep, s.c.subarray(o * CH, (o + 1) * CH), fp, alb); sent.set(alb, 3 * o);
+  }
+  return { ...s, sent };
+};
 /** A world of planet-geology: its core says all of it. */
 const geology: Painter = (m, face, level, x0, y0, nx, ny) => {
   const s = plain(x0, y0, nx, ny), n = nx * ny, a = geoSheet(geologyOf(m)!, ways(face, level, x0, y0, nx, ny), nx, ny, texelM(m.old.R, level)), hot = lawOf({ made: m.kind }).hot !== 0, sent = new Float32Array(3 * n), warm = new Float32Array(n), second = new Float32Array(n), crack = new Float32Array(n);
@@ -85,20 +95,20 @@ const lava: Painter = (m, face, level, x0, y0, nx, ny) => {
 const CLOUD_DEEP = 2.5;
 /** An old landform (land-makers/site.ts): its heights as seen from above, and its colours by how steep it stands there. Beyond the horizon of its middle the world is level. */
 const site: Painter = (m, face, level, x0, y0, nx, ny) => {
-  const s = siteHeights(m, face, level, x0, y0, nx, ny), n = nx * ny, R = m.old.R, fp = texelM(R, level), q = siteMaker(siteOf(m)!.site, PAINT_UM), sent = new Float32Array(3 * n), second = new Float32Array(n), crack = new Float32Array(n), warm = new Float32Array(n), at = (x: number, y: number) => direction(face, nodeAt(level, x0 + x), nodeAt(level, y0 + y)), one: Painting1 = { sent: new Float64Array(3), rough: 0, soil: false };
+  const s = siteHeights(m, face, level, x0, y0, nx, ny), n = nx * ny, R = m.old.R, fp = texelM(R, level), q = siteMaker(siteOf(m)!.site, PAINT_UM), sent = new Float32Array(3 * n), second = new Float32Array(n), crack = new Float32Array(n), warm = new Float32Array(n), lamp = new Float32Array(3 * n), at = (x: number, y: number) => direction(face, nodeAt(level, x0 + x), nodeAt(level, y0 + y)), one: Painting1 = { sent: new Float64Array(3), rough: 0, soil: false };
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
     const o = y * nx + x, [X, Y, here] = q.flat(onOld(at(x, y)));
     if (!here) { sent.fill(0.2, 3 * o, 3 * o + 3); continue; }
-    q.paint(X, Y, s.h[o]!, len(tangent(s, at, R, Math.min(Math.max(x, 1), nx - 2), Math.min(Math.max(y, 1), ny - 2))), fp, one); sent.set(one.sent, 3 * o); s.lost[o] = one.rough; warm[o] = one.warm ?? 0; second[o] = siteOf(m)!.hot ? Number(warm[o]! > 500) : 0.5 * sat(one.water ?? 0); crack[o] = sat(one.closed ?? 0);
+    q.paint(X, Y, s.h[o]!, len(tangent(s, at, R, Math.min(Math.max(x, 1), nx - 2), Math.min(Math.max(y, 1), ny - 2))), fp, one); sent.set(one.sent, 3 * o); s.lost[o] = one.rough; warm[o] = one.warm ?? 0; second[o] = siteOf(m)!.hot ? one.open === undefined ? Number(warm[o]! > 500) : Math.sqrt(one.open) : 0.5 * sat(one.water ?? 0); crack[o] = sat(one.closed ?? 0); if (one.lamp) lamp.set([one.lamp.much, one.lamp.heat, one.gloss ?? 0], 3 * o);
   }
-  return { ...s, sent, second, crack, warm };
+  return { ...s, sent, second, crack, warm, lamp };
 };
 function siteHeights(m: MadeWorld, face: number, level: number, x0: number, y0: number, nx: number, ny: number): Sheet {
   const s = plain(x0, y0, nx, ny), q = siteMaker(siteOf(m)!.site, PAINT_UM), fp = texelM(m.old.R, level);
   for (let o = 0; o < nx * ny; o++) { const [x, y, here] = q.flat(each(face, level, x0, y0, nx, o)); s.h[o] = here ? q.height(x, y, fp) : 0; }
   return s;
 }
-const painterOf = (m: MadeWorld): Painter => siteOf(m) ? site : geologyOf(m) ? geology : m.kind === 'first-earth' ? clouded : lava;
+const painterOf = (m: MadeWorld): Painter => siteOf(m) ? site : geologyOf(m) ? geology : m.kind === 'first-earth' ? clouded : m.skin ? minerals : lava;
 /** Heights alone, of any made world. */
 export function madeHeights(m: MadeWorld, face: number, level: number, x0: number, y0: number, nx: number, ny: number): Sheet {
   if (!painted(m)) return madeSheet(m, face, level, x0, y0, nx, ny);
@@ -115,6 +125,9 @@ function paintedPage(m: MadeWorld, face: number, level: number, i: number, j: nu
     for (let c = 0; c < 3; c++) page.share[4 * k + c] = Math.round(255 * Math.sqrt(sat(s.sent[3 * o + c]!)));
     page.height[2 * k] = s.h[o]! - page.midM; page.height[2 * k + 1] = hot ? s.warm![o]! : spread;
     if (hot) page.cover[4 * k] = Math.round(255 * Math.sqrt(spread));
+    // Its logarithm in two bytes, which are read and mixed apart: the second is what the first leaves.
+    if (hot && s.lamp && s.lamp[3 * o]! > 0) { const v = 255 * s.lamp[3 * o]!, w = Math.round(v); page.state[4 * k + 1] = w; page.share[4 * k + 3] = Math.round(255 * (v - w + 0.5)); page.cover[4 * k + 3] = Math.round(255 * s.lamp[3 * o + 1]!); }
+    if (hot && s.lamp) { page.cover[4 * k + 2] = Math.round(255 * Math.abs(s.lamp[3 * o + 2]!)); page.cover[4 * k + 1] = s.lamp[3 * o + 2]! < 0 ? 255 : 0; }
     page.state[4 * k] = 255; page.state[4 * k + 2] = Math.round(255 * (s.second?.[o] ?? 0));
     // Cracks keep out the light of the sky, less so in pale rock (planet-geology/src/view.rs, lit).
     page.state[4 * k + 3] = Math.round(255 * sat(1 - (1 - hidden[k]!) * (1 - (s.crack?.[o] ?? 0) * 0.75 * (1 - mean))));
@@ -123,8 +136,8 @@ function paintedPage(m: MadeWorld, face: number, level: number, i: number, j: nu
 }
 
 /** The way the ground rises, as long as the tangent of the slope: between the nodes on each side. */
-function tangent(s: Sheet, at: (x: number, y: number) => V3, R: number, x: number, y: number): V3 {
-  const p = (a: number, b: number) => scale(at(a, b), R), h = (a: number, b: number) => s.h[b * s.nx + a]!;
+function tangent(s: Sheet & { /** Far from its ball: a step along it is as much longer as it lies farther out. */ uneven?: boolean }, at: (x: number, y: number) => V3, R: number, x: number, y: number): V3 {
+  const p = (a: number, b: number) => scale(at(a, b), s.uneven ? R + s.h[y * s.nx + x]! : R), h = (a: number, b: number) => s.h[b * s.nx + a]!;
   const along = add(p(x + 1, y), scale(p(x - 1, y), -1)), across = add(p(x, y + 1), scale(p(x, y - 1), -1)), a = len(along), b = len(across), c = (along[0] * across[0] + along[1] * across[1] + along[2] * across[2]) / (a * b);
   const u = (h(x + 1, y) - h(x - 1, y)) / a, v = (h(x, y + 1) - h(x, y - 1)) / b;
   return add(scale(along, (u - c * v) / (a * (1 - c * c))), scale(across, (v - c * u) / (b * (1 - c * c))));
