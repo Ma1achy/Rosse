@@ -49,6 +49,7 @@ export class CausedPlace implements Living {
     this.soil = o.soil ?? earth(c); this.green = scale([...leafColour(season({ chl: 25, car: 9, ant: 0, brown: 0.05 }, Math.min(0.6, this.autumn), 0)).refl], 0.62); this.mould = lerp([0.115, 0.074, 0.042], [0.060, 0.042, 0.027], smooth(0.35, 0.75, c.wet)); this.mass = Math.min(1, litterMass(c) * (o.litter ?? 1));
   }
   get view(): Living['view'] { const { eye, high, to, fov = 60 } = this.o, z = this.land.high(...eye, 0.1) + high, a = to[0] * Math.PI / 180, e = to[1] * Math.PI / 180; return { eye: [0, 0, z], look: [Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), z + Math.sin(e)], fov }; }
+  get sky(): Living['sky'] { return (this.o.view ?? {}) as Living['sky']; }
   private bed(x: number, y: number, sample: number): number { return this.land.high(x + this.o.eye[0], y + this.o.eye[1], sample); }
   base(x: number, y: number): number { return Math.max(this.bed(x, y, 0.5), this.land.water ?? -Infinity); }
   deep(x: number, y: number): number { return Math.max(0, (this.land.water ?? -Infinity) - this.bed(x, y, 0.5)); }

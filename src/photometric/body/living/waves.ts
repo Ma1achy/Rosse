@@ -35,7 +35,7 @@ export class LivingWaves {
   private readonly table: GPUBuffer; private readonly blank: { buffer: GPUBuffer; one: GPUTexture; tile: GPUSampler };
   constructor(private readonly device: GPUDevice, private readonly again: () => void) {
     this.table = device.createBuffer({ label: 'sea by wind', size: WIND_ROWS * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    this.blank = { buffer: device.createBuffer({ size: 1024, usage: GPUBufferUsage.UNIFORM }), one: device.createTexture({ size: [1, 1, 2], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING }),
+    this.blank = { buffer: device.createBuffer({ label: 'sea, none', size: 1024, usage: GPUBufferUsage.UNIFORM }), one: device.createTexture({ label: 'sea tile, none', size: [1, 1, 2], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING }),
       tile: device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat', maxAnisotropy: 8 }) };
   }
   get bytes() { return this.render?.bytes ?? 0; }
@@ -69,10 +69,10 @@ export class LivingWaves {
     this.render.waves(enc, this.time, this.wind); this.wind = undefined; this.last = this.time;
     return true;
   }
-  /** As sea-common.wgsl and sea-read.wgsl have them, in the trace's fourth group; the wind's texture and its sampler are not read there (compose.ts). */
-  entries(): GPUBindGroupEntry[] {
+  /** As sea-common.wgsl and sea-read.wgsl have them, in the trace's fourth group, or in their place a river's (stream.ts) or the piece of a ball of gas, which has no sea (giants/store.ts); the wind's texture and its sampler are not read there (compose.ts). */
+  entries(other: { map: GPUTexture; tab?: GPUBuffer } | null = null): GPUBindGroupEntry[] {
     const t = this.render?.tiles, b = this.blank, view = (x: GPUTexture) => x.createView({ dimension: '2d-array' }), a = [t?.patch, t?.tiles].map(x => view(x ?? b.one));
-    return [{ binding: 0, resource: { buffer: t?.uniform ?? b.buffer } }, { binding: 2, resource: b.tile }, { binding: 4, resource: { buffer: this.table } }, ...a.map((resource, i) => ({ binding: 5 + i, resource }))];
+    return [{ binding: 0, resource: { buffer: t?.uniform ?? b.buffer } }, { binding: 2, resource: b.tile }, { binding: 4, resource: { buffer: other?.tab ?? this.table } }, ...a.map((resource, i) => ({ binding: 5 + i, resource: i === 1 && other ? view(other.map) : resource }))];
   }
   destroy(): void { this.gone = true; this.render?.destroy(); this.render = null; this.table.destroy(); this.blank.buffer.destroy(); this.blank.one.destroy(); }
 }

@@ -278,13 +278,15 @@ export class ItemHost {
     const lamps = air < 0 ? [] : lampsOf(all.filter(s => s.entry.kind.lamps && worldOf(s, scene, f) === air));
     this.mist = list.length || lamps.length ? mistRows(list, there, Number(scene.time % (3600n * SECOND)) / Number(SECOND)) : null;
     if (lamps.length) lampRows(this.mist!, lamps, bands);
-    this.body.mist(this.mist);
+    const mist = this.body.mist(this.mist); if (this.body.gas) this.mist = mist;
   }
-  private mist: Float32Array<ArrayBuffer> | null = null; private misted = false;
+  private mist: Float32Array<ArrayBuffer> | null = null; private misted = false; /** The gas grid its air's buffer was made for; 0: none. */ private airFrom = 0;
   /** The air's tables as the spheres have them (body/pass.ts): that buffer is not lent out. */
   private writeAir(f: BodyFrame, bands: Bands, bandsKey: string): void {
     const d = this.device, { row, s, ground } = this.body.airy(f, bands), key = s ? JSON.stringify([s.air, s.radiusM, s.gravity, ground]) + bandsKey : 'none';
-    this.air ??= d.createBuffer({ label: 'items, air', size: AIR_BYTES, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    const gas = this.body.gas, version = gas?.version ?? 0;
+    if (this.air && this.airFrom !== version) { retire(d, this.air); this.air = null; this.airOf = ''; }
+    if (!this.air) { this.air = d.createBuffer({ label: 'items, air', size: AIR_BYTES + 16 + (gas?.words.byteLength ?? 0), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }); this.airFrom = version; if (gas) d.queue.writeBuffer(this.air, AIR_BYTES, gas.words); }
     if (key !== this.airOf) {
       // The spheres were written before, in the same picture: their tables are there. If ever not, the last ones stay until they are.
       const tables = s ? airFor(s, bands, [...ground], this.o.onReady) : new Float32Array(4);
