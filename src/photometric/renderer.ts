@@ -113,6 +113,7 @@ import {
   type CameraGeometryPolicy,
   type CameraState,
   onTurningGround,
+  clearance,
 } from '../core/camera';
 import {
   AUTO_EXPOSURE_HIST_BINS,
@@ -191,6 +192,7 @@ import { VtTree } from './volume/tree';
 import { surroundingGalaxies } from './scene/dark-surroundings';
 import { DarkMatterPass } from './gpu/dark-matter';
 import { NumbersPass } from './gpu/numbers';
+import { SensePass } from '../senses/pass';
 import { darkOnly, darkSettings, darkShutter } from './observe/dark-matter-look';
 import { buildDarkScene, type DarkScene } from './scene/dark-matter-scene';
 import {
@@ -677,6 +679,8 @@ export class RenderResources {
   /** The views of the numbers (observe/numbers.ts), made when one is first asked for. */
   private numbersPass?: NumbersPass;
   get numbers() { return this.numbersPass; }
+  /** The views by echo and laser (senses/), made when one is first asked for; the eye over the ground, m. */
+  private sensePass?: SensePass; private highM = 0;
   private darkScene?: { key: string; tree: VtTree; scene: DarkScene };
   /** Stands in until the march has built the scene's tree, or for a scene without gas. */
   private darkTree?: { model: string; tree: VtTree };
@@ -921,6 +925,7 @@ export class RenderResources {
         if (this.previewFilm) { this.previewFilm.destroy(); this.previewFilm = undefined; gone.push('film preview'); }
         if (this.darkPass) { this.darkPass.destroy(); this.darkPass = undefined; gone.push('dark matter view'); }
         if (this.numbersPass) { this.numbersPass.destroy(); this.numbersPass = undefined; gone.push('views of the numbers'); }
+        if (this.sensePass) { this.sensePass.destroy(); this.sensePass = undefined; gone.push('views by echo and laser'); }
         this.history.clear();
         gone.push('earlier scenes', 'transfer plans');
       } else if (step === 1) {
@@ -967,7 +972,7 @@ export class RenderResources {
     try { this.context?.unconfigure(); } catch { /* A reset may already have detached the drawable. */ }
     this.hierarchy.clearCache();
     this.darkPass?.destroy();
-    this.numbersPass?.destroy();
+    this.numbersPass?.destroy(); this.sensePass?.destroy();
     this.device = null;
   }
 
@@ -1975,6 +1980,7 @@ export class RenderResources {
       this.camOpticsF32[8] === 0 && this.camOpticsF32[9] === 0);
     f32[67] = Math.min(2, Math.hypot(.5, guiding));
     const flight = flightFrames(scale, this.body.scene ? systemFrames(this.body.scene) : undefined), bands = { channels: channelBands(obs), z: bandRedshift(obs) };
+    this.highM = obs.sense ? clearance(effCamera, flight) * flight.scene.unitPc / PC_PER_KM * 1e3 : 0;
     this.body.write(effCamera, flight, nearClip, grid.solidAngleArcsec2, bands, this.frameSeconds);
     if (this.items.write(effCamera, flight, bands, grid.solidAngleArcsec2 * (Math.PI / 648000) ** 2, this.frameSeconds)) this.invalidateBindGroups();
     this.bendStars(params);
@@ -3081,7 +3087,7 @@ export class RenderResources {
     ctx.lack = this.lack = { none: '' };
     // Passes share a submit only where these, in this scene and size, are known to be short together.
     const { scene: system } = this.body, view = [this.modelRebuilds, `${w}x${h}`, system?.frame.id, ...system?.spheres.map(s => s.id) ?? []].join('|');
-    const expects = (...passes: string[]) => clock.expects(view, [...passes, ...system ? [`bodies: ${this.body.parts}`] : [], ...obs.drawn ? [`drawn: ${obs.drawn.mode}`] : [], ...obs.darkMatter ? ['dark matter'] : [], ...obs.numbers ? ['numbers'] : []], !faults.careful);
+    const expects = (...passes: string[]) => clock.expects(view, [...passes, ...system ? [`bodies: ${this.body.parts}`] : [], ...obs.drawn ? [`drawn: ${obs.drawn.mode}`] : [], ...obs.darkMatter ? ['dark matter'] : [], ...obs.numbers ? ['numbers'] : [], ...obs.sense ? [`senses: ${obs.sense}`] : []], !faults.careful);
     let tsMask = 0;
     // The stars that came are kept, all else waits, and the canvas is not touched: the picture before stays on it.
     if (this.holding) { expects(...lodWarmupGraph.plan(ctx)); tsMask = lodWarmupGraph.execute(enc, ctx); }
@@ -3400,9 +3406,9 @@ export class RenderResources {
     this.dustVolume.converge = false;
     this.deferOptics = false;
     // What is laid over the finished picture goes under a drawing by hand, which draws from it, unless the camera's graph has it behind (graph/chain.ts).
-    const over = (id: 'DarkMatter' | 'Numbers') => { if (byHand) { const o = obs.overlays ?? []; return o.includes('Drawing') && o.indexOf(id) > o.indexOf('Drawing'); } return false; };
+    const over = (id: 'DarkMatter' | 'Numbers' | 'Senses') => { if (byHand) { const o = obs.overlays ?? []; return o.includes('Drawing') && o.indexOf(id) > o.indexOf('Drawing'); } return false; };
     const hand = () => { if (byHand && !this.lack.none) { const guard = this.frameCtx.guard, draw = () => byHand.encode(enc, canvas(), camera, obs.drawn!, { balls: this.body.frame?.balls, between: this.frameCtx.between }); if (guard) guard.run('drawn', draw); else draw(); } };
-    const handFirst = (dark && over('DarkMatter')) || (!dark && over('Numbers'));
+    const handFirst = (dark && over('DarkMatter')) || (!dark && (over('Numbers') || !!obs.sense && over('Senses')));
     if (handFirst) hand();
     if (dark && !this.holding && !this.lack.none) {
       const guard = this.frameCtx.guard, draw = () => this.encodeDarkMatter(enc, handFirst ? canvas() : target(), params, camera, obs);
@@ -3418,6 +3424,13 @@ export class RenderResources {
           whole: snapshot, cut: idle || !cut ? undefined : ms => cut('rest', ms, 0) });
       };
       if (!guard || idle) draw(); else if (!guard.skips('numbers')) guard.run('numbers', draw);
+    }
+    if (!this.holding && !this.lack.none && !dark && obs.sense && !obs.shaderDebugMode && !scan) {
+      const guard = this.frameCtx.guard, draw = () => {
+        this.sensePass ??= this.lease!.scope('Views by echo and laser', () => new SensePass(this.device!, () => this.dustVolume.onReady?.()));
+        this.sensePass.encode(enc, handFirst ? canvas : target, this.format, { obs, frame: this.body.frame, way: this.items.layer.dist, highM: this.highM, clock: this.body.scene?.time ?? 0n, width: w, height: h });
+      };
+      if (!guard || idle) draw(); else if (!guard.skips('senses')) guard.run('senses', draw);
     }
     if (!handFirst) hand();
 
@@ -3500,7 +3513,7 @@ export class RenderResources {
       hasTimestampQuery: this.hasTimestampQuery,
       cpuStages,
       gpuPasses: this.lastGpuPassTimings,
-      dustAccumulating: this.dustAccumulating && !(dark && darkOnly(obs)) || Boolean(counted && this.numbersPass?.pending) || Boolean(obs.drawn && this.drawn?.waiting),
+      dustAccumulating: this.dustAccumulating && !(dark && darkOnly(obs)) || Boolean(counted && this.numbersPass?.pending) || Boolean(obs.sense && this.sensePass?.pending) || Boolean(obs.drawn && this.drawn?.waiting),
       held: this.holding,
       stands,
       // Marks being made by hand ask for the next frame themselves.

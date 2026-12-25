@@ -11,7 +11,7 @@ it('tells of a galaxy: seed, kind and distance, then mass, gas and what is born'
   expect(r.draw().zones.filter(z => /^(line|mode)-/.test(z.id)).map(z => z.label)).toEqual(expect.arrayContaining(['Next', 'Less', 'Edit'])); expect(r.draw().zones.filter(z => z.id.startsWith('mode-'))).toHaveLength(1);
 });
 it('tells of a planet, a star and a hole from their records', () => {
-  const r = begun('system:1719'); r.m.look(); expect(all(r)).toMatch(/ km \| [\d.]+ g \| .*°C \| (Air|No air).* \| Day .* \| Year .* \| .*years/); r.m.further = true; shot(r, 'planet');
+  const r = begun('system:1719'); r.m.look(); expect(all(r)).toMatch(/ km across \| [\d.]+ g \| .*°C \| (Air|No air).* \| Day .* \| Year .* \| .*years/); r.m.further = true; shot(r, 'planet');
   const s = r.engine.targets().find(t => t.sun)!; r.engine.go(s.id); r.run(30); r.m.wake(); r.m.looking = true; r.m.further = true; expect(r.engine.kind()).toBe('Yellow star'); expect(all(r)).toMatch(/sun.* \| Spin .* \| .*years \| \d+ planets/); shot(r, 'star');
   const h = begun('black-hole-30'), hole = h.engine.record ? h : begun(h.engine.places.find(p => p.kind === 'Black hole')!.id); hole.m.look(); expect(hole.engine.kind()).toBe('Black hole'); expect(hole.engine.facts()).not.toContain('Black hole'); hole.m.further = true; expect(all(hole)).toMatch(/suns \| Spin 0 \| .* suns a year/); shot(hole, 'hole');
 });

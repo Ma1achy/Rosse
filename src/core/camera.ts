@@ -509,7 +509,7 @@ function onGround(p: FramePosition, frames: FlightFrames): FramePosition {
   return p;
 }
 /** Height above the nearest solid ball, scene units. */
-function clearance(cam: CameraState, frames?: FlightFrames): number {
+export function clearance(cam: CameraState, frames?: FlightFrames): number {
   if (!frames?.solid?.length) return Infinity;
   const at = cameraPlace(cam, frames);
   return Math.min(...frames.solid.map(s => Math.abs(above(s, at)) * s.frame.unitPc / frames.scene.unitPc));
