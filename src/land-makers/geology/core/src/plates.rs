@@ -26,14 +26,18 @@ pub struct Crust { pub n: usize, pub g: Grid, pub owner: Vec<u16>, pub cell: Vec
 
 pub fn rel(a: &Plate, b: &Plate, d: D3, km: f64) -> D3 { let w = [a.w[0] - b.w[0], a.w[1] - b.w[1], a.w[2] - b.w[2]]; let v = dcross(w, d); [v[0] * km, v[1] * km, v[2] * km] }
 
-pub fn run(rc: &Rec, n: usize) -> Crust {
+pub fn run(rc: &Rec, n: usize) -> Crust { run_seen(rc, n, 0, &mut |_, _, _, _, _| ()) }
+/// Told every so many steps, if any: clock (Myr), the grid, whose each cell is, its crust, and the plates as they are turned.
+pub type Seen<'a> = &'a mut dyn FnMut(f32, &Grid, &[u16], &[Cell], &[Plate]);
+fn today(plates: &[Plate], owner: &[u16], g: &Grid, now: f32) -> Vec<Cell> { (0..g.c).map(|i| { let p = &plates[owner[i] as usize]; let c = p.c[g.cell(f3(back(&p.r, d3(g.dir[i]))))]; if c.on { c } else { let mut b = Cell { on: true, born: now - 40.0, built: -1500.0, torn: -1500.0, ..Cell::default() }; for q_ in 0..4 { let j = g.nb[i][q_] as usize; if owner[j] == owner[i] { let z = p.c[g.cell(f3(back(&p.r, d3(g.dir[j]))))]; if z.on { b = z } } } b } }).collect() }
+pub fn run_seen(rc: &Rec, n: usize, every: usize, seen: Seen) -> Crust {
     let lid = rc.lid(); let g = Grid::new(n); let km = rc.radius * 1e-3; let mut q = Rng(rc.seed.wrapping_mul(7919)); let np = lid.plates; let cells = g.c;
     // plates: scattered seeds with a wide spread of reach, so areas run from tiny to a fifth of the round
     let seeds: Vec<(D3, f32)> = (0..np).map(|_| { let d = q.dir(); let u = q.u(); (d, 0.35 + 1.1 * u * u) }).collect();
     let lump = |d: V, f: f64, s: u32| { let p = [d[0] as f64 * f + 3.1, d[1] as f64 * f, d[2] as f64 * f]; let mut v = 0.0; let mut a = 0.55; let mut k = 1.0; for o in 0..4 { v += a * noise([p[0] * k, p[1] * k, p[2] * k], s + o); a *= 0.5; k *= 2.1 } v };
     let owner0: Vec<u16> = (0..cells).map(|i| { let d = g.dir[i]; let w = unit(mad(d, [lump(d, 2.5, rc.seed + 50), lump(d, 2.5, rc.seed + 60), lump(d, 2.5, rc.seed + 70)], 0.22)); let mut b = (9e9, 0); for (k, (s, r)) in seeds.iter().enumerate() { let a = (1.0 - dot(w, f3(*s))).max(0.0).sqrt() / r; if a < b.0 { b = (a, k) } } b.1 as u16 }).collect();
     // continents: the highest share of a broad seeded field, so their share is what the record asks
-    let field: Vec<f32> = (0..cells).map(|i| lump(g.dir[i], 1.35, rc.seed + 90)).collect(); let mut s = field.clone(); s.sort_by(|a, b| b.partial_cmp(a).unwrap()); let cut = if rc.land > 0.0 { s[((cells as f32 * rc.land) as usize).min(cells - 1)] } else { 9e9 };
+    let field: Vec<f32> = (0..cells).map(|i| lump(g.dir[i], rc.grain, rc.seed + 90)).collect(); let mut s = field.clone(); s.sort_by(|a, b| b.partial_cmp(a).unwrap()); let cut = if rc.land > 0.0 { s[((cells as f32 * rc.land) as usize).min(cells - 1)] } else { 9e9 };
     let speed = |q: &mut Rng| { let a = q.dir(); let v = lid.speed as f64 * (0.45 + 1.1 * q.u() as f64) / km; [a[0] * v, a[1] * v, a[2] * v] };
     let mut plates: Vec<Plate> = (0..np).map(|p| Plate { w: if np > 1 { speed(&mut q) } else { [0.0; 3] }, r: spin([0.0; 3]), c: (0..cells).map(|i| if owner0[i] as usize == p { let f = field[i] - cut; let land = f > 0.0; Cell { on: true, thick: if land { 35.0 + 2.5 * lump(g.dir[i], 4.0, rc.seed + 95) - 11.0 * exp(-f / 0.05) } else { 0.0 }, born: -(60.0 + 40.0 * lump(g.dir[i], 3.0, rc.seed + 99)), mate: p as u16, built: -1500.0, strain: 0.0, torn: -1500.0, arc: 0.0 } } else { Cell::default() }).collect() }).collect();
     let dt = 4.0f32; let steps = if np > 1 { 110 } else { 1 }; let end = steps as f32 * dt; let size = (4.0 * std::f64::consts::PI / cells as f64).sqrt() * km; // km across a cell
@@ -42,9 +46,16 @@ pub fn run(rc: &Rec, n: usize) -> Crust {
     let nh = (22.0 * (rc.radius / 6.371e6).powi(2) as f32 * (rc.heat / 0.09).sqrt()).clamp(3.0, 60.0) as usize; let spots: Vec<(D3, f32)> = (0..nh).map(|_| (q.dir(), exp(q.u() * 3.4) * 700.0)).collect(); let mut trail: Vec<(usize, D3, f32, f32)> = vec![];
     for st in 0..steps {
         now += dt;
+        // a plate that has grown too wide keeps in the heat below it and tears: one half goes on under the number of a plate that is gone (Anderson 1982)
+        if rc.pull > 0.0 && st % 8 == 5 && now < end - 40.0 { let mut share = vec![0f64; np]; for i in 0..cells { share[owner[i] as usize] += g.area[i] as f64 / 12.566 } let p = (0..np).max_by(|&a, &b| share[a].partial_cmp(&share[b]).unwrap()).unwrap(); let k = (0..np).min_by(|&a, &b| share[a].partial_cmp(&share[b]).unwrap()).unwrap();
+            if share[p] > 0.16 && share[k] < 0.004 { let mut m = [0f64; 3]; for i in 0..cells { if owner[i] as usize == p { for z in 0..3 { m[z] += (g.dir[i][z] * g.area[i]) as f64 } } } let m = dunit(m); let c = dunit(dcross(m, q.dir())); let r = plates[p].r; let way = dcross(c, m);
+                let mut half = vec![Cell::default(); cells]; for z in 0..cells { if !plates[p].c[z].on { continue } let d = turn(&r, d3(g.dir[z])); if ddot(d, c) + 0.16 * lump(f3(d), 2.2, rc.seed + 400 + st as u32) as f64 > 0.0 { half[z] = plates[p].c[z]; plates[p].c[z].on = false } }
+                for i in 0..cells { if owner[i] as usize == p { let z = g.cell(f3(back(&r, d3(g.dir[i])))); if half[z].on { owner[i] = k as u16 } } }
+                // away from one another, about the pole that lies along the tear
+                let v = 0.5 * lid.speed as f64 / km; let w = plates[p].w; let on = |s: f64| { let mut o = w; for z in 0..3 { o[z] += s * v * -way[z] } o }; plates[k] = Plate { w: on(1.0), r, c: half }; plates[p].w = on(-1.0) } }
         if np > 1 {
             // a plate's pull changes as its sinking edges come and go: a new course now and then, but none in the last 100 Myr, so floor and fractures of that age agree
-            for p in 0..np { if st > 0 && st % 28 == (p * 5) % 28 && now < end - 100.0 { let v = speed(&mut q); for k in 0..3 { plates[p].w[k] = 0.35 * plates[p].w[k] + 0.75 * v[k] } } }
+            if rc.pull == 0.0 { for p in 0..np { if st > 0 && st % 28 == (p * 5) % 28 && now < end - 100.0 { let v = speed(&mut q); for k in 0..3 { plates[p].w[k] = 0.35 * plates[p].w[k] + 0.75 * v[k] } } } }
             for p in plates.iter_mut() { p.r = mul(&spin([p.w[0] * dt as f64, p.w[1] * dt as f64, p.w[2] * dt as f64]), &p.r) }
         }
         // who lies on top at each place
@@ -65,12 +76,18 @@ pub fn run(rc: &Rec, n: usize) -> Crust {
         for i in 0..cells { owner[i] = if claim[i][0] == u32::MAX { old[i] } else { (claim[i][0] >> 24) as u16 } }
         if np == 1 { break }
         // closing: speed across each boundary, and the crust it brings to the upper side
-        for c in close.iter_mut() { *c = 0.0 } let mut open = vec![0f32; cells]; let mut load = vec![0f64; np * np];
+        for c in close.iter_mut() { *c = 0.0 } let mut open = vec![0f32; cells]; let mut load = vec![0f64; np * np]; let mut drawn = vec![[0f64; 3]; np]; let mut held = vec![0f64; np]; let mut old_land = vec![0f64; np];
         for i in 0..cells { let a = owner[i] as usize; let d = d3(g.dir[i]); let ci = plates[a].c[(claim[i][0] & 0xffffff) as usize];
+            if rc.pull > 0.0 { held[a] += g.area[i] as f64; if ci.thick > 12.0 { old_land[a] += g.area[i] as f64 } }
             for q_ in 0..4 { let j = g.nb[i][q_] as usize; let b = owner[j] as usize; if a == b { continue } let t = d3(unit(sub(g.dir[j], g.dir[i]))); let v = ddot(rel(&plates[a], &plates[b], d, km), t) as f32; let cj = plates[b].c[(claim[j][0] & 0xffffff) as usize];
+                if rc.pull > 0.0 { let r = dcross(d, t); let l = g.el[i][q_] as f64; let mut on = |p: usize, f: f64| for k in 0..3 { drawn[p][k] += r[k] * l * f }; let (ca, cb) = (ci.thick > 12.0, cj.thick > 12.0);
+                    // the plate that sinks is drawn by the weight of its cold floor, heavier with the root of its age; the other is sucked after it; new floor pushes both away (Forsyth and Uyeda 1975)
+                    if v > 0.0 && !cb && (ca || (a * 7 + 3) % np > (b * 7 + 3) % np) { let f = ((now - cj.born).max(0.0) as f64 / 80.0).sqrt().clamp(0.2, 1.2); on(b, -f); on(a, 0.35 * f) } else if v > 0.0 && ca && cb { /* neither land goes under: both are stopped */ on(a, -1.2 * (v as f64 / 20.0).min(1.5)) } else if v < 0.0 { on(a, -0.12) } }
                 if v > 0.0 { let (ca, cb) = (ci.thick > 12.0, cj.thick > 12.0); if ca && cb { close[i] += v; add[i] += v * dt / size as f32 * cj.thick * 0.55; load[a * np + b] += v as f64 } else if ca || (!cb && (a * 7 + 3) % np > (b * 7 + 3) % np) { close[i] += v; add[i] += v * dt / size as f32 * 1.6 } } else { open[i] -= v } } }
         // continents that meet brake each other: the pair takes up a common motion over some tens of Myr (India slowed from about 150 to 50 mm a year, PRIOR)
         for a in 0..np { for b in 0..np { let f = (load[a * np + b] * 1.2e-4 * dt as f64 / (n as f64 / 96.0)).min(0.18); if f > 0.0 { for k in 0..3 { let m = 0.5 * (plates[a].w[k] + plates[b].w[k]); plates[a].w[k] += f * (m - plates[a].w[k]); plates[b].w[k] += f * (m - plates[b].w[k]); } } } }
+        // drawn at the edges, held back below its whole area, more under old land with its deep root: a course follows within some 10 Myr. The round as a whole does not turn
+        if rc.pull > 0.0 { let mut all = [0f64; 3]; for p in 0..np { if held[p] < 1e-4 { continue } let hold = held[p] + old_land[p]; let to = drawn[p].map(|x| x / hold / 0.9); let m = ddot(to, to).sqrt().max(1e-9); let s = m / (1.0 + m / 1.7) / m * lid.speed as f64 / km; for k in 0..3 { plates[p].w[k] += 0.3 * (to[k] * s - plates[p].w[k]); all[k] += plates[p].w[k] * held[p] / 12.566 } } for p in plates.iter_mut() { for k in 0..3 { p.w[k] -= all[k] } } }
         let r = (260.0 / size) as f32; let wide = ((r * r * 1.6) as usize).max(2); let add = g.blur(&add, wide); let close2 = g.blur(&close, wide); let thin = g.blur(&open, (wide / 3).max(1));
         // arcs: magma rises where the sinking plate is about 105 km down, some 150 to 280 km behind the trench (depth SEARCH, Syracuse and Abers 2006; distance SEARCH mean 240)
         let ring: Vec<f32> = { let near = g.blur(&close, ((130.0 / size) * (130.0 / size) * 1.6) as usize + 1); (0..cells).map(|i| (close2[i] * 1.35 - near[i]).max(0.0)).collect() };
@@ -81,9 +98,10 @@ pub fn run(rc: &Rec, n: usize) -> Crust {
                 if fin - c.built > 8.0 { c.thick -= (c.thick - 36.0).max(0.0) * dt / 260.0 } }                       // worn down and lifted again: relief halves in some 200 Myr
             else if cl2[i] > 3.0 { c.thick = (c.thick + rg[i] * dt * 0.012).min(24.0); c.arc += rg[i] * dt * 0.012; } } });
         for (h, (d, v)) in spots.iter().enumerate() { let mut t = 0.0; while t < dt { let gap = 1.1 + 2.2 * q.u(); t += gap; if now > end - 95.0 { let i = g.cell(f3(*d)); let p = owner[i] as usize; let wob = q.dir(); let w = dunit([d[0] + wob[0] * 0.006, d[1] + wob[1] * 0.006, d[2] + wob[2] * 0.006]); trail.push((p, back(&plates[p].r, w), now - dt + t, v * gap * (0.35 + 1.3 * q.u()))); let _ = h; } } }
+        if every > 0 && (st % every == 0 || st + 1 == steps) { let c = today(&plates, &owner, &g, now); seen(end - now, &g, &owner, &c, &plates) }
     }
     // the crust as it lies today
-    let cell: Vec<Cell> = (0..cells).map(|i| { let p = &plates[owner[i] as usize]; let c = p.c[g.cell(f3(back(&p.r, d3(g.dir[i]))))]; if c.on { c } else { let mut b = Cell { on: true, born: now - 40.0, built: -1500.0, torn: -1500.0, ..Cell::default() }; for q_ in 0..4 { let j = g.nb[i][q_] as usize; if owner[j] == owner[i] { let z = p.c[g.cell(f3(back(&p.r, d3(g.dir[j]))))]; if z.on { b = z } } } b } }).collect();
+    let cell = today(&plates, &owner, &g, now);
     let mut vents: Vec<Vent> = trail.into_iter().filter_map(|(p, d, t, v)| { let w = dunit(turn(&plates[p].r, d)); let i = g.cell(f3(w)); if owner[i] as usize == p { Some(Vent { d: w, age: (now - t).max(0.05), vol: v, kind: 0 }) } else { None } }).collect();
     if np == 1 { for (d, v) in &spots { let a = (rc.age * 1000.0).min(3600.0); vents.push(Vent { d: *d, age: 1.0 + a * 0.2 * q.u() * q.u(), vol: 0.12 * v * a * smooth(0.008, 0.022, rc.heat), kind: 0 }); } }
     let close = g.blur(&close, ((260.0 / size) * (260.0 / size) * 1.6) as usize + 1); Crust { n, owner, cell, plates, now, close, vents, land0: rc.land, g }

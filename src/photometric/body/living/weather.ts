@@ -10,6 +10,7 @@ import { A, N, broad, eastOf, large, lapse, meanWind, readAt, cellEdge, type Glo
 import { wet, type Planet } from './record';
 import { fogAt, type Fog, type SunWay } from './fog';
 import { LandUnder } from './under';
+import { valleyFog } from '../../../land-makers/one-world/valley-fog';
 void N; void meanWind;
 
 export const MAP = [512, 256] as const;
@@ -95,6 +96,17 @@ void lapse; void broad; void large;
 export const CLOUD_PAGES = 4;
 /** Texel of the finest page, km, for an eye this high: in steps of two, so that it changes seldom. */
 export const finestKm = (altKm: number, radiusKm: number, side: number) => Math.min(0.3 * 2 ** Math.max(0, Math.floor(Math.log2(Math.max(altKm, 1e-3) * 6e-4 / 0.3) + 0.5)), radiusKm / side);
+/** Where the pages lie: the middle of the finest three as an angle from the point under the eye, along the way it looks, and the finest texel, km. An eye near the
+ *  ground may turn quickly and has its pages about itself; from high up they lie where the middle of the picture meets the ground, or short of the horizon, and
+ *  the finest is as wide as the picture is there. `climb`: sine of the look over the level. */
+export function aimed(altKm: number, climb: number, halfFov: number, radiusKm: number, side: number): { turn: number; finest: number } {
+  const r = radiusKm + altKm, near = finestKm(altKm, radiusKm, side), w = smooth(15, 60, altKm); if (w <= 0) return { turn: 0, finest: near };
+  const edge = Math.acos(radiusKm / r), c = -r * climb, q = c * c - (r - radiusKm) * (r + radiusKm);
+  const hit = climb < 0 && q > 0 ? Math.asin(clamp((c - Math.sqrt(q)) * Math.sqrt(1 - climb * climb) / radiusKm, 0, 1)) : edge, turn = Math.min(hit, 0.85 * edge);
+  // Distance to that place, and half the picture's width there.
+  const far = Math.sqrt(Math.max(r * r + radiusKm * radiusKm - 2 * r * radiusKm * Math.cos(turn), 0)), wide = 1.2 * far * Math.tan(halfFov);
+  return { turn: w * turn, finest: Math.min(Math.max(near, 0.3 * 2 ** Math.ceil(Math.log2(Math.max(w * 2 * wide / side / 0.3, 1)) - 0.25)), radiusKm / side) };
+}
 /** `cells`: which pages of which states of the weather, a whole number of steps (WEATHER_STEP_H); at: the middle of each page on the ground's axes. */
 /** `way`: the sun's course by the clock; without it no fog is laid, which hangs on night and day. */
 export interface CloudJob { cells: { step: number; page: number }[]; at: V3[]; side: number; finest: number; way?: SunWay }
@@ -129,7 +141,8 @@ export function cloudPages(p: Planet, g: Globe, radiusM: number, job: CloudJob):
       const u = ((x + 0.5) / n - 0.5) * texel * n / R, v = ((y + 0.5) / n - 0.5) * texel * n / R, w = 1 - u * u - v * v;
       if (w <= 1e-4) continue;
       const d = add(add(scale(e, u), scale(m, v)), scale(c, Math.sqrt(w))), o = (y * n + x) * 12; column(p, g, W, d, texel, R, hours, a, o);
-      if (job.way && under) layFog(fogAt(g, under, job.way, hours, d, texel), a, o);
+      if (p.pool && texel <= FOG_TEXEL_KM) layFog(valleyFog(d, radiusM), a, o);
+      else if (job.way && under) layFog(fogAt(g, under, job.way, hours, d, texel), a, o);
     }
     return readPage(file);
   });
