@@ -29,6 +29,11 @@ export const PLACES = {
   end: 'as begin',
   light_at: 'in light_at(p, src): l, the light so far, may be changed',
   beam: 'in land_light(hit, body, d), for source k: beam may be dimmed',
+  ground_more: 'in land_light(hit, body, d), after the suns: lit, the light on a dull face with normal n_view, may be added to',
+  ball_sun: 'in leaving(b, normal, mu), for source k: l, its light on a ball without ground, may be dimmed',
+  ball_more: 'in leaving, after the suns: sum, the light on the face, may be added to',
+  haze: 'in air_on(b, eye, d, start, end), before the first step: o.light may be added to; t1 is where the ray ends, inside: the eye is in the air',
+  haze_sun: 'in air_on, for a step at p, dt long, and source k: l, its light there, may be dimmed',
   lie: 'at the end of land_lie(off, level): o, what lies there, may be changed',
 } as const;
 export type Place = keyof typeof PLACES;
@@ -38,7 +43,7 @@ export type Place = keyof typeof PLACES;
 export interface StarBend { holeKm: readonly number[]; rays: RayTable; least: number; past: number }
 export interface TracePart {
   id: string;
-  /** Functions and bindings, behind the trace. Names begin with the part's own word. Bindings of group 0: rings 17 and 18, stars 19, holes 20 to 22, the ground close by 23, dust between the planets 24, the water's mirror of living worlds 25. Those have groups 2 and 3 too. */
+  /** Functions and bindings, behind the trace. Names begin with the part's own word. Bindings of group 0: rings 17 and 18, stars 19, holes 20 to 22, the ground close by 23, dust between the planets 24, the water's mirror of living worlds 25, views from the suns 26 and 27. Those have groups 2 and 3 too. */
   module: string;
   /** Layers it takes among the shared tables (tables.ts). A part has no sampled texture of its own for a table. */
   tables?: number;
@@ -68,10 +73,12 @@ export interface PartLayer {
   readonly starBend?: StarBend | null;
   /** A sky to read by direction, for a part that bends rays. */
   sky?: SkyReader | null;
+  /** It is given back as soon as no scene in the picture wants it, and made again for the next one that does. */
+  readonly brief?: true;
   destroy(): void;
 }
 /** The one order of parts, whatever the order they are asked in. */
-export const ORDER = ['living', 'star', 'rings', 'hole', 'close', 'thrown', 'zodiac'] as const;
+export const ORDER = ['living', 'star', 'rings', 'hole', 'close', 'sunview', 'towns', 'thrown', 'zodiac'] as const;
 const rank = (p: TracePart) => { const i = (ORDER as readonly string[]).indexOf(p.id); if (i < 0) throw new Error(`The body trace knows no part "${p.id}"`); return i; };
 /** The name of a set of parts. */
 export const partsKey = (parts: readonly TracePart[]) => [...parts].sort((a, b) => rank(a) - rank(b)).map(p => p.id).join('+');

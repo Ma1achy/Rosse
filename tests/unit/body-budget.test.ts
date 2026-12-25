@@ -6,14 +6,14 @@ import { COLUMNS, ROWS } from '../../src/photometric/body/land/heat';
 import { mixes, parts } from './engine/trace-parts';
 
 afterEach(() => vi.unstubAllGlobals());
-/** What the trace may bind, and who brings it. The portable limit is 16 sampled textures a stage; four stay free, for the maps of shadows and what comes. A small table belongs among the shared ones (body/tables.ts), a picture into an array that is there: do not add a line here for one. */
+/** What the trace may bind, and who brings it. The portable limit is 16 sampled textures a stage; three stay free: the fourth holds the views from the suns (body/sunview.ts). A small table belongs among the shared ones (body/tables.ts), a picture into an array that is there: do not add a line here for one. */
 const TEXTURES: Record<string, readonly string[]> = {
   trace: ['ball_warm', 'land_height', 'land_share', 'land_state', 'land_cover'],
   living: ['t_weather', 't_cloud', 't_cloud_place', 't_cloud_sun', 't_patch', 't_waves'],
-  star: [], rings: [], hole: ['hole_seen'], close: [], thrown: [], zodiac: [],
+  star: [], rings: [], hole: ['hole_seen'], close: [], sunview: ['sun_sheet_view'], towns: [], thrown: [], zodiac: [],
 };
 /** Of the portable 8 storage and 12 uniform buffers a stage. */
-const MOST = { textures: 12, storage: 7, uniforms: 11, written: 3, samplers: 6 };
+const MOST = { textures: 13, storage: 7, uniforms: 12, written: 3, samplers: 6 };
 /** Four written textures a stage is the portable limit. The living part has the last one, `water_mirror`, for engine/surface/mirror.wgsl; without it the trace writes three. */
 const most = (k: keyof typeof MOST, on: readonly string[]) => MOST[k] + Number(k === 'written' && on.includes('living'));
 /** Bindings a layout made from this text has: those that some function reads. */
@@ -29,7 +29,7 @@ it('no mix of parts binds more than its budget, and no part a texture that is no
     for (const k of ['textures', 'storage', 'uniforms', 'written', 'samplers'] as const) expect(b[k].length, `${name}: ${k} ${b[k].join(' ')}`).toBeLessThanOrEqual(most(k, on));
   }
   expect(Object.keys(TEXTURES).sort()).toEqual(['trace', ...parts.map(p => p.id)].sort());
-  expect(16 - bound(bodyTraceCode(parts)).textures.length).toBeGreaterThanOrEqual(4);
+  expect(16 - bound(bodyTraceCode(parts)).textures.length).toBeGreaterThanOrEqual(3);
 });
 it('gives each part its own run of layers, and says when what was there is gone', () => {
   vi.stubGlobal('GPUTextureUsage', { TEXTURE_BINDING: 4, COPY_DST: 2 });

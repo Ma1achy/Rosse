@@ -368,6 +368,9 @@ export interface ObsState extends DarkObs, NumbersObs {
   /** Three changes to every picture, each on unless set to false, so that before and after can be compared one at a time: exposure and
    *  display levels follow the light over time; the meter goes by area, so small bright things count less; wide wings round light far above white. */
   exposureGlide?: boolean; meterByArea?: boolean; farWings?: boolean;
+  /** Three changes to pictures of worlds that a sun lights, each off unless set, to be judged one at a time (docs/ports/port-engine-light.md): the shadows of land and
+   *  clouds in the haze; exposure for the lit subject, with the sun's glare left out and the sky counted for less; the film curve in place of the look's. */
+  hazeShadows?: boolean; litExposure?: boolean; litFilm?: boolean;
   /** Optional rest-frame narrowband H-alpha line weight blended into R. */
   halphaNarrowbandWeight?: number;
   /** GPU false-colour shader inspection mode (0 = normal photometric). */

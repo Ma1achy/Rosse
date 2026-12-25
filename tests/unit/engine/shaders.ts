@@ -11,12 +11,19 @@ import { skyStandIn } from './sky-stand-in';
 import { fillCode, marchCode } from '../../../src/photometric/body/hole/layer';
 import { mixes } from './trace-parts';
 import { bakeCode } from '../../../src/engine/matter/tiles';
+import sunviewMakeWgsl from '../../../src/shaders/photometric/body/sunview-make.wgsl?raw';
+import { sunviewPart, withVeil } from '../../../src/photometric/body/sunview';
+import { bodyTraceCode } from '../../../src/photometric/body/pass';
+
+/** naga asks for a return after a loop that only ends by returning; the browsers' compilers do not (body/land.wgsl, page_spot). */
+const returned = (code: string) => code.replace(/(fn page_spot\([\s\S]*?\n  \}\n)\}/, '$1  return PageSpot();\n}');
+const sunView = (veil?: string) => returned(`${bodyTraceCode([sunviewPart])}\n${veil ? withVeil(sunviewMakeWgsl, veil) : sunviewMakeWgsl}`);
 
 export const shaders = (): Record<string, string> => ({
   'hole-gas': fillCode(), 'hole-march': marchCode(), 'hole-march-sky': marchCode(skyStandIn), 'hole-stars': `@group(0) @binding(0) var<uniform> star_bend: StarBend;\n@group(0) @binding(1) var<storage, read_write> stars: array<vec4f>;\n${holeStarsWgsl}\n@compute @workgroup_size(1) fn place(@builtin(global_invocation_id) g: vec3u) { let s = star_seen(stars[g.x].xyz); stars[g.x] = vec4f(s.at, s.gain); }`,
   'stars-placed': resolveShaderImports(cullWgsl), 'stars-placed-bent': bentStars(resolveShaderImports(cullWgsl)), 'stars-placed-bent-flows': bentStars(withFlow(resolveShaderImports(cullWgsl))),
-  // naga asks for a return after a loop that only ends by returning; the browsers' compilers do not (body/land.wgsl, page_spot).
-  ...Object.fromEntries(Object.entries(mixes()).map(([name, code]) => [name, code.replace(/(fn page_spot\([\s\S]*?\n  \}\n)\}/, '$1  return PageSpot();\n}')])),
+  ...Object.fromEntries(Object.entries(mixes()).map(([name, code]) => [name, returned(code)])),
+  'sun-view': sunView(), 'sun-view-veil': sunView('fn veil_on(body: u32, o: vec3f, way: vec3f, w0: f32, w1: f32) -> vec3f { return vec3f(1.0, w0, w1); }'),
   matter: `${matterCode()}
 @group(0) @binding(0) var<storage, read> matter_table: array<vec4u>;
 @group(0) @binding(1) var<storage, read_write> seen: array<vec4f>;

@@ -187,6 +187,7 @@ import { observingSite } from './observe/budget';
 import { displayLevels, lookLevel, meterWeights, PRESS_STRETCH } from './observe/tone';
 import { lookFor, whiteFor } from '../graph/looks';
 import { LookPass } from './gpu/look';
+import { litUse } from './body/develop';
 import { VtTree } from './volume/tree';
 import { surroundingGalaxies } from './scene/dark-surroundings';
 import { DarkMatterPass } from './gpu/dark-matter';
@@ -694,7 +695,7 @@ export class RenderResources {
   private readonly renew = () => { this.renewed = true; this.opticalFrame = null; this.owner.onOpticsReady?.(); };
   private filmSceneKey?: string;
   private readonly camOpticsF32 = new Float32Array(64);
-  private readonly autoExpUniF32 = new Float32Array(52);
+  private readonly autoExpUniF32 = new Float32Array(64);
   private lastAutoExpEnabled = false;
   /** The share of the way that exposure and display levels go to this frame's reading. */
   lightShare = 1;
@@ -1202,8 +1203,8 @@ export class RenderResources {
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
     });
     this.autoExpStateBuf = device.createBuffer({
-      // In use, last reading, that reading's bins, and the share of starlight, in use and read: see auto-exposure-hist.wgsl.
-      size: 4 * (18 + 2 * AUTO_EXPOSURE_HIST_BINS),
+      // In use, last reading, that reading's bins, the share of starlight and the light a film exposes for, each in use and read: see auto-exposure-hist.wgsl.
+      size: 4 * (20 + 2 * AUTO_EXPOSURE_HIST_BINS),
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
     });
     device.queue.writeBuffer(this.autoExpStateBuf, 0, new Float32Array([1.0, 1.0, 0.24, 0.0]));
@@ -1975,6 +1976,7 @@ export class RenderResources {
       this.camOpticsF32[8] === 0 && this.camOpticsF32[9] === 0);
     f32[67] = Math.min(2, Math.hypot(.5, guiding));
     const flight = flightFrames(scale, this.body.scene ? systemFrames(this.body.scene) : undefined), bands = { channels: channelBands(obs), z: bandRedshift(obs) };
+    this.body.hazeShadows = !!obs.hazeShadows;
     this.body.write(effCamera, flight, nearClip, grid.solidAngleArcsec2, bands, this.frameSeconds);
     if (this.items.write(effCamera, flight, bands, grid.solidAngleArcsec2 * (Math.PI / 648000) ** 2, this.frameSeconds)) this.invalidateBindGroups();
     this.bendStars(params);
@@ -2184,10 +2186,14 @@ export class RenderResources {
     ae.set(lookLevel(obs),40);
     ae.set(meterWeights(obs),44);
     // A sun's face is 2^41 times the usual meter's scale. The ideal camera then has no shortest exposure either.
+    ae.set(this.lit(camera, obs).meter, 52);
     ae[47] = Number(!!this.body.scene && !obs.exposeForGalaxy);
     if (ae[47] && ae[0] === 2 && !lens) ae[11] = 1e-12*Math.min(1, fNumber**2);
     dev.queue.writeBuffer(this.autoExpUniformBuf, 0, ae);
   }
+
+  /** What a sun lights, for the meter and for the display (body/develop.ts). */
+  private lit(camera: CameraState, obs: ObsState) { return litUse(this.body.scene, this.body.frame, camera, obs); }
 
   // Sample rows on demand so a thumbnail never maps a full film frame.
   private previewFilm?: FilmPass;
@@ -2898,7 +2904,7 @@ export class RenderResources {
     const look = lookFor(obs);
     if (this.lookPass.prepare(look, w, h)) this.invalidateBindGroups();
     // Without a stated headroom assume two stops, as most HDR screens give.
-    this.lookPass.write(look, h, this.encoding === 'sdr' ? 1 : Math.min(8, Math.max(1, obs.displayHeadroom ?? 4)), whiteFor(obs));
+    this.lookPass.write(look, h, this.encoding === 'sdr' ? 1 : Math.min(8, Math.max(1, obs.displayHeadroom ?? 4)), whiteFor(obs), this.lit(camera, obs).film);
     const film = obs.filmDevice && obs.filmDevice !== 'telescope' && !obs.shaderDebugMode
       ? obs.filmDevice : undefined;
     if (film) {

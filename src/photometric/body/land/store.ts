@@ -131,6 +131,8 @@ export class LandStore {
   readonly table: PageTable;
   /** Changes when `data` is another buffer. */
   version = 0;
+  /** Pages taken in since the start: what was worked out from the ground (sunview.ts) is worked out again when it changes. */
+  count = 0;
   /** Pages kept besides what the picture reads: for tests. */
   keep: readonly PageName[] = [];
   private grounds: Ground[] = [];
@@ -389,7 +391,7 @@ export class LandStore {
       const slot = this.table.take(e.name, this.picture, g.faces < 6);
       if (slot >= 0) { this.put(g, slot, e.name, e.page); came++; }
     }
-    this.early = wait;
+    this.early = wait; this.count += came;
     return came > 0;
   }
 

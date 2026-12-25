@@ -17,7 +17,7 @@ export const BallRows = new Table('BALL', {
 } as const);
 /** Struct Source. */
 export const SourceRows = new Table('SOURCE', { flux: ['r', 'g', 'b', 'ball:u32'], limb: ['r', 'g', 'b', 'strips:u32'] } as const);
-export const BALL_FLOATS = 4 * BallRows.rows, SOURCE_FLOATS = 4 * SourceRows.rows;
+export const BALL_FLOATS = 4 * BallRows.rows, SOURCE_FLOATS = 4 * SourceRows.rows, PAIR_FLOATS = 4;
 const xyz = (v: ArrayLike<number>) => ({ x: v[0]!, y: v[1]!, z: v[2]! }), rgb = (v: ArrayLike<number>) => ({ r: v[0]!, g: v[1]!, b: v[2]! });
 const each = (f: (i: number) => number): V3 => [f(0), f(1), f(2)];
 

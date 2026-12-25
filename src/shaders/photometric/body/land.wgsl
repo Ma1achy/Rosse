@@ -537,6 +537,7 @@ fn land_light(hit: LandHit, body: u32, d: vec3f) -> vec3f {
     let whole = l.whole.y * lands.bodies[ground].watts[k].x;
     watts[k] = whole * vec2f(max(dot(n_view, l.dir), 0.0) * l.share.y, max(dot(n, sun), 0.0));
   }
+  // #place ground_more
   let sent = lie.sent * (lit / 3.14159265 + land_around()) + made / 3.14159265;
   // A world whose rock runs glows by what its own maker says of each place: crust, and melt just laid open (planet-lava, crustT at two seconds) over ground its sun warms.
   // Worlds of melt and sulphur (planet-lava/scene-globe.ts, strip): rock that shines less the more it melts, and over it clouds of rock, lit by the star and warm themselves.

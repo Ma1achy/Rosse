@@ -10,6 +10,7 @@ import { sceneFrame } from '../scene/frames';
 import { thinAir, type Air } from './air';
 import { radiance } from './planck';
 import type { V3 } from './light';
+import type { Lamp } from './lamps';
 import type { StarLook } from './star';
 import { DISC_RG, FEEDING } from '../../universe/systems/hole';
 import { gravityM, SHADOW_RG, thinDisc, type HoleDisc } from './hole/index';
@@ -43,6 +44,8 @@ export interface Sphere {
   land?: Land;
   /** Its air, held by this gravity (m s-2). */
   air?: Air; gravity?: number;
+  /** What people or lava light there: on where the sun is down (lamps.ts). */
+  lamps?: readonly Lamp[];
   /** A living planet: sea, weather, thick air or belts, all from this record (living/). One is drawn at a time; `land` and `air` follow from it (living/scenes.ts). */
   planet?: Planet;
   /** Flat rings about its equator, with the temperature of their grains (ring.ts). */
