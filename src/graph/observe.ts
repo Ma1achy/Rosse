@@ -3,7 +3,7 @@ import { cameraFocalPx, cameraFrame, cameraRotationMatrix } from '../core/camera
 import { imaxFilms } from '../../data/devices/imax';
 import {hardware} from './hardware';
 import { LOOKS, type LookId } from './looks';
-import { EYE_BANDS, EYE_HA_BANDS, EYE_WAVELENGTHS_UM } from '../photometric/physics/cones';
+import { eyeBands, EYE_WAVELENGTHS_UM } from '../photometric/physics/cones';
 import { installRelease, presentation, releaseFor, releases } from './press';
 import { automaticSeconds, filmDevice, type FilmId } from '../photometric/film/device';
 import { filmName } from '../photometric/film/rig';
@@ -50,7 +50,7 @@ export function withoutDark(dark:ObsState):ObsState {
 // instead of red, green and blue filters.
 export function installLook(o:ObsState, look:LookId) {
   installIdeal(o);
-  Object.assign(o,{look, showAtRest:LOOKS[look].atRest, bandIds:[...LOOKS[look].hydrogen ? EYE_HA_BANDS : EYE_BANDS],
+  Object.assign(o,{look, showAtRest:LOOKS[look].atRest, bandIds:[...eyeBands(LOOKS[look].hydrogen)],
     bandWavelengthsUm:EYE_WAVELENGTHS_UM, bandLabels:['Long cones','Middle cones','Short cones']});
 }
 
@@ -163,7 +163,7 @@ for (const node of [...parts(true),...parts(false),...parts(false,false,true)]) 
 stageFor.set('imaxLens','Optics');
 stageFor.set('rotatorDeg','Optics');
 stageFor.set('directRadiance','Optics');
-stageFor.set('drawn','Display');
+for (const id of ['drawn','drawnLines','drawnDots','drawnSketch','drawnPen','drawnSlip']) stageFor.set(id,'Display');
 stageFor.set('pulseFuv','Medium');
 stageFor.set('pulseNuv','Medium');
 stageFor.set('incidentLux','Exposure');
@@ -232,7 +232,7 @@ export function compile(g:Graph) {
     o.meteringMode='matrix';
     if (o.tonemapMode==='cinematic_asinh') o.tonemapMode=undefined;
     for (const k of ['darkMatter','darkMatterMix','darkMatterRange','darkMatterQuantity','darkMatterPlace','darkMatterClumps','darkMatterGas','darkMatterLegend','darkMatterExposure',
-      'numbers','numbersElement','numbersPhase','numbersForm','numbersMix','numbersRamp','numbersLow','numbersHigh','numbersLight','numbersLegend','numbersDetail'] as const) delete o[k];
+      'numbers','numbersElement','numbersPhase','numbersForm','numbersMix','numbersRamp','numbersLow','numbersHigh','numbersLight','numbersLegend','numbersDetail','sense','senseAt','senseLegend'] as const) delete o[k];
     delete o.pressProcessing;
     delete o.look;
     delete o.showAtRest;
