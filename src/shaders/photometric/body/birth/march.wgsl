@@ -185,7 +185,7 @@ fn sand(texel: vec2u) {
 // ---- how much of a point's light comes through: the star, planets and a second star (`through`, `inner_tau` of light.py) ----
 struct Points { count: vec4f, eye: vec4f, rim: vec4f, rim_b: vec4f, at: array<vec4f, 6> }   // how many; the eye and the record's seed; tau_in, hin, inner_rag, inner_tilt; inner_node, time
 @group(0) @binding(9) var<uniform> points: Points;
-@group(0) @binding(10) var out_points: texture_storage_2d<rgba32float, write>;
+// They go into the last row of the layer's picture, which no march writes: the trace has no texture to spare for so small a table.
 fn inner_column(lat: f32, phi: f32) -> f32 {
   var a = 0.0; var share = 1.0;
   for (var o = 0; o < 5; o++) { let w = 2 << u32(o); a += share * gnoise_round(vec3f(0.37 * f32(o) + points.rim_b.y * 0.03 * f32(o + 1), phi / (2.0 * PI) * f32(w), lat * 1.5 * f32(w)), w, i32(points.eye.w) + 500 + o); share *= 0.62; }
@@ -201,7 +201,7 @@ fn clear(@builtin(global_invocation_id) id: vec3u) {
     let g = read_grid(r, asin(clamp(p.z / r, -1.0, 1.0)), phi_of(p)); t += 3.0 * s * s / f32(n) * far * (g.x * small + g.y * medium);
   }
   if (id.x == 0u) { let e = points.eye.xyz; t += inner_column(asin(clamp(e.z / length(e), -1.0, 1.0)), phi_of(e)) * small; }
-  textureStore(out_points, id.xy, vec4f(exp(-min(t, vec3f(80.0))), 1.0));
+  textureStore(out_seen, vec2u(id.x, textureDimensions(out_seen).y - 1u), vec4u(bitcast<vec3u>(exp(-min(t, vec3f(80.0)))), 0u));
 }
 
 // ---- the second pass: `glow` and `march` of planet-discs-2/light.py, with its painted jet and wind ----

@@ -3,8 +3,9 @@ struct BirthPoint { at: vec4f, light: vec4f }   // place on the image plane; whi
 struct Birth { unit: vec4f, place: vec4f, used: vec4f, points: array<BirthPoint, 12> }   // light of 1; row of its star's ball; corner of the layer, texel, km in an au; texels used, 1 where it is ready, points; share of the star shown
 @group(0) @binding(26) var<uniform> birth: Birth;
 @group(0) @binding(27) var birth_seen: texture_2d<u32>;
-@group(0) @binding(28) var birth_clear: texture_2d<f32>;
 struct BirthLook { light: vec3f, clear: vec3f, dist: f32 }
+// How much of a point's light comes through, from the last row.
+fn birth_clear(k: i32) -> vec3f { return bitcast<vec3f>(textureLoad(birth_seen, vec2i(k, i32(textureDimensions(birth_seen).y) - 1), 0).xyz); }
 var<private> birth_open: bool = false;
 var<private> birth_behind: vec3f;
 var<private> birth_before: vec3f;
@@ -24,7 +25,7 @@ fn birth_points(p: vec2f) -> vec3f {
   for (var k = 0; k < i32(birth.used.w); k++) {
     let o = (p - birth.points[k].at.xy) * view.focal; if (any(abs(o) >= vec2f(2.0))) { continue; }
     let which = i32(birth.points[k].at.z); var c: vec3f;
-    if (which < 0) { c = birth_look(vec2u(clamp(birth.points[k].at.xy * view.focal + 0.5 * view.size, vec2f(0.0), view.size - 1.0))).clear; } else { c = textureLoad(birth_clear, vec2i(which, 0), 0).rgb; }
+    if (which < 0) { c = birth_look(vec2u(clamp(birth.points[k].at.xy * view.focal + 0.5 * view.size, vec2f(0.0), view.size - 1.0))).clear; } else { c = birth_clear(which); }
     sum += birth.points[k].light.rgb / view.omega * spline(o.x) * spline(o.y) * c;
   }
   return sum;

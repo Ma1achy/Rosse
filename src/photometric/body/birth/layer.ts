@@ -46,7 +46,7 @@ if (birth.used.z > 0.5 && f32(b.id) == birth.unit.w) {
   light += through * (seen.light + birth_points(p));
   if (dist == 0.0 && seen.dist > 0.0) { dist = seen.dist; }
   birth_behind = through * seen.clear;
-  through = max(through * textureLoad(birth_clear, vec2i(0), 0).rgb * birth.points[0].at.w, vec3f(1e-18)); birth_before = through; birth_open = true;
+  through = max(through * birth_clear(0) * birth.points[0].at.w, vec3f(1e-18)); birth_before = through; birth_open = true;
 }`,
   end: 'if (birth_open) { through = birth_behind * through / birth_before; birth_open = false; }' } };
 
@@ -111,7 +111,7 @@ interface View { centre: V3; e: ReturnType<typeof eyeOf>; w: { x: number; y: num
 type Bound = GPUBuffer | GPUBindingResource;
 export class BirthLayer implements PartLayer {
   readonly part = birthPart;
-  private readonly head: GPUBuffer; private readonly points: GPUBuffer; private readonly clear: GPUTexture; private readonly none3: GPUTexture; private readonly none2: GPUTexture; private readonly sampler: GPUSampler;
+  private readonly head: GPUBuffer; private readonly points: GPUBuffer; private readonly none3: GPUTexture; private readonly none2: GPUTexture; private readonly sampler: GPUSampler;
   private seen: GPUTexture[] = []; private readonly strips: GPUBuffer[] = [];
   private pipes?: { march: GPUComputePipeline; second: GPUComputePipeline; clear: GPUComputePipeline }; private asked = false; private failed = false; private readonly own: Partial<Record<'boiled' | 'belts', GPUComputePipeline>> = {}; private readonly ownAsked = new Set<string>();
   private tables: BirthTables | null = null; private next: BirthTables | null = null; private of = '';
@@ -122,7 +122,6 @@ export class BirthLayer implements PartLayer {
   constructor(private readonly device: GPUDevice, private readonly ready: () => void, private readonly tablesOf = (b: Birth) => new BirthTables(device, b, ready)) {
     const U = GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, T = GPUTextureUsage.TEXTURE_BINDING;
     this.head = device.createBuffer({ label: 'birth', size: 16 * BirthRows.rows, usage: U }); this.points = device.createBuffer({ label: 'birth points', size: 16 * PointRows.rows, usage: U });
-    this.clear = device.createTexture({ label: 'birth points let through', format: 'rgba32float', size: [6, 1], usage: T | GPUTextureUsage.STORAGE_BINDING });
     this.none3 = device.createTexture({ label: 'birth none', format: 'rgba16float', dimension: '3d', size: [2, 2, 2], usage: T }); this.none2 = device.createTexture({ label: 'birth none', format: 'r32float', size: [2, 2], usage: T });
     this.sampler = device.createSampler({ addressModeU: 'repeat', addressModeV: 'clamp-to-edge', addressModeW: 'clamp-to-edge', magFilter: 'linear', minFilter: 'linear' });
     this.room(256, 256);
@@ -132,10 +131,11 @@ export class BirthLayer implements PartLayer {
   get waits() { return !this.failed && (this.alone ? !this.own[this.alone] : this.asked && (!this.pipes || !this.tables?.done && !this.tables?.failed || this.jetAsked && !this.jet && !this.jetLost || this.done < this.most) || !!this.alone && this.done < this.most); }
   /** The shader of the one in the scene, where it needs no grid. */
   private alone: 'boiled' | 'belts' | null = null;
-  entries(): GPUBindGroupEntry[] { return [{ binding: 26, resource: { buffer: this.head } }, { binding: 27, resource: this.seen[this.turn]!.createView() }, { binding: 28, resource: this.clear.createView() }]; }
+  entries(): GPUBindGroupEntry[] { return [{ binding: 26, resource: { buffer: this.head } }, { binding: 27, resource: this.seen[this.turn]!.createView() }]; }
 
   private room(width: number, height: number): boolean {
-    const now = this.seen[0], up = (n: number) => Math.ceil(n / 256) * 256;
+    // One row more than the picture needs: how much of each point's light comes through (march.wgsl, clear).
+    height++; const now = this.seen[0], up = (n: number) => Math.ceil(n / 256) * 256;
     if (now && now.width >= width && now.height >= height) return false;
     const size = [Math.max(now?.width ?? 0, up(width)), Math.max(now?.height ?? 0, up(height))]; retire(this.device, ...this.seen);
     this.seen = [0, 1].map(i => this.device.createTexture({ label: `birth light seen ${i}`, format: 'rgba32uint', size, usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING })); this.shown = '';
@@ -186,7 +186,7 @@ export class BirthLayer implements PartLayer {
     });
     q.writeBuffer(this.head, 0, BirthRows.patch({ unit: { ...rgb(light), ball: row }, place: { x: v.w.x, y: v.w.y, texel: v.texel, km: AU_M / 1e3 }, used: { width: v.wide, height: v.high, ready: 1, points: points.length }, points: [...on, ...Array<number>(96).fill(0)].slice(0, 96) }).data as Float32Array<ArrayBuffer>);
     if (this.done < this.most) {
-      this.job = { width: v.wide, height: v.high, done: this.done, data, points: this.done === 0 && !alone, alone, sand }; this.turn = 1 - this.turn; this.done++;
+      this.job = { width: v.wide, height: v.high, done: this.done, data, points: !alone, alone, sand }; this.turn = 1 - this.turn; this.done++;
       queueMicrotask(this.ready); return true;
     }
     if (!v.still) queueMicrotask(this.ready);
@@ -235,7 +235,7 @@ export class BirthLayer implements PartLayer {
       const size: [number, number, number] = [Math.ceil(j.width / 8), Math.ceil(Math.min(rows, j.height - y) / 4), 1], out = { 6: this.seen[this.turn]!.createView(), 7: this.seen[1 - this.turn]!.createView() };
       if (j.alone) run(this.own[j.alone]!, `birth ${j.alone}`, { 0: strip(i), ...out }, size);
       else if (this.pipes && t) {
-        if (!i && j.points) run(this.pipes.clear, 'birth points', { 0: strip(0), 1: grid, 5: this.sampler, 9: this.points, 10: this.clear.createView() }, [6, 1, 1]);
+        if (!i && j.points) run(this.pipes.clear, 'birth points', { 0: strip(0), 1: grid, 5: this.sampler, 6: out[6], 9: this.points }, [6, 1, 1]);
         const light = { 0: strip(i), 1: grid, 2: (t.light?.a ?? this.none3).createView(), 3: (t.light?.b ?? this.none3).createView(), 5: this.sampler, ...out };
         if (t.birth.second && t.light && !j.sand) run(this.pipes.second, 'birth second march', { ...light, 9: this.points }, size);
         else run(this.pipes.march, 'birth march', { ...light, 4: (this.jetV ?? this.none3).createView(), 8: (t.sand ?? this.none2).createView() }, size);
@@ -243,5 +243,5 @@ export class BirthLayer implements PartLayer {
       between?.();
     }
   }
-  destroy(): void { this.tables?.destroy(); this.next?.destroy(); for (const x of [this.head, this.points, this.clear, this.none2, this.none3, this.jetV, ...this.seen, ...this.strips]) x?.destroy(); }
+  destroy(): void { this.tables?.destroy(); this.next?.destroy(); for (const x of [this.head, this.points, this.none2, this.none3, this.jetV, ...this.seen, ...this.strips]) x?.destroy(); }
 }
