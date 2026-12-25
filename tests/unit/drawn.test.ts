@@ -13,6 +13,7 @@ import { InkPage } from '../../src/photometric/drawn/page';
 import { MODES } from '../../src/photometric/drawn/paper';
 import { DRAWN, blotRows, drawnShader, drawnUniform, lineRows } from '../../src/photometric/drawn/stage';
 import { unit } from '../../src/photometric/drawn/chance';
+import { DOTS, coverOf, dotted } from '../../src/photometric/drawn/tone';
 import { sheet } from '../../tools/drawn/files';
 import { defaultParams, generateProceduralSplats } from '../../src/photometric/procedural';
 import { defaultCamera, projectPoint3DToScreen, type CameraState } from '../../src/core/camera';
@@ -25,6 +26,8 @@ beforeAll(() => { scene = drawnScene(generateProceduralSplats(params), 60000, do
 const eye = (turn: number, dist = 14): See => { const c = Math.cos(turn), s = Math.sin(turn), i = .7, ci = Math.cos(i), si = Math.sin(i); return (x, y, z) => { const u = c * x + s * y, v = -s * x + c * y, d = dist + v * si - z * ci, k = 1000 / d; return d > .1 ? [W / 2 + u * k, H / 2 - (v * ci + z * si) * k, d, k] : null; }; };
 /** Light of the page from the anchors themselves, softened: what a picture of these records would show. */
 function picture(see: See, gain = 1) { let a = new Float32Array(W * H); const A = scene.anchors; for (let i = 0; i < A.n; i++) { const p = see(A.x[i]!, A.y[i]!, A.z[i]!); if (p && p[0] >= 0 && p[1] >= 0 && p[0] < W && p[1] < H) a[Math.floor(p[1]) * W + Math.floor(p[0])]! += 1; } for (let r = 0; r < 3; r++) for (const s of [1, W]) { const b = new Float32Array(a.length); for (let i = 3 * s; i < a.length - 3 * s; i++) { let v = 0; for (let k = -3; k <= 3; k++) v += a[i + k * s]!; b[i] = v / 7; } a = b; } return a.map(v => Math.min(1, Math.asinh(gain * v * 3) / 3.2)); }
+/** Lines and the scribbled heart are black whatever the light: tone is the dots' work. */
+const dotsOnly = (): DrawnScene => ({ ...scene, strands: [] });
 const draw = (see: See, light: Float32Array, dist = 14) => { const page = new InkPage(W, H), r = drawPoints(page, see, dist, scene, light, D, ask); return { page, ...r }; };
 
 describe('marks hang from the scene', () => {
@@ -40,7 +43,13 @@ describe('marks hang from the scene', () => {
     expect(change / ink).toBeLessThan(.09); // share of the dots' ink that comes or goes in one degree
   });
   it('only adds marks as the light grows', () => { const v = eye(.3), few = draw(v, picture(v, .5)).placed, many = new Set(draw(v, picture(v, .5).map(x => Math.min(1, 1.3 * x))).placed.map(p => p.index)); expect(few.length).toBeGreaterThan(300); expect(few.filter(p => !many.has(p.index)).length).toBe(0); });
-  it('puts down the tone the light asks for', () => { for (const own of [0, .35, 1]) { const v = eye(1.1), L = picture(v), page = new InkPage(W, H), r = drawPoints(page, v, 14, scene, L, D, { ...ask, own }); expect(toneError(page, r.cover)).toBeLessThan(.065); } });
+  it('puts down the tone the light asks for', () => { for (const own of [0, .35, 1]) { const v = eye(1.1), L = picture(v), page = new InkPage(W, H), r = drawPoints(page, v, 14, dotsOnly(), L, D, { ...ask, own }); expect(toneError(page, r.cover)).toBeLessThan(.065); } });
+  it('keeps dots apart however hard the light, and leaves faint light as it was', () => {
+    for (const k of [DOTS.ink, DOTS.dry]) { expect(dotted(.2, k)).toBe(.2); let last = 0; for (let c = 0; c <= .92; c += .01) { const d = dotted(c, k); expect(d).toBeGreaterThanOrEqual(last); expect(d).toBeLessThan(k[0] + k[1]); last = d; } }
+    // Arms lit to the full, dark between them: only here and there may a square of twelve pixels run together.
+    const v = eye(.3), L = picture(v).map(x => Math.min(1, Math.max(0, 8 * (x - .3)))), page = new InkPage(W, H); drawPoints(page, v, 14, dotsOnly(), L, D, ask); let full = 0, inked = 0; for (let y = 0; y + 12 <= H; y += 12) for (let x = 0; x + 12 <= W; x += 12) { let s = 0; for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) s += page.ink[4 * ((y + j) * W + x + i) + 3]! / 144; if (s > .04) inked++; if (s > .85) full++; } expect(inked).toBeGreaterThan(300); expect(full / inked).toBeLessThan(.05); // 28 % without the ceiling
+    const cells = drawnShader('cells'); expect(cells).toContain(`vec2f(${DOTS.ink.join(', ')}), vec2f(${DOTS.dry.join(', ')})`); expect(coverOf(1, true)).toBe(.92);
+  });
   it('never puts an original near itself, up to 16 in a square', () => { const n = 1600, x = Float32Array.from({ length: n }, (_, i) => unit(i, 1) * 10), y = Float32Array.from({ length: n }, (_, i) => unit(i, 2) * 10), r = Float32Array.from({ length: n }, (_, i) => unit(i, 3)), f = faces(x, y, r, .5, 256, 4); let near = 0; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (f[i] === f[j] && Math.hypot(x[i]! - x[j]!, y[i]! - y[j]!) < 1.2) near++; expect(near).toBe(0); });
   it('spaces dots as evenly as the owner does (1.5 to 2.0; chance gives 1.0)', () => { const n = 9000, x = Float32Array.from({ length: n }, (_, i) => 2 * unit(i, 1) - 1), y = Float32Array.from({ length: n }, (_, i) => 2 * unit(i, 2) - 1), r = evenOrder(x, y, new Float32Array(n).fill(2 / Math.sqrt(n)), 3); for (const share of [.02, .08]) { const a: number[] = [], b: number[] = []; for (let i = 0; i < n; i++) if (r[i]! < share) { a.push(x[i]! + 1); b.push(y[i]! + 1); } expect(evenness(a, b, 2, 2)).toBeGreaterThan(1.45); } });
   it('keeps a coarse level of ground seats inside every finer one', () => { const all = (d: number) => { const s = new Map<number, number>(); seats({ u: 0, v: 0, size: 1, id: 3 }, () => d, a => { if (a.born < d) s.set(a.u * 7 + a.v, a.born); }); return s; }, a = all(3), b = all(4.5); expect(a.size).toBeGreaterThan(40); for (const k of a.keys()) expect(b.has(k)).toBe(true); expect(b.size / a.size).toBeGreaterThan(6); expect(b.size / a.size).toBeLessThan(10); });
