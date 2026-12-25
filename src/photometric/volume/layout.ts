@@ -57,18 +57,18 @@ export const VtSystemFloat = {
   rootLo: 44,
   /** u32: table offset (vec4 rows), light-group offset, prim offset, flags. */
   tables: 48,
-  /** Its number, and of its carried gas (VtKey; carried-gpu.ts carriedKey, all 0 without). */
+  /** Of its carried gas (VtKey; carried-gpu.ts carriedKey, all 0 without). */
   key: 52,
 } as const;
 
 /** VtSystem.key as words; `reach` is a float's bits. */
-export const VtKey = { system: 0, starsStay: 1, reach: 2, level: 3 } as const;
+export const VtKey = { born: 0, gas: 1, reach: 2, level: 3 } as const;
 
 /** VtPrim. */
 export const VtPrimRows = new Table('VT_PRIM', { centre: ['x', 'y', 'z', 'kind:u32'], frame: 3, params: 1, params2: 1 } as const);
 export const VT_PRIM_FLOATS = 4 * VtPrimRows.rows;
 export const VT_PRIM_BYTES = 4 * VT_PRIM_FLOATS;
-export const VtPrimKind = { CLOUD: 1, CAVITY: 2, HII: 3, CLUSTER: 4, SUM: 5, FLOW: 6, SHELL: 7, PN: 8 } as const;
+export const VtPrimKind = { CLOUD: 1, CAVITY: 2, HII: 3, CLUSTER: 4, SUM: 5, FLOW: 6, SHELL: 7, PN: 8, /** A studied nebula (study/). */ STUDY: 9 } as const;
 /**
  * Float offsets of the VtPrim slots per kind (BRICKS 4.5). rows[c] sits at
  * 4 + 4c (xyz), params at 16, params2 at 20. Lengths are local units.
@@ -76,7 +76,7 @@ export const VtPrimKind = { CLOUD: 1, CAVITY: 2, HII: 3, CLUSTER: 4, SUM: 5, FLO
  *   tile sorting reads, w height of the disc's midplane there
  * SUM (light of H II regions too small to tell apart where the node is read, prims.ts regionSums): centre of that light;
  *   rows[0] and rows[1].x its line light by group (high-ion, hydrogen + continuum, [N II], [S II] and [O I]) over the second,
- *   rows[1].y its starlight, 1e6 Lsun r; params x, y squared widths of the lines and of the starlight per axis, z attach
+ *   rows[1].y its starlight, 1e6 Lsun r; rows[1].z and rows[2] the front radius in each quarter of its light, smallest first; params x, y squared widths of the lines and of the starlight per axis, z attach
  *   radius, w hydrogen light, 1e6 Lsun r
  * CLUSTER (compact association with H II):
  *   rows[0..2] principal axes divided by their Gaussian sigma
@@ -99,8 +99,9 @@ export const VtPrimSlot = {
 export const VtFrameRows = new Table('VT_FRAME', {
   /** Bounds of the noise with all bands, one, two and three. */
   gamer: ['all', 'one', 'two', 'three'],
-  /** Least extinction over tau_V the step rules assume; 1 where a band of any galaxy holds its 21 cm line. */
-  steps: ['least', 'hydrogen'],
+  /** Least extinction over tau_V the step rules assume; 1 where a band of any galaxy holds its 21 cm line; 1 where the pass of points draws the
+   *  H II regions that are too small to see (regions-as-points.ts), so that the march leaves them out. */
+  steps: ['least', 'hydrogen', 'points'],
   /** Least and greatest k_ext of the galaxies in each band: where a ray may end, and how finely it steps. */
   extLeast: ['r', 'g', 'b'], extMost: ['r', 'g', 'b'],
   /**
@@ -189,6 +190,9 @@ export const VtSysRows = new Table('VT_SYS', {
   /** The camera origin, rewritten when it moves (origin.ts): the noise anchor (physics/dust/anchor.ts), then the origin's lattice cell at
    *  VT_ANCHOR_LEVEL (biased integers) and its remainder. Last, so that its length moves nothing else. */
   anchor: DUST_ANCHOR_ROWS, cell: ['x:u32', 'y:u32', 'z:u32'], cellRest: ['x', 'y', 'z'],
+  /** The regions' giant clouds seen from afar: their gas over the dense clouds' in the map, and how much of them is there and no body. In the tables that the
+   *  scene is built with `back` is the whole; with the origin it is what is back now (origin.ts). */
+  afar: ['back', 'gone'],
 } as const);
 export const VtSysRow = VtSysRows.at;
 export const VT_SYSTEM_ROWS = VtSysRows.rows;

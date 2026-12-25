@@ -13,13 +13,13 @@ const rgb = (c: ArrayLike<number>) => ({ r: c[0]!, g: c[1]!, b: c[2]! });
 
 /** The frame's rows, and the band and colour rows of each galaxy. `r`: room for the frame's. */
 export function writeFrameRows(Q: GPUQueue, tables: GPUBuffer, r: Float32Array, gamer: readonly [number, number, number, number], sc: VtScene | null,
-  galaxies: readonly GalaxyBands[], dustOn: number, light: { fMs: number; boost: number }, stepK: number) {
+  galaxies: readonly GalaxyBands[], dustOn: number, light: { fMs: number; boost: number }, stepK: number, points = false) {
   const n = sc?.content.length ?? 0;
   const seen = Array.from({ length: Math.max(n, 1) }, (_, i) => galaxies[Math.min(i, galaxies.length - 1)]!);
   const over = (f: (...x: number[]) => number) => [0, 1, 2].map((c) => f(...seen.map((g) => g.k[c]!)));
   r.fill(0);
   const [all, one, two, three] = gamer;
-  VtFrameRows.writeSome({ gamer: { all, one, two, three }, steps: { least: stepK, hydrogen: seen.some((g) => g.hydrogenLine.some((x) => x > 0)) ? 1 : 0 },
+  VtFrameRows.writeSome({ gamer: { all, one, two, three }, steps: { least: stepK, hydrogen: seen.some((g) => g.hydrogenLine.some((x) => x > 0)) ? 1 : 0, points: +points },
     extLeast: rgb(over(Math.min)), extMost: rgb(over(Math.max)), ...sc?.hii.regions.length ? { regions: hiiFrameRow(sc.hii) } : {} }, r);
   Q.writeBuffer(tables, 0, r as Float32Array<ArrayBuffer>, 0, 4 * VtFrameRow.places);
   if (!sc) return;

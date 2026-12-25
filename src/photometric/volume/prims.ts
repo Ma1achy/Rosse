@@ -86,13 +86,26 @@ export function cloudPrims(rows: Float32Array, count: number, sun: V3 | null, ne
 
 /** Squared width per axis of a region's line light: a uniform ball's. */
 const BALL = 0.2;
+/** Mean front radius of each quarter of these regions' light, from the smallest: what share of them is too small to see follows from it (regions-as-points.ts). */
+function quarterRadii(g: readonly RegionLight[]): number[] {
+  const by = [...g].sort((a, b) => a.radius - b.radius), quarter = by.reduce((a, r) => a + r.light[1], 0) / 4, out = [0, 0, 0, 0];
+  if (!(quarter > 0)) return out.map(() => by[0]?.radius ?? 0);
+  let from = 0;
+  for (const r of by) {
+    const to = from + r.light[1] / quarter;
+    for (let k = 0; k < 4; k++) out[k]! += r.radius * Math.max(0, Math.min(to, k + 1) - Math.max(from, k));
+    from = to;
+  }
+  return out;
+}
 /** The light of these regions in one record, for footprints up to `wide` (layout.ts, SUM). */
 export function sumRecord(g: readonly RegionLight[], wide: number): VtPrimSource {
   const total = [0, 1, 2, 3, 4].map(k => g.reduce((a, r) => a + r.light[k]!, 0)), all = total[1]! || 1;
   const centre = [0, 1, 2].map(a => g.reduce((s, r) => s + r.light[1]! * r.at[a]!, 0) / all) as V3;
   const spread = (own: (r: RegionLight) => number, k: number) => g.reduce((s, r) => s + r.light[k]! * (own(r) + r.at.reduce((d, x, a) => d + (x - centre[a]!) ** 2, 0) / 3), 0) / (total[k]! || 1);
   const lines = spread(r => BALL * r.radius ** 2, 1), stars = spread(r => r.core ** 2, 4), e = Math.sqrt(30 * (Math.max(lines, stars) + 0.25 * wide ** 2));
-  return { kind: VtPrimKind.SUM, centre, rows: [[total[0]! / all, 1, total[2]! / all], [total[3]! / all, total[4]!, 0], [0, 0, 0]], params: [lines, stars, e, all],
+  const sizes = quarterRadii(g);
+  return { kind: VtPrimKind.SUM, centre, rows: [[total[0]! / all, 1, total[2]! / all], [total[3]! / all, total[4]!, sizes[0]!], sizes.slice(1)], params: [lines, stars, e, all],
     lo: centre.map(x => x - e) as V3, hi: centre.map(x => x + e) as V3 };
 }
 /**

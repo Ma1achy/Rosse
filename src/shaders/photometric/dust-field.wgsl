@@ -23,7 +23,9 @@
 //   fn dust_anchor(i: u32) -> vec4f
 // row i of the origin's anchor.
 //   fn dust_mid(mid: f32) -> f32
-// the height of the layer the pattern is told from (dust_point).
+// the height of the layer the pattern is told from (dust_point). And
+//   fn dust_rise() -> f32
+// the height over it past which the pattern is drawn out upwards (0: never).
 //
 // Footprint: pass the pixel footprint at the sample. The march must resolve
 // along the ray what the footprint resolves across it: steps of about the
@@ -39,9 +41,9 @@
 struct DustFieldParams {
   scale: vec4f,   // x top period (scene units), y period ratio, z shear multiplier (turnovers; B stretch), w vertical compression
   shape: vec4f,   // x structure on (0 = flat field), y core radius of the log-spiral default shear (scene units), z radius where the largest eddies reach the top period (scene units, 0 everywhere), w their size at the centre over that
-  phase: vec4f,   // xyz noise phase (seed), w 1 where heights count from the galaxy's plane, not from the warped layer (dust_mid)
+  phase: vec4f,   // xyz noise phase (seed), w 1 where heights count from the galaxy's plane, not from the warped layer (dust_mid); less than 0: minus the height past which the pattern is drawn out upwards (dust_rise)
   amp: array<vec4f, 4>, // GAMER octave amplitudes a_k / sigma_total (16)
-  gamer: vec4f,   // x alpha, y unresolved-rms factor (octave rms / sigma_total), z band decay (host only), w unused
+  gamer: vec4f,   // x alpha, y unresolved-rms factor (octave rms / sigma_total), z band decay (host only), w 0, or the bands on surfaces of the noise of cloud/galaxy-real (dust_lanes)
 }
 
 const DUST_TILE_SPAN: f32 = 4.0;
@@ -102,7 +104,9 @@ const DUST_ANCHOR_FREQ: u32 = 7u;
 const DUST_ANCHOR_TURN: u32 = 11u;
 const DUST_ANCHOR_OCTAVES: u32 = 12u;
 const DUST_ANCHOR_SET: u32 = 17u;
-const DUST_ANCHOR_ROWS: u32 = 45u;
+const DUST_ANCHOR_AGE: u32 = 45u;
+const DUST_ANCHOR_TURNS: u32 = 49u;
+const DUST_ANCHOR_ROWS: u32 = 65u;
 var<private> dust_anchor_set: u32 = 0u;
 
 // Sheared flow frame: rotate by the backtraced angle (times the multiplier,
@@ -307,8 +311,8 @@ fn gamer_sum(rel: vec3f, footprint: f32, b: u32) -> vec2f {
 // alpha: the LUT's ln(G / M). Texel centres are clamped because the
 // host sampler repeats.
 const GAMER_LUT_N: f32 = 64.0;
-const GAMER_LUT_NA: f32 = 4.0;
-// One LUT slice per band, baked at that band's filament power and floor.
+const GAMER_LUT_NA: f32 = 16.0;
+// One LUT slice per band, baked at that band's filament power and floor; from 4 on those of dust_lanes (gamer.ts LUT_LANES).
 fn gamer_ln_phi(zs: vec2f, band: u32) -> f32 {
   let u = sqrt(min(zs.x, 8.0) / 8.0);
   let w = (f32(band) + 0.5) / GAMER_LUT_NA;
@@ -336,8 +340,12 @@ fn dust_pair(rel: vec3f, footprint: vec2f) -> vec4f { return dust_pair_drawn(rel
 // has them. The footprints are sizes at `now`.
 fn dust_pair_drawn(rel: vec3f, footprint: vec2f, now: vec3f, inner: f32, stretch: f32) -> vec4f {
   dust_lag = 0.0;
+  dust_lost = 0.0;
   if (u_dust_field.shape.x == 0.0) { return vec4f(1); }
   let scale = u_dust_field.scale;
+  if (u_dust_field.gamer.w > 0.5) {
+    return dust_lanes(rel, footprint, scale, u_dust_field.shape, u_dust_field.gamer, mat4x4f(u_dust_field.amp[0], u_dust_field.amp[1], u_dust_field.amp[2], u_dust_field.amp[3]));
+  }
   let p = dust_place(rel, scale);
   let fp = max(footprint, vec2f(0));
   var here = GamerHere(p.q.xyz, inner, stretch);
@@ -361,13 +369,126 @@ fn dust_pair_drawn(rel: vec3f, footprint: vec2f, now: vec3f, inner: f32, stretch
   return exp(vec4f(ln, large));
 }
 
+// ---------------------------------------------------------------- the noise of cloud/galaxy-real
+// The coarsest bands (gamer.w of them) peak on surfaces, one sum of their four octaves; the finer ones on lines, where two sums, octaves 0 and 3, 1 and 2,
+// are both 0. Twin: laneSum in gamer.ts. Same arguments and result as dust_pair.
+// An eddy gathers the strain of its own turnover, its size over its speed: size^(2/3) for speed ~ size^(1/3). Small eddies are hardly drawn out.
+fn lane_stretch(strain: f32) -> f32 { return 0.5 * (abs(strain) + sqrt(4.0 + strain * strain)); }
+// The point in octave k's frame, less the origin in that frame. angle: the octave's backtrace at the point less that at the origin.
+fn lane_frame(rel: vec3f, world: vec2f, angle: f32, k: u32) -> vec3f {
+  // As in dust_place: both terms are as small as the offset.
+  let h = 0.5 * angle;
+  let h2 = h * h;
+  var sn = h * (1.0 - h2 * (0.166666667 - h2 * 0.00833333333));
+  var cs = 1.0 - h2 * (0.5 - h2 * 0.0416666667);
+  if (h2 > 0.01) { sn = sin(h); cs = cos(h); }
+  let s = 2.0 * sn * cs;
+  let v = 2.0 * sn * sn;
+  let m = rel.xy - vec2f(v * world.x + s * world.y, v * world.y - s * world.x);
+  let pair = dust_anchor(DUST_ANCHOR_TURNS + select(0u, 8u, dust_anchor_set > 0u) + k / 2u);
+  let turn = select(pair.xy, pair.zw, (k & 1u) != 0u);
+  return vec3f(turn.x * m.x - turn.y * m.y, turn.y * m.x + turn.x * m.y, rel.z);
+}
+// Small strands run along the large ones they belong to: the finer bands are read at a place shifted by the coarser
+// bands' sums, which squeezes them where the sums change. At .03 periods [assumed] the squeeze is 1.1 at one sigma, 1.2 at two, which the filter allows for.
+const LANE_WARP: f32 = 0.03;
+const LANE_SQUEEZE: f32 = 1.2;
+// Length of a band's sums and rms unresolved sigma.
+fn lane_pair(z: vec2f, unresolved: vec2f, driven: vec2f) -> vec2f {
+  return vec2f(length(z), min(1.0, sqrt(dot(unresolved, 1.0 / max(driven, vec2f(1e-20))) / select(1.0, 2.0, driven.y > 0.0))));
+}
+// Share of the footprint one ray of a still picture stands for (march: u_acc.at.w): its places gather all over it, frame by frame, and the threads
+// they see come in as they do. The picture then shows the mean of the light through the dust, not the light through the mean dust.
+var<private> dust_ray: f32 = 1.0;
+// What the ray does not see of the threads still holds dust together and lets light by. Spread (variance over the mean squared) that each octave gives a
+// column through a layer of 82 pc rms height, and of the octaves not seen here, their sum: LANE_SPREAD in gamer.ts.
+const LANE_SPREAD = array<vec4f, 4>(vec4f(0.08, 0.11, 0.18, 0.11), vec4f(0.01, 0.0, 0.0, 0.0), vec4f(0.0), vec4f(0.0));
+const LANE_SPREAD_ALL: f32 = 0.49;
+var<private> dust_lost: f32 = 0.0;
+// Share of its depth that a layer of depth `tau` keeps for the light, if `dust_lost` of its spread is not drawn: the mean light through columns spread as a
+// gamma law is that of a depth ln(1 + s tau) / s. Along a slanting path the depth grows as the spread falls, so tau is that across the layer. A thicker
+// layer (rms height in pc) has more threads one behind the other and less spread.
+fn dust_mean(tau: f32, height: f32) -> f32 {
+  if (dust_lost <= 0.0) { return 1.0; }
+  let x = dust_lost * tau * pow(82.0 / max(height, 10.0), 0.8);
+  if (x < 1e-3) { return 1.0 - 0.5 * x; }
+  return log(1.0 + x) / x;
+}
+fn dust_lanes(rel: vec3f, footprint: vec2f, scale: vec4f, shape: vec4f, gamer: vec4f, amps: mat4x4f) -> vec4f {
+  var amp = amps;
+  let sheets = u32(gamer.w);
+  let origin = dust_anchor(0u);
+  let at = vec3f(rel.xy, rel.z * scale.w);
+  let world = origin.xy + rel.xy;
+  let r = length(world);
+  let sh = dust_shear(r, dot(2.0 * origin.xy + rel.xy, rel.xy) / max(r + origin.w, 1e-30)) * scale.z;
+  var fp = max(footprint * vec2f(dust_ray, 1.0), vec2f(0.0));
+  var moved = vec3f(0.0);
+  var ln = vec2f(0.0);
+  var large = vec2f(0.0);
+  dust_lag = 0.0;
+  dust_lost = LANE_SPREAD_ALL;
+  for (var b = 0u; b < 4u; b++) {
+    let freq = dust_anchor(DUST_ANCHOR_FREQ + b);
+    let age = dust_anchor(DUST_ANCHOR_AGE + b);
+    if (gamer_gone(fp.x * max(lane_stretch(sh.y * age.x), scale.w) * freq.x, scale.y)) { break; }
+    let row = amp[b];
+    var fine = vec2f(0.0);
+    var coarse = vec2f(0.0);
+    var left_fine = vec2f(0.0);
+    var left_coarse = vec2f(0.0);
+    var driven = vec2f(0.0);
+    var resolved = vec2<bool>(false);
+    for (var j = 0u; j < 4u; j++) {
+      let k = 4u * b + j;
+      let own = select(vec2f(1.0, 0.0), vec2f(0.0, 1.0), b >= sheets && ((j ^ (j >> 1u)) & 1u) != 0u);
+      let ak = row[j] * gamer_drive(b, r, shape.zw, freq[j] * scale.x);
+      driven += own * (ak * ak);
+      let width = fp * (max(lane_stretch(sh.y * age[j]), scale.w) * freq[j]);
+      let w = vec2f(gamer_resolve(width.x), gamer_resolve(width.y)) * pow(1.0 + gamer_depth * freq[j], GAMER_PATH);
+      left_fine += own * ((1.0 - w.x * w.x) * ak * ak);
+      dust_lost -= LANE_SPREAD[b][j] * min(w.x * w.x, 1.0);
+      left_coarse += own * ((1.0 - w.y * w.y) * ak * ak);
+      if (w.x > 0.0) {
+        resolved.x = true;
+        resolved.y = resolved.y || w.y > 0.0;
+        let n = ak * dust_octave(k, (lane_frame(at, world, sh.x * age[j], k) + moved) * freq[j]);
+        fine += own * (w.x * n);
+        coarse += own * (w.y * n);
+      }
+    }
+    if (!resolved.x) { break; }
+    let unit = inverseSqrt(max(driven, vec2f(1e-20))) / gamer.y;
+    let z = fine * unit;
+    let slice = 4u + select(b, 4u, b < sheets);
+    let x = gamer_ln_phi(lane_pair(z, left_fine, driven), slice);
+    let y = select(0.0, gamer_ln_phi(lane_pair(coarse * unit, left_coarse, driven), slice), resolved.y);
+    ln += vec2f(x, y);
+    dust_lag += (x - y) * min(1.0 / freq.x, footprint.y);
+    moved += (z.x * vec3f(0.36, 0.48, 0.8) + z.y * vec3f(0.8, -0.6, 0.0)) * (LANE_WARP / freq.x);
+    if (b == 0u) { fp *= LANE_SQUEEZE; large = ln; }
+  }
+  return exp(vec4f(ln, large));
+}
+
 // Where a point sits in the pattern, as an offset from the origin. The gas is
 // made in its own layer, so its height is taken above the warped midplane (gas
 // map aux.x), `mid` above the plane z = 0: a change of warp then carries the
 // disc's structure with it. A named cloud takes the height above its own
 // centre, which moves with the midplane too.
 // #wraps dust_point
-fn dust_point(rel: vec3f, mid: f32) -> vec3f { return vec3f(rel.xy, rel.z - dust_mid(mid)); }
+fn dust_point(rel: vec3f, mid: f32) -> vec3f { return vec3f(rel.xy, dust_drawn_out(rel.z - dust_mid(mid))); }
+// Past the height `rise` above that plane the pattern is drawn out upwards, ever more with height, as gas thrown out
+// of a disc is: filaments and chimneys that stand on it. The map only stretches, so the footprint's filter still
+// holds. z: from the origin of the offsets. Twin: dustRise in field.ts.
+fn dust_drawn_out(z: f32) -> f32 {
+  let rise = dust_rise();
+  if (rise <= 0.0) { return z; }
+  let origin = dust_anchor(0u).z;
+  let d = origin + z;
+  if (abs(d) <= rise) { return z; }
+  return sign(d) * rise * (1.0 + log(abs(d) / rise)) - origin;
+}
 
 fn dust_field(rel: vec3f, footprint: f32) -> f32 {
   return dust_pair(rel, vec2f(footprint)).x;

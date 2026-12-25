@@ -5,6 +5,8 @@
 // The mean is exact for equally spaced arms.
 const ARM_K: f32 = 1.5;
 const ARM_MEAN: f32 = .367425; // exp(-ARM_K) I0(ARM_K)
+// Strength of each arm here over the mean arm's (physics/gas/arm-state.ts); the star map sets it, others read 1.
+var<private> arm_gain: array<f32, 8> = array<f32, 8>(1., 1., 1., 1., 1., 1., 1., 1.);
 fn arms(xy: vec2f, depths: vec2f) -> vec2f {
   let r = length(xy);
   let u = min(254.999, r * 64.);
@@ -17,10 +19,10 @@ fn arms(xy: vec2f, depths: vec2f) -> vec2f {
   for (var a = 0u; a < u32(ceil(n)); a++) {
     let t = mix(clips[stellar_sys].arms[i].phase[a/4u][a%4u], clips[stellar_sys].arms[i+1u].phase[a/4u][a%4u], f);
     let x = min(abs(fract((t-angle) * .15915494 + .5) - .5) * m, .5);
-    ridge = max(ridge, exp(ARM_K*(cos(6.283185*x)-1.)) * smoothstep(f32(a), f32(a+1u), n));
+    ridge = max(ridge, arm_gain[a] * exp(ARM_K*(cos(6.283185*x)-1.)) * smoothstep(f32(a), f32(a+1u), n));
   }
   let start = mix(.12, clips[stellar_sys].bar.z, clips[stellar_sys].shape.x);
-  return mix(vec2f(1.), vec2f(ridge/ARM_MEAN), min(1., n) * depths * smoothstep(.7*start, start+.22, r));
+  return max(vec2f(.1), mix(vec2f(1.), vec2f(ridge/ARM_MEAN), min(1., n) * depths * smoothstep(.7*start, start+.22, r)));
 }
 
 // #light-layers begin amounts
@@ -162,26 +164,39 @@ fn bulge_density(p: vec3f, voxel: f32, dz: f32) -> f32 {
   return bulge_d;
 }
 
-// Profile and numbers: physics/stellar-bar.ts.
+// Half-size of the star map over the starlight's (stellar-volume.ts starSpan).
+fn star_span() -> f32 { return select(0.6, 1.0, accepted_look()); }
+
+// Profile and numbers: physics/stellar-bar.ts barShape: a thin bar and the lens inside it, .4 of the light.
+const LENS_AREA: f32 = 0.60006175;
+fn lens_axis(q: f32) -> f32 { return min(.95, .74 * sqrt(q / .37)); }
+fn bar_part(u: f32, v: f32, c: f32) -> f32 {
+  let a = log2(max(vec2f(u, v), vec2f(1e-6)));
+  let e = exp2(c * a.x) + exp2(c * a.y);
+  if (e >= 1.) { return 0.; }
+  return exp(-2.904 * pow(e, 1. / (.72 * c))) - .0548;
+}
 fn bar_density(p: vec3f, dz: f32) -> f32 {
-  if (accepted_look()) { return al_bar(p, dz); }
+  if (accepted_look() && !(al_placed() && clips[stellar_sys].disc.y < 16.)) { return al_bar(p, dz); }
   let bar = clips[stellar_sys].bar;
   let bulge = clips[stellar_sys].bulge;
   let major = max(.04,bar.z);
   let u = abs(dot(p.xy, bar.xy))/major;
   if (u >= 1.0) { return 0.; }
   let y = dot(p.xy, vec2f(-bar.y, bar.x));
-  let minor = max(.025,bar.w);
-  let a = log2(max(vec2f(u, abs(y)/minor), vec2f(1e-6)));
-  let e = exp2(2.7*a.x) + exp2(2.7*a.y);
-  if (e >= 1.0) { return 0.; }
-  let light = exp(-2.904*pow(e, .514403)) - .0548;
+  let axis = max(.025,bar.w) / major;
+  let v = abs(y) / major;
+  // The accepted look's ordinary galaxies have the plain bar of their pictures.
+  let light = select(.6 * bar_part(u, v / (.8 * axis), 2.7) / (.65276 * .8 * axis)
+    + .4 * bar_part(u / .5, v / (.5 * lens_axis(axis)), 2.05) / (LENS_AREA * .25 * lens_axis(axis)),
+    bar_part(u, v / axis, 2.7) / (.65276 * axis), accepted_look());
+  if (light <= 0.) { return 0.; }
   let hz = mix(.72,.4,bulge.w)*SECH2*max(.01, clips[stellar_sys].disc.w);
   // Thin at the centre, where the bulge has the X, thick to half the length, thin again at the ends: the height of all
   // the bar's stars in Sormani+2022 (.68 kpc at 1.5-2 kpc, .52 at 3, .30 at 4, for a half length of 5).
   let r2 = dot(p.xy,p.xy)/(major*major);
   let wings = sheet(p.z, hz + bulge.w*max(.12*major - hz, 0.)*(1.-exp(-25.*r2))*exp(-7.98*r2*r2*sqrt(r2)), dz);
-  return light*wings / (.65276*major*minor);
+  return light*wings / (major*major);
 }
 
 fn halo_density(p: vec3f, voxel: f32) -> f32 {
@@ -209,9 +224,11 @@ fn stellar_emissivity(p: vec3f, voxel: f32, dz: f32, surf: vec4f, lay: vec4f, ow
 
 // ---------------------------------------------------------------- the accepted look
 // The disc's older stars and the bulge as the pictures accepted on 22 December had them (generator/index.ts): arms and patches of
-// the stars themselves, layers of sech^2. A galaxy made so has 1 + its arms' strength in disc.y, the
+// the stars themselves, layers of sech^2. A galaxy made so has its mark (1, 8 or 16) + its arms' strength in disc.y, the
 // others 0 (stellar-volume.ts stellarPattern).
 fn accepted_look() -> bool { return clips[stellar_sys].disc.y > 0.; }
+// Its groups of young stars stand at their places and not in the noise: the mark is 8 there, 16 with the slender bar (generator/index.ts acceptedMark).
+fn al_placed() -> bool { return clips[stellar_sys].disc.y >= 8.; }
 // GAMER eq. 11. Divide by the angular mean for equally spaced arms.
 fn al_arms(xy: vec2f) -> vec2f {
   let r = length(xy);
@@ -233,7 +250,7 @@ fn al_arms(xy: vec2f) -> vec2f {
   let m = max(n, 1.);
   let mean = m * (1.-pow(1.-1./m, aw+1.))/(aw+1.);
   let start = mix(.12, clips[stellar_sys].bar.z, clips[stellar_sys].shape.x);
-  let strength = min(1., n) * (clips[stellar_sys].disc.y - 1.) * smoothstep(.7*start, start+.22, r);
+  let strength = min(1., n) * (clips[stellar_sys].disc.y - select(1., select(8., 16., clips[stellar_sys].disc.y >= 16.), al_placed())) * smoothstep(.7*start, start+.22, r);
   return vec2f(mix(1., ridge/mean, strength * .90), twirl);
 }
 
@@ -303,6 +320,12 @@ fn al_disc(p: vec3f, dz: f32, surf: vec4f, lay: vec4f, own: vec4f) -> DiscLight 
   if (min(abs(z), abs(p.z - lay.x)) >= 8.*h+dz) { return DiscLight(old, 0., vec3f(0.)); }
   let inner = exp(-r/rd);
   let field = surf.x*sheet(z,.68*h,dz);
+  if (al_placed()) {
+    var groups = vec2f(0.);
+    if (surf.y > 0.) { groups.x = surf.y*sheet(p.z - own.x, own.y, dz); }
+    if (surf.z > 0.) { groups.y = surf.z*sheet(p.z - own.z, own.w, dz); }
+    return DiscLight(old, field*(1.-inner)/.75, vec3f(groups, 4.*field*inner));
+  }
   let young = surf.w*sheet(z,.25*h,dz);
   return DiscLight(old, field*(1.-inner)/.75, vec3f(young*(1.-inner)/.75, 4.*young*inner, 4.*field*inner));
 }

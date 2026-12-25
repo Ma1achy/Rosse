@@ -13,7 +13,7 @@ import { birthFactor } from '../subsystems/star-clusters';
 import { SCENE_RD } from './units';
 import { historyOf } from './galaxy-model';
 import { shapeAt } from './star-history';
-import { BAR_AREA, BAR_Q, barShape, barShare } from './stellar-bar';
+import { BAR_Q, barShape, barShare } from './stellar-bar';
 
 /** Ages that part the groups, Myr. */
 export const AGE_EDGES = [10, 100, 1000] as const;
@@ -84,7 +84,9 @@ function sweepBar(table: LightByAge, ctx: GalaxyStructureContext) {
     let bar = 0;
     for (let k = 0; k < 64; k++) { const t = Math.PI * (k + .5) / 128; bar += barShape(r * Math.cos(t) / a, r * Math.sin(t) / a, q) / 64; }
     const whole = table[4 * i + 3]!;
-    table[4 * i + 3] = Math.max(.15 * whole, whole - light * taken * bar / (BAR_AREA * a * a * q));
+    // The gas went first: hardly a star was born beside the bar since it grew. The desert's depth is assumed.
+    table[4 * i + 2]! *= 1 - .5 * ctx.wBar * Math.min(1, 6 * (1 - r / a));
+    table[4 * i + 3] = Math.max(.15 * whole, whole - light * taken * bar / (a * a));
   }
 }
 

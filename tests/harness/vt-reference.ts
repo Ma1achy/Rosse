@@ -9,7 +9,7 @@ import fieldSrc from '../../src/shaders/photometric/dust-field.wgsl?raw';
 import densitySrc from '../../src/shaders/photometric/dust-density.wgsl?raw';
 import { dustAnchor } from '../../src/photometric/physics/dust/anchor';
 import { anchorWgsl } from '../unit/anchor-wgsl';
-import { LUT_N, LUT_NA } from '../../src/photometric/physics/dust/gamer';
+import { LUT_N, LUT_NA, LUT_SLICES } from '../../src/photometric/physics/dust/gamer';
 import { calmLoss } from '../../src/photometric/volume/fill-tables';
 import { galacticDirection } from '../../src/photometric/milky-way';
 
@@ -70,7 +70,7 @@ export async function createReference(device: GPUDevice, inp: ReferenceInputs) {
   };
   const gp = inp.gasParams.slice();
   gp[4 * 2 + 3] = 0;  // bubble1.w: the cavity is applied once, as the tree's prim
-  const lut = device.createTexture({ size: [LUT_N, LUT_N, LUT_NA], dimension: '3d', format: 'r16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+  const lut = device.createTexture({ size: [LUT_N, LUT_N, LUT_SLICES], dimension: '3d', format: 'r16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
   device.queue.writeTexture({ texture: lut }, new Uint16Array(inp.lut), { bytesPerRow: LUT_N * 2, rowsPerImage: LUT_N }, [LUT_N, LUT_N, LUT_NA]);
   const fixed = [
     { binding: 0, resource: { buffer: buf(inp.field, GPUBufferUsage.UNIFORM) } },

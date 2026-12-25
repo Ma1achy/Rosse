@@ -5,7 +5,7 @@ import { STREAM_PHOTO_DUST } from '../../../core/streams';
 import { smoothstep01 } from '../../subsystems/galaxy-field';
 import { params as p } from '../data/params';
 import { G } from '../units';
-import { complexesAt, discStructure, LOG_SIGMA, patchGain, structureAt } from './disc-structure';
+import { complexesAt, discStructure, logSigma, patchGain, structureAt } from './disc-structure';
 import { azimuth, bins, shockSite, modulation, radialPair, ringIndex, type AnalyticDiscGas } from './gas-field';
 import { verticalAt } from './vertical';
 
@@ -56,7 +56,7 @@ const PLACES = 8;
 /** H2 of the gas maps' own patches and complexes (disc-structure.ts) at a place, over what the 64 steps of a ring's table hold of them. */
 export function gathered(field: AnalyticDiscGas, r: number, phi: number): number {
   const s = discStructure(field.frame);
-  const at = (cell: number) => { const { log, gate } = structureAt(s, r, phi, cell, false); return patchGain(LOG_SIGMA.H2, log, gate) * complexesAt(s, r, phi, cell, gate); };
+  const at = (cell: number) => { const { log, gate } = structureAt(s, r, phi, cell, false); return patchGain(logSigma(s).H2, log, gate) * complexesAt(s, r, phi, cell, gate); };
   return at(.05) / at(2 * Math.PI * r / bins);
 }
 type Site = { r: number; phi: number; e: number; ridge: number; bend: number };

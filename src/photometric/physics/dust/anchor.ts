@@ -21,12 +21,17 @@ type V = readonly [number, number, number];
  *   11      cos and sin of the origin's backtrace
  *   12..27  per octave: remainder xyz, hash of the cell (u32 bits)
  *   28..44  rows 11..27 again for the shear of the named clouds
+ *   45..64  for the noise of cloud/galaxy-real (gamer.ts GAMER_LANES), whose octaves each have the shear of their own turnover:
+ *           45..48 their ages, share of the largest eddies' strain; 49..56 cos and sin of the origin's backtrace at each octave's age, two octaves a
+ *           row; 57..64 again for the named clouds. Its rows 12..27 and 29..44 are told from there.
  */
 export const DUST_ANCHOR_FREQ = 7;
 export const DUST_ANCHOR_TURN = DUST_ANCHOR_FREQ + GAMER_BANDS;
 export const DUST_ANCHOR_OCTAVES = DUST_ANCHOR_TURN + 1;
 export const DUST_ANCHOR_SET = 1 + GAMER_K;
-export const DUST_ANCHOR_ROWS = DUST_ANCHOR_TURN + 2 * DUST_ANCHOR_SET;
+export const DUST_ANCHOR_AGE = DUST_ANCHOR_TURN + 2 * DUST_ANCHOR_SET;
+export const DUST_ANCHOR_TURNS = DUST_ANCHOR_AGE + GAMER_BANDS;
+export const DUST_ANCHOR_ROWS = DUST_ANCHOR_TURNS + GAMER_K;
 /** Shear of a named cloud's pattern over the disc's: clouds are younger than the eddies round them (vt-sample.wgsl VT_CLOUD_SHEAR) [assumed; 20 of 49 Myr when the disc's own was 2.4]. */
 export const DUST_CLOUD_SHEAR = 0.4;
 
@@ -52,13 +57,16 @@ export function dustAnchor(field: ArrayLike<number>, turns: TurnTable | null, or
     for (let k = 0; k < 16; k++) out[12 + k] = sign * (a[k]! - angle);
   }
   out.set([...origin, r0, 0, 0, u0, rate, past, i0, u0 - i0, i0 + 1 - u0]);
-  const frequency = gamerFrequencies(ratio).map(v => v / top);
+  const lanes = field[31]! > 0, ages = gamerFrequencies(ratio).map(v => Math.max(v, 1) ** (-2 / 3)), frequency = gamerFrequencies(ratio).map(v => v / top);
+  if (lanes) out.set(ages, 4 * DUST_ANCHOR_AGE);
   out.set(frequency, 4 * DUST_ANCHOR_FREQ);
   [1, DUST_CLOUD_SHEAR].forEach((part, set) => {
     const turn = sign * angle * shear * part, c = Math.cos(turn), s = Math.sin(turn), first = set * DUST_ANCHOR_SET;
     out.set([c, s], 4 * (DUST_ANCHOR_TURN + first));
-    const q = [c * origin[0] - s * origin[1], s * origin[0] + c * origin[1], origin[2] * vertical];
+    const turned = (c: number, s: number) => [c * origin[0] - s * origin[1], s * origin[0] + c * origin[1], origin[2] * vertical], whole = turned(c, s);
     frequency.forEach((f, k) => {
+      let q = whole;
+      if (lanes) { const c = Math.cos(turn * ages[k]!), s = Math.sin(turn * ages[k]!); out.set([c, s], 4 * (DUST_ANCHOR_TURNS + set * GAMER_K / 2) + 2 * k); q = turned(c, s); }
       const R = GAMER_ROTATIONS[k]!, o = GAMER_OFFSETS[k]!, b = 4 * (DUST_ANCHOR_OCTAVES + first + k);
       const x = [0, 1, 2].map(i => (R[3 * i]! * q[0]! + R[3 * i + 1]! * q[1]! + R[3 * i + 2]! * q[2]!) * f + 17 * o[i]! + 31 * field[8 + i]!);
       const cell = x.map(Math.floor);

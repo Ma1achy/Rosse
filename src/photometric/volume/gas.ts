@@ -107,8 +107,8 @@ export class VtGasMaps {
   bounds?: GPUBuffer;
   /** Per layer: the CPU params (fill tables copy the primary's rows into the system table). */
   /** Per layer: params, named clouds, radial grid, and the mid-plane's z range per radial row (min, max; local units). */
-  /** kept: share of the drawn clouds' gas that the disc could give. */
-  layers: { kept: number; params: Float32Array; hydrogen: Float32Array; clouds: Float32Array; rMin: number; lnSpan: number; midplane: Float32Array }[] = [];
+  /** kept: share of the drawn clouds' gas that the disc could give; lent: what the regions' clouds took over what the map's dense clouds have left, where it goes back from afar. */
+  layers: { kept: number; lent: number; params: Float32Array; hydrogen: Float32Array; clouds: Float32Array; rMin: number; lnSpan: number; midplane: Float32Array }[] = [];
   private constructor(private device: GPUDevice, private n: number, cap: number, spanBounds: boolean) {
     // rgba16float: one hardware trilinear sample per map in the sampler (ruling 1).
     this.maps = device.createTexture({ label: 'vt gas maps', size: [n, n, 2 * cap], format: 'rgba16float', mipLevelCount: Math.log2(n) + 1,
@@ -150,7 +150,7 @@ export class VtGasMaps {
     const view = (l: number, a: number) => maps.createView({ dimension: '2d', baseMipLevel: l, mipLevelCount: 1, baseArrayLayer: a, arrayLayerCount: 1 });
     const prep = prepareGasMaps(c.gas, c.ctx, n, n, true);
     const midplane = vtMidplaneRows(c.gas, c.ctx, prep.rows, n);
-    this.layers[layer] = { kept: prep.kept, params: prep.params, hydrogen: hydrogenPerDust(c.gas, prep.rMin, prep.lnSpan), clouds: prep.clouds, rMin: prep.rMin, lnSpan: prep.lnSpan, midplane };
+    this.layers[layer] = { kept: prep.kept, lent: (prep as { lent?: number }).lent ?? 0, params: prep.params, hydrogen: hydrogenPerDust(c.gas, prep.rMin, prep.lnSpan), clouds: prep.clouds, rMin: prep.rMin, lnSpan: prep.lnSpan, midplane };
     device.queue.writeBuffer(params, layer * GAS_PARAM_VEC4 * 16, prep.params);
     const g = build(c.gas, c.ctx, n);
     const uneven = c.ctx.uneven && { pipe: await unevenGasPipe(device), made: [unevenRows(c.ctx.uneven), Float32Array.from(prep.rows.flatMap(q => [q.r / c.gas.tables.kpcPerUnit, q.offset, 0, 0]))].map(data => {
@@ -210,7 +210,7 @@ export class VtGasMaps {
 
 /** The maps' aux.x (young mid-plane: warp and corrugation) bounded per radial row over azimuth (min, max; local units). */
 export function vtMidplaneRows(gas: { tables: { kpcPerUnit: number } }, ctx: Parameters<typeof evalYoungMidplaneZ>[0],
-  rows: readonly { r: number; offset: number }[], nPhi: number): Float32Array {
+  rows: readonly { r: number; offset: number; ripple?: number }[], nPhi: number): Float32Array {
   const out = new Float32Array(2 * rows.length);
   for (const [i, row] of rows.entries()) {
     let lo = Infinity, hi = -Infinity;
@@ -219,7 +219,9 @@ export function vtMidplaneRows(gas: { tables: { kpcPerUnit: number } }, ctx: Par
       lo = Math.min(lo, z); hi = Math.max(hi, z);
     }
     if (ctx.uneven) { const r = row.r / gas.tables.kpcPerUnit, [a, b] = unevenBounds(ctx.uneven, r, r); lo += a; hi += b; }
-    out[2 * i] = lo; out[2 * i + 1] = hi;
+    // Torn layers lie up to four rms of their ripple off it (gas-maps.ts).
+    const off = 4 * (row.ripple ?? 0);
+    out[2 * i] = lo - off; out[2 * i + 1] = hi + off;
   }
   return out;
 }
