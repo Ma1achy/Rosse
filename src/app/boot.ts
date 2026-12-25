@@ -97,6 +97,8 @@ export async function boot(ui: Interface): Promise<void> {
 
   const engine = new Engine(session);
   engine.travels = new URLSearchParams(location.search).get('travel') === '1';
+  engine.observes = new URLSearchParams(location.search).get('observe') === '1';
+  engine.guides = new URLSearchParams(location.search).get('guide') === '1';
   const changed = () => engine.changed();
   const schema = createSchema(session, {
     applyPreset: id => session.applyPreset(id),
