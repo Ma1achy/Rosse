@@ -1,0 +1,118 @@
+/**
+ * The galaxies found so far, by place and not by view: map, flight and telescope read the same ones. What one view had found is still there when another
+ * looks the same way. A galaxy comes in once, softly, and stays for as long as it can be seen.
+ */
+import { type FarEntries, type Place, type Vec3 } from './interface';
+import { readEntries, type Seen } from './sky';
+
+/** One galaxy of the store. */
+export interface Held extends Seen {
+  /** Observed r magnitude from where it was asked for, and how far that was, Mpc. */ rank: number; far: number;
+  /** When it came, ms. */ since: number;
+}
+/** What was asked for and answered to the end. `half`: radians. */
+export interface Look { eye: Vec3; axis: Vec3; half: number; magnitude: number }
+
+/** A galaxy that has just been found takes this long to come up, ms. */
+export const COMES_IN = 600;
+/** So many are kept; past it those go that no late view had, the faintest first. */
+export const MOST_HELD = 200000;
+/** An answer holds while the eye has gone less than this share of the way to the nearest galaxy, and always this far, Mpc. */
+const GONE = 0.3, STEP = 0.02;
+
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const between = (a: Vec3, b: Vec3) => Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
+const smooth = (u: number) => { const t = Math.min(1, Math.max(0, u)); return t * t * (3 - 2 * t); };
+/** Weight of a galaxy near the limit: from 0 to 1 over a factor 2 in light, as the catalogue's own cut has it (catalogue.ts `fadeOf`), so that the light of the rest fits. */
+export const atLimit = (rank: number, limit: number) => smooth(10 ** (0.4 * (limit - rank)) - 1);
+
+export class Found {
+  /** Changes with what is held. */ version = 0;
+  private readonly all = new Map<string, Held>();
+  private looks: Look[] = [];
+  /** All places are Mpc from `from`, which stays. */
+  constructor(readonly from: Place, private readonly now: () => number = () => performance.now(), private readonly most = MOST_HELD) {}
+  get size(): number { return this.all.size; }
+  values(): Iterable<Held> { return this.all.values(); }
+  get(key: string): Held | undefined { return this.all.get(key); }
+
+  /** Entries of a part of an answer, asked for from `eye` (Mpc from `from`). One that is known takes its newer place and light and does not come in again. */
+  add(e: FarEntries, eye: Vec3, change: (s: Seen) => Seen = s => s): number {
+    if (!e.count) return 0;
+    const t = this.now(); let fresh = 0;
+    for (const s of readEntries(e, this.from, Infinity).map(change)) {
+      const old = this.all.get(s.key), far = Math.hypot(s.at[0] - eye[0], s.at[1] - eye[1], s.at[2] - eye[2]);
+      if (!old) fresh++;
+      this.all.set(s.key, { ...s, fade: 1, rank: e.rank[s.row]!, far, since: old?.since ?? t });
+    }
+    this.version++;
+    return fresh;
+  }
+  /** An answer is whole. Those it holds within itself say nothing more. */
+  answered(l: Look): void { this.looks = [...this.looks.filter(o => !(l.magnitude >= o.magnitude && this.within(o, l))), l].slice(-24); }
+  private within(a: Look, b: Look) { return Math.hypot(...a.eye.map((v, i) => v - b.eye[i]!)) < 1e-9 && between(a.axis, b.axis) + a.half <= b.half + 1e-9; }
+
+  /** How deep this view is known to its corners: the magnitude of the deepest answer that holds here, or -Infinity. */
+  depth(eye: Vec3, axis: Vec3, half: number): number {
+    let best = -Infinity;
+    for (const l of this.looks) {
+      if (l.magnitude <= best || between(axis, l.axis) + half > l.half) continue;
+      const gone = Math.hypot(...eye.map((v, i) => v - l.eye[i]!));
+      if (gone > STEP && gone > GONE * this.nearest(eye)) continue;
+      best = l.magnitude;
+    }
+    return best;
+  }
+  private near: { eye: Vec3; version: number; d: number } | null = null;
+  /** Way to the nearest galaxy, Mpc. */
+  nearest(eye: Vec3): number {
+    const n = this.near;
+    if (n && n.version === this.version && n.eye.every((v, i) => v === eye[i])) return n.d;
+    let least = Infinity;
+    for (const s of this.all.values()) { const x = s.at[0] - eye[0], y = s.at[1] - eye[1], z = s.at[2] - eye[2], q = x * x + y * y + z * z; if (q < least) least = q; }
+    this.near = { eye: [...eye], version: this.version, d: Math.sqrt(least) };
+    return this.near.d;
+  }
+
+  /**
+   * Those to be drawn from here at a limit of magnitude, brightest first, each with its weight in `fade`: how bright it is from this eye, and how long it has been there.
+   * `coming`: some are still on their way in, and the next picture will be another one.
+   */
+  shown(eye: Vec3, limit: number): { list: Seen[]; fade: number[]; coming: boolean } {
+    const t = this.now(), list: Seen[] = [], rank: number[] = [], fade: number[] = []; let coming = false;
+    for (const s of this.all.values()) {
+      const d = Math.hypot(s.at[0] - eye[0], s.at[1] - eye[1], s.at[2] - eye[2]), m = s.rank + 5 * Math.log10(Math.max(d, 1e-6) / Math.max(s.far, 1e-6));
+      if (m >= limit) continue;
+      const age = (t - s.since) / COMES_IN, w = atLimit(m, limit) * smooth(age);
+      if (age < 1) coming = true;
+      if (w > 0) { rank.push(m); fade.push(w); list.push(s); }
+    }
+    const order = rank.map((_, i) => i).sort((a, b) => rank[a]! - rank[b]! || (list[a]!.key < list[b]!.key ? -1 : 1));
+    return { list: order.map(i => list[i]!), fade: order.map(i => fade[i]!), coming };
+  }
+
+  /** Room for new ones: what lies outside of these views goes, the faintest first. */
+  trim(views: readonly Omit<Look, 'magnitude'>[]): void {
+    if (this.all.size <= this.most) return;
+    const out = [...this.all.values()].filter(s => !views.some(v => { const d = s.at.map((x, i) => x - v.eye[i]!) as Vec3, l = Math.hypot(...d); return l < 1 || between(d.map(x => x / l) as Vec3, v.axis) <= v.half; })).sort((a, b) => b.rank - a.rank);
+    for (const s of out.slice(0, this.all.size - Math.floor(0.8 * this.most))) this.all.delete(s.key);
+    // An answer that has lost some of its galaxies is none.
+    if (out.length) this.looks = this.looks.filter(l => views.some(v => this.within({ ...l, magnitude: 0 }, { ...v, magnitude: 0 })));
+    this.version++;
+  }
+}
+
+/** Galaxies a square degree brighter than an observed r magnitude: 55 to 17.77 as the catalogue counts them, 10^.6 a magnitude, and 10^.35 past the 21st (docs/universe-catalogue.md). */
+const counts = (m: number) => 55 * 10 ** (0.6 * (Math.min(m, 21) - 17.77) + 0.35 * Math.max(0, m - 21));
+/** Faintest and brightest limit there is. */
+export const LEAST_DEPTH = 11, MOST_DEPTH = 28;
+/**
+ * How deep a picture goes: until there is a galaxy for every `apart` pixels a side, or `most` in all, but never past what the exposure shows (`detected`,
+ * magnitude). It follows from the width of a pixel and the light, not from the name of a camera, and changes evenly with both.
+ */
+export function goalDepth(pixelRad: number, pixels: number, detected: number, most: number, apart = 6): number {
+  const square = (pixelRad * 180 / Math.PI) ** 2, wanted = Math.min(pixels / apart ** 2, most) / Math.max(1e-30, pixels * square);
+  let lo = LEAST_DEPTH, hi = MOST_DEPTH;
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (counts(m) < wanted) lo = m; else hi = m; }
+  return Math.max(LEAST_DEPTH, Math.min(hi, detected));
+}

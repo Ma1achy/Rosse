@@ -12,7 +12,7 @@ import { mostLight } from './bounds';
 import { chiAt, COSMOLOGY, ETA_NOW, etaOf, growth, growth2, haloCount, radiusOf, zOfEta } from './cosmology';
 import { COARSEST, sample, spacing, TIDE } from './field';
 import { D2_NOW, DEEPEST, hostBytes, lawHosts, LEAST, peakHosts, pathFor, SUBS, type HostTile } from './hosts';
-import { ENTRY_BYTES, KNOTS, TILE, type Address, type Catalogue, type Clock, type Cone, type Cut, type Edit, type FarEntries, type GalaxyRecord, type HaloTile, type LatticeCell, type Pair, type Place, type Vec3, type Wish } from './interface';
+import { ENTRY_BYTES, KNOTS, TILE, type Address, type Catalogue, type Clock, type Cone, type Cut, type Edit, type FarEntries, type GalaxyRecord, type Haloes, type HaloTile, type LatticeCell, type Pair, type Place, type Vec3, type Wish } from './interface';
 import { axisOf, beyond, lightAt, magnitudeOf, packEntry, placeEntry, recordOf, turnOf } from './light';
 import { family, memberAt, momentAt, orbit, T_NOW, type Member, type Moment } from './members';
 import { release } from './kernels';
@@ -29,6 +29,8 @@ export const placeOf = (x: Vec3): Place => ({ cell: x.map(Math.round) as Vec3, o
 export const mpcOf = (p: Place): Vec3 => p.cell.map((c, i) => c + p.offset[i]! / PC) as Vec3;
 export const NOW: Clock = { etaNow: ETA_NOW, s: 0, origin: { cell: [0, 0, 0], offset: [0, 0, 0] } };
 
+/** A halo has gathered its matter to 200 times the mean: so many times nearer than it lay at the start. */
+const DENSER = 200 ** (1 / 3);
 /** Largest mass a tile's haloes can have. */
 const topOf = (level: number) => level <= COARSEST ? 6e15 : level <= FINEST ? massOfRung(level, 2) * 3.2 : level === FINEST + 1 ? 1.6e13 : LEAST[level - FINEST - 2]!;
 const moments = new Map<number, Moment>();
@@ -109,6 +111,8 @@ export class Sky implements Catalogue {
   constructor(o: Options = {}) { this.seed = o.seed ?? 1; this.room = o.hostRoom ?? 26e6; this.web = new Web(this.seed, o.fieldRoom ?? 30e6); }
 
   // --- tiles -------------------------------------------------------------------
+  /** A tile's fields, for the matter between the galaxies (early/web.ts). */
+  knot(level: number, cell: Vec3) { return this.web.knot(level, cell); }
   hosts(level: number, cell: Vec3): HostTile {
     const k = `${level}/${cell[0]}/${cell[1]}/${cell[2]}`, old = this.tiles.get(k);
     if (old) return old;
@@ -252,13 +256,22 @@ export class Sky implements Catalogue {
   /** What could pass from anywhere within `slack` Mpc of g.from. Candidates only: `finish` decides. */
   private candidates(g: Region, judge: Judge | null, cut: Cut, leastHalo: number, make: boolean, slack: number): Found[] {
     this.trim(); this.missing = 0;
-    const madeBefore = this.web.made, found: Found[] = [], x: Vec3 = [0, 0, 0], minCos = g.cos, open = Math.acos(minCos), floor = Math.log10(Math.max(1, leastHalo));
+    const madeBefore = this.web.made, found: Found[] = [];
+    for (const some of this.byTile(g, judge, cut, leastHalo, make, slack)) for (const f of some) found.push(f);
+    // the work space of tile making is not kept between questions
+    if (this.web.made > madeBefore) release();
+    return found;
+  }
+  /** The candidates of one tile after another; an empty list where it has none. */
+  private *byTile(g: Region, judge: Judge | null, cut: Cut, leastHalo: number, make: boolean, slack: number): Generator<Found[]> {
+    const x: Vec3 = [0, 0, 0], minCos = g.cos, open = Math.acos(minCos), floor = Math.log10(Math.max(1, leastHalo));
     const table = judge ? this.needFor(g, judge, cut) : null;
     const needAt = (d: number) => table ? table[Math.max(0, Math.min(STEPS, Math.floor(Math.log(Math.max(D0, d) / D0) / LN_RATIO)))]! : floor;
     const reach = new Float64Array(DEEPEST + 1);
     for (let level = COARSEST; level <= DEEPEST; level++) { const l = Math.log10(topOf(level)); if (!table) reach[level] = l > floor ? Infinity : 0; else for (let i = 0; i <= STEPS; i++) if (table[i]! <= l) reach[level] = D0 * RATIO ** (i + 1); }
     const g2 = { ...g, far: Math.min(g.far, Math.max(...reach)) }, deepest = (near: number) => { let l = 0; for (let q = COARSEST; q <= DEEPEST; q++) if (reach[q]! > near - slack) l = q; return l; };
     for (const t of this.walk(g2, deepest, make)) {
+      const found: Found[] = [];
       const c: Vec3 = [t.corner[0] - g.from[0], t.corner[1] - g.from[1], t.corner[2] - g.from[2]];
       // heaviest first: once one is too light to be seen even at the tile's nearest point, so are the rest
       const lightest = needAt(wide(t.box, 0, g.from).near - slack - familyReach(t.top, 0));
@@ -282,10 +295,8 @@ export class Sky implements Catalogue {
           found.push({ t, i, l, x: [x[0] + l.at[0], x[1] + l.at[1], x[2] + l.at[2]], eta, z: m.z, a: m.a, rank: 0 });
         }
       }
+      yield found;
     }
-    // the work space of tile making is not kept between questions
-    if (this.web.made > madeBefore) release();
-    return found;
   }
   /** Exact test of candidates, order, and the arrays. */
   private finish(all: Found[], g: Region, judge: Judge | null): FarEntries {
@@ -317,7 +328,7 @@ export class Sky implements Catalogue {
 
   /** The whole answer at once, for callers in the same thread. After a small move only the candidates of the last answer are looked at. */
   look(c: Cone, max = Infinity): FarEntries {
-    const l = Math.hypot(...c.axis), g: Region = { from: mpcOf(c.apex), axis: c.axis.map(v => v / l) as Vec3, cos: c.cosHalf, near: c.chi[0], far: c.chi[1], clock: c, aCam: this.scaleAt(c, c.apex), share: c.share }, judge = judgeOf(c.cut);
+    const g = this.regionOf(c), judge = judgeOf(c.cut);
     const key = [c.etaNow, c.s, ...c.origin.cell, ...c.origin.offset, ...c.chi, judge.cut, judge.flux, c.cut.bandWeights, c.share].join(), old = this.last;
     const turned = (a: Vec3, b: Vec3) => Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
     // the opening may close, turn or both, as long as it stays within the wider one
@@ -330,6 +341,37 @@ export class Sky implements Catalogue {
     this.missing = this.last!.missing;
     const e = this.finish(this.last!.all, g, judge);
     return e.count > max ? slice(e, 0, max) : e;
+  }
+  private regionOf(c: Cone): Region {
+    const l = Math.hypot(...c.axis);
+    return { from: mpcOf(c.apex), axis: c.axis.map(v => v / l) as Vec3, cos: c.cosHalf, near: c.chi[0], far: c.chi[1], clock: c, aCam: this.scaleAt(c, c.apex), share: c.share };
+  }
+  /** Other questions may come between two parts: nothing here is shared with them but the tiles. */
+  *stream(c: Cone): Generator<FarEntries> {
+    const g = this.regionOf(c), judge = judgeOf(c.cut);
+    this.trim();
+    for (const some of this.byTile(g, judge, c.cut, 0, !c.heldOnly, 0)) yield this.finish(some, g, judge);
+    release();
+  }
+  *haloes(at: Place, radius: number, clock: Clock, least: number, share?: [number, number]): Generator<Haloes> {
+    const g: Region = { from: mpcOf(at), axis: [0, 0, 1], cos: -1, near: 0, far: radius, clock, aCam: 1, share }, x: Vec3 = [0, 0, 0];
+    this.trim();
+    // Level by level. The fields of a level are made anew for the one below it, an eighth more work, and the heavy ones are all there first.
+    for (let level = COARSEST; level <= DEEPEST && (level === COARSEST || topOf(level) > least); level++) for (const t of this.walk(g, () => level, true)) {
+      if (t.level !== level) continue;
+      const cell: number[] = [], offset: number[] = [], name: number[] = [], address: number[] = [], logMass: number[] = [];
+      for (let i = 0; i < t.count; i++) {
+        // haloes only grow: one too light today was too light before
+        if (10 ** t.logM[i]! < least) break;
+        const m = this.seen(t, i, clock, x), mass = m && m.z <= Z_STOP ? this.pathOf(t, i).mass(m.z) : 0;
+        if (!(mass >= least) || Math.hypot(...x.map((v, a) => v + t.corner[a]! - g.from[a]!)) > radius) continue;
+        for (let a = 0; a < 3; a++) { const w = Math.round(x[a]!); cell.push(w + t.corner[a]!); offset.push(x[a]! - w); }
+        name.push(t.name[2 * i]!, t.name[2 * i + 1]!); address.push(t.level, t.lattice[3 * i]!, t.lattice[3 * i + 1]!, t.lattice[3 * i + 2]!, t.slot[i]!); logMass.push(Math.log10(mass));
+      }
+      yield { level, count: logMass.length, name: Uint32Array.from(name), address: Int32Array.from(address), cell: Int32Array.from(cell), offset: Float64Array.from(offset), logMass: Float32Array.from(logMass),
+        radius: Float32Array.from(logMass, l => radiusOf(10 ** l) / DENSER) };
+    }
+    release();
   }
   async *find(c: Cone, max = Infinity): AsyncGenerator<FarEntries> {
     const e = this.look(c, max);
