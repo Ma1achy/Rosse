@@ -47,6 +47,10 @@ export const LOOKS = {
     contrast:1.5, shoulder:3, detail:.7, edge:.35, size:2.6, span:1.6, chroma:2.4, chromaLimit:.2, rolloff:.75, whiten:5},
   night: {name:'Night', white:5600, atRest:true, hydrogen:true, glare:.2, reach:.85, black:1, margin:2.5, key:.045, stretch:[2.5,36],
     contrast:1.9, shoulder:2.2, detail:.8, edge:.4, size:3.4, span:1.8, chroma:2, chromaLimit:.17, rolloff:.85, whiten:3.5},
+  // As the instrument hands it over: straight light, its own colours, nothing scattered or sharpened. The pictures of the small world (docs/ports/port-inner-zoom.md) are finished
+  // ones, and the looks for galaxies would lift their black and grey their colours. The same bands as the gallery's, so that going over to it makes nothing anew.
+  bench: {name:'Laboratory bench', white:5772, atRest:true, hydrogen:true, glare:.001, reach:.85, black:.01, margin:1.02, key:.4, stretch:[.05,.3],
+    contrast:1, shoulder:9, detail:0, edge:1, size:3, span:1.8, chroma:1, chromaLimit:1.6, rolloff:.05, whiten:24},
 } as const satisfies Record<string, Look>;
 export type LookId = keyof typeof LOOKS;
 

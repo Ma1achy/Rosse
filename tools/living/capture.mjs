@@ -64,7 +64,7 @@ try { for (let turn = 0, done = 0; !turn || process.env.WATCH === '1' && !exists
         if (j.small) {
           const m = await import('/src/small/scenes.ts'), { LADDERS } = await import('/src/small/ladder.ts'), { poseAt } = await import('/src/small/way.ts'), { flightFrames } = await import('/src/photometric/scene/frames.ts');
           const S = m.sceneOf(j.small), own = m.smallScene(S), k = u.galaxyScale(s.state().params), fov = j.fov ?? S.fov; if (j.bare) for (const x of own.spheres) { delete x.planet; delete x.land; delete x.air; } const frames = flightFrames(k, b.systemFrames(own)); globalThis.__scene = own; globalThis.__framesAt = s.renderer.gpu.frames;
-          s.setBodies(own); s.setCamera({ ...s.state().camera, ...m.cameraAt(poseAt(LADDERS[S.thing], j.field ?? S.field, m.halfOf(innerWidth, innerHeight, fov), j.off), m.frameOf(own, frames, own.small[0]), frames), fovYDeg: fov, width: innerWidth, height: innerHeight, focalLength_mm: undefined }); return { small: j.small, field: j.field ?? S.field };
+          if (!j.look) s.setInstrument({ obs: { look: 'bench' } }); s.setBodies(own); s.setCamera({ ...s.state().camera, ...m.cameraAt(poseAt(LADDERS[S.thing], j.field ?? S.field, m.halfOf(innerWidth, innerHeight, fov), j.off), m.frameOf(own, frames, own.small[0]), frames), fovYDeg: fov, width: innerWidth, height: innerHeight, focalLength_mm: undefined }); return { small: j.small, field: j.field ?? S.field };
         }
         if (!j.world) { s.setBodies(null); return null; }
         const scene = j.world === 'two-suns' ? b.twoSuns() : l.livingScene(j.world, j.change), k = u.galaxyScale(s.state().params), sized = { width: innerWidth, height: innerHeight, focalLength_mm: undefined };

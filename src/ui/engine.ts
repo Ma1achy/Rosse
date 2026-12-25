@@ -2,6 +2,7 @@
  * What the interface asks of the engine and what it reads back: the scene, the eye, time, pictures. Nothing here is made up; what the
  * engine cannot do has no function.
  */
+import type { LookId } from '../graph/looks';
 import { convert, convertVector, settle, type Frame, type FramePosition } from '../core/frames';
 import { cameraEye, cameraFocalPx, cameraPlace, cameraRotationMatrix, enterFlyFromOrbit, mat3ToQuat, orbitDragScreenDelta, panOrbitScreenDelta, projectPoint3DToScreen,
   screenPointToGalaxyTarget3D, startGoToPoint3D, zoomOrbitAtScreenPoint, type CameraState, type FlightFrames, type FlyInputState } from '../core/camera';
@@ -92,6 +93,8 @@ interface Trip { way: Flight; u: number; frame: Frame; name: string; speed: numb
 
 /** The list's one entry that is a flight, and how far off it begins, m: 100,000 light years. */
 const GALAXY_TO_ATOM = 'galaxy-to-atom', AFAR_M = 9.5e20;
+/** So near a leaf or a drop, m, the picture is an instrument's. */
+const BENCH_M = 0.6;
 /** A system of the scene list by its name, those of the small world with it. */
 const opened = (id: unknown): BodyScene | null => worldOf(id) ?? (s => s ? smallScene(s) : null)(sceneOf(id === GALAXY_TO_ATOM ? 'leaf-to-atom' : id));
 export class Engine {
@@ -201,6 +204,14 @@ export class Engine {
   }
   /** The leaf or the drop one is at. */
   smallHere(): SmallNow | null { return this.system?.small ? smallNow(this.system, this.session.camera, this.frames) : null; }
+  /** The look there was before the small world's own one. */
+  private before: LookId | null = null;
+  /** At a leaf or a drop a look made for galaxies gives way to the bench's; it comes back when one goes away. A look or a camera somebody chose there stays. */
+  private bench(): void {
+    const { obs } = this.session, near = !!this.system?.small && !!smallNow(this.system, this.session.camera, this.frames, BENCH_M);
+    if (near && obs.look && obs.look !== 'bench' && this.before === null) { this.before = obs.look; this.session.setObs({ look: 'bench' }); }
+    else if (!near && this.before !== null) { const look = this.before; this.before = null; if (obs.look === 'bench') this.session.setObs({ look }); }
+  }
   /** What the picture of a small thing says of itself. */
   says() { const n = this.smallHere(); return n && { ...told(n), field: n.field }; }
   private putSmall(p: Parameters<typeof cameraAt>[0], n: Pick<SmallNow, 'frame'>) {
@@ -749,6 +760,7 @@ export class Engine {
   }
   /** One frame of moving. `keys`: what is held, -1 to 1. */
   tick(dt: number, keys: FlyInputState, fast = false): FlyInputState {
+    this.bench();
     if (this.toJet) this.besideJet();
     if (this.landing && !this.trip && !this.solid((this.near()?.s ?? this.sphere(this.world))?.id ?? '')?.waits) this.land(...this.landing);
     const c = this.session.camera, held = Math.abs(keys.forward) + Math.abs(keys.right) + Math.abs(keys.up) + Math.abs(keys.roll) > 1e-4;
