@@ -3,6 +3,7 @@ import airTablesWgsl from '../../shaders/photometric/body/air.wgsl?raw';
 import mistWgsl from '../../shaders/photometric/body/mist.wgsl?raw';
 import bodyLightWgsl from '../../shaders/photometric/body/light.wgsl?raw';
 import packedLightWgsl from '../../shaders/photometric/packed-light.wgsl?raw';
+import { withFume } from '../../photometric/body/fume';
 import { computePipeline, renderPipeline } from '../../photometric/gpu/pipelines';
 import { kindCode, layoutsOf } from '../compose';
 import kindWgsl from '../kind.wgsl?raw';
@@ -93,15 +94,25 @@ export class Pipes {
   constructor(private readonly device: GPUDevice, private readonly onReady: () => void) {
     this.layout = Object.fromEntries(Object.entries(LAYOUTS).map(([k, entries]) => [k, device.createBindGroupLayout({ label: `items, ${k}`, entries: [...entries] })])) as typeof this.layout;
   }
+  /** For the pictures from now on: with fire and smoke in the air before things, or without. */
+  with(fume: boolean): this { this.fume = fume; return this; }
+  private fume = false; private readonly fumed = new Map<string, GPUComputePipeline | 'made'>();
   /** The shaders of a kind, or null while they are being made or when they were refused. */
   of(k: AnyKind): KindPipes | null {
     this.ask();
     const had = this.kinds.get(k.id);
-    if (had) return typeof had === 'object' ? had : null;
+    if (had) return typeof had !== 'object' ? null : this.fume ? this.inFume(k, had) : had;
     this.kinds.set(k.id, 'made');
     this.wait(`'${k.id}'`, this.makeKind(k).then(p => { this.kinds.set(k.id, p); }, (e: unknown) => { this.kinds.set(k.id, 'refused'); throw e; }));
     return null;
   }
+  /** The same with fire and smoke in the air; until that is made, or where it was refused, without. */
+  private inFume(k: AnyKind, plain: KindPipes): KindPipes {
+    const had = this.fumed.get(k.id), label = `light ${k.id}, fume`, d = this.device;
+    if (!had) { this.fumed.set(k.id, 'made'); this.wait(`'${k.id}' in smoke`, computePipeline(d, label, { label, layout: d.createPipelineLayout({ bindGroupLayouts: [this.layout.light, this.layout.part] }), compute: { module: d.createShaderModule({ label, code: withFume(lightCode(k)) }) } }).then(p => { this.fumed.set(k.id, p); this.both.set(k.id, { ...plain, light: p }); })); }
+    return this.both.get(k.id) ?? plain;
+  }
+  private readonly both = new Map<string, KindPipes>();
   /** The shaders of the points of light; null while they are being made or when they were refused. */
   get points(): PointPipes | null {
     this.ask();
