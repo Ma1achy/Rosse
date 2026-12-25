@@ -3,7 +3,7 @@
  * coarse net of the new one has come. At rest it ends whole, after 10 to 50 s for 1600 x 900.
  */
 import { spawn } from '../../core/spawn';
-import { SPACES, type SpaceView } from './metric';
+import { kerr, SPACES, type SpaceView } from './metric';
 import type { V3 } from './path';
 import type { Bent } from './scene';
 import type { SpaceAsk, SpaceTold } from './space-worker';
@@ -12,7 +12,10 @@ export interface SpaceNet { key: string; width: number; height: number; step: nu
 interface Picture { right: V3; up: V3; fwd: V3; width: number; height: number; pixel: number }
 const STEPS = [16, 4, 1], ROWS = 24;
 /** Of the space, as the core is asked. */
-export const spaceViewOf = (b: Extract<Bent, { kind: 'space' }>): SpaceView => { const s = SPACES.find(x => x.id === b.id) ?? SPACES[0]!; return { space: b.fall && s.space.kind === 0 ? { ...s.space, p: s.space.p.map((v, i) => i === 1 ? -1 : v) } : s.space, disc: b.fall ? undefined : s.disc, r: b.r, above: b.above, stand: b.fall ? 'fall' : 'rest' }; };
+export const spaceViewOf = (b: Extract<Bent, { kind: 'space' }>): SpaceView => {
+  const e = b.beside; if (e) return { space: kerr(e.spin, e.stand === 'fall' ? -1 : 1), r: b.r, above: b.above, stand: e.stand, rate: 1 / (b.r ** 1.5 + e.spin) };
+  const s = SPACES.find(x => x.id === b.id) ?? SPACES[0]!; return { space: b.fall && s.space.kind === 0 ? { ...s.space, p: s.space.p.map((v, i) => i === 1 ? -1 : v) } : s.space, disc: b.fall ? undefined : s.disc, r: b.r, above: b.above, stand: b.fall ? 'fall' : 'rest' };
+};
 /** Directions of rows [from, from + rows) of a net, one ray every `step` pixels, through the middle of its square. */
 export function netWays(p: Picture, step: number, from: number, rows: number): Float64Array<ArrayBuffer> {
   const w = Math.ceil(p.width / step), out = new Float64Array(3 * w * rows);
@@ -25,7 +28,7 @@ export class SpaceMap {
   constructor(private readonly ready: () => void) {}
   get busy() { return !!this.next; }
   at(b: Extract<Bent, { kind: 'space' }>, p: Picture): SpaceNet | null {
-    const key = JSON.stringify([b.id, b.r, b.above, !!b.fall, p]);
+    const key = JSON.stringify([b.id, b.r, b.above, !!b.fall, b.beside, p]);
     if (key !== this.key) { this.key = key; this.asked = { view: spaceViewOf(b), picture: p }; this.stage = 0; this.begin(); }
     return this.net;
   }

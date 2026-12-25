@@ -17,7 +17,8 @@ export type Bent =
   /** The eye falls from rest far off into a hole of so many suns, `above` degrees from its pole; now at the radius r, GM/c^2, at the moment `at` of the clock. `still`: without what its own motion does. The system's x is outward, z the pole. */
   | { kind: 'fall'; suns: number; spin: number; r: number; above: number; at?: string; still?: boolean }
   /** Any space-time of metric/index.ts, by its name there, seen from r, `above` degrees from the pole. */
-  | { kind: 'space'; id: string; r: number; above: number; fall?: boolean };
+  | { kind: 'space'; id: string; r: number; above: number; fall?: boolean;
+      /** A spinning hole without a disc instead, and how the eye is beside it: over the same stars, carried round by space, or in a round orbit. */ beside?: { spin: number; stand: 'rest' | 'carried' | 'turning' | 'fall' } };
 /** Whether the galaxy round it is seen by direction. */
 export const readsSky = (b: Bent | undefined): boolean => !!b && b.kind !== 'cluster';
 export interface BentPlace { id: string; name: string; kind: string; /** Said with it wherever it is shown: an invented space, or a lens made stronger than nature's. */ note?: string }

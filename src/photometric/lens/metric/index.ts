@@ -39,7 +39,7 @@ export const HITS = 3, ROW = 5 + 3 * HITS;
 /** Ends of rays. */
 export const OUT = 0, HELD = 1, OTHER_SKY = 2, ON_BALL = 3, LOST = 4;
 const STANDS: Stand[] = ['rest', 'carried', 'turning', 'fall'];
-const numbers = (v: SpaceView): number[] => [v.space.kind, ...v.space.p, +v.space.flat, ...v.x ?? [v.r, v.above * Math.PI / 180, v.phi ?? 0], v.time ?? 0, STANDS.indexOf(v.stand ?? 'rest'), v.rate ?? 0, ...v.boost ?? [0, 0, 0], v.tolerance ?? 1e-6, v.sky ?? 0, 3000,
+const numbers = (v: SpaceView): number[] => [v.space.kind, ...v.space.p, +v.space.flat, ...v.x ?? [v.r, v.above * Math.PI / 180, v.phi ?? 0], v.time ?? 0, STANDS.indexOf(v.stand ?? 'rest'), v.stand === 'turning' ? v.rate ?? 0 : 0, ...v.boost ?? [0, 0, 0], v.tolerance ?? 1e-6, v.sky ?? 0, 3000,
   v.disc ? v.disc.still ? 2 : 1 : 0, v.disc?.rin ?? 0, v.disc?.rout ?? 18, ...v.ball ?? [0, 0, 0], v.x ? 1 : 0, v.space.field ?? 0];
 /** Rays from that eye, directions in threes on its axes (outward, away from the pole, round with the spin): ROW numbers each (core/src/lib.rs), and the disc's radii and flux in twos. In a worker. Null: nobody can stand so there. */
 export function spaceRays(v: SpaceView, ways: ArrayLike<number>): { rays: Float32Array<ArrayBuffer>; disc: Float32Array<ArrayBuffer> } | null {

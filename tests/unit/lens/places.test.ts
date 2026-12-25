@@ -8,6 +8,8 @@ import { RADIATIVE_SPLAT_3D_FLOATS, Word } from '../../../src/photometric/types'
 import { fedHole } from '../../../src/photometric/body/scene';
 import { readSystem } from '../../../src/session/star-system';
 import { PLACES } from '../../../src/ui/places';
+import { ROW, spaceRays } from '../../../src/photometric/lens/metric';
+import { spaceViewOf } from '../../../src/photometric/lens/space-map';
 
 const own = fedHole();
 it('has each scene once, and says of the invented that they are', () => {
@@ -27,4 +29,8 @@ it('sorts the stars into the cells the shader looks in, each with its light at i
   put(0, [1, 0, 0]); put(1, [2, 0, 0]); put(2, [0, 0, -3]); const s = starSky([{ records, count: 3 }], [0, 0, 0], lut, kExt, 1);
   expect(s.count).toBe(3); expect(s.cells[CELLS[0] * CELLS[1]]).toBe(3); const at = (k: number) => Array.from(s.stars.subarray(8 * k, 8 * k + 8)), near = at(s.stars[3] === 1 ? 0 : 1), far = at(s.stars[3] === 1 ? 1 : 0);
   expect(near[3]).toBe(1); expect(near[5]! / far[5]!).toBeCloseTo(4, 4); expect(at(2).slice(0, 4)).toEqual([0, 0, -1, 3]); expect(starSky([{ records, count: 3 }], [0, 0, 0], lut, kExt, 1, 2.5).count).toBe(1);
+});
+it('hovers beside the hole where it says so, and does not turn: the shadow from -.50 to 1.23 radians toward the spin, as both old programs have it', () => {
+  const edge = (stand: 'rest' | 'turning') => { const ways: number[] = []; for (let i = 0; i <= 300; i++) { const t = -1.5 + i / 100; ways.push(-Math.cos(t), 0, Math.sin(t)); } const { rays } = spaceRays(spaceViewOf({ kind: 'space', id: 'kerr9', r: 5, above: 90, beside: { spin: .95, stand } }), ways)!, held = Array.from({ length: 301 }, (_, i) => rays[i * ROW] === 1 ? -1.5 + i / 100 : NaN).filter(x => !Number.isNaN(x)); return [held[0]!, held[held.length - 1]!]; };
+  expect(edge('rest')[0]).toBeCloseTo(-.5, 1); expect(edge('rest')[1]).toBeCloseTo(1.23, 1); expect(edge('turning')[0]).toBeCloseTo(.05, 1); expect(edge('turning')[1]).toBeCloseTo(1.38, 1);
 });

@@ -26,10 +26,10 @@ What bends light or moves fast in the old studies, inside the one engine. Old pi
 | World ahead in flight | `planet.py` | the engine's own living worlds along the boosted ray | none by numbers | light of a ball is slid as a black body's, so the world's own colours do not slide: leaves do not turn white as in the old picture | 15 |
 | Space station | relativity-2 `flyby.py`, `noise.py` | by line, WGSL | 2040 rays of the old picture: same rays meet it, light .02 % apart | the pass does not run with the clock (it lasts nanoseconds); ringed planet, moons and star of that study not ported | 16, 17 |
 | Warp bubble | moving-observer `warp.py` | by line | 1e-9 on the page; table of 1024 entries on the chip 2e-4 rad | steady speed only; the rocket that leaves its bubble is not ported | 18, 19 |
-| 24 space-times: charged, NUT, accelerating, invented holes, naked singularities, boson star, wormholes | metrics `spacetimes.py`, `trace.py`, `orbits.py` | by line into Rust, a WASM core in workers (`lens/metric/core`), 32 microseconds a ray | 35 cases: same fate for every ray, ways and shifts to 2e-4, meetings with the disc to 2e-3, disc's flux to 1e-3 of its top (boson star 1e-2) | one ray a pixel, so edges are hard. The baked and the fast separable form are not ported | 20 to 24 |
+| 24 space-times: charged, NUT, accelerating, invented holes, naked singularities, boson star, wormholes | metrics `spacetimes.py`, `trace.py`, `orbits.py` | by line into Rust, a WASM core in workers (`lens/metric/core`), 32 microseconds a ray | 39 cases: same fate for every ray, ways and shifts to 2e-4, meetings with the disc to 2e-3, disc's flux to 1e-3 of its top (boson star 1e-2) | one ray a pixel, so edges are hard. The baked and the fast separable form are not ported | 20 to 24 |
 | Holes that orbit, merge, grow; several masses; star with a surface | same | in the core, tested | in the above | no ready scenes yet | none |
 | Microlensing: one lens, several, a star with a size, map behind a galaxy's stars | microlensing `single.py`, `multi.py`, `maps.py` | by line, TypeScript (`lens/micro`) | 1e-12 to 1e-6; map with the same stars to 1e-3 of the light | numbers only: no scene and no chart in the interface. The survey simulator, event finder, blends, wave optics and parallax are not ported | none |
-| Hole carried round, in orbit | moving-observer `hole_camera` | not ported as such | | `hole-carried.png` has no scene. The core knows such eyes (`stand`, `rate`) | none |
+| Beside a fast hole: hovering, carried round, in orbit, falling | moving-observer `observer.py`, `hole_camera` | the same core, whose eyes stand in the same four ways | 60 directions each against the metrics tracer; shadow's edges to .01 rad against both old programs; the four pictures set beside the old sheet by eye | | 25 to 28 |
 
 ## Not as the old pictures, and why
 
@@ -71,3 +71,4 @@ Each opens from the list of scenes at the old picture's eye. Wait until the far 
 | 18 | `warp-0.7` | moving-observer `views/warp-passing-0.7c.png` |
 | 19 | `warp-2` | relativity-2 `sheets/warp.png`, 2 c, sideways |
 | 20 to 24 | `space-bardeen`, `space-johannsen`, `space-krz`, `space-kerrnaked`, `space-teo` | metrics `3-hypothetical-holes.jpg`, `4-no-horizon.jpg`, left column |
+| 25 to 28 | `beside-hole-rest`, `beside-hole-carried`, `beside-hole-turning`, `beside-hole-fall` | moving-observer `sheets/hole-four-ways.png`; `views/hole-carried.png` |

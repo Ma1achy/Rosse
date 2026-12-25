@@ -8,7 +8,7 @@ interface Case { name: string; kind: number; p: number[]; flat: boolean; dirs: '
 const old = JSON.parse(readFileSync(new URL('./metric.json', import.meta.url), 'utf8')) as { near: number[][]; wide: number[][]; cases: Case[] };
 const viewOf = (c: Case): SpaceView => {
   const n = SPACES.find(s => s.id === c.name), v: SpaceView = { space: n?.space ?? { kind: c.kind, p: c.p, flat: c.flat }, x: c.x, r: 0, above: 0, disc: n?.disc };
-  return c.name.startsWith('fall') ? { ...v, stand: 'fall' } : c.name === 'growing' ? { ...v, time: 60 } : c.name === 'star' ? { ...v, ball: [4.5, -.1, .025] } : v;
+  return c.name.startsWith('fall') ? { ...v, stand: 'fall' } : c.name === 'beside, carried' ? { ...v, stand: 'carried' } : c.name === 'beside, in orbit' ? { ...v, stand: 'turning', rate: 1 / (5 ** 1.5 + .95) } : c.name === 'growing' ? { ...v, time: 60 } : c.name === 'star' ? { ...v, ball: [4.5, -.1, .025] } : v;
 };
 // The boson star is solved by shooting to the last bit, where the two programs part: its disc is held to a hundredth.
 describe('space-times', () => {

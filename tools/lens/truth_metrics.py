@@ -25,6 +25,8 @@ for n in (Z.CASES if len(sys.argv) < 4 else sys.argv[3:]):
     m = Z.metric(n); disc = D.Disc(m, **Z.CASES[n][4]); case(n, m, T.place(m, 50., math.radians(80.)), 'near', disc)
 m = S.pd_record(1., .6, 0., chart=-1.)
 for r in (6., 3., 1.2, .6): case('fall %g' % r, m, T.place(m, r, 1.25), 'wide', frame='fall')
+m = S.kerr(.95)
+case('beside, carried', m, T.place(m, 5., math.pi / 2), 'wide', frame='zamo'); case('beside, in orbit', m, T.place(m, 5., math.pi / 2), 'wide', frame='circular', omega=1 / (5**1.5 + .95)); case('beside, hovering', m, T.place(m, 5., math.pi / 2), 'wide')
 m = S.wormhole(1.); c = m.P[0]
 for l in (4., 0., -4.): rho = (l + math.sqrt(l * l + 4 * c)) / 2; case('ellis at %g' % l, m, rho * np.array([math.sin(1.35), 0, math.cos(1.35)]), 'wide')
 q = [[-6, 0, 0, .5], [6, 0, 0, .5]]; case('two at rest', S.weak(q), T.place(S.weak(q), 50., math.radians(80.), 1.2), 'near'); case('two charged', S.majumdar_papapetrou(q), T.place(S.weak(q), 50., math.radians(80.), 1.2), 'near')

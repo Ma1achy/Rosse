@@ -38,6 +38,8 @@ const ALL: readonly LensPlace[] = [
   // As the old picture: the ocean world as large in the picture as it was there, at 0.4 of the speed of light.
   { ...flight('flight-to-world', 'Flight at 0.4 of the speed of light to an ocean world', .4, { seed: 54, mass: 1, age: 4.6 }), world: 'A2' }, { ...flight('flight-to-world-0.9', 'Flight at 0.9 of the speed of light to an ocean world', .9, { seed: 54, mass: 1, age: 4.6 }), world: 'A2' },
   ...([.7, 2] as const).map((v): LensPlace => ({ id: `warp-${v}`, name: `Warp bubble at ${v} times light`, kind: 'Hypothetical flight', note: 'Hypothetical: it needs energy below none', at: 'sun', bent: { kind: 'warp', way: AHEAD, speed: v }, system: { seed: 7, mass: 1, age: 4.6 } })),
+  // One place beside a fast hole, four ways to be there.
+  ...([['rest', 'hovering'], ['carried', 'carried round'], ['turning', 'in orbit'], ['fall', 'falling']] as const).map(([stand, how]): LensPlace => ({ id: `beside-hole-${stand}`, name: `Beside a fast spinning hole, ${how}`, kind: 'Falling in', at: 'sun', bent: { kind: 'space', id: 'kerr9', r: 5, above: 90, beside: { spin: .95, stand } } })),
   ...SPACES.map((s): LensPlace => ({ id: `space-${s.id}`, name: s.name, kind: s.hypothetical ? 'Hypothetical hole' : 'Other space-time', note: s.hypothetical ? `${made}. ${s.note}` : s.note, at: 'sun', bent: { kind: 'space', id: s.id, r: 50, above: 80 } })),
 ];
 
@@ -66,7 +68,8 @@ export function bentScene(own: BodyScene, bent: Bent, now: Moment): BodyScene {
     case 'cluster': { const w = CLUSTERS[bent.id].kept.wide_arcsec * ARCSEC / deg; return { ...own, bent, spheres: [dark('A', [1e10, 0, 0], 1)], look: look([0, 0, 0], [1, 0, 0], [0, 0, 1], w * 1000 / 1200) }; }
     // The eye is the middle of the scene and the hole stands before it: what the eye sees of space is in the ray, not in where it stands.
     case 'fall': return { ...own, bent, spheres: [dark('A', [-bent.r * M(bent.suns), 0, 0], 2 * M(bent.suns))], look: look([0, 0, 0], [-1, 0, 0], [0, 0, 1], high(100, .5625)) };
-    case 'space': return { ...own, bent, spheres: [dark('A', [-bent.r * M(HEAVY), 0, 0], 2 * M(HEAVY))], look: look([0, 0, 0], [-1, 0, 0], [0, 0, 1], high(2 * Math.atan(22 / 50) / deg, .6)) };
+    case 'space': if (bent.beside) return { ...own, bent, spheres: [dark('A', [-bent.r * M(HEAVY), 0, 0], 2 * M(HEAVY))], look: look([0, 0, 0], [-1, -{ rest: .28, carried: .16, turning: -.1, fall: .1 }[bent.beside.stand], 0], [0, 0, 1], high(112, .5625)) };
+      return { ...own, bent, spheres: [dark('A', [-bent.r * M(HEAVY), 0, 0], 2 * M(HEAVY))], look: look([0, 0, 0], [-1, 0, 0], [0, 0, 1], high(2 * Math.atan(22 / 50) / deg, .6)) };
     // Straight ahead, and for the bubble what one passes.
     case 'flight': {
       const w = own.spheres.find(s => s.id === bent.world), b = bent.beta;
@@ -93,7 +96,7 @@ export function readBent(x: unknown): Bent | null {
     case 'flight': return vec(b.beta, .999999) && (b.world === undefined || word(b.world)) && (b.station === undefined || !!b.station && vec(b.station.eye, 1e4) && vec(b.station.sun, 10)) ? b : null;
     case 'warp': return vec(b.way, 1.001) && Math.hypot(...b.way) > .5 && finite(b.speed, 0, 100) ? b : null;
     case 'fall': return finite(b.suns, 1e-3, 1e11) && finite(b.spin, 0, .998) && finite(b.r, .02, 60) && finite(b.above, 1, 179) && moment(b.at) ? b : null;
-    case 'space': return SPACES.some(s => s.id === b.id) && finite(b.r, .1, 1000) && finite(b.above, 1, 179) ? b : null;
+    case 'space': return SPACES.some(s => s.id === b.id) && finite(b.r, .1, 1000) && finite(b.above, 1, 179) && (b.beside === undefined || !!b.beside && finite(b.beside.spin, 0, .998) && ['rest', 'carried', 'turning', 'fall'].includes(b.beside.stand)) ? b : null;
     default: return null;
   }
 }
