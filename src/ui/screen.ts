@@ -114,17 +114,18 @@ export class Dots {
     const n = Math.max(8, Math.ceil(7 * r));
     for (let i = 0; i < n; i++) this.dot(x + r * Math.cos(i / n * 2 * Math.PI), y + r * Math.sin(i / n * 2 * Math.PI), c);
   }
-  rows(s: string, x: number, y: number, c: number) {
-    art(s).forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') this.dot(x + i, y + j, c); });
+  /** `k`: so many dots wide is each of the drawing's own. */
+  rows(s: string, x: number, y: number, c: number, k = 1) {
+    art(s).forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') { if (k === 1) this.dot(x + i, y + j, c); else this.rect(x + i * k, y + j * k, k, k, c); } });
   }
   icon(name: Icon, x: number, y: number, c = WHITE) { this.rows(ICONS[name], x, y, c); }
   /** `y` is the top of the capitals. Returns where the next text may begin. */
-  text(text: string, x: number, y: number, c = WHITE): number {
+  text(text: string, x: number, y: number, c = WHITE, k = 1): number {
     for (const s of signs(text)) {
-      if (s === ' ') { x += 4; continue; }
+      if (s === ' ') { x += 4 * k; continue; }
       const g = GLYPHS[s]!;
-      this.rows(g, x, y, c);
-      x += widthOf(g) + 1;
+      this.rows(g, x, y, c, k);
+      x += (widthOf(g) + 1) * k;
     }
     return x;
   }
