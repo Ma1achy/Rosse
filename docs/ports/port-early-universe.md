@@ -55,7 +55,21 @@ All of it is given back when the card runs short. Each piece of work goes to the
 
 **The first view is slow.** MEASURED in one thread of WASM: a piece of the whole sky (30 by 15 degrees) 87 s, a part of the slab 16 s; in four processes, the 622 blocks of `web_z0` about 5 minutes. Only what is in view is made, the middle first. Pieces of the first light are kept between visits; blocks of the web are not. With no answer yet a piece shows the even mean.
 
-@@CHECKS@@
+## Checks
+
+| Check | Result |
+|---|---|
+| `tsc`, `vite build` | clean |
+| `npm run chrome:wgsl` | nothing refused, the four new shaders among them; naga passes them too |
+| `tests/unit/early.test.ts` | 15 of 15 |
+| All 422 unit test files | pass but for five tests, below |
+| The real page in the software browser, 320 x 200, with the long marches emptied | true contrast at 3, 2 and 1.4 mm: an even glow; switched off: black; the wall at 300 Mpc: the clouds of the old picture in the same places, **redder than the old orange** |
+| The web of `web_z0.png` by `web-picture.mjs`, one sample a cell in place of eight | the old thread, hot knots and voids in their places |
+| `eslint` | one error, `prepareFlows` in `renderer.ts`; the same line is in the base. Three more in files not touched |
+
+Tests that fail, none by this port: four of `suite/kinds-slow.test.ts` run out of time on this machine, on the base as well; one of `soft-browser.test.ts` expects a machine without the browser that the cloud machines have. The suite ran in two parts, and some files were changed after their part had run: those tests were run again.
+
+`tools/compile-wgsl.mjs`: still running when this was written.
 
 ## Picture jobs
 
