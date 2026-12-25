@@ -60,11 +60,11 @@ export function mirror(cos: number, n: number): number {
 
 /**
  * The open sea of a world by its own record, and what a coast adds. Life needs light, warmth between ice and 40 C and what rock gives it: most of the open sea is a desert (chlorophyll
- * 0.05 to 0.3 mg/m3 on Earth), cool seas are richer. An old world without oxygen in its air has little life and clear water. PRIOR in its strengths, inside the measured span of Jerlov's types.
+ * 0.05 to 0.3 mg/m3 on Earth), cool seas are richer. What the record itself says of its water (`sea`) goes before all that. An old world without oxygen in its air has little life and clear water. PRIOR in its strengths, inside the measured span of Jerlov's types.
  */
 export function waterOf(p: Planet): Water {
   const C = p.warmth - 273.15, alive = smooth(-4, 6, C) * smooth(45, 30, C) * smooth(0.002, 0.1, p.gases.o2 ?? 0), cool = 1 + 1.5 * smooth(18, 6, C), haze = p.hazeKind === 'dust' ? 0.02 * p.haze : 0;
-  return { chl: 0.12 * alive * cool + 0.01, cdom: 0.003 * alive * cool, silt: haze, chalk: 0 };
+  return { chl: 0.12 * alive * cool + 0.01, cdom: 0.003 * alive * cool, silt: haze, chalk: 0, ...p.sea };
 }
 /** Near land: `deep`, m of water; `river`, 0 to 1. Shallows are stirred and fed; rivers bring silt and brown water. */
 export const byShore = (w: Water, deep: number, river: number): Water => { const near = Math.exp(-deep / 25), alive = w.chl > 0.02 ? 1 : 0; return { chl: w.chl * (1 + 5 * near) + 1.2 * river * alive, cdom: w.cdom + (0.03 * near + 0.4 * river) * alive, silt: w.silt + 0.15 * near ** 2 + 5 * river, chalk: w.chalk }; };
@@ -120,9 +120,18 @@ export const TURNS = 64;
 export const WATER_ROWS = 4 + TURNS / 4 + 2 * SOURCES * DEPTHS * UPS + 2 * SOURCES * DEPTHS;
 /** The deepest layer: where a hundredth of a hundredth is left of the clearest colour, at most 400 m. */
 export const deepestOf = (k: readonly number[]): number => Math.min(400, Math.max(20, 9 / Math.min(...k)));
-/** The whole table for one water in three bands; `band(c, f)`: the mean of f over band c. Two milliseconds a step. */
-export function* waterSteps(w: Water, band: (c: number, f: (um: number) => number) => number, floor: readonly number[]): Generator<void, Float32Array<ArrayBuffer>> {
-  const out = new Float32Array(4 * WATER_ROWS), o = [0, 1, 2].map(c => ({ takes: Math.min(band(c, um => optics(w, um).takes), 1e4), molecules: band(c, um => optics(w, um).molecules), grains: band(c, um => optics(w, um).grains) }));
+/** `band(c, f)`: the mean of f over band c. */
+export type Band = (c: number, f: (um: number) => number) => number;
+/** The one water of a sea in three bands, seen from above and from inside. What is taken is the mean of what passes some metres: a band with one clear wavelength is not dark. */
+export const seaIn = (w: Water, band: Band) => [0, 1, 2].map(c => ({ takes: Math.min(-Math.log(Math.max(band(c, um => Math.exp(-Math.min(4 * optics(w, um).takes, 60))), 1e-26)) / 4, 1e4), molecules: band(c, um => optics(w, um).molecules), grains: band(c, um => optics(w, um).grains) }));
+/** Of the light that comes in through the surface, the share that deep water sends back up inside it, as a dull face would: the solved light, the sun some way up. */
+export function sentUp(o: { takes: number; molecules: number; grains: number }): number {
+  const sun = 0.85, k = o.takes + o.molecules + o.grains * (1 - KEPT);
+  return k > 50 ? 0 : Math.PI * solve(o, sun, () => 0, Math.min(400, 9 / k), 0, INDEX).along[UPS - 1]! / sun;
+}
+/** The whole table for one water in three bands. Two milliseconds a step. */
+export function* waterSteps(w: Water, band: Band, floor: readonly number[]): Generator<void, Float32Array<ArrayBuffer>> {
+  const out = new Float32Array(4 * WATER_ROWS), o = seaIn(w, band);
   const deepest = deepestOf(o.map(x => x.takes + x.molecules + x.grains * (1 - KEPT))), base = 4 * (4 + TURNS / 4), size = 4 * DEPTHS * UPS;
   o.forEach((x, c) => { out[c] = x.takes; out[4 + c] = x.molecules; out[8 + c] = x.grains; });
   out[3] = 1; out[7] = deepest; out[11] = KEPT;

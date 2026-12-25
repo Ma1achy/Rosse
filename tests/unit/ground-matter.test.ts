@@ -15,7 +15,7 @@ const unit = (v: readonly number[]): V3 => { const l = Math.hypot(...v); return 
 function run(n: number, given: number[], body: string, each: number, eye = groundEye([0, 0, 1], R, 0, MARS), under: V3 = [0, 0, 1], aboveM = 2): Float32Array {
   const all = words.slice(); all.set(eye); const out = new Float32Array(n * each), code = exact(groundMatterCode(wgsl)).replaceAll('0xffffffffu', '0xffff00u').replace('@group(0) @binding(23) var<uniform> near_ground', '@group(0) @binding(0) var<storage, read> near_ground');
   const w = all.map(x => x === 0xffffffff ? 0xffff00 : x), soil = Array.from({ length: 8 }, (_, i) => DRY[i] ? [.65, .55, .45].map(um => reflectance(DRY[i]!, um)) : [.3, .3, .3]);
-  new WgslExec(new WgslParser().parse(`struct Lie { slope: vec3f, spread: f32, sent: vec3f, high: f32, strewn: vec4f, soils: array<f32, 8>, grain: vec3f, sand: vec3f }
+  new WgslExec(new WgslParser().parse(`struct Lie { slope: vec3f, spread: f32, sent: vec3f, high: f32, strewn: vec4f, soils: array<f32, 8>, grain: vec3f, sand: vec3f, open: f32 }
 struct SoilHere { sent: vec3f, inertia: f32 }
 struct BodyHere { under: vec3f, radius: f32, above: f32, pixel: f32, pad0: f32, pad1: f32, soils: array<SoilHere, 8> }
 struct LandsHere { bodies: array<BodyHere, 1> }
@@ -61,6 +61,11 @@ describe('the pattern', () => {
     const N = 250, of = (fp: number) => { const out = run(N, square(N, 20, fp), PATTERN(soils, .1), 10), r = Array.from({ length: N }, (_, i) => out[10 * i]!), m = r.reduce((a, x) => a + x / N, 0); return { spread: Math.sqrt(r.reduce((a, x) => a + (x - m) ** 2 / N, 0)) / m, tilt: Array.from({ length: N }, (_, i) => 1 - out[10 * i + 5]!).reduce((a, x) => a + x / N, 0) }; };
     const near = of(.002), far = of(3); expect(near.spread).toBeGreaterThan(.25); expect(near.tilt).toBeGreaterThan(.005);   // 6 degrees and more, as a mean
      expect(far.spread).toBeLessThan(.02); expect(far.tilt).toBeLessThan(.002);
+  }, 60000);
+  it('hides soft light in its cracks and none on the whole, and leaves the colour out of it', () => {
+    const N = 700, open = run(N, square(N, 90, .002), PATTERN(soils, .1).replace('out[o + 9u] = q.rough2;', 'out[o + 9u] = q.open;'), 10), all = Array.from({ length: N }, (_, i) => open[10 * i + 9]!), m = all.reduce((a, x) => a + x / N, 0);
+    console.log(`soft light in the grain: mean ${m.toFixed(3)}, least ${Math.min(...all).toFixed(2)}, most ${Math.max(...all).toFixed(2)}`); expect(Math.abs(m - 1)).toBeLessThan(.1); expect(Math.min(...all)).toBeLessThan(.7);
+    const far = run(40, square(40, 90, 3), PATTERN(soils, .1).replace('out[o + 9u] = q.rough2;', 'out[o + 9u] = q.open;'), 10); for (let i = 0; i < 40; i++) expect(Math.abs(far[10 * i + 9]! - 1)).toBeLessThan(.03);
   }, 60000);
   it('says by how much it changes the second soil, and leaves it alone under grass', () => {
     const N = 700, sand = run(N, square(N, 90, .002), PATTERN([.3, .7, 0, 0, 0, 0, 0, 0], 0), 10); let m = 0; for (let i = 0; i < N; i++) m += sand[10 * i + 6]! / N; expect(Math.abs(m - 1)).toBeLessThan(.18);

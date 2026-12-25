@@ -66,7 +66,8 @@ export function matterSun(s: Skin, to: V3, width: number, out: V3): Light {
 
 export function matterSky(s: Skin, light: V3, out: V3): Light {
   const v = dot(s.n, out);
-  return each(c => light[c] * s.open / Math.PI * (s.sent[c] * past(s, v) + metalAt(s, c, v) + glass(s, v)));
+  const shut = unit((Math.max(v, 0) + s.open) ** 2 ** (-16 * s.rough - 1) - 1 + s.open);
+  return each(c => light[c] / Math.PI * (s.open / Math.max(1 - s.sent[c] * (1 - s.open), 1e-3) * s.sent[c] * past(s, v) + shut * (metalAt(s, c, v) + glass(s, v))));
 }
 /** Of an even sky that gives `light` on the far side of a thin thing. */
 export const matterSkyBehind = (s: Skin, light: V3, out: V3): Light => each(c => light[c] * s.open / Math.PI * s.through[c] * past(s, dot(s.n, out)));
