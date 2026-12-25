@@ -171,7 +171,8 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   }
 
   let sp = base_splats[idx];
-  let res = residuals[idx];
+  // One of zero stands for all but in a fixture.
+  let res = residuals[min(idx, arrayLength(&residuals) - 1u)];
 
   let pop_u = sp.meta_word;
   let comp = meta_component(pop_u);

@@ -1,14 +1,23 @@
 // Parameters of a developed look (src/graph/looks.ts). `on` is zero for
 // every other camera, whose display never reads the rest.
 struct LookUniform {
-  m0: vec4f, // cone bands to display primaries, w = 1 + share of the chroma limit lost at white (0 = off)
+  m0: vec4f, // cone bands to display primaries, w = 1 + share of the chroma limit lost at white (0 = off; 3 = an old film)
   m1: vec4f, // w = peak white over SDR white
   m2: vec4f, // w = glare fraction
   tone: vec4f, // contrast, shoulder, chroma, chroma limit
   local: vec4f, // detail, edge, highlight whitening, weight of the finest scale
+  mix0: vec4f, mix1: vec4f, mix2: vec4f, // an old program's film (m0.w = 3): its mix of the three layers; tone.x its power. mix0.w = 1: brightness is shown, not flux a pixel
   w0: vec4f, // display colours to those for the white asked for, w = 0 none, 1 whole, 2 by the share of starlight the meter reads
   w1: vec4f,
   w2: vec4f,
+}
+
+// A flat picture gives each pixel less of the sky toward its corners, and flux is counted a pixel. Some old programs drew brightness and knew no such loss:
+// for a scene made from their pictures, what a pixel at `p` lacks beside one in the middle, whose area is `area`, square arcseconds. Else 1.
+fn look_even(p: vec2f, size: vec2f, area: f32, look: LookUniform) -> f32 {
+  if (look.mix0.w < .5) { return 1.; }
+  let x = (p-.5*size)*sqrt(area)/206264.806;
+  return pow(1.+dot(x,x),1.5);
 }
 
 fn look_luma(c: vec3f, look: LookUniform) -> f32 {

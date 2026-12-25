@@ -59,7 +59,7 @@ it('ground', () => {
 });
 it('a living planet, and its soils by name', () => {
   lies(structs('living/world').get('Living')!, LivingRows, { body: 'head', kind: 'head.giant', clouds: 'head.clouds', waves: 'head.waves',
-    ...Object.fromEntries(['axes', 'soak', 'murk', 'veil', 'spent', 'wind', 'seconds', 'band', 'pale', 'dark', 'red', 'gusts', 'eye', 'east', 'north', 'sand'].map(x => [x, x])) }, 'tabs');
+    ...Object.fromEntries(['axes', 'soak', 'murk', 'veil', 'spent', 'wind', 'seconds', 'band', 'pale', 'dark', 'red', 'gusts', 'eye', 'east', 'north', 'sand', 'deep', 'turquoise', 'floe', 'was', 'moved', 'over'].map(x => [x, x])) }, 'tabs');
   const world = read('living/world'), rows = listOf({ planet: WORLDS.wet });
   for (const [name, soil] of [['SANDSTONE', 'sandstone'], ['STAINED', 'stained soil'], ['LEAVES', 'leaves'], ['SNOW', 'snow']] as const) expect(world, name).toContain(`const SOIL_${name} = ${rows.indexOf(soil)}u;`);
 });

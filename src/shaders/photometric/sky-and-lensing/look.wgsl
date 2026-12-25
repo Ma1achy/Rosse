@@ -44,12 +44,26 @@ fn look_colour(rgb: vec3f, t: f32) -> vec3f {
   return q/max(dot(q,luma),1e-6);
 }
 
+// The development of an old program's pictures (looks.ts OLD_FILMS), for scenes made from them: its mix of layers, then its curve on each. The unit is laid so that light comes in the program's own.
+fn old_film(rgb: vec3f, k: LookUniform) -> vec3f {
+  let c = max(rgb, vec3f(0.0));
+  let x = max(vec3f(dot(k.mix0.xyz, c), dot(k.mix1.xyz, c), dot(k.mix2.xyz, c)), vec3f(0.0));
+  return 1.0 - exp(-pow(x, vec3f(k.tone.x)));
+}
+fn look_encode(rgb: vec3f) -> vec4f {
+  if (u_cam_opt.opt2.w>1.5) {
+    return vec4f(encode_pq(203.*mat3x3f(0.75383303,0.04574385,-0.00121034,
+      0.19859737,0.94177722,0.01760172,0.0475696,0.01247893,0.98360862)*rgb),1);
+  }
+  return vec4f(srgb_encode(rgb),1);
+}
 fn look_output(flux: vec3f, p: vec2f) -> vec4f {
   let unit = 1./max(auto_exp_ro[6]*obs.flux_cfg.x,1e-30);
   let black = auto_exp_ro[5]/max(auto_exp_ro[6],1e-30);
   let k = max(auto_exp_ro[7],1e-3);
   let uv = p/obs.screen_cfg.xy;
-  let sharp = max(flux,vec3f(0))*unit;
+  let sharp = max(flux,vec3f(0))*unit*look_even(p,obs.screen_cfg.xy,obs.flux_cfg.x,look);
+  if (look.m0.w > 2.5) { return look_encode(display_primaries(old_film(vec3f(dot(look.m0.xyz,sharp),dot(look.m1.xyz,sharp),dot(look.m2.xyz,sharp)),look),u_cam_opt.p3>.5)); }
   let sum = textureSampleLevel(look_sum,look_sampler,uv,0.);
   let blur = textureSampleLevel(look_blur,look_sampler,uv,0.).a;
   let local = look.local.x*(sum.a+look.local.w*look_band(look_log(sharp,black,look),blur,look));
@@ -71,9 +85,5 @@ fn look_output(flux: vec3f, p: vec2f) -> vec4f {
   let deep = max(1e-6,-min(delta.r,min(delta.g,delta.b)))/max(t,1e-6);
   let z = max(high,deep);
   let rgb = max(vec3f(t)+delta*pow(1.+z*z*z*z,-.25),vec3f(0));
-  if (u_cam_opt.opt2.w>1.5) {
-    return vec4f(encode_pq(203.*mat3x3f(0.75383303,0.04574385,-0.00121034,
-      0.19859737,0.94177722,0.01760172,0.0475696,0.01247893,0.98360862)*rgb),1);
-  }
-  return vec4f(srgb_encode(rgb),1);
+  return look_encode(rgb);
 }

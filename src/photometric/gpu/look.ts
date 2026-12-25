@@ -2,15 +2,17 @@ import { computePipeline } from './pipelines';
 import { lookLevels, lookMatrix, lookWeights, type Look, type whiteFor } from '../../graph/looks';
 
 /** Floats of LookUniform (look-common.wgsl). */
-export const LOOK_FLOATS = 32;
+export const LOOK_FLOATS = 44;
 type White = ReturnType<typeof whiteFor>;
 
 export function lookUniform(look: Look | undefined, height: number, peak: number, white?: White): Float32Array<ArrayBuffer> {
   const out = new Float32Array(LOOK_FLOATS);
-  if (white) { white.matrix.forEach((row, i) => out.set(row, 20 + 4*i)); out[23] = white.auto ? 2 : 1; }
+  if (white) { white.matrix.forEach((row, i) => out.set(row, 32 + 4*i)); out[35] = white.auto ? 2 : 1; }
   if (!look) return out;
   const m = lookMatrix(look.white);
   m.forEach((row, i) => out.set(row, 4*i));
+  if (look.film) { out[3] = 3; out[7] = peak; out[12] = look.film.power; look.film.mix.forEach((row, i) => out.set(row, 20+4*i)); if (look.even) out[23] = 1; return out; }
+  if (look.even) out[23] = 1;
   out[3] = 1 + look.rolloff;
   out[7] = peak;
   out[11] = look.glare;
@@ -34,10 +36,10 @@ export class LookPass {
   private last = '';
 
   constructor(private readonly device: GPUDevice, private readonly code: () => string) {
-    this.uniform = device.createBuffer({ size: 4*LOOK_FLOATS, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    this.steps = device.createBuffer({ size: 256*16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.uniform = device.createBuffer({ label: 'look', size: 4*LOOK_FLOATS, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.steps = device.createBuffer({ label: 'look steps', size: 256*16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'nearest' });
-    this.blank = device.createTexture({ size: [1, 1], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING });
+    this.blank = device.createTexture({ label: 'look, none', size: [1, 1], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING });
   }
 
   /** Allocate for a look, or release the textures without one. True when the display must bind again. */

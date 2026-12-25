@@ -2,6 +2,7 @@
  * What the interface asks of the engine and what it reads back: the scene, the eye, time, pictures. Nothing here is made up; what the
  * engine cannot do has no function.
  */
+import { lookOf, type Lent } from './scene-look';
 import { convert, convertVector, settle, type Frame, type FramePosition } from '../core/frames';
 import { cameraEye, cameraFocalPx, cameraPlace, cameraRotationMatrix, enterFlyFromOrbit, mat3ToQuat, orbitDragScreenDelta, panOrbitScreenDelta, projectPoint3DToScreen,
   screenPointToGalaxyTarget3D, startGoToPoint3D, zoomOrbitAtScreenPoint, type CameraState, type FlightFrames, type FlyInputState } from '../core/camera';
@@ -365,8 +366,10 @@ export class Engine {
   }
   /** A place some parsecs from the Sun, where the galaxy's night sky is known. */
   private besideSun(): V3 { return [SUN_POSITION[0] + 4e-4, SUN_POSITION[1] - 3e-4, SUN_POSITION[2] + 1e-4]; }
+  private lent: Lent | null = null;
   private enterSystem(own: string | SavedSystem) {
     this.openSystem(own);
+    const seen = lookOf(this.system?.seenIn, this.session.obs, this.lent); this.lent = seen.lent; if (seen.obs) this.session.setObs(seen.obs);
     this.session.camera.freeZeroGFly = true;
     const w = this.sphere(this.world)!, look = this.system?.look;
     if (look) { this.put({ at: look.eye, rows: facing(look.fwd, look.up) }); Object.assign(this.session.camera, { fovYDeg: look.fov, focalLength_mm: undefined }); }

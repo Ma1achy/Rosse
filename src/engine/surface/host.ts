@@ -4,7 +4,7 @@
  * and `layer` is the spheres' own.
  */
 import { cameraFocalPx, type CameraState, type FlightFrames } from '../../core/camera';
-import { AIR_BYTES, AIR_FLOATS } from '../../photometric/body/air';
+import { AIR_BYTES, AIR_FLOATS, WATER_AT } from '../../photometric/body/air';
 import { lampRows, lampsOf } from './lamps';
 import { mistRows, mistsOf } from './mist';
 import { rayRows, rayThings } from './rays';
@@ -293,8 +293,10 @@ export class ItemHost {
     d.queue.writeBuffer(this.air, 0, new Uint32Array([Math.max(row, 0)]));
     if (this.mist || this.misted) d.queue.writeBuffer(this.air, 4 * AIR_FLOATS, this.mist ?? new Float32Array(4));
     this.misted = !!this.mist;
+    if (this.body.water && this.body.water !== this.water) { this.water = this.body.water; d.queue.writeBuffer(this.air, 4 * WATER_AT, this.water); }
   }
 
+  private water: Float32Array<ArrayBuffer> | null = null;
   private bind(): void {
     const d = this.device, P = this.planes!, L = this.pipes!.layout, pool = this.residents!.pool.buffer!, B = this.body, S = this.sun;
     const of = [P, pool, this.view, ...this.bodies, this.air, this.matter, this.parts, this.levelBuffer, this.toldBuffer, B.light, B.through, B.dist, S.depth];

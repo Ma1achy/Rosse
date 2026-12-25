@@ -25,7 +25,7 @@ const balanced = (colour: number[], share: number, u: Float32Array) => run(`${IO
   ${part(display, 'fn white_balance', '\n}\n')}\n}
   @compute @workgroup_size(1) fn main() { auto_exp_ro[144] = given[0];
     look.w0 = vec4f(given[4],given[5],given[6],given[7]); look.w1 = vec4f(given[8],given[9],given[10],given[11]); look.w2 = vec4f(given[12],given[13],given[14],given[15]);
-    let c = white_balance(vec3f(given[1],given[2],given[3])); result[0] = c.x; result[1] = c.y; result[2] = c.z; }`, [share, ...colour, ...u.slice(20)], 3);
+    let c = white_balance(vec3f(given[1],given[2],given[3])); result[0] = c.x; result[1] = c.y; result[2] = c.z; }`, [share, ...colour, ...u.slice(32)], 3);
 const view = (look?: LookId) => { const { obs } = defaultSessionState(800, 500); if (look) installLook(obs, look); else installIdeal(obs); return obs; };
 const planck = (k: number) => [.62662, .533175, .470887].map(um => 1/(um**3*Math.expm1(14387.769/(um*k))));
 

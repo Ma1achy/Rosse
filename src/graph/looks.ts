@@ -10,7 +10,7 @@ export interface Look {
   name: string;
   /** Colour temperature (K) that renders neutral. 5772 is sunlight, as film and cameras are balanced for the daytime sun; the chroma gain
    *  turns what lies either side of it into colour. 5000 is the press habit of balancing on a whole spiral galaxy, which makes sunlight blue. */
-  white: number;
+  white: White;
   /** Colour the scene's galaxies as if at rest with the viewer (ObsState.showAtRest). */
   atRest: boolean;
   /** Show H-alpha and [N II] stronger than the eye sees them (cones.ts HALPHA_GAIN), as published pictures do. */
@@ -37,6 +37,10 @@ export interface Look {
   chromaLimit: number;
   rolloff: number;
   whiten: number;
+  /** Its light goes through this film in place of all the above but `white`. */
+  film?: OldFilm;
+  /** Shows brightness, so a flat picture does not darken toward its corners; without it, light is counted a pixel, as a camera does. */
+  even?: true;
 }
 
 export const LOOKS = {
@@ -82,12 +86,28 @@ export function planckXyz(kelvin: number) {
   return [x/y, 1, (1-x-y)/y];
 }
 
-/** Cone bands to display primaries with a black body at `kelvin` as white, and flat f_nu at unit luminance. */
-export function lookMatrix(kelvin: number): number[][] {
-  const from = apply(BRADFORD, planckXyz(kelvin)), to = apply(BRADFORD, apply(RGB_XYZ, [1, 1, 1]));
+/**
+ * How an old program developed its pictures, as numbers from its own file: linear light in the screen's colours, the light of a white card in full sun being `card` at EV 0; a mix of the three layers;
+ * then on each layer 1 - exp(-x^power). A scene from such a picture names it (body/scene.ts `film`). No glare: without the old one the old pictures come out within 0.8 of 255 in the mean.
+ */
+export interface OldFilm { mix: readonly (readonly [number, number, number])[]; power: number; card: number }
+export const OLD_FILMS = {
+  // photoreal/tools/objects/planet-clouds/develop.py: mix and key in line 18, curve in lines 14 to 16. Its star gives 133,289 lux (the sum of its air table), so a card has a pi-th of that, cd/m2.
+  'planet-clouds': { mix: [[.90, .08, .02], [.04, .92, .04], [.02, .08, .90]], power: 1.38, card: 133289/Math.PI*1.30/28000 },
+} as const satisfies Record<string, OldFilm>;
+export type OldFilmId = keyof typeof OLD_FILMS;
+/** What a look shows as white: a black body, K, to which the eye has got used; or the light `card` (its three channels), by a gain on each of the screen's colours that leaves its brightness alone. */
+export type White = number | { card: readonly [number, number, number] };
+/** Cone bands to display primaries with `white` as white, and flat f_nu at unit luminance. */
+export function lookMatrix(white: White): number[][] {
+  const screen = apply(RGB_XYZ, [1, 1, 1]), from = apply(BRADFORD, typeof white === 'number' ? planckXyz(white) : screen), to = apply(BRADFORD, screen);
   const gain = [0, 1, 2].map(i => [0, 1, 2].map(j => i === j ? to[i]!/from[i]! : 0));
   const xyz = times(inverse(BRADFORD), times(gain, times(BRADFORD, CONE_XYZ)));
   const m = times(inverse(RGB_XYZ), xyz);
+  if (typeof white !== 'number') {
+    const own = m.map(r => r.reduce((t, v, c) => t + v*white.card[c]!, 0)), light = own.reduce((t, v, i) => t + v*LUMA[i]!, 0);
+    m.forEach((r, i) => r.forEach((v, c) => { r[c] = v*light/own[i]!; }));
+  }
   const y = m.reduce((s, r, i) => s + LUMA[i]!*r.reduce((a, b) => a+b, 0), 0);
   return m.map(r => r.map(v => v/y));
 }
@@ -105,7 +125,8 @@ export function whiteFor(o: ObsState): { to: number; auto: boolean; matrix: numb
   if (o.darkMatter) return undefined;
   if (!look && !(o.presentMode === 1 && o.cameraPreset === 'ideal_space' && !o.pressProcessing && !o.bandPalette?.length && (!o.filmDevice || o.filmDevice === 'telescope')
     && o.bandIds.join() === hardware.human_eye.join())) return undefined;
-  const from = look?.white ?? CAMERA_WHITE, set = o.whiteBalance ?? 'auto', auto = set === 'auto';
+  // A white card belongs to one scene (body/scene.ts sceneLook), never to a look for all.
+  const own = look?.white, from = typeof own === 'number' ? own : CAMERA_WHITE, set = o.whiteBalance ?? 'auto', auto = set === 'auto';
   // A look was accepted with its own white, which keeps hydrogen pink; left to itself it stays there.
   if (look && auto) return undefined;
   const to = set === 'sunlight' ? SUNLIGHT : auto || set === 'starlight' ? STARLIGHT : Math.min(25000, Math.max(1700, o.whiteKelvin ?? SUNLIGHT));

@@ -10,6 +10,11 @@ import { bentStars } from '../../../src/photometric/lens/stars';
 import { skyStandIn } from './sky-stand-in';
 import { fillCode, marchCode } from '../../../src/photometric/body/hole/layer';
 import { mixes } from './trace-parts';
+import { pictureCode, pointsCode as skyPoints, raysCode } from '../../../src/weather/march/sky';
+import { blurCode, domeCode } from '../../../src/weather/march/dome';
+import { frothCode } from '../../../src/photometric/body/living/foam';
+import { towardCode } from '../../../src/weather/march/toward';
+import { mapCodes } from '../../../src/weather/columns/maps';
 import { bakeCode } from '../../../src/engine/matter/tiles';
 
 export const shaders = (): Record<string, string> => ({
@@ -25,7 +30,7 @@ export const shaders = (): Record<string, string> => ({
   let s = matter_skin(m);
   seen[0] = vec4f(matter_sun(s, vec3f(0.0, 0.0, 1.0), 0.005, vec3f(0.0, 0.0, 1.0)) + matter_sky(s, vec3f(1.0), vec3f(0.0, 0.0, 1.0)) + matter_warm(s, 300.0), 1.0);
 }`,
-  mirror: mirrorCode(), ground: groundCode(), join: joinCode(), 'join-points': joinCode(true), points: pointsCode(), 'points-draw': spotsCode(),
-  'matter-tiles': bakeCode(),
+  'sea-froth': frothCode(), mirror: mirrorCode(), ground: groundCode(), join: joinCode(), 'join-points': joinCode(true), points: pointsCode(), 'points-draw': spotsCode(),
+  'matter-tiles': bakeCode(), ...mapCodes(), 'cloud-toward': towardCode(), 'cloud-field': skyPoints(), 'cloud-rays': raysCode(), 'cloud-picture': pictureCode(), 'cloud-dome': domeCode(), 'cloud-dome-blur': blurCode(),
   ...Object.fromEntries(KINDS.flatMap(k => [[`see-${k.id}`, seeCode(k)], [`light-${k.id}`, lightCode(k)], [`shade-${k.id}`, shadeCode(k)]])),
 });

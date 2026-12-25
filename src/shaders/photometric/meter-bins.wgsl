@@ -27,7 +27,8 @@ struct AutoExposureUniform {
   // of all blocks of the picture without a subject (0: not known).
   tone: vec4f,
   // A developed look: share of the black level kept, stretched level of
-  // the frame's log mean (zero = no look), and the stretch's range.
+  // the frame's log mean (zero = no look), and the stretch's range. Below zero: a scene
+  // with the exposure of its old picture; then z = the white level and w = the stretch.
   look: vec4f,
   // xyz = weights of the bands in the displayed surface brightness,
   // w = 1 with a star system in the scene: one stop a bin, up to a sun's face.

@@ -91,6 +91,7 @@ fn level_percentile(q: f32, total: f32) -> f32 {
 // light, so these follow the frame, not the exposure: colour and tone
 // stay put while exposure changes only the noise.
 fn display_levels() {
+  if (u_ae.look.y < 0.) { aim[5] = 0.; aim[6] = u_ae.look.z; aim[7] = u_ae.look.w; return; }
   var total = 0.0;
   for (var i=0u; i<64u; i++) { total += f32(sh_counts[64u+i]); }
   if (total < 1.) { return; }
