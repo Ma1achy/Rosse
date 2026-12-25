@@ -23,7 +23,7 @@ export const NEAR_BYTES = 4 * (HEAD_NUMBERS + 4 * GROUND_WORDS);
 /** Edge of the cubes in which patterns are counted, m: a place in one is exact to 0.03 mm. */
 export const GROUND_CELL_M = CELL;
 /** Pixels wider than this show no pattern, m. */
-export const WIDEST_M = 0.6;
+export const WIDEST_M = 24;
 
 /** Matter's shader text for the ground: the families it uses, reading its own table. The living world has a `planck` of its own in the same text. */
 export const groundMatterCode = (own: string): string => `const GROUND_WORDS = ${GROUND_WORDS}u;\n${matterCode(FAMILIES, USED).replaceAll('matter_table[', 'near_ground.words[').replace(/\bplanck\b/g, 'matter_planck')}\n${own}`;
@@ -33,6 +33,10 @@ function varied(r: MaterialRow, id: number): MaterialRow {
   const by = (k: number, most = 1.35) => most ** (2 * mr(id, k) - 1);
   return { ...r, seed: mh(id, 7, 0, 910), reliefM: r.reliefM * by(0, 1.2), piece: { ...r.piece, length: r.piece.length * by(1), height: r.piece.height * by(1), depth: r.piece.depth * by(1) }, rough: Math.min(r.rough * by(2, 1.1), 1) };
 }
+
+const crumbs = (id: string, with_: string, much: number) => made('grains', { of: [[id, 1 - much], [with_, much], ['', 0], [id, 0]], rough: .9, relief: .035, piece: [.022, .009, .012, 0], own: [.4, .25, .4, .15, 0, 0, .3] });
+const bed = (id: string, with_: string, much: number) => made('crystal', { of: [[id, 1 - much], [with_, much]], rough: .7, relief: .022, piece: [.0014, 0, 0, 0], own: [.04, .006, .12, .12, .5] });
+const frozen = (id: string, with_: string, much: number) => made('crystal', { of: [[id, 1 - much], [with_, much]], rough: .5, relief: .02, piece: [.002, 0, 0, 0], own: [0, .003, .4, .05, .7] });
 
 /** A row for each name, in their order, then the pebbles and the slabs of level bedrock. Null: a soil nobody has said the build of yet; it is drawn as its mean. */
 export function groundRows(soils: readonly string[], w: GroundPlace): (MaterialRow | null)[] {
@@ -46,8 +50,16 @@ export function groundRows(soils: readonly string[], w: GroundPlace): (MaterialR
     'stained soil': () => made('grains', { of: [['stained soil', .86], ['basalt', .14], ['', 0], ['stained soil', 0]], rough: .9, relief: .045, piece: [.018, .006, .01, 0], own: [.38, dry ? .25 : .5, .5, .2, 0, 0, .3] }),
     // Ripples where wind can carry sand, longer where things weigh less (PRIOR: by the root of the pull). Without air only grains.
     'dark sand': () => made('grains', { of: [['dark sand', .93], ['basalt', .07], ['', 0], ['dark sand', 0]], rough: .85, relief: .01, piece: [.0012, .0005, 0, 0], own: [.5, .8, .5, .15, w.air ? .12 / Math.sqrt(pull) : 0, w.air ? .0065 / Math.sqrt(pull) : 0, .4] }),
-    // Finer than a hand; what lies loose is broken, and rain rounds it.
-    pebbles: () => made('grains', { of: [['basalt', .6], ['shale', .25], ['sandstone', .15], ['', 0]], rough: .6, relief: .006, piece: [.075, .035, .04, 0], own: [.42, dry ? .12 : .6, .5, .3, 0, 0, .04] }),
+    // Finer than a hand; what lies loose is broken, and rain rounds it. What lies between them must have a name, though the soil stands there: a share without one is booked on the first, and
+    // then pebbles cover all of a ground that has a few.
+    pebbles: () => made('grains', { of: [['basalt', .6], ['shale', .25], ['sandstone', .15], ['dust', 0]], rough: .6, relief: .006, piece: [.075, .035, .04, 0], own: [.42, dry ? .12 : .6, .5, .3, 0, 0, .04] }),
+    // What lies under and between plants: leaves, living and dead, low cover, and humus where nothing hides it.
+    leaves: () => made('grains', { of: [['leaf tissue', .4], ['dead leaf', .3], ['moss', .3], ['humus', 0]], rough: .6, relief: .05, piece: [.055, .007, .01, 0], own: [.42, .55, .92, .35, 0, 0, .35] }),
+    // Of worlds without air or in the cold: broken rock among its own dust, bare flows, and ices with what blew over them.
+    highland: () => crumbs('highland', 'fresh rock', .2), 'lunar plain': () => crumbs('lunar plain', 'highland', .2), 'first dust': () => crumbs('first dust', 'basalt', .04), 'sulphur ash': () => crumbs('sulphur ash', 'lava rock', .06),
+    'fresh rock': () => bed('fresh rock', 'highland', .2), 'grey-red rock': () => bed('grey-red rock', 'stained soil', .15), 'first grey-red rock': () => bed('first grey-red rock', 'stained soil', .15), 'lava rock': () => bed('lava rock', 'basalt', .2),
+    gravel: () => made('grains', { of: [['gravel', .7], ['basalt', .3], ['', 0], ['stained soil', 0]], rough: .65, relief: .01, piece: [.05, .022, .02, 0], own: [.45, .5, .95, .25, 0, 0, .05] }),
+    'old ice': () => frozen('old ice', 'ice stain', .06), 'blue ice': () => frozen('blue ice', 'old ice', .15), 'ice stain': () => frozen('ice stain', 'old ice', .25), 'first ice stain': () => frozen('first ice stain', 'old ice', .25), 'dry ice': () => frozen('dry ice', 'dust', .05),
     slabs: () => made('courses', { form: 3, of: [['sandstone', .8], ['shale', .2], ['', 0], ['dust', 0]], rough: .8, relief: .012, piece: [.95, .7, .05, .05], own: [.12, .05, .06, .03, .25, .04, .015] }),
   };
   return [...soils, 'pebbles', 'slabs'].map((name, i) => build[name] ? varied(lives(build[name]!()), mh(w.seed | 0, i, 0, 911)) : null);
