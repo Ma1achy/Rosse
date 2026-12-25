@@ -10,7 +10,7 @@ import { acos, Chance } from '../../universe/systems/chance';
 import { thinAir, type Air } from './air';
 import type { Land } from './land/relief';
 import { airOf as livingAir, fromBody, landOf as livingLand, wet, type Planet } from './living/record';
-import { AU_M, holeSphere, sentAt, type BodyScene, type Sphere } from './scene';
+import { AU_M, holeSphere, isDisc, sentAt, youngDisc, type BodyScene, type Sphere } from './scene';
 import { DISC_RG } from '../../universe/systems/hole';
 import { thinDisc } from './hole/index';
 
@@ -86,9 +86,12 @@ function lives(s: StarSystem, b: Body): { planet: Planet; land?: Land; air?: Air
 
 /** The frame of a system that stands at a place of the scene (its units), on the scene's axes. */
 export function systemFrame(s: StarSystem, scene: Frame, offset: V3, id = `system-${s.spec.seed}`): Frame {
-  return childFrame(scene, { id, kind: 'system', unitPc: PC_PER_KM / 1e3, offset, radius: Math.max(200 * AU_M, ...[...s.bodies, ...s.pairs].map(b => 3 * (b.orbit?.a ?? 0)), ...s.bodies.map(b => b.fed ? 200 * b.radius : 0)) });
+  return childFrame(scene, { id, kind: 'system', unitPc: PC_PER_KM / 1e3, offset, radius: Math.max(200 * AU_M, ...[...s.bodies, ...s.pairs].map(b => 3 * (b.orbit?.a ?? 0)), ...s.bodies.map(b => b.fed ? 200 * b.radius : b.disc ? 1e5 * AU_M : 0)) });
 }
 
+/** One record for as long as the body's own is: the picture's tables go by it. */
+const discs = new WeakMap<Body, ReturnType<typeof youngDisc>>();
+function discOf(b: Body) { let d = discs.get(b); if (!d && isDisc(b.disc)) discs.set(b, d = youngDisc(b.disc)); return d!; }
 const len = (v: readonly number[]) => Math.sqrt(v[0]! * v[0]! + v[1]! * v[1]! + v[2]! * v[2]!);
 /** What is in the picture at `time` for an eye at `eye` (m on the system's axes; none: by their own light alone). */
 export function placed(s: StarSystem, frame: Frame, time: Moment, eye: V3 | null, most = MOST, kept?: string): BodyScene {
@@ -105,6 +108,8 @@ export function placed(s: StarSystem, frame: Frame, time: Moment, eye: V3 | null
   const spheres: Sphere[] = suns.map(b => {
     const [x, y, z] = turnOf(s, b, time).map(flip) as [V3, V3, V3];
     if (b.fed) return holeSphere(b.id, pos(b.id), thinDisc(b.mass / SUN_KG, b.fed.eddington, DISC_RG, s.spec.seed % 65536), [...x, -y[0], -y[1], -y[2], ...z]);
+    // A disc keeps its axes: they do not turn with the star. Right-handed as one sees them, as in birthScene: the scene's own are left-handed.
+    if (b.disc && isDisc(b.disc)) return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature, birth: { disc: discOf(b), axes: [...flip([1, 0, 0]), ...flip([0, 1, 0]), ...flip([0, 0, 1])], since: s.spec.since ? BigInt(s.spec.since) : 0n } };
     return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature,
       star: { seed: (s.spec.seed ^ Math.imul(b.id.charCodeAt(0), 0x9e3779b1)) >>> 0, gravity: gravity(b), day: Math.abs(b.day), axes: [...x, -y[0], -y[1], -y[2], ...z] } };
   });

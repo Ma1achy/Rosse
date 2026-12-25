@@ -2,6 +2,7 @@
 // A job: {id, seed, spec? (mass, age, metals, stars), edits? (as in the link), most?, days? (of the clock), at? (id of a body), radii? (from its middle), side? (degrees from its sun's direction),
 //   star? ([l, b]: a star of the galaxy that way from the Sun, picked by the first such job with gap or world; needs STARS=1), gap? (pc before it), world? (beside a planet of it),
 //   suns? (instead of a seed: the built-in system from this pose of tests/body/poses.ts), hash? (also the SHA-256 of the linear light),
+//   disc? (id of a disc in src/ui/places.ts, from its own place), cells?, packets?,
 //   up? (degrees over its orbit), fov?, look? (id of another body to look at), from? (m on the system's axes, with look), obs?, read? (an expression for the line printed)}.
 // The galaxy's march takes many minutes to compile in software: unless WHOLE=1 its long shaders get an empty body, and the galaxy next to no stars: the sky is black. STARS=1: its stars, without glow and dust.
 // All jobs share one page, so the shaders are made once. Prints a JSON line a job.
@@ -73,6 +74,14 @@ try {
         if (j.suns) {
           const [y, U] = await Promise.all(['/src/photometric/body/scene.ts', '/src/photometric/scene/units.ts'].map(get)), scene = y.twoSuns(); s.setBodies(scene); globalThis.__scene = scene; globalThis.__from = s.renderer.gpu.frames;
           s.setCamera({ ...s.state().camera, ...o.poses(scene, U.galaxyScale(s.state().params))[j.suns], width: innerWidth, height: innerHeight }); return { suns: j.suns };
+        }
+        // A disc in which planets form from its own place in the list of scenes; `cells`, `packets`: a smaller grid and less light than the kept pictures have.
+        if (j.disc) {
+          const [P, R, M, V] = await Promise.all(['/src/ui/places.ts', '/src/photometric/body/birth/record.ts', '/src/photometric/body/birth/made.ts', '/src/photometric/scene/units.ts'].map(get)), p = P.DISC_PLACES.find(x => x.id === j.disc), k = V.galaxyScale(s.state().params);
+          if (j.cells) { Object.assign(R.CELLS, { whole: j.cells, first: j.cells }); for (const x in R.OWN_SHAPE) delete R.OWN_SHAPE[x]; Object.assign(M.PACKETS, { whole: j.packets ?? 2e5, first: j.packets ?? 2e5 }); }
+          const sys = m.makeSystem(p.system), frame = b.systemFrame(sys, f.sceneFrame(k), p.system.at), scene = b.placed(sys, frame, 0n, null), a = scene.spheres[0].birth.axes, on = v => [0, 1, 2].map(i => v[0] * a[i] + v[1] * a[3 + i] + v[2] * a[6 + i]), { eye, look, up, fov } = p.view;
+          s.setBodies(scene); globalThis.__scene = scene; globalThis.__from = s.renderer.gpu.frames;
+          s.setCamera({ ...s.state().camera, ...o.place(scene, k, on(eye.map(x => x * 149597870700)), on(look.map((x, i) => x - eye[i])), on(up), 2 * Math.atan(Math.tan(fov * Math.PI / 360) / 1.6) * 180 / Math.PI), focalLength_mm: undefined, width: innerWidth, height: innerHeight }); return { disc: j.disc };
         }
         if (j.seed === undefined) { globalThis.__scene = null; globalThis.__from = s.renderer.gpu.frames; s.setBodies(null); return null; }
         let sys = m.makeSystem({ seed: j.seed, mass: 1, age: 4.6, metals: 0, ...j.spec }); if (j.edits) sys = e.edited(sys, j.edits);

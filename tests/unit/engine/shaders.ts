@@ -10,9 +10,13 @@ import { bentStars } from '../../../src/photometric/lens/stars';
 import { skyStandIn } from './sky-stand-in';
 import { fillCode, marchCode } from '../../../src/photometric/body/hole/layer';
 import { mixes } from './trace-parts';
+import { birthMarchCode } from '../../../src/photometric/body/birth/layer';
+import { boiledCode } from '../../../src/photometric/body/birth/boiled';
+import { beltsCode } from '../../../src/photometric/body/birth/belts';
 import { bakeCode } from '../../../src/engine/matter/tiles';
 
 export const shaders = (): Record<string, string> => ({
+  'birth-march': birthMarchCode(), 'birth-boiled': boiledCode(), 'birth-belts': beltsCode(),
   'hole-gas': fillCode(), 'hole-march': marchCode(), 'hole-march-sky': marchCode(skyStandIn), 'hole-stars': `@group(0) @binding(0) var<uniform> star_bend: StarBend;\n@group(0) @binding(1) var<storage, read_write> stars: array<vec4f>;\n${holeStarsWgsl}\n@compute @workgroup_size(1) fn place(@builtin(global_invocation_id) g: vec3u) { let s = star_seen(stars[g.x].xyz); stars[g.x] = vec4f(s.at, s.gain); }`,
   'stars-placed': resolveShaderImports(cullWgsl), 'stars-placed-bent': bentStars(resolveShaderImports(cullWgsl)), 'stars-placed-bent-flows': bentStars(withFlow(resolveShaderImports(cullWgsl))),
   // naga asks for a return after a loop that only ends by returning; the browsers' compilers do not (body/land.wgsl, page_spot).
