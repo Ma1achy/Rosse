@@ -11,6 +11,7 @@ import lightWgsl from '../../shaders/photometric/body/light.wgsl?raw';
 import packedLightWgsl from '../../shaders/photometric/packed-light.wgsl?raw';
 import { cameraFocalPx, cameraRotationMatrix, type CameraState, type FlightFrames } from '../../core/camera';
 import { resolveWgslModule } from '../gpu/wgsl-modules';
+import { SiteCloud } from './cloud';
 import { AIR_BYTES, AIR_FLOATS, WATER_AT, airOver, airSteps, type AirParts } from './air';
 import { bodyFrame, lighting, pixelsOf, withoutDiscs, starsFrom, type Bands, type BodyFrame } from './frame';
 import { heatSoon, LandStore, type LandOptions } from './land/store';
@@ -104,8 +105,11 @@ export class BodyPass {
   private readonly view: GPUBuffer;
   /** Light sent out by heat, a layer for each lit sphere, and what each layer holds. */
   private readonly tables: BodyTables; private warmOf: string[] = [];
-  private readonly air: GPUBuffer;
-  private airOf = '';
+  private air: GPUBuffer; private airOf = ''; private airFrom = 0;
+  /** The cloud over an old place, for the march of the air; things take it into theirs too. */
+  readonly cloud: SiteCloud;
+  /** Its grid, for others who keep a buffer of the air: `words` stand behind AIR_BYTES. Null: there is none, and they need nothing of it. */
+  get gas(): { words: Uint32Array<ArrayBuffer>; version: number } | null { const { words, version } = this.cloud; return words ? { words, version } : null; }
   private buffers: GPUBuffer[] = [];
   private bg: GPUBindGroup | null = null;
   private readonly strips: { rows: GPUBuffer; bg?: GPUBindGroup }[];
@@ -114,11 +118,18 @@ export class BodyPass {
     this.land = new LandStore(device, [], onLand);
     this.tables = new BodyTables(device);
     this.view = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    this.air = device.createBuffer({ label: 'air', size: AIR_BYTES, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    this.cloud = new SiteCloud(onLand);
+    this.air = this.airBuffer();
     this.strips = Array.from({ length: STRIPS }, () => this.strip());
     this.front = device.createTexture({ label: 'layer front', size: [1, 1], format: 'rgba32float',
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
     this.size(1, 1);
+  }
+
+  private airBuffer(): GPUBuffer {
+    const b = this.device.createBuffer({ label: 'air', size: this.cloud.bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    if (this.cloud.words) this.device.queue.writeBuffer(b, AIR_BYTES, this.cloud.words);
+    this.airFrom = this.cloud.version; return b;
   }
 
   private get plan(): GPUComputePipelineDescriptor {
@@ -179,7 +190,7 @@ export class BodyPass {
   private layStrips(): void { this.strips.forEach((s, k) => this.device.queue.writeBuffer(s.rows, 0, new Uint32Array([0, 8 * k * this.stripGroups, 0, 0]))); }
   /** Shaders of parts still being made: a tool that waits for a finished picture waits for them. */
   private waiting = 0;
-  get partsWaited(): boolean { return this.waiting > 0 || this.drawn.some(l => l.waits); }
+  get partsWaited(): boolean { return this.waiting > 0 || this.cloud.waits || this.drawn.some(l => l.waits); }
 
   /** True when the planes were made again: every pass that reads them must bind again. */
   size(width: number, height: number): boolean {
@@ -244,6 +255,7 @@ export class BodyPass {
       this.buffers = data.map(d => dev.createBuffer({ size: d.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }));
       this.bg = null;
     }
+    this.from = { camera, frames }; this.cloud.scene(this.scene); this.cloud.colour(bands);
     this.life?.store.choose(f);
     const air = this.writeAir(f, bands);
     this.land.write(this.scene, camera, frames, f, bands, 1 / focal);
@@ -293,6 +305,7 @@ export class BodyPass {
   }
   /** Its tables are made again only when the air or the bands change; the ground's colour is added to them. */
   private writeAir(f: BodyFrame, bands: Bands): AirNow {
+    if (this.airFrom !== this.cloud.version) { retire(this.device, this.air); this.air = this.airBuffer(); this.airOf = this.waterOf = ''; this.bg = null; }
     const { row, s, ground } = this.airy(f, bands);
     const key = s ? JSON.stringify([s.air, s.radiusM, s.gravity, bands, ground, ...s.planet ? [reach(s)] : []]) : 'none';
     if (key !== this.airOf) { this.airOf = key; this.device.queue.writeBuffer(this.air, 0, this.airNow = s ? airOver(AIRS.get(airKey(s, bands), airWork(s, bands)), ground) : new Float32Array(4)); }
@@ -301,7 +314,12 @@ export class BodyPass {
     return { tables: this.airNow, key, ground };
   }
   /** Falling water and cloud of things, for the march of the air in this picture; null: none. After `write`, before `encode`. */
-  mist(rows: Float32Array<ArrayBuffer> | null): void { if (rows || this.misted) this.device.queue.writeBuffer(this.air, 4 * AIR_FLOATS, rows ?? new Float32Array(4)); this.misted = !!rows; }
+  mist(things: Float32Array<ArrayBuffer> | null): Float32Array<ArrayBuffer> | null {
+    const rows = this.scene && this.from ? this.cloud.among(things, this.scene, this.from.camera, this.from.frames) : things;
+    if (rows || this.misted) this.device.queue.writeBuffer(this.air, 4 * AIR_FLOATS, rows ?? new Float32Array(4)); this.misted = !!rows;
+    return rows;
+  }
+  private from: { camera: CameraState; frames: FlightFrames } | null = null;
   private misted = false;
   /** Under the sea the light in it is solved once for its water and these bands, in slices; until then the water is as clear as air. */
   private writeWater(s: Sphere | undefined, bands: Bands): void {
@@ -338,7 +356,7 @@ export class BodyPass {
   destroy(): void {
     this.land.destroy(); for (const l of this.layers) l?.destroy();
     for (const t of [this.light, this.through, this.dist, this.front]) t?.destroy();
-    this.tables.destroy();
+    this.tables.destroy(); this.cloud.destroy();
     for (const b of [this.view, this.air, ...this.strips.map(x => x.rows), ...this.buffers]) b.destroy();
   }
 }

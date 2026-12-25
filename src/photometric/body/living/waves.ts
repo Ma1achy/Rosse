@@ -69,10 +69,10 @@ export class LivingWaves {
     this.render.waves(enc, this.time, this.wind); this.wind = undefined; this.last = this.time;
     return true;
   }
-  /** As sea-common.wgsl and sea-read.wgsl have them, in the trace's fourth group; the wind's texture and its sampler are not read there (compose.ts). */
-  entries(): GPUBindGroupEntry[] {
+  /** As sea-common.wgsl and sea-read.wgsl have them, in the trace's fourth group, or a river's in their place (stream.ts); the wind's texture and its sampler are not read there (compose.ts). */
+  entries(river: { map: GPUTexture; tab: GPUBuffer } | null = null): GPUBindGroupEntry[] {
     const t = this.render?.tiles, b = this.blank, view = (x: GPUTexture) => x.createView({ dimension: '2d-array' }), a = [t?.patch, t?.tiles].map(x => view(x ?? b.one));
-    return [{ binding: 0, resource: { buffer: t?.uniform ?? b.buffer } }, { binding: 2, resource: b.tile }, { binding: 4, resource: { buffer: this.table } }, ...a.map((resource, i) => ({ binding: 5 + i, resource }))];
+    return [{ binding: 0, resource: { buffer: t?.uniform ?? b.buffer } }, { binding: 2, resource: b.tile }, { binding: 4, resource: { buffer: river?.tab ?? this.table } }, ...a.map((resource, i) => ({ binding: 5 + i, resource: i === 1 && river ? view(river.map) : resource }))];
   }
   destroy(): void { this.gone = true; this.render?.destroy(); this.render = null; this.table.destroy(); this.blank.buffer.destroy(); this.blank.one.destroy(); }
 }

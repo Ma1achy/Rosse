@@ -28,6 +28,10 @@ export const SUBSTANCES = {
   'lava rock': { rock: true, sent: [0.035, 0.038, 0.041, 0.044, 0.047, 0.049, 0.051, 0.053, 0.055, 0.060, 0.066, 0.068, 0.05] },
   'gravel': { rock: true, sent: [0.120, 0.150, 0.175, 0.205, 0.230, 0.242, 0.250, 0.262, 0.272, 0.285, 0.300, 0.280, 0.06] },
   'sulphur ash': { rock: false, sent: [0.090, 0.150, 0.235, 0.330, 0.370, 0.385, 0.395, 0.400, 0.405, 0.410, 0.415, 0.410, 0.05] },
+  // As the first version of planet-surfaces had them (cloud/planet-surfaces, materials.ts): redder dust and paler stains.
+  'first grey-red rock': { rock: true, sent: [0.040, 0.052, 0.066, 0.092, 0.125, 0.140, 0.150, 0.145, 0.138, 0.145, 0.150, 0.145, 0.05] },
+  'first dust': { rock: false, sent: [0.045, 0.062, 0.088, 0.155, 0.275, 0.325, 0.350, 0.355, 0.370, 0.385, 0.395, 0.390, 0.03] },
+  'first ice stain': { rock: true, sent: [0.120, 0.180, 0.240, 0.330, 0.420, 0.460, 0.480, 0.480, 0.420, 0.340, 0.180, 0.150, 0.03] },
   'shade': { rock: false, sent: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
 } as const;
 export type Substance = keyof typeof SUBSTANCES;

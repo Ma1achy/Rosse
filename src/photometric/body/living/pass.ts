@@ -11,6 +11,7 @@ import type { AirNow, PartLayer } from '../parts';
 import { livingPart } from './compose';
 import { LivingClouds } from './clouds';
 import { LivingWaves } from './waves';
+import { LivingStream, SIDE, WIDE_M, streamIn, type River } from './stream';
 import { LivingStore, isAlive } from './living';
 import { dayOf } from '../warm';
 import { wet } from './record';
@@ -27,10 +28,12 @@ export class LivingPass implements PartLayer {
   private pipe: GPUComputePipeline | null = null;
   /** Maps, clouds or waves are still being made. */
   waits = false;
-  readonly clouds: LivingClouds; readonly waves: LivingWaves; private sea?: GPUBindGroup;
+  readonly clouds: LivingClouds; readonly waves: LivingWaves; readonly stream: LivingStream; private sea?: GPUBindGroup;
   /** Group 2 of the trace, by the parity of the clouds' frame. */
   private bgs: (GPUBindGroup | undefined)[] = []; private showing = false;
-  constructor(private readonly device: GPUDevice, again: () => void) { this.store = new LivingStore(device, again); this.clouds = new LivingClouds(device, this.store, again); this.waves = new LivingWaves(device, again); }
+  constructor(private readonly device: GPUDevice, again: () => void) { this.store = new LivingStore(device, again); this.clouds = new LivingClouds(device, this.store, again); this.waves = new LivingWaves(device, again);
+    this.stream = new LivingStream(device, maker => { const b = this.store.ball!; return this.store.ask<{ river: River }>({ planet: b.planet, radiusM: b.radiusM, river: { maker, n: SIDE, sideM: WIDE_M } }).then(r => r.river); }, again);
+  }
 
   /** Share of light the whole planet sends back, with its sea and clouds: what it has as a point, and what lights its air from below. `ground`: of its land. */
   static mean(s: Sphere, ground: V3): V3 {
@@ -53,18 +56,24 @@ export class LivingPass implements PartLayer {
       }
     }
     if (was !== this.showing || this.drawn !== this.clouds.passes) { this.bgs = []; this.drawn = this.clouds.passes; }
-    s.write(scene, camera, frames, f, bands, this.showing, ball && p && s.globe && wet(p) && p.waves !== 'off' ? this.waves.update(p, s.globe, ball, scene, camera, frames) : null);
-    if (this.waves.changed) { this.waves.changed = false; this.sea = undefined; }
+    const river = ball && s.globe ? this.stream.update(ball, scene, camera, frames, this.toSun(f, ball, scene, frames)) : null;
+    s.write(scene, camera, frames, f, bands, this.showing, river ?? (ball && !streamIn(ball) && p && s.globe && wet(p) && p.waves !== 'off' ? this.waves.update(p, s.globe, ball, scene, camera, frames) : null));
+    if (this.waves.changed || this.stream.changed) { this.waves.changed = this.stream.changed = false; this.sea = undefined; }
     // Its map, its waves, or clouds that are looked at: a planet of a few pixels has none, and those of the planet before do not count for it.
-    this.waits = this.waves.building || !!ball && (s.waiting || looked && this.clouds.settling);
+    this.waits = this.waves.building || this.stream.building || !!ball && (s.waiting || looked && this.clouds.settling);
     Object.assign(globalThis, { __livingReady: !this.waits, __livingSeen: this.clouds.seen && !this.waves.building });
     return this.sized(camera.width, camera.height);
   }
   private drawn: unknown = null;
+  /** The way to the first sun in the frame of the ball's ground. */
+  private toSun(f: BodyFrame, ball: Sphere, scene: BodyScene, frames: FlightFrames): V3 {
+    const star = f.order[f.sourceRow[0]!], solid = frames.solid!.find(x => x.frame.id === `${scene.frame.id}/${ball.id}`)!.ground; if (!star) return [0, 0, -1];
+    const to = convertVector(star.position.map((x, i) => x - ball.position[i]!) as V3, scene.frame, solid), l = Math.hypot(...to); return to.map(x => x / l) as V3;
+  }
   /** Bound with the trace as its third and fourth group. */
   groups(pipe: GPUComputePipeline): GPUBindGroup[] {
     if (pipe !== this.pipe) { this.pipe = pipe; this.bgs = []; this.sea = undefined; }
-    return [this.group(pipe), this.sea ??= this.device.createBindGroup({ label: 'living sea', layout: pipe.getBindGroupLayout(3), entries: this.waves.entries() })];
+    return [this.group(pipe), this.sea ??= this.device.createBindGroup({ label: 'living sea', layout: pipe.getBindGroupLayout(3), entries: this.waves.entries(this.stream.bound()) })];
   }
   /** What each pixel of water mirrors (world.wgsl `mirrored`), for the pass that puts things into it. One texel until `mirrors` is set. */
   mirror!: GPUTexture;
@@ -85,6 +94,6 @@ export class LivingPass implements PartLayer {
       { binding: 4, resource: planes.cloud.createView() }, { binding: 5, resource: planes.place.createView() }, { binding: 6, resource: sun.createView() }, { binding: 7, resource: { buffer: s.suns } },
     ] });
   }
-  encode(enc: GPUCommandEncoder, between?: () => void): void { if (this.waves.encode(enc)) between?.(); if (this.showing) { this.clouds.encode(enc); between?.(); } }
-  destroy(): void { this.mirror?.destroy(); this.waves.destroy(); this.clouds.destroy(); this.store.destroy(); }
+  encode(enc: GPUCommandEncoder, between?: () => void): void { if (this.waves.encode(enc)) between?.(); if (this.stream.encode(enc)) between?.(); if (this.showing) { this.clouds.encode(enc); between?.(); } }
+  destroy(): void { this.mirror?.destroy(); this.waves.destroy(); this.stream.destroy(); this.clouds.destroy(); this.store.destroy(); }
 }
