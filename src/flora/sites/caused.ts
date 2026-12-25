@@ -3,6 +3,7 @@ import { leafColour, season } from '../../engine/matter/pigment';
 import { TAU, type V3, mix, noise, sat, scale, smooth, unit } from '../kit';
 import { SHEDS } from '../herbs/litter';
 import '../old/more';
+import { AGES } from '../old/ages';
 import { PLACES as OLD } from '../old/more-places';
 import { WANTS } from '../old/place';
 import { type Placed, standpoint } from '../old/placed';
@@ -19,7 +20,7 @@ import { Stems, grownFor } from './wood';
 
 /** The records themselves (`l-`): climate, water, soil and past, and who could reach the place. The hills far behind some of them were solved by planet-climate and are not there. */
 /** `bog` is seen as in cinematic-light/shots.ts `moon-bog`. */
-export const CAUSED: Readonly<Record<string, () => Placed>> = { mangrove: OLD.mangrove!, bog: () => { const { open: _, ...r } = OLD.bog!(); return { ...r, high: 1.3, to: [66, -3], fov: 60.3 }; }, ...Object.fromEntries(Object.entries(OLD).map(([k, f]) => [`l-${k}`, f])) };
+export const CAUSED: Readonly<Record<string, () => Placed>> = { mangrove: OLD.mangrove!, bog: () => { const { open: _, ...r } = OLD.bog!(); return { ...r, high: 1.3, to: [66, -3], fov: 60.3 }; }, ...Object.fromEntries(Object.entries({ ...OLD, ...AGES }).map(([k, f]) => [`l-${k}`, f])) };
 
 const lerp = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], U = (id: number, k: number) => (hash4(id, k, 5, 3) & 0xffffff) / 0x1000000;
 /** Extra room before the first look for kinds that stand as high as it, m. */
@@ -28,8 +29,7 @@ const TALL: Readonly<Record<string, number>> = { meadow: 1.5, parsley: 1.6, this
 const MAT = new Set(['sward', 'fescue', 'meadow', 'lawn', 'moss', 'feather-moss', 'haircap', 'needles', 'reindeer-lichen', 'sphagnum', 'bilberry', 'heather', 'feathergrass', 'tussock', 'sedge', 'lichen', 'reed']);
 const WET: Readonly<Record<string, number>> = { reed: 0.8, cattail: 0.6, 'water-lily': 1.6, iris: 0.12, sedge: 0.12, 'marsh-marigold': 0.08, horsetail: 0.35, samphire: 0.05 };
 /** How well a kind does at a point, 0..1; the waterline is asked at the plant's own foot. */
-function thrive(name: string, q: number, L: Land, p: Spot, x: number, y: number, light: number): number {
-  const W = WANTS[name]!;
+function thrive(name: string, W: (typeof WANTS)[string], q: number, L: Land, p: Spot, x: number, y: number, light: number): number {
   if (L.water !== undefined) { const deep = L.water - p.z; if (name === 'water-lily' ? deep < 0.15 : deep > (WET[name] ?? -0.03)) return 0; }
   if (L.bank && !(name in WET) && L.bank(x, y) < 0.4 + 0.5 * U(Math.round(x * 97 + y * 31), 4)) return 0;
   const k = bell((p.wet - W.wet[0]) / W.wet[1]) * bell((light - W.light[0]) / W.light[1]) * bell((p.T - W.T[0]) / W.T[1]) * smooth(0, 0.2, p.soil) * smooth(1.7, 0.8, Math.hypot(p.gx, p.gy));
@@ -48,7 +48,9 @@ export class CausedPlace implements Living {
     this.herbs = o.herbs; this.autumn = o.look?.autumn ?? 0; this.sheds = SHEDS.filter(t => recipe.kinds.some(k => k.name === t));
     this.soil = o.soil ?? earth(c); this.green = scale([...leafColour(season({ chl: 25, car: 9, ant: 0, brown: 0.05 }, Math.min(0.6, this.autumn), 0)).refl], 0.62); this.mould = lerp([0.115, 0.074, 0.042], [0.060, 0.042, 0.027], smooth(0.35, 0.75, c.wet)); this.mass = Math.min(1, litterMass(c) * (o.litter ?? 1));
   }
-  get view(): Living['view'] { const { eye, high, to, fov = 60 } = this.o, z = this.land.high(...eye, 0.1) + high, a = to[0] * Math.PI / 180, e = to[1] * Math.PI / 180; return { eye: [0, 0, z], look: [Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), z + Math.sin(e)], fov }; }
+  /** Where on its maker's land this place's own middle lies: the old photographer's spot. */ get middle(): readonly [number, number] { return this.o.eye; }
+  get view(): Living['view'] { const s = this.o.seen, own = this.o.eye; if (s) { const z = s.over ? this.land.high(s.eye[0], s.eye[1], 0.05) : 0, at = (p: V3): V3 => [p[0] - own[0], p[1] - own[1], p[2] + z]; return { eye: at(s.eye), look: at(s.look), fov: s.fov }; }
+    const { eye, high, to, fov = 60 } = this.o, z = this.o.at ? this.o.at[2] : this.land.high(...eye, 0.1) + high, a = to[0] * Math.PI / 180, e = to[1] * Math.PI / 180; return { eye: [0, 0, z], look: [Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), z + Math.sin(e)], fov }; }
   private bed(x: number, y: number, sample: number): number { return this.land.high(x + this.o.eye[0], y + this.o.eye[1], sample); }
   base(x: number, y: number): number { return Math.max(this.bed(x, y, 0.5), this.land.water ?? -Infinity); }
   deep(x: number, y: number): number { return Math.max(0, (this.land.water ?? -Infinity) - this.bed(x, y, 0.5)); }
@@ -78,13 +80,13 @@ export class CausedPlace implements Living {
     }
   }
   *plants(q: number, band: number, x0: number, y0: number, x1: number, y1: number, amount = 1): Iterable<Sprout> {
-    const { eye: [a, b], much, more, clear } = this.o, name = this.herbs[q]!, W = WANTS[name]!, L = this.land, dens = W.n * (more ?? 1) * (much?.[name] ?? 1), few = dens < 1.5, f = BANDS[band]!.thin, fat = few || f === 1 || !MAT.has(name) ? 1 : f === 2 ? 1.42 : 1.9, box = [x0 + a, y0 + b, x1 + a, y1 + b] as const;
+    const { eye: [a, b], much, more, clear } = this.o, name = this.herbs[q]!, W = this.o.wants?.[name] ?? WANTS[name]!, wide = (W.s ?? 1) * (this.o.size?.[name] ?? 1), L = this.land, dens = W.n * (more ?? 1) * (much?.[name] ?? 1), few = dens < 1.5, f = BANDS[band]!.thin, fat = few || f === 1 || !MAT.has(name) ? 1 : f === 2 ? 1.42 : 1.9, box = [x0 + a, y0 + b, x1 + a, y1 + b] as const;
     // Sparse kinds in families round a mother, the same in every band; dense ones by even chance under the patch pattern.
     for (const t of few ? clumps(L.seed + 40, 600 + q * 3, dens * 1.5, 4.5, Math.max(0.25, W.patch * 0.14), ...box) : even(L.seed + 41, 600 + q * 3 + f, dens / (fat * fat) * 1.25, ...box)) {
       if (Math.hypot(t.x - a, t.y - b) < (clear ?? 0.5) * (W.n > 15 ? 0.7 : 1) + (TALL[name] ?? 0)) continue;
-      const p = L.at(t.x, t.y), k = thrive(name, q, L, p, t.x, t.y, this.stems.light(t.x, t.y));
+      const p = L.at(t.x, t.y), k = thrive(name, W, q, L, p, t.x, t.y, this.stems.light(t.x, t.y));
       if (U(t.id, 1) > k * amount) continue;
-      yield { x: t.x - a, y: t.y - b, z: (name === 'water-lily' ? L.water! : p.z) - 0.004, up: unit([-p.gx * 0.45, -p.gy * 0.45, 1]), turn: TAU * U(t.id, 5), size: fat * (W.s ?? 1) * Math.exp(0.28 * (Math.sqrt(-2 * Math.log(1 - U(t.id, 2))) * Math.cos(TAU * U(t.id, 3)))) * (0.62 + 0.38 * smooth(0.05, 0.5, k)), form: t.id & 3, own: U(t.id, 4) };
+      yield { x: t.x - a, y: t.y - b, z: (name === 'water-lily' ? L.water! : p.z) - 0.004, up: unit([-p.gx * 0.45, -p.gy * 0.45, 1]), turn: TAU * U(t.id, 5), size: fat * wide * Math.exp(0.28 * (Math.sqrt(-2 * Math.log(1 - U(t.id, 2))) * Math.cos(TAU * U(t.id, 3)))) * (0.62 + 0.38 * smooth(0.05, 0.5, k)), form: t.id & 3, own: U(t.id, 4) };
     }
   }
   *borne(x0: number, y0: number, x1: number, y1: number, fine: boolean): Iterable<Borne> {

@@ -107,7 +107,9 @@ export class LivingStore {
       put({ eye: { high: this.eyeHighM, under: Number(sea && this.eyeHighM < 12) } });
       // Bits of life and air in clear sea: a few hundredths a metre at the blue end; what is sent back goes with the inverse of the wavelength.
       const back = three(bands, um => um < 20 ? 0.0019 * (0.5 / um) ** 4.3 + 0.0012 * (0.55 / um) : 0), alive = three(bands, um => um < 3 ? 0.022 * Math.exp(-(((um - 0.44) / 0.07) ** 2)) + 0.008 : 0);
-      put({ soak: { ...rgb(a.map((x, c) => x + alive[c]!)), bends: sea ? mean(bands, 1, um => um > 1000 ? 1.34 + 5 * Math.min(1, Math.log10(um / 1000)) : 1.34) : 0 }, murk: { ...rgb(back), freezes: 271.3 } });
+      // Of three wavelengths, straight between them; past red the water's own takes over.
+      const own = p.takes && three(bands, um => { const [r, g, v] = p.takes!; return um < 0.55 ? v + (g - v) * Math.min(1, Math.max(0, (um - 0.465) / 0.085)) : g + (r - g) * Math.min(1, (um - 0.55) / 0.06); });
+      put({ soak: { ...rgb(a.map((x, c) => own ? Math.max(x, own[c]!) : x + alive[c]!)), bends: sea ? mean(bands, 1, um => um > 1000 ? 1.34 + 5 * Math.min(1, Math.log10(um / 1000)) : 1.34) : 0 }, murk: { ...rgb(back), freezes: 271.3 } });
       const d = [0, 1, 2].map(c => ({ depth: mean(bands, c, um => drops(um).depth), keeps: mean(bands, c, um => drops(um).keeps) }));
       put({ veil: { ...rgb(d.map(x => Math.max(x.depth, 1e-6))), top: topM / 1e3 }, spent: { ...rgb(d.map(x => Math.max(x.keeps, 0))), gravity: p.gravity / 9.81 },
         wind: { radius: b.radiusM / 1e3, sky: Number(!sea || p.clouds === 'off'), warmth: p.warmth, lapse: 1e3 * lapse(p) } });

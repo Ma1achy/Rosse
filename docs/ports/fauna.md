@@ -2,6 +2,28 @@
 
 `src/fauna` holds what all animals share; a kind (`src/kinds/red-deer`) says which animal, where it lives and how its surfaces look.
 
+**Two body builders.** `core` (below) grows the deer. `cast` is the newer one, whole from cloud/dinosaurs 9aba078c8: it holds that of animals-2 with creature-generator, reptiles and feathers, and grows dinosaurs, horses, wolves and the generator's animals. Build on `cast`. `core` stays only until deer and birds are taken up again and hold the same on `cast`.
+
+## Imagined animals and those of the casts
+
+| Part | From | Moves |
+|---|---|---|
+| `plans`, `flesh` | cloud/aliens-2 9a5b72c02 and cloud/aliens-vesper b259b122b: thirty-six designs, sixteen drawn out with coats, poses, films | TypeScript whole; the skin in Rust whole, as wasm |
+| `motion` | cloud/motion 7c264ed69 (with creature-generator's `plant.rs`) | Rust whole, as wasm |
+| `beasts` | cloud/alien-beasts, life-core of cloud/creature-generator | TypeScript whole; they stand as they stood in their pictures, the clock does not move them yet |
+| `cast` | cloud/dinosaurs 9aba078c8: body, reptiles, animals-2, creature-generator, feathers, dinosaurs | Rust whole, as wasm; threads and files taken out; the tracers' laws of skin, eye, horn, hair by line in `plans/being.wgsl` and `engine/matter/matter-light.wgsl` |
+| `cast/core/animals` | cloud/earth-animals 703e4335c: herring school, great whales, turtle (`sea.rs` is its main program's part for them); its birds and deer lie there unused | Rust whole; its silver, fin, eye laws by line in `plans/being.wgsl` |
+| `cast/core/cousins` | cloud/earth-cousins 45187b322: the grazers of six worlds near to Earth, on the older state of `animals` that they were tuned on (`legs`) | Rust whole; lands and plants in TypeScript whole (`src/alien/old/earth-cousins`, `old/life-core/kinship.ts`); its birds wait |
+| `aloft`, `reef` | cloud/cloud-life; cloud/reef-life `swim.ts` | TypeScript whole; skins by line |
+| `src/alien-seas` | cloud/alien-seas-2 289eefed4: all that lives in nineteen seas and on four sheets | Rust whole (planet-ocean, planet-water), the generator `sea.ts` whole; skins by line in `craft/laid/sea.wgsl`; the rock of the floors half as fine |
+| `src/alien/others.ts` | cloud/other-life 6fc4f4dc8: seven places | TypeScript whole; the eighth, a rope of life in the air, is not in |
+
+What is held to the numbers of the old programs, and what only came over, stands in `tests/unit/kinds`: `unproven.test.ts` keeps the second sort from the page.
+
+`kind.ts` makes a kind of them (`kinds/alien-animal`, `kinds/animal`). `cast/casts.ts`, `sizes.ts`, `bred.ts` and `counts.ts` are written by `tools/fauna`.
+
+## The deer's builder
+
 | Part | From | Kept | Left there |
 |---|---|---|---|
 | `core/src/body` | `body` on cloud/animals-2 540087f4c, with the later mends of cloud/dinosaurs (`place=`, plates, outlines, fewer rounds for drafts) | skeleton, joint ranges, muscles, fat, skin pulled tight, hard parts, records | the tracer, the picture and file writers |
