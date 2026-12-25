@@ -27,9 +27,9 @@ it('comes down from an orbit to stand on the ground, where the way said', () => 
   for (let n = 1; n < 60 && solid.length < 2; n++) { r = rig(720, 450); r.m.attach(r.engine); r.engine.travels = true; r.engine.loadScene('system:' + n); r.run(5); solid = r.engine.record!.bodies.filter(b => ['rock', 'sea', 'ice', 'soot'].includes(b.make) && b.kind !== 'comet'); }
   expect(solid.length).toBeGreaterThan(1); r.m.settings.first = false; r.m.wake();
   for (const b of solid.slice(0, 4)) {
-    r.engine.go(b.id); r.run(30); r.m.mode = 'orbit'; expect(r.engine.comeDown(), b.name).toBe(true); let seen = 0, low = Infinity;
-    for (let i = 0; i < 4000 && (r.engine.trip || !seen); i++) { r.run(.05); if (r.engine.riden) { seen++; low = Math.min(low, r.engine.over(r.engine.sphere(b.id)!).height); if (seen === 700) { r.m.wake(); shot(r, 'down'); } } }
-    r.run(1); expect(seen, b.name).toBeGreaterThan(100); expect(low, b.name).toBeGreaterThan(1); expect(r.engine.walking, b.name).toBe(true); expect(r.engine.over(r.engine.sphere(b.id)!).height).toBeLessThan(3); stood++; r.engine.halt(); r.engine.walking = false;
+    r.engine.go(b.id); r.run(30); r.m.mode = 'orbit'; expect(r.engine.comeDown(), b.name).toBe(true); let seen = 0, low = Infinity, site: { lat: number; lon: number } | null = null;
+    for (let i = 0; i < 4000 && (r.engine.trip || !seen); i++) { r.run(.05); if (r.engine.riden) { seen++; site = r.engine.riden.ride.way as unknown as { lat: number; lon: number }; low = Math.min(low, r.engine.over(r.engine.sphere(b.id)!).height); if (seen === 700) { r.m.wake(); shot(r, 'down'); } } }
+    r.run(1); expect(seen, b.name).toBeGreaterThan(100); expect(low, b.name).toBeGreaterThan(1); expect(r.engine.walking, b.name).toBe(true); const o = r.engine.over(r.engine.sphere(b.id)!), k = 180 / Math.PI, turn = (x: number) => x - 360 * Math.round(x / 360); expect(o.lat, b.name).toBeCloseTo(site!.lat * k, 0); expect(turn(o.lon + site!.lon * k), b.name).toBeCloseTo(0, 0); expect(r.engine.over(r.engine.sphere(b.id)!).height).toBeLessThan(3); stood++; r.engine.halt(); r.engine.walking = false;
   }
   expect(stood).toBeGreaterThan(0);
 }, 120000);
