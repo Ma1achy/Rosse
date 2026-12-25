@@ -7,6 +7,7 @@ import { STUDIES, studyBuild, type StudyId } from '../../src/photometric/study/i
 import { drawWhole, gridKnots, knotList, nebulaRows } from '../../src/photometric/study/planetary';
 import measured from '../../src/photometric/study/planetary.json';
 import { studyPlace } from '../../src/photometric/study/place';
+import { isShellStudy, shellLook, shellStudy } from '../../src/photometric/study/shells';
 import { StudyRows, STUDY_CHANNELS, STUDY_OWN_ROWS } from '../../src/photometric/study/rows';
 import { NEBULAE } from '../../src/photometric/study/scenes';
 import { studyUniform } from '../../src/photometric/study/uniform';
@@ -41,8 +42,17 @@ describe('a studied nebula', () => {
   });
   it('is named by a scene, in bands the engine has', () => {
     expect(new Set(NEBULAE.map(n => n.id)).size).toBe(NEBULAE.length);
-    for (const n of NEBULAE) { expect(ids).toContain(n.study); if (n.palette) expect(paletteProblems(n.palette)).toEqual([]); }
-    expect(new Set(NEBULAE.map(n => n.study)).size).toBe(ids.length);
+    for (const n of NEBULAE) { expect(isShellStudy(n.study) || (ids as string[]).includes(n.study), n.study).toBe(true); if (n.palette) expect(paletteProblems(n.palette)).toEqual([]); }
+    // The planetary nebulae are many: some have scenes, all can be asked for by name.
+    for (const id of ids) if (!id.startsWith('planetary-')) expect(NEBULAE.some(n => n.study === id), id).toBe(true);
+  });
+  it('or is a shell of the old sheets, shown whole and away from the disc', () => {
+    for (const n of NEBULAE) if (isShellStudy(n.study)) {
+      const shells = shellStudy(n.study, 4730), p = shellLook(n.study, 4730, 10), to = shells[0]!.at.map((x, i) => x - p.eye[i]!);
+      expect(dot(to, p.ahead) / Math.hypot(...to)).toBeCloseTo(1, 9); expect(dot(p.up, p.ahead)).toBeCloseTo(0, 9);
+      expect(p.ahead[2] * shells[0]!.at[2]).toBeGreaterThan(0);
+      for (const { shell } of shells) expect([shell.radiusPc, shell.ha, shell.o3, shell.n2, shell.s2, shell.n].every(Number.isFinite), shell.id).toBe(true);
+    }
   });
   it('has kernels of its own, and leaves the plain march without a word of it', () => {
     for (const [name, code] of Object.entries(studies())) if (!name.endsWith('build')) expect(code, name).toContain('st_glow(s, q, vt_from_centre');

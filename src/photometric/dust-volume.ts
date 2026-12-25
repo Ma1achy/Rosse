@@ -292,9 +292,10 @@ export class DustVolume {
   private studyBuilds = new Map<StudyKind, Promise<void>>();
   private studyCode = '';
   private get studyKernels() { const s = this.vt?.studied ? this.vt.study.build : null; return s ? this.studyPipes.get(s.kind) ?? null : null; }
+  private wantedStudy: StudyId | null = null;
   get studyBuilt(): StudyBuild | null { return this.vt?.study.build ?? null; }
   /** The studied nebula of the scene, or none. */
-  setStudy(id: StudyId | null): void { this.vt?.study.set(id); this.prepareStudy().catch(this.studyFailed); }
+  setStudy(id: StudyId | null): void { this.wantedStudy = id; this.vt?.study.set(id); this.prepareStudy().catch(this.studyFailed); }
   prepareStudy(): Promise<void> {
     const kind = this.vt?.study.build?.kind;
     if (!kind) return Promise.resolve();
@@ -924,6 +925,7 @@ export class DustVolume {
       if (this.gamerBounds) this.vt.setGamerBounds(this.gamerBounds);
       this.vt.onReady = () => { globalThis.dispatchEvent?.(new Event('almagest:vt-ready')); this.onReady?.(); };
       this.vt.setOrigin(this.origin);
+      this.vt.study.set(this.wantedStudy); this.prepareStudy().catch(this.studyFailed);
       if (this.pendingScene) { this.vt.setScene(this.pendingScene); this.prepareCarried().catch(this.carriedFailed); }
     }
     if (this.closure.on && this.wantPages && this.clipBuf && this.closurePipes) {

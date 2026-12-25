@@ -56,7 +56,8 @@ import { readLink, type ViewerHistory } from './history';
 import * as say from './say';
 import { JETS, PLACES, type Place } from './places';
 import { NEBULAE, type NebulaScene } from '../photometric/study/scenes';
-import { studyBuild } from '../photometric/study/index';
+import { isStudy, studyBuild } from '../photometric/study/index';
+import { shellLook } from '../photometric/study/shells';
 import { studyPlace, STUDY_FOV_DEG } from '../photometric/study/place';
 import { seededJets } from '../photometric/volume/flow';
 import { SYSTEMS, systemOf } from '../photometric/body/living/scenes';
@@ -374,7 +375,7 @@ export class Engine {
     this.session.setParams({ study: n.study });
     if (n.channels) this.session.observeBands(n.channels);
     if (n.palette) this.session.applyBandPalette(n.palette);
-    const p = studyPlace(studyBuild(n.study), 1000 * MILKY_WAY_KPC_PER_UNIT);
+    const pc = 1000 * MILKY_WAY_KPC_PER_UNIT, p = isStudy(n.study) ? studyPlace(studyBuild(n.study), pc) : shellLook(n.study, pc, STUDY_FOV_DEG);
     if (this.session.camera.mode !== 'fly') this.session.setCameraMode('fly');
     this.put({ at: p.eye, rows: facing(p.ahead, p.up) }, this.frames.scene);
     Object.assign(this.session.camera, { fovYDeg: STUDY_FOV_DEG, focalLength_mm: undefined });

@@ -55,6 +55,7 @@ const LINES: ChannelSpec[] = [
   { name: 'Star', at: Array.from({ length: 60 }, (_, i) => { const um = .1 * 25 ** ((i + .5) / 60); return [um, .05 * (.55 / um) ** 3] as [number, number]; }), strength: 1 },
 ];
 export type PlanetarySeed = keyof typeof measured;
+export const PLANETARY_SEEDS = Object.keys(measured) as PlanetarySeed[];
 export function planetary(seed: PlanetarySeed): StudyBuild {
   const W = drawWhole(Number(seed)), M = measured[seed], pc = W.N.radiusPc / W.N.edge;
   // develop.py's star: 160 pixels of a picture 1000 wide at the level of bright gas.

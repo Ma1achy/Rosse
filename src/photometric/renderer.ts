@@ -86,6 +86,7 @@ import { flightFrames } from './scene/frames';
 import flowWgsl from '../shaders/photometric/volume/flow.wgsl?raw';
 import { STUDY_HOST_WGSL } from './study/study-wgsl';
 import { isStudy, studyBuild } from './study/index';
+import { isShellStudy, shellStudy } from './study/shells';
 import carriedWgsl from '../shaders/photometric/volume/carried.wgsl?raw';
 import { FLOW_SLOTS, seededJets, type FlowSpec } from './volume/flow';
 import { withFlow } from './volume/flow-wgsl';
@@ -1859,9 +1860,10 @@ export class RenderResources {
       const data = this.currentData;
       const vol = vtSceneVolume(volBytes, params.dust);
       const halo = [3, 24, 25, 26, 27, 35, 36, 37, 38, 39].map(i => vol[i]);
+      const shells = params.study !== undefined && isShellStudy(params.study) ? shellStudy(params.study, 1000 * galaxyScale(params)) : undefined;
       this.dustVolume.setScene({
-        key: `${this.lastModelKey}|${halo}|${params.alfvenMach},${params.drivingB},${params.localIsm},${params.localBubble},${params.softHaloEdge}`,
-        catalogue: data,
+        key: `${this.lastModelKey}|${halo}|${params.alfvenMach},${params.drivingB},${params.localIsm},${params.localBubble},${params.softHaloEdge}${shells ? `|${params.study}` : ''}`,
+        catalogue: data, ...shells && { shells },
         galaxies: data.galaxies ?? [{ ctx: data.structureCtx, place: VT_IDENTITY }],
         kpcPerUnit: galaxyScale(params), vol, ism: params,
       });

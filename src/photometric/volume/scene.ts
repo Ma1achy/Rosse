@@ -52,6 +52,8 @@ export interface VtSceneInput {
   /** The compiled VolumetricUniform (all floats). */
   vol: Float32Array;
   ism: VtIsm;
+  /** Remnants or bubbles shown beside the first galaxy (study/shells.ts). */
+  shells?: readonly { shell: import('./remnants').Shell; at: V3 }[];
 }
 
 /**
