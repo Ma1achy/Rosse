@@ -97,3 +97,12 @@ with open(OUT, "wb") as o:
     for name, v in rows:
         o.write(name.encode().ljust(8, b"\0") + struct.pack("<II", v.itemsize, v.ndim) + struct.pack(f"<{v.ndim}I", *v.shape) + v.tobytes())
 print(os.path.getsize(OUT), "bytes,", len(rows), "rows")
+
+if len(sys.argv) < 2 or len(sys.argv) > 2:
+    # two rows that the page's own thread reads
+    import base64
+    import json
+    text = lambda a: base64.b64encode(np.ascontiguousarray(a, "<f4").tobytes()).decode()
+    d = np.linspace(0, float(bg.chi(2600.0)), 2048)
+    json.dump({"from": float(rr[0]), "step": float(rr[1] - rr[0]), "lnKappa": text(np.log(bg.NH0 * bg.x_relic(zr) * bg.SIGT * bg.MPC * (1 + zr) ** 2)),
+               "farStep": float(d[1]), "lnZ": text(np.log1p(bg.z_at_chi(d)))}, open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "../../../src/early/far.json"), "w"))

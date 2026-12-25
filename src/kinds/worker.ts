@@ -4,8 +4,9 @@ import { GROUND_MAP } from '../engine/fields/near';
 import { takeMap, type MapNote } from '../photometric/body/living/relief';
 import type { JobSource } from '../engine/jobs';
 import { placing } from '../engine/place';
+import { EARLY } from '../early/jobs';
 import { KINDS } from './index';
 
-const OTHERS: readonly JobSource[] = [placing(KINDS)];
+const OTHERS: readonly JobSource[] = [placing(KINDS), EARLY];
 const run = answer([...KINDS, ...OTHERS]);
 self.onmessage = ({ data }: MessageEvent<CrewCall | CrewNews>) => { if ('topic' in data) { if (data.topic === GROUND_MAP) takeMap(data.value as MapNote); return; } const { reply, move } = run(data); self.postMessage(reply, { transfer: move }); };

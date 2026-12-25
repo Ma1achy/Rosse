@@ -532,6 +532,20 @@ export function createSchema(session: RendererSession, actions: {
   o('deepFieldDensity', 'Galaxy density', {requires: 'enableDeepField', range: [0, 2.5, .01], visibleWhen: () => !!obs.enableDeepField && !obs.universeSky});
   o('enableForegroundStars', 'Foreground stars', {read:()=>!!obs.enableForegroundStars, help:'Include Milky Way stars in front of the target.'});
   o('cirrusStrength', 'Foreground dust', {range: [0, 1, .02], help: 'Galactic cirrus (IFN) in the foreground sky.'});
+  // The first light (src/early): behind everything, in every band that sees 2.7 K. Its own contrast is one part in 100 000.
+  const first = {visibleWhen:()=>obs.firstLight!==false};
+  o('firstLight', 'First light', {read:()=>obs.firstLight!==false, help:'The microwave background, the last layer behind everything: a black body of 2.7255 K. Invisible to the eye; seen from about 0.2 mm to radio at a chosen wavelength.'});
+  o('firstLightGain', 'First light, contrast', {...first, range:[1,12000,1], logarithmic:true, unit:'×', read:()=>obs.firstLightGain ?? 1,
+    caption:()=>(obs.firstLightGain ?? 1)===1 ? 'True contrast: looks even' : `Ripples × ${Math.round(obs.firstLightGain!).toLocaleString('en')}`, help:'1 is the truth: ripples of a few parts in 100 000, which no picture can show. Anything else raises them all alike.'});
+  o('firstLightToGo', 'First light, distance', {...first, range:[-60,13880,1], unit:'Mpc to go', read:()=>obs.firstLightToGo ?? 13880, write:v=>{ if (Number(v)>=13880) delete obs.firstLightToGo; else obs.firstLightToGo=Number(v); },
+    help:'Flight to the wall with the clock stopped. A real traveller never reaches it: time goes on, and the wall recedes and cools.'});
+  o('firstLightMatched', 'First light, seen as', {...first, range:[0,6000,50], unit:'K', read:()=>obs.firstLightMatched ?? 0, help:'Scales wavelengths so that the mean sky looks like a body of this temperature. 0 leaves the bands as they are.'});
+  o('firstLightSheet', 'First light, map', {...first, options:{Off:'off','False colour':'camera','Whole sky':'oval'}, read:()=>obs.firstLightSheet ?? 'off', write:v=>{ if (v==='off') delete obs.firstLightSheet; else obs.firstLightSheet=v as 'camera'|'oval'; }, help:'Labelled view: blue is colder, red is warmer than the mean, by the range below. The whole map takes many minutes the first time.'});
+  const sheet = {visibleWhen:()=>obs.firstLight!==false && !!obs.firstLightSheet};
+  o('firstLightLimit', 'Map range', {...sheet, range:[30,4000,10], logarithmic:true, unit:'µK', read:()=>obs.firstLightLimit ?? 330});
+  o('firstLightPolarised', 'Polarisation', {...sheet, read:()=>!!obs.firstLightPolarised, help:'Texture along the direction of polarisation; its depth is the strength.'});
+  o('firstLightPatch', 'Deep patch', {...first, read:()=>!!obs.firstLightPatch, help:'16 by 9 degrees with every scale from the shared field and nothing drawn at random.'});
+  o('firstLightCluster', 'Cluster in front', {...first, read:()=>!!obs.firstLightCluster, help:'Two merging clusters at redshift 0.3: dark below 217 GHz, bright above.'});
   let savedSky = {enableDeepField:true,deepFieldDensity:.35,enableForegroundStars:false,cirrusStrength:.14};
   const isolated = () => !(obs.enableDeepField && obs.deepFieldDensity) && !obs.enableForegroundStars && !obs.cirrusStrength;
   add('toggleIsolated', 'Isolate galaxy', {caption: () => isolated() ? 'Restore sky' : 'Isolate galaxy', action: () => {

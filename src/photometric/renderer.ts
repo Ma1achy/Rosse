@@ -190,6 +190,9 @@ import { LookPass } from './gpu/look';
 import { VtTree } from './volume/tree';
 import { surroundingGalaxies } from './scene/dark-surroundings';
 import { DarkMatterPass } from './gpu/dark-matter';
+import { FirstLight, type Eye as FirstEye } from './gpu/first-light';
+import { firstLightOf, standsAt, type FirstLightSettings } from '../early/settings';
+import { zAt } from '../early/far';
 import { NumbersPass } from './gpu/numbers';
 import { darkOnly, darkSettings, darkShutter } from './observe/dark-matter-look';
 import { buildDarkScene, type DarkScene } from './scene/dark-matter-scene';
@@ -674,6 +677,9 @@ export class RenderResources {
   private skyDisplayBg: GPUBindGroup | null = null;
   private lookPass!: LookPass;
   private darkPass?: DarkMatterPass;
+  private firstLight?: FirstLight;
+  /** How the first light is drawn in this frame, and from where; null when no band shows it. */
+  private firstDrawn: { settings: FirstLightSettings; eye: FirstEye; waves: number[] } | null = null;
   /** The views of the numbers (observe/numbers.ts), made when one is first asked for. */
   private numbersPass?: NumbersPass;
   get numbers() { return this.numbersPass; }
@@ -722,6 +728,16 @@ export class RenderResources {
   private items!: ItemHost;
   private jobsMade?: Jobs;
   /** The one queue of work for the engine's workers (engine/jobs.ts); its workers start with the first job. */
+  private get firstLights(): FirstLight { return this.firstLight ??= this.lease!.scope('First light', () => new FirstLight(this.device!, () => { this.invalidateBindGroups(); this.dustVolume.onReady?.(); })); }
+  /** The first light in this frame's bands: made, or given back when none shows it (early/settings.ts). */
+  private followFirstLight(obs: ObsState, camera: CameraState, waves: number[], r: ArrayLike<number>, focal: number, position: ArrayLike<number>, fixture: boolean, scale: number): void {
+    const place = this.owner.universe?.stands?.(position, scale * (1 + obs.redshiftZ)), at = standsAt(obs, place?.at ?? null), settings = fixture ? null : firstLightOf(obs, obs.surveyPreset === 'custom_lambda', waves, zAt(Math.hypot(...at)), at);
+    if (!settings) { this.firstDrawn = null; if (this.firstLight?.drop()) this.invalidateBindGroups(); return; }
+    const axes = place?.axes ?? [[1, 0, 0], [0, 1, 0], [0, 0, 1]], row = (o: number) => [0, 1, 2].map(i => r[o]! * axes[0]![i]! + r[o + 1]! * axes[1]![i]! + r[o + 2]! * axes[2]![i]!);
+    const eye: FirstEye = { rows: [row(0), row(3), row(6)], focal, width: camera.width, height: camera.height, at };
+    this.firstDrawn = { settings, eye, waves };
+    if (this.firstLights.update(this.jobs, settings, eye, waves, this.dustVolume.converge)) this.invalidateBindGroups();
+  }
   private get jobs(): Jobs { return this.jobsMade ??= new Jobs(workerCrew(() => new Worker(new URL('../kinds/worker.ts', import.meta.url), { type: 'module' })), undefined, browserShelf()); }
   private drawn?: DrawnStage;
   /**
@@ -805,7 +821,7 @@ export class RenderResources {
   /** Wait until all submitted WebGPU command buffers have finished executing. */
   /** The dust march is still adding frames to its running mean (the display keeps drawing until it holds). */
   get dustAccumulating(): boolean {
-    if (this.nearGroups.pending) return true;
+    if (this.nearGroups.pending || this.firstLight?.pending) return true;
     // A sky drawn as its mean light while it raced past needs one more frame once it stops.
     return this.dustVolume.accumulating || this.sky.share < 1;
   }
@@ -921,6 +937,7 @@ export class RenderResources {
         if (this.previewFilm) { this.previewFilm.destroy(); this.previewFilm = undefined; gone.push('film preview'); }
         if (this.darkPass) { this.darkPass.destroy(); this.darkPass = undefined; gone.push('dark matter view'); }
         if (this.numbersPass) { this.numbersPass.destroy(); this.numbersPass = undefined; gone.push('views of the numbers'); }
+        if (this.firstLight?.drop()) { this.invalidateBindGroups(); gone.push('first light'); }
         this.history.clear();
         gone.push('earlier scenes', 'transfer plans');
       } else if (step === 1) {
@@ -1578,6 +1595,7 @@ export class RenderResources {
       { binding: 27, resource: this.items.layer.light.createView() },
       { binding: 28, resource: this.items.layer.through.createView() },
       { binding: 29, resource: this.body.front.createView() },
+      { binding: 30, resource: this.firstLights.view },
     ];
 
     const outputEntries = this.outputEntries();
@@ -1817,6 +1835,7 @@ export class RenderResources {
     lensSky.extraUniformF32[34] = obs.surveyPreset !== 'custom_lambda' || universe ? 0 :
       fieldWaves.reduce((m, um, c) => m + (um < SKY_MODEL_UM[0] || um > SKY_MODEL_UM[1] ? 1 << c : 0), 0);
     this.device.queue.writeBuffer(this.skyExtraBuf, 0, lensSky.extraUniformF32);
+    this.followFirstLight(obs, camera, fieldWaves, rCam, focalPx, position, !!fixture, scale);
 
     this.updateCameraOpticsAndAutoExposure(effCamera, obs, compiledLut.displayGain, params, linearStage === 'calibrated');
     // The stars drawn one by one come before the march's uniforms: it leaves their light out.
@@ -3408,6 +3427,10 @@ export class RenderResources {
       const guard = this.frameCtx.guard, draw = () => this.encodeDarkMatter(enc, handFirst ? canvas() : target(), params, camera, obs);
       if (darkOnly(obs) || !guard) draw();
       else if (!guard.skips('dark matter')) guard.run('dark matter', draw);
+    }
+    if (this.firstDrawn?.settings.sheet && !this.holding && !this.lack.none && !idle) {
+      const { guard } = this.frameCtx, { settings, eye, waves } = this.firstDrawn, draw = () => this.firstLights.encodeSheet(enc, target(), this.format, settings, eye, waves);
+      if (!guard) draw(); else if (!guard.skips('first light sheet')) guard.run('first light sheet', draw);
     }
     const counted = !this.holding && !this.lack.none && !dark && obs.numbers && !obs.shaderDebugMode && !scan;
     if (counted) {
