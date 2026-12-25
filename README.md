@@ -98,7 +98,7 @@ The name comes from Ptolemy's *Almagest*. The path in the title is one of his ep
 
 ## Credits
 
-Built by Malachy. No licence has been chosen yet, so all rights are reserved ([`LICENSE`](LICENSE)). Third-party data keeps its own terms: stellar spectra use a modified subset of the [MaStar population models](https://doi.org/10.5281/zenodo.14807332) by Claudia Maraston et al. (2025), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Galaxy votes come from [Galaxy Zoo 2](https://data.galaxyzoo.org/), and reference images from SDSS. Other sources are named beside the data that uses them.
+Built by Malachy. No licence has been chosen yet, so all rights are reserved ([`LICENSE`](LICENSE)). Third-party data keeps its own terms: stellar spectra use a modified subset of the [MaStar population models](https://doi.org/10.5281/zenodo.14807332) by Claudia Maraston et al. (2025), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Galaxy votes come from [Galaxy Zoo 2](https://data.galaxyzoo.org/), and reference images from SDSS. Astrophage, Taumoeba and the Petrova line come from *Project Hail Mary*, the novel by Andy Weir and its film. Other sources are named beside the data that uses them.
 
 <p>
 <img src="docs/readme/footer.jpg" alt="A galaxy seen edge-on, a dark lane of dust across its bright centre." width="100%">
