@@ -2,6 +2,7 @@
  * A star system: spheres that shine and spheres that are lit (docs/planet-architecture.md, step 1). Positions are metres in
  * the system's own frame, on scene axes, in double precision. Colours are not stored: every band's light comes from a temperature.
  */
+import type { LookId, OldFilmId } from '../../graph/looks';
 import { phase, rate, type Moment } from '../../universe/clock';
 import { PC_PER_KM, childFrame, type Frame } from '../../core/frames';
 import type { FlightFrames } from '../../core/camera';
@@ -63,6 +64,21 @@ export interface BodyScene {
   dust?: SystemDust[];
   /** From where it is first seen: m and directions on the system's axes, degrees from the picture's bottom to its top. Absent: beside its first world. */
   look?: { eye: V3; fwd: V3; up: V3; fov: number };
+  /** The camera look its first picture was made in (graph/looks.ts): opening the scene puts it on, unless the visitor has chosen one. Absent: `world` for a scene with a world, else the look in use stays. */
+  seenIn?: LookId;
+  /** Exposure of its first picture, stops over the old programs' own (observe/scene-exposure.ts); it holds in the look `seenIn`. Absent: the meter's. */
+  exposed?: number;
+  /** The same as the light that its first picture showed as middle grey, .18 before the film's curve, cd m-2. */
+  greyAt?: number;
+  /** The share of the pixels under the film's key, where its first picture had another than the film's usual one (looks.ts OldFilm.meter). */
+  share?: number;
+  /** What its first picture showed as white, in place of the look's own: `star`, a white card in its sun; a black body, K; or the screen's own. It holds in the look `seenIn`. Absent: the look's. */
+  white?: number | 'star' | 'screen';
+  /** The development of its first picture by the old program's own numbers (looks.ts OLD_FILMS), in place of the look's; it holds in the look `seenIn`. Absent: the look's. */
+  film?: OldFilmId;
+  /** Its first picture was drawn in brightness, every place as bright as it is; our light is counted a pixel, and a flat picture loses some toward its corners (45 degrees wide: a quarter). Set it only with the line
+   * of the old program that shows it (land/views.ts). It holds in the look `seenIn`. Absent: a pixel's light. */
+  drew?: 'brightness';
   /** Hours of the made weather at the scene's moment, where a scene fixes them. */
   hours?: number;
   /** Heat maps are made again only when a sun's light has changed by more than this share (warm.ts). Absent: at every watt. */

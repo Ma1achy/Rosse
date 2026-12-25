@@ -97,6 +97,8 @@ export async function boot(ui: Interface): Promise<void> {
 
   const engine = new Engine(session);
   engine.travels = new URLSearchParams(location.search).get('travel') === '1';
+  engine.observes = new URLSearchParams(location.search).get('observe') === '1';
+  engine.guides = new URLSearchParams(location.search).get('guide') === '1';
   const changed = () => engine.changed();
   const schema = createSchema(session, {
     applyPreset: id => session.applyPreset(id),
@@ -118,6 +120,9 @@ export async function boot(ui: Interface): Promise<void> {
   digicam.out.report = () => tools.copy();
   digicam.out.record = () => { if (tools.recording) return false; tools.record(60, () => { digicam.tell('Recording saved', 'green'); glass.ask(); }); return true; };
   digicam.attach(engine);
+  // ?place=<name> opens a place that stands in no list (ui/by-name.ts), or any scene by its id.
+  const wanted = new URLSearchParams(location.search).get('place');
+  if (wanted && !fromHash) engine.loadScene(wanted);
   glass.ask();
   // WebKit gives a page no adapter after its device is lost: reload once, keeping
   // the view and the picture, then only when asked. A running benchmark reloads itself with its checkpoint.
