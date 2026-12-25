@@ -3,6 +3,7 @@
 // A job: {id, pose? (tests/body/poses.ts), far? [direction, pc, radii], sun? [l, b], view? (a camera), bodies? (false: none), spheres? {id: patch}, hour? (of the scene), coarse? (only the pages of the whole globe), query? (of the page's address),
 //   thing? {kind, scene, over? (parts of the scene, other ones), with? [{kind, scene, at?}] (on the same site), chosen? {kind: settings} (kinds that fill the ground), lift? (m above the ground), round? {heightM, incRad?, craft: 'station' or 'ship'} (on an orbit, the scene's eye beside it), gone? (put and taken away again)}: a scene of src/kinds on that world,
 //   alien? {id, cam?, words?, around?, chosen?} (an old alien world at the camera of its old picture: src/alien/places.ts),
+//   age? the name of an old cast in its place ('hell-creek'), or 'orbit ' and a moment of the fall ('orbit 3 minutes'), at the camera of its old picture: src/fauna/cast/worlds.ts,
 //   init? (a script put in the page before its own), read? (an expression, for the line printed), poll? (one printed every 5 s from the start),
 //   Every picture is first drawn at a quarter and half its width, each in a page of its own; the job is refused if a pass would hold the card for over 100 ms at the next size (../gpu-safe).
 //   A timed job (time) is not: the same view must have been drawn by another job before it.
@@ -92,6 +93,24 @@ try {
           s.setBodies(scene); s.setCamera(a.alienCamera(scene, view, u.galaxyScale(s.state().params)));
           if (chosen) s.renderer.things.chosen = chosen;
           window.__scene = scene; info = s.state().camera.fovYDeg;
+        } else if (j.age) {
+          const [a, u] = await Promise.all(['/src/fauna/cast/worlds.ts', '/src/photometric/scene/units.ts'].map((x) => import(x))), k = u.galaxyScale(s.state().params), moment = j.age.startsWith('orbit ') && j.age.slice(6); if (j.age.startsWith('ossar')) await (await import('/src/flora/old/town.ts')).townSoon();
+          const scene = moment ? a.fallWorld(moment) : a.ageWorld(j.age); s.setBodies(scene); s.setCamera(moment ? a.fallCamera(scene, k) : a.ageCamera(scene, j.age, k));
+          window.__scene = scene; info = s.state().camera.fovYDeg;
+        } else if (j.system) {
+          // A place that opens by name at the camera of its old picture: 'made launch-dawn', a building, a street.
+          const [m, l, u, q, y] = await Promise.all(['/tests/body/poses.ts', '/src/photometric/body/living/scenes.ts', '/src/photometric/scene/units.ts', '/src/small/scenes.ts', '/src/ui/scene-look.ts'].map((x) => import(x))), room = q.sceneOf(j.system), scene = room ? q.smallScene(room) : l.systemOf(j.system), v = scene?.look, k = u.galaxyScale(s.state().params);
+          if (!v && !room) throw new Error(`No view named ${j.system}`);
+          await (await import('/src/made/core.ts')).madeSoon();
+          s.setBodies(scene);
+          if (room) {
+            // A thing of the small world: the eye's place is told in the thing's own frame.
+            const [b, n] = await Promise.all(['/src/photometric/body/scene.ts', '/src/photometric/scene/frames.ts'].map((x) => import(x))), frames = n.flightFrames(k, b.systemFrames(scene));
+            s.setCamera({ ...q.cameraAt(q.viewOf(room, innerWidth, innerHeight), q.frameOf(scene, frames, scene.small[0]), frames), fovYDeg: room.fov, focalLength_mm: undefined, flyVel: [0, 0, 0], aim: undefined });
+          } else s.setCamera(m.place(scene, k, v.eye, v.fwd, v.up, v.fov));
+          // Star life opens as on the page: with its filter, and in the look of its old picture unless the job names one (ui/engine.ts, enterSystem and lend).
+          if (scene.life) { const seen = j.obs?.look ? null : y.lookOf(scene.seenIn, s.state().obs, null).obs; s.setInstrument({ obs: { ...seen, ...scene.filter === 'petrova' && { petrova: true }, freezeDetectorNoise: true, ...j.obs } }); }
+          window.__scene = scene; info = s.state().camera.fovYDeg;
         } else if (j.pose || j.far || j.thing) {
           const [m, b, u] = await Promise.all(['/tests/body/poses.ts', '/src/photometric/body/scene.ts', '/src/photometric/scene/units.ts'].map((x) => import(x)));
           const scene = j.world ? (await import('/src/photometric/body/living/scenes.ts')).livingScene(j.world, j.change) : b.twoSuns(), k = u.galaxyScale(s.state().params);
@@ -103,8 +122,9 @@ try {
           if (scene.spheres.some((x) => x.land?.strewn)) await (await import('/src/ground/core.ts')).groundSoon('wide mars');
           if (j.thing) {
             const [t, l, c] = await Promise.all(['/tools/kinds/site.ts', '/src/kinds/index.ts', '/src/kinds/scenes.ts'].map((x) => import(x))), kind = l.KINDS.find((x) => x.id === j.thing.kind);
-            { const g = await import('/src/ground/core.ts'), m = j.thing.over?.maker; if (g.MAKERS.includes(m)) await g.groundSoon(m); }
-            const shown = { ...c.SCENES[j.thing.kind].find((x) => x.name === j.thing.scene), ...j.thing.over };
+            { const g = await import('/src/ground/makers.ts'), m = j.thing.over?.maker; if (g.MAKERS.includes(m)) await g.makerSoon(m); }
+            if (j.thing.kind === 'made-thing') await (await import('/src/made/core.ts')).madeSoon();
+            const shown = { ...(c.SCENES[j.thing.kind].find((x) => x.name === j.thing.scene) ?? c.MORE[j.thing.kind]?.().find((x) => x.name === j.thing.scene)), ...j.thing.over };
             s.setCamera(j.thing.round ? t.onRound(scene, k, kind, shown, s.renderer.things, j.thing.round) : t.onWorld(scene, k, kind, shown, s.renderer.things, 'world', j.thing.lift));
             // Others on the same site, moved by `at`; and kinds that fill the ground by themselves.
             for (const w of j.thing.with ?? []) {
