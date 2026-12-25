@@ -83,7 +83,7 @@ try {
       const ok = g.telemetry() && (bare || (globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && (held || g.telemetry().dustAccumulating === false))), now = performance.now();
       // While a new scene is built the last one is not drawn on: it would take the processor from the building.
       if (globalThis.__asks !== globalThis.__frames) { globalThis.__asks = globalThis.__frames; globalThis.__asksAt = performance.now(); }
-      const works = performance.now() - globalThis.__asksAt < 30000; // else it may wait for a frame
+      const works = performance.now() - globalThis.__asksAt < 120000; // else it may wait for a frame
       if (frames && !held) { if (before && d?.vt?.awaiting && works) g.renderer.isGpuQueueSaturated = () => true; else delete g.renderer.isGpuQueueSaturated; }
       if (!ok) globalThis.__since = 0; else globalThis.__since ||= now;
       // Nothing more is drawn behind the frame that is wanted: in software each takes minutes.
