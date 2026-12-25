@@ -1,3 +1,4 @@
+import { onOrbit } from '../star-life/life';
 import { heard } from '../core/spawn';
 import { seedOf } from '../names/universe';
 import { CHANGES_DISC, keepPlaces } from '../photometric/physics/gas/place-disc';
@@ -181,6 +182,8 @@ export class RendererSession {
   timelinePlaying = false;
   /** The universe's time (docs/clock.md). Only a playing timeline moves it yet. */
   readonly clock = new UniverseClock();
+  /** Views by echo and laser may be chosen (senses/): off until their pictures have been judged. */
+  senses = false;
   readonly merger = new MergerTimeline();
   private readonly myr = new MyrTimeline();
   lastTelemetry: FrameTelemetry | null = null;
@@ -290,6 +293,7 @@ export class RendererSession {
   }
   /** Put a star system in the scene, or take it out. */
   setBodies(scene: BodyScene | null): void {
+    if (scene?.life) scene = onOrbit(scene);
     this.renderer.bodies = scene;
     this.systemOf = scene; this.system = scene ? systemFrames(scene) : undefined;
     ride(this.camera, this.flightFrames());
@@ -299,7 +303,11 @@ export class RendererSession {
   private systemOf: BodyScene | null = null;
   flightFrames() {
     // Ground whose heights were not known when the scene was set: they may be by now, and the clock may stand.
-    if (this.systemOf && this.system?.solid.some(s => s.waits)) this.system = systemFrames(this.systemOf);
+    if (this.systemOf && this.system?.solid.some(s => s.waits)) {
+      this.system = systemFrames(this.systemOf);
+      // What stands on land whose height has just become known is lifted onto it, and an eye beside it goes along.
+      if (this.system.near && !this.system.solid.some(s => s.waits)) ride(this.camera, flightFrames(galaxyScale(this.params), this.system));
+    }
     return flightFrames(galaxyScale(this.params), this.system);
   }
 
@@ -483,6 +491,8 @@ export class RendererSession {
     if (!patch.bandIds && patch.look && patch.look !== this.obs.look) installLook(this.obs, patch.look);
     else if (!patch.bandIds && 'look' in patch && !patch.look && this.obs.look) installIdeal(this.obs);
     Object.assign(this.obs, patch);
+    // One look by its name is a choice; whole settings say themselves whether they were chosen.
+    if (patch.look && !patch.bandIds) this.obs.lookChosen = true;
     if (patch.redshiftZ !== undefined || patch.distanceMpc !== undefined) {
       if (patch.redshiftZ === undefined) this.obs.redshiftZ = 0;
       if (this.obs.redshiftZ) this.obs.distanceMpc = luminosityDistanceMpc(this.obs.redshiftZ);
@@ -657,9 +667,9 @@ export class RendererSession {
 
   /**
    * Advance time-dependent state by one display frame: the merger timeline when it plays, and
-   * the fly camera under `fly` input. Returns whether the timeline moved.
+   * the fly camera under `fly` input, unless it has been `flown` already, step by step. Returns whether the timeline moved.
    */
-  advance(dtSec: number, fly: FlyInputState): boolean {
+  advance(dtSec: number, fly: FlyInputState, flown = false): boolean {
     const params = this.params;
     let timelineMoved = false;
     if (this.timelinePlaying) {
@@ -677,17 +687,19 @@ export class RendererSession {
       }
     }
 
-    if (this.camera.mode === 'fly') {
-      // Between galaxies the way to the nearest sets the pace.
-      const pace = this.universe?.pace() ?? 1, speed = this.camera.flySpeed;
-      if (pace > 1) this.camera.flySpeed = (speed ?? 1.8) * pace;
-      const moved = stepFlyCamera(this.camera, fly, dtSec, this.renderer.getStructureAnchors(),
-        this.flightFrames());
-      if (pace > 1) this.camera.flySpeed = speed;
-      if (moved) this.dirty = true;
-    }
+    if (!flown) this.fly(dtSec, fly);
     this.followUniverse(dtSec, fly);
     return timelineMoved;
+  }
+  /** One step of flying. `fast`: how many times the speed that is set. */
+  fly(dtSec: number, fly: FlyInputState, fast = 1): void {
+    const c = this.camera; if (c.mode !== 'fly') return;
+    // Between galaxies the way to the nearest sets the pace.
+    const pace = this.universe?.pace() ?? 1, speed = c.flySpeed, other = pace > 1 || fast > 1;
+    if (other) c.flySpeed = (fast > 1 ? Math.min(50, (speed ?? 1.8) * fast) : speed ?? 1.8) * pace;
+    const moved = stepFlyCamera(c, fly, dtSec, this.renderer.getStructureAnchors(), this.flightFrames());
+    if (other) c.flySpeed = speed;
+    if (moved) this.dirty = true;
   }
 
   /**
