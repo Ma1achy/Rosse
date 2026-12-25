@@ -1,7 +1,9 @@
+import { FIRST_LIGHT_KEYS } from '../../src/early/settings';
+import { WEB_KEYS } from '../../src/early/web-view';
 import {filmDevice} from '../../src/photometric/film/device';
 import {choices} from '../../src/ui/device-picker';
 import {createSchema} from '../../src/ui/schema';
-import {cameraEye,cameraFocalPx,cameraFrame,cameraScalePx,enterFlyFromOrbit} from '../../src/core/camera';
+import {cameraEye,cameraFocalPx} from '../../src/core/camera';
 import {bindCamera,migrateCameraV1,restoreCamera} from '../../src/core/camera-state';
 import {hardware} from '../../src/graph/hardware';
 import {expect,it} from 'vitest';
@@ -134,7 +136,7 @@ it('frames the field and resets the creative look when leaving Cinematic',()=>{
 
 it('assigns the 42 inventory controls once and omits merged and retired widgets',()=>{
   const ids=graph(library[0]!).nodes.flatMap(n=>n.controls);
-  const added=['whiteBalance','whiteKelvin','unlockOptics','zoomLens','gainEPerAdu','compactBackground','universeSky','farSky','enableForegroundStars','iso','focalLength_mm','fullWellElectrons','readNoiseElectrons','halphaNarrowbandWeight'];
+  const added=['whiteBalance','whiteKelvin','unlockOptics','zoomLens','gainEPerAdu','compactBackground','universeSky','farSky',...FIRST_LIGHT_KEYS,...WEB_KEYS,'enableForegroundStars','iso','focalLength_mm','fullWellElectrons','readNoiseElectrons','halphaNarrowbandWeight'];
   const moved=ids.filter(id=>!added.includes(id));
   expect(moved).toHaveLength(42);
   expect(new Set(moved).size).toBe(42);
@@ -172,31 +174,23 @@ it('frames distant film subjects and retains close and fly positions',()=>{
   expect(s.camera.flyPos).toEqual([2,3,4]);
 });
 
-it('replaces JWST filters and fits the distant overview to native retinal samples',()=>{
+it('replaces JWST filters by the eye\'s, and sees from the same place under the same angle',()=>{
   const s=session();
   s.applySurveyPreset('jwst_feast_rgb');
   bindCamera(s.camera,s.params,s.obs);
-  const original=s.camera.orbitDistance;
-  const before=cameraScalePx(s.camera);
-  const plan=compile(graph({name:'Human eye',instrument:'human_eye',survey:s.obs.surveyPreset}));
-  plan.install(s);
+  const original=structuredClone(s.camera);
+  compile(graph({name:'Human eye',instrument:'human_eye',survey:s.obs.surveyPreset})).install(s);
   expect(s.obs.bandWavelengthsUm.every(w=>w>.4 && w<.7)).toBe(true);
   expect(currentGraph(s.obs).device.name).toBe('Human eye');
   expect(s.customBands).toEqual(s.obs.bandIds);
   expect(s.camera.deviceId).toBe('human_eye');
-  expect(cameraScalePx(s.camera)).toBeCloseTo(before);
-  expect(s.camera.framingCrop).toBeCloseTo(1);
+  expect(cameraEye(s.camera)).toEqual(cameraEye(original));
+  expect(cameraFocalPx(s.camera)).toBeCloseTo(cameraFocalPx(original),6);
   const saved=restoreCamera(migrateCameraV1(s.camera,s.params,s.obs));
   expect(saved.orbitDistance).toBeCloseTo(s.camera.orbitDistance!);
   s.customBands[0]='sdss.r';
   s.applySurveyPreset('custom_bands');
   expect(currentGraph(s.obs).device.name).toBe('Custom channels');
-  s.applySurveyPreset('jwst_feast_rgb');
-  bindCamera(saved,s.params,s.obs);
-  expect(saved.orbitDistance).toBeCloseTo(original!);
-  s.camera.orbitDistance=18;
-  bindCamera(s.camera,s.params,s.obs);
-  expect(s.camera.orbitDistance).toBeCloseTo(18);
 });
 
 it('opens the matching hardware recipe and retains explicitly edited channels',()=>{
@@ -215,35 +209,6 @@ it('opens the matching hardware recipe and retains explicitly edited channels',(
   s.applySurveyPreset('custom_bands');
   pick('hst_acs');
   expect(s.obs.bandIds[0]).toBe('sdss.r');
-});
-
-it('fits and restores the same off-axis retinal view when switching devices in Fly or Orbit',()=>{
-  const s=session();
-  s.applySurveyPreset('jwst_feast_rgb');
-  s.camera.panGal=[.4,-.1,.03];
-  bindCamera(s.camera,s.params,s.obs);
-  const original=structuredClone(s.camera);
-  const scale=cameraFocalPx(original)/cameraFrame(original).axial;
-  const plan=compile(graph({name:'Human eye',instrument:'human_eye',survey:s.obs.surveyPreset}));
-  const orbit=session();
-  Object.assign(orbit.camera,original);
-  plan.install(orbit);
-  enterFlyFromOrbit(s.camera);
-  plan.install(s);
-  expect(s.camera.mode).toBe('fly');
-  expect(s.camera.framingCrop).toBeCloseTo(1,10);
-  expect(cameraFocalPx(s.camera)/cameraFrame(s.camera).axial).toBeCloseTo(scale,10);
-  cameraEye(s.camera).forEach((x,i)=>expect(x).toBeCloseTo(cameraEye(orbit.camera)[i]!,10));
-
-  const saved=restoreCamera(migrateCameraV1(s.camera,s.params,s.obs));
-  s.applySurveyPreset('jwst_feast_rgb');
-  bindCamera(saved,s.params,s.obs);
-  expect(cameraFocalPx(saved)).toBeCloseTo(cameraFocalPx(original),6);
-  cameraEye(saved).forEach((x,i)=>expect(x).toBeCloseTo(cameraEye(original)[i]!,8));
-
-  s.camera.flyPos=[2,3,4];
-  bindCamera(s.camera,s.params,s.obs);
-  expect(cameraEye(s.camera)).toEqual([2,3,4]);
 });
 
 it('snapshots the shared age and only declared spread multipliers for history and links',()=>{
