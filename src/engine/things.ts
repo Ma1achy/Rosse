@@ -20,7 +20,7 @@ export class Things {
   set chosen(c: Chosen | null) { this.on = c; this.changed(); }
   /** Asks each kind whether it belongs into the scene shown now. A scene is a new record every moment, its worlds' land is not. */
   follow(kinds: readonly AnyKind[], scene: BodyScene | null): void {
-    const of = scene?.spheres.flatMap(s => [s.land, s.planet, s.air]) ?? [];
+    const of = scene ? [scene.laid, ...scene.spheres.flatMap(s => [s.land, s.planet, s.air])] : [];
     if (this.from?.length === of.length && of.every((x, i) => x === this.from![i])) return;
     this.from = of;
     const own: Record<string, Readonly<Record<string, unknown>>> = {};

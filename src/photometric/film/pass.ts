@@ -112,20 +112,21 @@ export class FilmPass {
               private readonly foreground?: () => GPUBuffer) {
     this.stride = Math.ceil(width/16)*16;
     const allocate = (size = this.stride*height*16) => device.createBuffer({
+      label: 'film plane',
       size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST,
     });
     this.transport = new HalationPass(device);
-    this.parameters = device.createBuffer({size:16384,usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
+    this.parameters = device.createBuffer({ label: 'film settings',size:16384,usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
     const texture = grainTexture();
     this.grain = allocate(texture.byteLength);
     device.queue.writeBuffer(this.grain,0,texture);
-    this.meter = device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC});
+    this.meter = device.createBuffer({ label: 'film meter',size:16,usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC});
     this.density = allocate();
     const { input, result } = borrowed?.() ?? {input:allocate(),result:allocate()};
     this.workspace = { input, result };
     this.sceneInput = allocate();
     this.state = allocate(544);
-    this.dispatch = device.createBuffer({size:21*16,usage:GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT});
+    this.dispatch = device.createBuffer({ label: 'film dispatch',size:21*16,usage:GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT});
     if (!deviceMemoryBudget().mobile) this.fieldNoise = allocate();
     this.instant = allocate(4*4*instantRows);
     this.ambient = allocate(16);
@@ -179,7 +180,7 @@ export class FilmPass {
     if (this.pending || now < this.nextPoll) return;
     this.nextPoll = now+400;
     this.pending = true;
-    const buf = this.device.createBuffer({size:16, usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
+    const buf = this.device.createBuffer({ label: 'film meter, read',size:16, usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
     const enc = this.device.createCommandEncoder();
     enc.copyBufferToBuffer(this.meter,0,buf,0,16);
     this.device.queue.submit([enc.finish()]);
@@ -267,7 +268,7 @@ export class FilmPass {
     }
     if (layered && !this.extra.length) {
       if (raster) this.extra = [raster,this.sceneInput];
-      else for (let i=0;i<2;i++) this.extra.push(this.device.createBuffer({size:a.size,usage:GPUBufferUsage.STORAGE}));
+      else for (let i=0;i<2;i++) this.extra.push(this.device.createBuffer({ label: 'film plane',size:a.size,usage:GPUBufferUsage.STORAGE}));
       this.groups.clear();
     }
     if (layered) params[1006*4]=1;
@@ -375,7 +376,7 @@ export class FilmPass {
       run('negative',b,a);
       if (params[40]) {
         pass.end();
-        this.unprocessed ??= this.device.createBuffer({size:a.size,
+        this.unprocessed ??= this.device.createBuffer({ label: 'film, not developed',size:a.size,
           usage:GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST});
         enc.copyBufferToBuffer(a,0,this.unprocessed,0,a.size);
         pass = enc.beginComputePass();
