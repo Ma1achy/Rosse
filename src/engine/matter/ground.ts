@@ -66,12 +66,24 @@ export function groundWords(soils: readonly string[], w: GroundPlace, bands: Ban
     // Pebbles: of the pieces alone.
     const mean = matterAt(r, [0, 0, 0], [0, 0, 1], 30, { edge: 0, own: 0.5, up: 1, age: ageOf(w) });
     if (i === 8) { const all = 1 - mean.share[3]; mean.share = [mean.share[0] / all, mean.share[1] / all, mean.share[2] / all, 0]; }
-    f.set([...matterSkin(mean, bands).sent, mean.open], 12 + 4 * i); f[12 + 40 + 4 * i] = mean.rough ** 2;
+    const whole = matterSkin(mean, bands).sent; f.set([...whole, mean.open], 12 + 4 * i); f[12 + 40 + 4 * i] = mean.rough ** 2;
+    f.set([...nearMean(r, i === 8, w, bands, whole, mean.open), r.piece.length], 12 + 40 + 4 * i + 1);
   });
   const words = table.words(bands);
   if (words.length > 4 * GROUND_WORDS) throw new RangeError(`Matter's table has ${words.length / 4} rows of four, and the ground has room for ${GROUND_WORDS}`);
   out.set(words, HEAD_NUMBERS);
   return out;
+}
+/** Colour and openness of a soil near by, over those of the whole: a mean of places over 20 m, each piece seen. `pieces`: of these alone, not of what is between them. */
+function nearMean(r: MaterialRow, pieces: boolean, w: GroundPlace, bands: Bands, whole: readonly number[], open: number): [number, number] {
+  let sent = 0, into = 0, all = 0; const skyIn = (o: number, pale: number) => o / Math.max(1 - pale * (1 - o), 1e-3);
+  for (let k = 0; k < 256; k++) {
+    const m = matterAt(r, [(k * 0.7548777 % 1) * 20, (k * 0.5698403 % 1) * 20, 0], [0, 0, 1], 0.002, { edge: 0, own: 0.5, up: 1, age: ageOf(w) }), part = pieces ? 1 - m.share[3] : 1; if (part < 1e-3) continue;
+    if (pieces) m.share = [m.share[0] / part, m.share[1] / part, m.share[2] / part, 0];
+    const s = matterSkin(m, bands).sent, pale = (s[0] + s[1] + s[2]) / 3;
+    sent += part * pale; into += part * skyIn(m.open, pale) / skyIn(open, pale); all += part;
+  }
+  const mean = (whole[0]! + whole[1]! + whole[2]!) / 3; return all && mean > 0 ? [sent / all / mean, into / all] : [1, 1];
 }
 /** Share of its life that has gone: old ground is worn out after some 4 Gyr. */
 export const ageOf = (w: GroundPlace): number => Math.min(Math.max(w.ageGyr / 4, 0), 1);

@@ -7,7 +7,7 @@ struct NearGround {
   rest: vec3f, widest: f32,      // m from that cube's corner to `under` on the sphere; pixels wider than this, m, show no pattern
   age: f32, seed: u32, pad0: f32, pad1: f32,
   mean: array<vec4f, 10>,         // of each soil's material, of the pebbles and of the slabs: share sent back in the bands, openness (0: this soil has no material)
-  spread: array<vec4f, 10>,       // x: square of its roughness as a whole
+  spread: array<vec4f, 10>,       // x: square of its roughness as a whole; near by, where every piece is seen: y mean of its colour, z of its openness, both over the whole's; w length of its pieces, m
   words: array<vec4u, GROUND_WORDS>,
 }
 @group(0) @binding(23) var<uniform> near_ground: NearGround;
@@ -18,13 +18,13 @@ const GROUND_SEAM = 4.0;        // m: the border of a cube is ragged by as much
 const PEBBLES = 8u;
 const SLABS = 9u;              // bedrock that lies level: cut by its joints, with what blew into them
 
-struct Pattern { sent: vec3f, sand: vec3f, n: vec3f, rough2: f32 }   // rough2: what it adds to the square of the roughness
-struct Look { tint: vec3f, n: vec3f, rough2: f32, between: f32 }     // between: share of the place that is not a pebble
+struct Pattern { sent: vec3f, sand: vec3f, n: vec3f, rough2: f32, open: f32 }   // rough2: what it adds to the square of the roughness; open: soft light that gets there, over its mean
+struct Look { tint: vec3f, n: vec3f, rough2: f32, between: f32, open: f32 }     // between: share of the place that is not a pebble
 
 // One soil by its material, over that material's own mean. n: on axes with z up. age and seed are the ground's.
 fn ground_soil(i: u32, r: MaterialRow, p: vec3f, n: vec3f, fp: f32) -> Look {
   let mean = near_ground.mean[i];
-  if (mean.w <= 0.0) { return Look(vec3f(1.0), n, 0.0, 0.0); }
+  if (mean.w <= 0.0) { return Look(vec3f(1.0), n, 0.0, 0.0, 1.0); }
   let cause = Cause(0.0, 0.5, n.z, near_ground.age);
   var m = mat_aged(r, mat_young(r, p, n, fp, cause), p, fp, cause);
   var between = 0.0;
@@ -32,11 +32,16 @@ fn ground_soil(i: u32, r: MaterialRow, p: vec3f, n: vec3f, fp: f32) -> Look {
     // Only the pieces: what is between them is the soil.
     between = m.share.w;
     m.share = vec4f(m.share.xyz / max(1.0 - between, 1e-3), 0.0);
-    if (between > 0.999) { return Look(vec3f(1.0), n, 0.0, 1.0); }
+    if (between > 0.999) { return Look(vec3f(1.0), n, 0.0, 1.0, 1.0); }
   }
   let k = matter_skin(m);
-  let tint = k.sent / max(mean.rgb, vec3f(1e-3)) * mix(1.0, m.open / mean.w, 0.7);
-  return Look(clamp(tint, vec3f(0.0), vec3f(5.0)), m.n, m.rough * m.rough - near_ground.spread[i].x, between);
+  // Near by the pieces have a mean of their own: it is taken out, so that the ground keeps the colour of its pages at any distance.
+  let own = near_ground.spread[i];
+  let near = shows(own.w, fp);
+  let tint = k.sent / max(mean.rgb, vec3f(1e-3)) / mix(1.0, own.y, near);
+  // A crack hides sky and the light of the land about, never the sun: that has its own shadow. It is told apart from the colour for that.
+  let pale = dot(k.sent, vec3f(1.0 / 3.0));
+  return Look(clamp(tint, vec3f(0.0), vec3f(5.0)), m.n, m.rough * m.rough - near_ground.spread[i].x, between, sky_in(m.open, pale) / sky_in(mean.w, pale) / mix(1.0, own.z, near));
 }
 
 fn ground_of(i: u32, p: vec3f, n: vec3f, fp: f32, seed: u32) -> Look {
@@ -60,7 +65,8 @@ fn ground_pattern(soils: array<f32, 8>, pebbles: f32, p: vec3f, n: vec3f, fp: f3
   let soft = 0.04 + 0.4 * fp / GROUND_PATCH;
   let lo = max(pick - soft, 0.0);
   let hi = min(pick + soft, 1.0);
-  var o = Pattern(vec3f(0.0), vec3f(1.0), vec3f(0.0), 0.0);
+  var o = Pattern(vec3f(0.0), vec3f(1.0), vec3f(0.0), 0.0, 0.0);
+  var laid = 0.0;
   // Quartz under dry grass is not seen: the pages count the grass as sand.
   let bare = 1.0 - smoothstep(0.1, 0.4, parts[6]);
   var past = 0.0;
@@ -73,20 +79,23 @@ fn ground_pattern(soils: array<f32, 8>, pebbles: f32, p: vec3f, n: vec3f, fp: f3
     if (part < 0.004) { continue; }
     // Bedded rock shows its beds where it is steep, and its joints where it lies level.
     let level = select(0.0, smoothstep(0.75, 0.88, n.z), i == 1u || i == 5u);
-    var one = Look(vec3f(0.0), vec3f(0.0), 0.0, 0.0);
+    var one = Look(vec3f(0.0), vec3f(0.0), 0.0, 0.0, 1.0);
     if (level < 1.0) { one = ground_of(i, p, n, fp, seed); }
     if (level > 0.0) {
       let flat_one = ground_of(SLABS, p, n, fp, seed);
-      one = Look(mix(one.tint, flat_one.tint, level), mix(one.n, flat_one.n, level), mix(one.rough2, flat_one.rough2, level), 0.0);
+      one = Look(mix(one.tint, flat_one.tint, level), mix(one.n, flat_one.n, level), mix(one.rough2, flat_one.rough2, level), 0.0, mix(one.open, flat_one.open, level));
     }
     if (i == 1u) {
-      one = Look(mix(vec3f(1.0), one.tint, bare), mix(n, one.n, bare), one.rough2 * bare, 0.0);
+      one = Look(mix(vec3f(1.0), one.tint, bare), mix(n, one.n, bare), one.rough2 * bare, 0.0, mix(1.0, one.open, bare));
       o.sand = one.tint * (part / w);
     }
     o.sent += part * all * soil_sent(i) * one.tint;
     o.n += part * one.n;
     o.rough2 += part * one.rough2;
+    o.open += part * one.open;
+    laid += part;
   }
+  o.open = select(1.0, o.open / laid, laid > 1e-3);
   if (pebbles > 0.01 && fp < 0.1) {
     var r = material_row(PEBBLES);
     r.seed += seed;
@@ -100,6 +109,7 @@ fn ground_pattern(soils: array<f32, 8>, pebbles: f32, p: vec3f, n: vec3f, fp: f3
     o.sand = mix(o.sand, one.tint, there);
     o.n = mix(o.n, one.n, there);
     o.rough2 = mix(o.rough2, one.rough2, there);
+    o.open = mix(o.open, one.open, there);
   }
   o.n = normalize(o.n);
   return o;
@@ -151,6 +161,7 @@ fn ground_near(o: Lie, off: vec3f) -> Lie {
   let bent = x * q.n.x + y * q.n.y + z * q.n.z;
   lie.sent = mix(o.sent, q.sent, w);
   lie.sand = mix(vec3f(1.0), q.sand, w);
+  lie.open = mix(1.0, q.open, w);
   lie.grain = w * (up - bent / max(dot(bent, up), 0.15) - o.slope);
   lie.spread = max(o.spread + 2.0 * w * q.rough2, 0.0);
   return lie;
