@@ -10,7 +10,7 @@ import { BUBBLE } from '../../src/early/first-gas-view';
 import { filmRgb } from '../../src/early/film';
 import { zAt } from '../../src/early/far';
 import { FIRST_LIGHT_KEYS, firstLightOf, standsAt } from '../../src/early/settings';
-import { AXIS, LAYER, MOTION, SLABS, T0, approachWay, doppler, falseColour, lnPlanck, mapShare, patchWay, pictureGain, polarise, ringAngle, slabFor, spinOf, szShape } from '../../src/early/sky';
+import { AXIS, LAYER, LUT, MOTION, SHOWN, SLABS, T0, approachWay, doppler, falseColour, lightTable, lnPlanck, mapShare, patchWay, pictureGain, polarise, ringAngle, slabFor, spinOf, szShape } from '../../src/early/sky';
 import { blockOf, edgeOf, halosIn, heatOf } from '../../src/early/web';
 import { blocksInView } from '../../src/early/view-blocks';
 import { WEB_KEYS, boostAt, flightWay, look, webViewOf } from '../../src/early/web-view';
@@ -66,6 +66,7 @@ describe('the first light', () => {
   test('a black body of 2.7255 K in every band, the same as the universe gives, and the Sun\'s motion', () => {
     for (const um of [500, 1871, 1e4, 1e6]) expect(Math.exp(lnPlanck(um, T0)) / firstLight(um)).toBeCloseTo(1, 5);
     expect(Math.exp(lnPlanck(.55, T0))).toBe(0);
+    const lut = lightTable([.6, .55, .45], 2700), at = Math.round((Math.log(2700) - LUT.from) / (LUT.to - LUT.from) * (LUT.size - 1)); expect(Math.exp(lut[4 * at + 1]!) / SHOWN).toBeCloseTo(1, 1); expect(lut[4 * at]!).toBeGreaterThan(lut[4 * at + 2]!);
     let t = 0; for (let i = 0; i < 2000; i++) { const mu = -1 + (i + .5) / 1000; t += 1.5 * mu * T0 * doppler(MOTION.beta, mu) / 1000; }
     expect(1e3 * t).toBeCloseTo(3.362, 2);
   });

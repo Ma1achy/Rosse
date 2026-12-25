@@ -175,8 +175,8 @@ export class FirstLight {
       computePipeline(this.device, 'first light', { label: 'first light', layout: 'auto', compute: { module: this.module, entryPoint: 'cs_plane' } }).then(p => { this.pipe = p; this.renew(); }, (e: unknown) => console.error('The first light cannot be drawn.', e));
     }
     if (!this.pipe) { this.pending = true; return false; }
-    const names = waves.join();
-    if (names !== this.waves) { this.waves = names; this.device.queue.writeBuffer(this.tables, 0, lightTable(waves)); }
+    const names = [...waves, s.matched].join();
+    if (names !== this.waves) { this.waves = names; this.device.queue.writeBuffer(this.tables, 0, lightTable(waves, s.matched)); }
     const key = [this.version, names, JSON.stringify(s), eye.width, eye.height, eye.focal, ...eye.at, ...eye.rows.flatMap(r => Array.from(r))].join();
     if (key !== this.key) { this.key = key; this.row = whole ? 0 : -1; }
     const before = this.plane;

@@ -17,7 +17,7 @@ export const OLD_SEED = 7;
 export type V3 = [number, number, number];
 export const unit = (v: ArrayLike<number>): V3 => { const l = Math.hypot(v[0]!, v[1]!, v[2]!) || 1; return [v[0]! / l, v[1]! / l, v[2]! / l]; };
 const cross = (a: ArrayLike<number>, b: ArrayLike<number>): V3 => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
-/** Rows: right, up, forward (layer.py frame_for). Seen from inside, `right` lies to the left: the old pictures of the wall and of the patch are mirrored, the place is the same. */
+/** Rows: right, up, forward (layer.py frame_for). Right times down points back, as in the engine's own camera. */
 export function frameFor(axis: ArrayLike<number>): [V3, V3, V3] { const z = unit(axis), x = unit(cross([0, 0, 1], z)); return [x, cross(z, x), z]; }
 
 /** Angle from the pole of ring r of n, the south first: a Gauss node to better than 1e-5 of a step. */
@@ -70,10 +70,12 @@ export function lnPlanck(um: number, T: number): number {
   return Math.log(2 * 6.62607015e-34 * nu ** 3 / 2.99792458e8 ** 2 / ARCSEC2 / 3.6307805e-32) - (x > 30 ? x : Math.log(Math.expm1(x)));
 }
 export const LUT = { size: 4096, from: Math.log(.5), to: Math.log(60000) } as const;
-/** ln of the light in three bands against ln T. */
-export function lightTable(waves: readonly number[]): Float32Array<ArrayBuffer> {
-  const out = new Float32Array(4 * LUT.size);
-  for (let i = 0; i < LUT.size; i++) { const T = Math.exp(LUT.from + (LUT.to - LUT.from) * i / (LUT.size - 1)); for (let c = 0; c < 3; c++) out[4 * i + c] = Math.max(-300, lnPlanck(waves[c]!, T)); }
+/** Brightness given to the mean sky when its wavelengths are scaled, nMgy a square arcsecond in the middle band: that of a galaxy's disc (20 mag). The old pictures were each developed to their own median. */
+export const SHOWN = 10;
+/** ln of the light in three bands against ln T. `matched`: the temperature the mean sky is made to look like; then its brightness is SHOWN. */
+export function lightTable(waves: readonly number[], matched = 0): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(4 * LUT.size), down = matched ? lnPlanck(waves[1]!, matched) - Math.log(SHOWN) : 0;
+  for (let i = 0; i < LUT.size; i++) { const T = Math.exp(LUT.from + (LUT.to - LUT.from) * i / (LUT.size - 1)); for (let c = 0; c < 3; c++) out[4 * i + c] = Math.max(-300, lnPlanck(waves[c]!, T) - down); }
   return out;
 }
 /** Whether a black body at T gives anything to see in a band: hc / (lambda k T) under 40. */

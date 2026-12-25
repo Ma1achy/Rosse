@@ -31,7 +31,7 @@ Not ported: `foreground.py` (a stand-in for a galaxy in front: the engine's own 
 2. **Place.** The old map is seen from the zero of the field, the engine's usual home lies 290 Mpc from it. The map is drawn as home's.
 3. **Strength.** The solver gives sigma 8 = 0.823, the engine uses 0.8102: ripples are 1.6 % stronger. Not rescaled.
 4. **Knots of the web.** The old program's haloes and the engine's differ in number (another barrier). The engine's haloes gather the gas here, so `web_z0.png` comes back with the same thread in the same place, but its knots and small galaxies are not the same one by one.
-5. **Hand.** The old pictures of the wall and the patch have right and left changed over, because their "right" is the sky's west seen from outside. The engine shows the true hand: hold old pictures against a mirrored one.
+5. **Hand.** In the engine's camera, right times down points back at the eye (`cameraRotationMatrix`), as in the old pictures of the wall and the patch: those can be held side by side. The old whole-sky oval and the old web have the other hand; `'oval'`, `'picture'` and `'flight'` keep it, `'here'` has the engine's.
 6. **Developing.** The wall passes through the engine's camera and film, not `eye.py`'s glare and curve. The colour will differ from `approach.png`.
 
 ## Decisions
