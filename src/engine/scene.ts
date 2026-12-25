@@ -10,8 +10,6 @@ export interface KindScene<R = any, P = any> {
   /** The earlier pictures or films whose view this repeats, by their names in the list of references: the kind is done when the engine's picture holds beside them. */
   like?: readonly string[];
   sun: { heightDeg: number; azimuthDeg: number };
-  /** Too much for the free tests: only drawn. */
-  heavy?: true;
 }
 export const SITE = 'site';
 /** An item standing on the site. */

@@ -185,7 +185,7 @@ import { SUBMIT_BUDGET_MS, splitEncoder, type SubmitCut } from './gpu/submit-bud
 import { deviceMemoryBudget, heapPressured } from './gpu/memory-budget';
 import { observingSite } from './observe/budget';
 import { displayLevels, lookLevel, meterWeights, PRESS_STRETCH } from './observe/tone';
-import { lookFor, whiteFor } from '../graph/looks';
+import { lookFor } from '../graph/looks';
 import { LookPass } from './gpu/look';
 import { VtTree } from './volume/tree';
 import { surroundingGalaxies } from './scene/dark-surroundings';
@@ -777,6 +777,8 @@ export class RenderResources {
   private currentData: GeneratedSplatBuffers | null = null;
   private currentBaseStarCount = 0;
   private currentDynamicCap = 0;
+  /** Of the stars that are found for the view a lower level takes fewer: the faintest seen from here go, and fade out before they do. */
+  private get dynamicCap(): number { return this.lease?.tier ? Math.min(this.currentDynamicCap, tierBudgets('laptop_32k').octreeDynamicCap) : this.currentDynamicCap; }
   private modelRebuilds = 0;
   private inFlightGpuFrames = 0;
   // Pass-graph context, reused across frames; its bindings are refreshed before each execution.
@@ -873,12 +875,12 @@ export class RenderResources {
     private readonly lease?: Lease, private readonly keep?: LastPicture) {
     this.canvas = canvas;
     this.hierarchy = hierarchy;
-    this.starfield = new CameraStarfieldRefiner(false, lease?.tier ? 1024 : HELD_CELLS);
+    this.starfield = new CameraStarfieldRefiner(false, owner.short ? 1024 : HELD_CELLS);
     this.spawnTasksWords = new Uint32Array(Math.max(1024, this.hierarchy.maxSpawnsPerFrame) * 4);
     // The worker has its own URL. Non-default experiment flags must
     // stay on the path which loaded the page's galaxy model.
-    if (lease && !lease.tier && USE_GAS_FIELD && !USE_GALAXY_POTENTIAL && typeof Worker !== 'undefined') this.startBuilder();
-    if (lease && !lease.tier && typeof Worker !== 'undefined') {
+    if (lease && !owner.short && USE_GAS_FIELD && !USE_GALAXY_POTENTIAL && typeof Worker !== 'undefined') this.startBuilder();
+    if (lease && !owner.short && typeof Worker !== 'undefined') {
       const cores = navigator.hardwareConcurrency ?? 4;
       for (let i = 0; i < (cores > 4 ? 2 : 1); i++) this.workers.push(new Prefetch(msg => {
         if (msg.field) {
@@ -1202,8 +1204,8 @@ export class RenderResources {
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
     });
     this.autoExpStateBuf = device.createBuffer({
-      // In use, last reading, that reading's bins, and the share of starlight, in use and read: see auto-exposure-hist.wgsl.
-      size: 4 * (18 + 2 * AUTO_EXPOSURE_HIST_BINS),
+      // In use, last reading, and that reading's bins: see auto-exposure-hist.wgsl.
+      size: 4 * (16 + 2 * AUTO_EXPOSURE_HIST_BINS),
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
     });
     device.queue.writeBuffer(this.autoExpStateBuf, 0, new Float32Array([1.0, 1.0, 0.24, 0.0]));
@@ -2898,7 +2900,7 @@ export class RenderResources {
     const look = lookFor(obs);
     if (this.lookPass.prepare(look, w, h)) this.invalidateBindGroups();
     // Without a stated headroom assume two stops, as most HDR screens give.
-    this.lookPass.write(look, h, this.encoding === 'sdr' ? 1 : Math.min(8, Math.max(1, obs.displayHeadroom ?? 4)), whiteFor(obs));
+    this.lookPass.write(look, h, this.encoding === 'sdr' ? 1 : Math.min(8, Math.max(1, obs.displayHeadroom ?? 4)));
     const film = obs.filmDevice && obs.filmDevice !== 'telescope' && !obs.shaderDebugMode
       ? obs.filmDevice : undefined;
     if (film) {
@@ -2929,7 +2931,7 @@ export class RenderResources {
       this.dynamicStarsCpu,
       this.lodWeightsCpu,
       baseStarEnd,
-      this.currentDynamicCap,
+      this.dynamicCap,
       collectDebug,
       undefined, USE_GAS_FIELD ? projectedFraction(effCam) : 0,
     );
@@ -4055,7 +4057,7 @@ export class RenderResources {
         this.dynamicStarsCpu,
         this.lodWeightsCpu,
         baseStarEnd,
-        this.currentDynamicCap,
+        this.dynamicCap,
         false, undefined, USE_GAS_FIELD ? projectedFraction(camLocal) : 0,
       );
       this.uploadDynamicSuffix(baseStarEnd, sfStats);

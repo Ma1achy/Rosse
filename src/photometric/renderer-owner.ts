@@ -217,11 +217,13 @@ export class RendererOwner {
 
   private bounded(requested: ProceduralGalaxyParams): ProceduralGalaxyParams {
     const tier = this.gpu.lease?.tier ?? 0;
-    const cap = tier === 2 ? 1800 : tier ? 32000 : 200000;
+    // A usual catalogue (8400) stays whole on every level: with its stars it takes 5.5 MB. Another count is another galaxy, since the young
+    // stars are drawn as a share of it: with 1800 one of the twenty brightest regions was left where it was. A level saves pixels and faint stars.
+    const cap = tier ? 32000 : 200000;
     const count = (n: number) => Math.min(cap, Math.max(0, Number.isFinite(n) ? n : 0));
     const {nStellar, nDustEmit, nFgStars} = requested;
     const limited = [nStellar, nDustEmit, nFgStars].some(n => count(n) !== n);
-    const actual = tier || limited ? {...requested, qualityTier: 'laptop_32k' as const,
+    const actual = limited ? {...requested, qualityTier: 'laptop_32k' as const,
       nStellar: count(nStellar), nDustEmit: count(nDustEmit), nFgStars: count(nFgStars)} : requested;
     // Record the inputs to procedural generation, independent of visible LOD counts.
     if (limited && (!this.catalogueReduced || this.requestedStars !== nStellar ||
@@ -242,7 +244,7 @@ export class RendererOwner {
   /** The scene the session will ask for first. */
   first?: ProceduralGalaxyParams;
   /** What comes next is another scene, not an edit of this one. */
-  freshScene() { this.resources?.freshScene(); }
+  freshScene() { this.gpu.unseen(); this.resources?.freshScene(); }
 
   prepareEdit(params: ProceduralGalaxyParams, epoch: number, moving: boolean, ready?: () => void) {
     return this.bounded(params) === params ? this.current.prepareEdit(params, epoch, moving, ready) : params;
