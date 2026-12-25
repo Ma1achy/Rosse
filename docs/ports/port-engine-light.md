@@ -106,8 +106,8 @@ Bindings of the trace with all parts: 13 of 16 textures, 12 of 12 uniform buffer
 | Unit suite, once, with software browsers running beside it | 3935 passed, 3 failed, 4 left out by their own marks. The same three fail on the untouched foundation-next 6296f345: a browser that should not be found (`soft-browser`), and two in `kinds-slow` that take over their 60 s here |
 | naga over all texts the engine puts together, every mix of the trace's nine parts and the sun view with and without a veil | none refused |
 | `validate:wgsl` | 185 files, none refused |
-| `chrome:wgsl` | CHROME |
-| `compile:wgsl` | COMPILE |
+| `chrome:wgsl` | 571 texts by Chrome's own compiler, none refused |
+| `compile:wgsl` | **No verdict of the whole tool.** 24 of its 25 views were drawn, over three runs, with no error of the graphics layer; among them a new one, the whole engine at 96 x 64 low over the ground with all three settings on and lamps. The living planet's view loses the software card, here and on the untouched foundation-next alike, so the tool's own count of shaders reached never came out clean |
 
 New tests: `lit-settings.test.ts` (off leaves no trace, the scene that fixes its exposure, each setting alone, pieces and turns of the sheets, what is given back), `old-light.test.ts`. The old tests `film-curve`, `lamps`, `sunview`, `arrive` and `interface/views` came over, changed only where names and bindings did.
 
@@ -118,9 +118,9 @@ Each three times: *now* (nothing set), *shadows* (`hazeShadows`), *all* (`hazeSh
 | | Scene | Camera | Old picture |
 |---|---|---|---|
 | 1 | `two-suns`, world, first sun .9 degrees up, dust x 3 | 1.2 km over the ground, 20 degrees left of the sun, 4 down, 55 degrees high (`haze-*` in `tools/light/jobs.json`) | engine/haze-shadows.png |
-| 2 | the same world at 11.6 hours, the steepest slope there is, dust x 3: **the view where the shadows do most** | .3 km up, 60 degrees right of the sun, 2 up (`valley-*`) | none |
+| 2 | the same world at 11.9 hours, sun 4.2 degrees up behind the steepest slope there is, dust x 3: **the view where the shadows show best**, the hill's shade stands in the haze beside it | .3 km up, 20 degrees left of the sun, 2 up (`valley-*`) | none |
 | 3 | 2 with the usual dust | the same | none |
-| 4 | the same world, sun 8 degrees down, town of 20,000 (`town()` in `tests/light/alone.ts`) | .4 km up, looking east, 8 down (`town-at-night`) | engine/town-at-night.png |
+| 4 | the same world, sun 25 degrees down, second sun left out, town of 20,000 (`town()` in `tests/light/alone.ts`) | .4 km up, looking east, 8 down (`town-at-night`) | engine/town-at-night.png |
 | 5 | the same world, `land()`, then `views()` and `see(best, true)` | what the chooser says | engine/chosen-place.png |
 | 6 | `two-suns`, `go('world')` and `go('moon')` | where the flight ends | none |
 | 7 | the default galaxy, the default nebula, a star, a black hole | their own | the accepted pictures: *all* must equal *now* bit for bit |
@@ -169,7 +169,8 @@ The offline stills (1-viaduct, 2-canal, 3-wheel) show things the engine does not
 
 ## Not proven
 
-- The whole engine with any of the three settings was not drawn; only the body pass alone, and the display's and the meter's own functions in an interpreter.
+- No picture of the whole engine with the settings on was looked at. It ran without an error at 96 x 64 on the software card; the light was compared in the body pass alone, and the display's and the meter's functions in an interpreter.
+- The living planet's view of `compile:wgsl` could not be run.
 - No timing on a graphics card. `hazeShadows` adds a shader to compile for each set of parts.
 - How the film meets the present look between 10 and 60 pixels of a ball's radius was not seen.
 - A white balance set by hand (`whiteBalance`) does not reach the film, whose white is daylight.
