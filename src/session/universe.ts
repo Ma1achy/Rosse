@@ -3,20 +3,19 @@
 // the largest of them becomes the scene, made from its own record; the one left behind folds back into its row.
 import { spawn } from '../core/spawn';
 import { cameraEye, cameraFocalPx, cameraRotationMatrix, enterFlyFromOrbit, mat3ToQuat, type CameraState, type FlyInputState } from '../core/camera';
-import { drawnParams } from '../photometric/census/drawn';
 import type { Galaxy } from '../photometric/census/galaxy';
 import { stellarBudget } from '../photometric/physics/galaxy-model';
 import { galaxyScale } from '../photometric/scene/units';
 import { SCENE_RD } from '../photometric/physics/units';
-import { tierBudgets } from '../photometric/subsystems/galaxy-field';
 import type { ObsState, ProceduralGalaxyParams } from '../photometric/types';
 import { USUAL_UNIVERSE, seedOf } from '../names/universe';
 import { ETA_NOW } from '../universe/cosmology';
 import { KNOTS, type Address, type Cone, type FarEntries, type GalaxyRecord, type Place, type Vec3, type Wish } from '../universe/interface';
 import { Pool, type Post } from '../universe/pool';
 import { browserShelf, type Shelf } from '../engine/shelf';
-import { MOST_GALAXIES, THIN, axesOf, ballShare, between, firstLight, keyOf, meanWord, pickSpot, plainLight, project, readEntries, skyTable, spots, unresolved, type Counts, type Listing, type Seen, type SkySource, type Spot, type View } from '../universe/sky';
-import { ensureParamDefaults } from './defaults';
+import { MOST_GALAXIES, THIN, axesOf, ballShare, between, keyOf, meanWord, pickSpot, plainLight, project, readEntries, skyTable, spots, unresolved, type Counts, type Listing, type Seen, type SkySource, type Spot, type View } from '../universe/sky';
+import { addressOf, galaxyScene } from './galaxy-scene';
+export { addressOf } from './galaxy-scene';
 
 /** What is asked of a session: the part of RendererSession used here, so that tests need no graphics. */
 export interface Host {
@@ -50,14 +49,11 @@ const SHALLOW = 11, DEEPEST = 24;
 export const firstDepth = (half: number) => Math.max(SHALLOW, Math.min(20, Math.round(17.77 + Math.log10(20 / (55 * 20626.5 * (1 - Math.cos(half)))) / 0.6)));
 /** A question that took longer than this (s) is the last: the next step would take several times as long. */
 const PATIENCE = 60;
+/** Within this, Mpc, a galaxy's light is no older than 100 million years. */
+const NEAR = 30;
 /** Farthest place asked for, Mpc: redshift 10. */
 const FAR = 9600;
 
-export function addressOf(key: string): Address {
-  const n = key.split('/').map(Number);
-  if (n.length < 5 || n.length > 9 || !n.every(Number.isSafeInteger) || n[0]! < 6 || n[0]! > 12) throw new RangeError('Not a galaxy');
-  return { level: n[0]!, cell: [n[1]!, n[2]!, n[3]!], path: n.slice(4) };
-}
 const moved = (p: Place, mpc: ArrayLike<number>): Place => {
   const o = p.offset.map((x, i) => x + mpc[i]! * 1e6), c = o.map(x => Math.round(x / 1e6));
   return { cell: p.cell.map((x, i) => x + c[i]!) as Vec3, offset: o.map((x, i) => x - c[i]! * 1e6) as Vec3 };
@@ -110,7 +106,7 @@ export class Universe implements SkySource {
     const address = at ? addressOf(at) : found ?? HOME, r = await this.pool.to(0).record(address, ETA_NOW);
     if (this.stopped) return;
     const key = keyOf(address);
-    if (found) this.become(this.tiered(drawnParams(r.galaxy as Galaxy)), key);
+    if (found) this.become(galaxyScene(r.galaxy as Galaxy, this.host.qualityTier), key);
     const params = structuredClone(this.host.params);
     this.stage = at || found ? this.stageOf(r, key, params) : { key, place: r.place, axes: PLAIN, params, own: true, seen: guest(key, params) };
     if (this.stage.own) this.kept.set(key, this.stage);
@@ -195,6 +191,14 @@ export class Universe implements SkySource {
     this.host.markDirty();
   }
 
+  /** Where the first scene stood: from there the first light is the map that home sees (docs/ports/port-early-universe.md). */
+  private home: Place | null = null;
+  stands(p: ArrayLike<number>, unitKpc: number) {
+    if (!this.stage) return null;
+    const a = this.stage.axes, k = unitKpc / 1000, from = between(this.home ??= this.stage.place, this.stage.place);
+    const off = [0, 1, 2].map(i => k * (p[0]! * a[0][i]! + p[1]! * a[1][i]! + p[2]! * a[2][i]!)), zero = between({ cell: [0, 0, 0], offset: [0, 0, 0] }, this.stage.place);
+    return { axes: a, at: from.map((x, i) => x + off[i]!) as Vec3, place: zero.map((x, i) => x + off[i]!) as Vec3 };
+  }
   // --- the sky, for the renderer ----------------------------------------------------
   private cached: { key: string; mean: number[]; data: Float32Array<ArrayBuffer> } | null = null;
   sky(eye: Parameters<SkySource['sky']>[0], waves: readonly number[], base: number) {
@@ -206,7 +210,7 @@ export class Universe implements SkySource {
     const { data, counts } = skyTable(v, this.galaxies(), waves, base, this.hidden);
     this.counts = counts;
     const faint = this.means ? unresolved(this.means.mean, KNOTS, waves) : waves.map(() => 0);
-    return this.cached = { key, data, mean: meanWord(faint.map((x, i) => x + firstLight(waves[i]!))) };
+    return this.cached = { key, data, mean: meanWord(faint) };
   }
   private shown: { version: number; list: Seen[] } | null = null;
   /** The listing, with the scenes that are no record in place of those that are. */
@@ -296,19 +300,15 @@ export class Universe implements SkySource {
     const before = this.kept.get(key);
     if (before) { this.next = before; this.prepare(); return; }
     this.fetching = key;
-    const eta = ETA_NOW - Math.hypot(...between(this.eye(), moved(this.listing!.from, this.galaxies().find(s => s.key === key)!.at)));
+    // Near enough to fly to, it is as it is today, from whichever side one comes: else its stars would be a little others each time.
+    const far = Math.hypot(...between(this.eye(), moved(this.listing!.from, this.galaxies().find(s => s.key === key)!.at))), eta = far < NEAR ? ETA_NOW : ETA_NOW - far;
     this.pool.to(0).record(addressOf(key), eta).then(r => {
       if (this.stopped || this.fetching !== key) return;
       this.fetching = '';
-      const params = this.tiered(drawnParams(r.galaxy as Galaxy));
+      const params = galaxyScene(r.galaxy as Galaxy, this.host.qualityTier);
       this.next = this.stageOf(r, key, params);
       this.prepare();
     }).catch((e: unknown) => { this.trouble = `${key} was not made: ${e instanceof Error ? e.message : e}`; });
-  }
-  private tiered(p: ProceduralGalaxyParams): ProceduralGalaxyParams {
-    const tier = this.host.qualityTier, b = tierBudgets(tier), q = ensureParamDefaults(p);
-    q.qualityTier = tier; q.nStellar = b.nStellarMacro; q.nDustEmit = q.dust > 0.01 ? b.nDustMacro : 0;
-    return q;
   }
   private since = 0;
   private prepare() { this.since = performance.now(); if (this.host.renderer.canPrepare) this.host.renderer.prefetchScenario?.(this.next!.params); this.host.markDirty(); }
