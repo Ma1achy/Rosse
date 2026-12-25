@@ -6,6 +6,7 @@ import type { TableRoom } from './tables';
 import type { BodyScene } from './scene';
 import type { SkyReader } from './hole/layer';
 import type { RayTable } from '../lens/table';
+import type { SkyStars } from '../lens/view';
 
 /**
  * Optional parts of the body trace (rings, star surfaces, living worlds, dust between planets). The trace and its light name fixed places, each a line `// #place NAME`; a part
@@ -16,11 +17,12 @@ import type { RayTable } from '../lens/table';
  *   2. `surface`  a ball drawn whole by a part, its air and clouds with it: a living world. It ends with `continue`
  *   3. `over`     what lies over a plain ball and past its edge, after the trace's own air: a corona
  *   4. `leaving`  light of a plain ball's surface: a star's
- * then `end`: what lies past the last ball, still rings, and last the light of dust between the planets, all along the ray. `begin` is once a ray, before the first ball.
+ * then `end`: what lies past the last ball, still rings, then the light of dust between the planets, all along the ray, and last the sky through bent space, behind it all. `begin` is once a ray, before the first ball.
  * Light of the suns: `light_at` changes a sun's light before anything reads it (the shade of rings); `beam` may dim the direct light on ground, and only that:
  * the sky's light is added apart. There view_share goes in (docs/ports/port-living-planet.md). A star's surface gives light off and takes neither.
  */
 export const PLACES = {
+  way: 'before the first ball: p, len, d, pixel and ahead, the ray of this pixel, may be changed (an eye that moves)',
   begin: 'd, p, len, pixel; light, through, dist may be changed',
   ball: 'as begin, and b, i, id; may continue',
   surface: 'as ball, and id, cos_t, sin_t, r_px, narrow, inside; may continue',
@@ -38,7 +40,7 @@ export type Place = keyof typeof PLACES;
 export interface StarBend { holeKm: readonly number[]; rays: RayTable; least: number; past: number }
 export interface TracePart {
   id: string;
-  /** Functions and bindings, behind the trace. Names begin with the part's own word. Bindings of group 0: rings 17 and 18, stars 19, holes 20 to 22, the ground close by 23, dust between the planets 24, the water's mirror of living worlds 25. Those have groups 2 and 3 too. */
+  /** Functions and bindings, behind the trace. Names begin with the part's own word. Bindings of group 0: rings 17 and 18, stars 19, holes 20 to 22, the ground close by 23, dust between the planets 24, the water's mirror of living worlds 25, the sky through bent space 26 and 27. Those have groups 2 and 3 too. */
   module: string;
   /** Layers it takes among the shared tables (tables.ts). A part has no sampled texture of its own for a table. */
   tables?: number;
@@ -68,10 +70,12 @@ export interface PartLayer {
   readonly starBend?: StarBend | null;
   /** A sky to read by direction, for a part that bends rays. */
   sky?: SkyReader | null;
+  /** All stars round the eye and how light slides, for the same. */
+  stars?: SkyStars | null;
   destroy(): void;
 }
 /** The one order of parts, whatever the order they are asked in. */
-export const ORDER = ['living', 'star', 'rings', 'hole', 'close', 'thrown', 'zodiac'] as const;
+export const ORDER = ['living', 'star', 'rings', 'hole', 'close', 'thrown', 'zodiac', 'bent'] as const;
 const rank = (p: TracePart) => { const i = (ORDER as readonly string[]).indexOf(p.id); if (i < 0) throw new Error(`The body trace knows no part "${p.id}"`); return i; };
 /** The name of a set of parts. */
 export const partsKey = (parts: readonly TracePart[]) => [...parts].sort((a, b) => rank(a) - rank(b)).map(p => p.id).join('+');

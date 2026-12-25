@@ -73,8 +73,11 @@ import dustClosureMarchWgsl from '../shaders/photometric/dust-closure-march.wgsl
 import dustClosureReadWgsl from '../shaders/photometric/dust-closure-read.wgsl?raw';
 import { behindCode, galaxyBehind } from './lens/galaxy-behind';
 import { COPIES, withSecond } from './lens/second-images';
+import { starSky } from './lens/points';
+import { readsSky } from './lens/scene';
+import { slideOf } from './lens/slide';
 import type { SkyReader } from './body/hole/layer';
-import type { FarSky } from './volume/far-sky';
+import { faceAxes, placeOf, type FarSky } from './volume/far-sky';
 import farSkyWgsl from '../shaders/photometric/far-sky.wgsl?raw';
 import farSkyLightWgsl from '../shaders/photometric/far-sky-light.wgsl?raw';
 import farSkyReadWgsl from '../shaders/photometric/far-sky-read.wgsl?raw';
@@ -104,7 +107,7 @@ import tileRadiativeRasterWgsl from '../shaders/photometric/tile-radiative-raste
 import lookPassWgsl from '../shaders/photometric/look.wgsl?raw';
 import tileSortWgsl from '../shaders/photometric/tile-sort.wgsl?raw';
 import defaultsRaw from './procedural_defaults.json';
-import {
+import { mat3ToQuat,
   cameraAhead,
   cameraEye,
   cameraFocalPx,
@@ -1980,7 +1983,7 @@ export class RenderResources {
       this.camOpticsF32[8] === 0 && this.camOpticsF32[9] === 0);
     f32[67] = Math.min(2, Math.hypot(.5, guiding));
     const flight = flightFrames(scale, this.body.scene ? systemFrames(this.body.scene) : undefined), bands = { channels: channelBands(obs), z: bandRedshift(obs) };
-    this.bendGalaxy();
+    this.bendGalaxy(params, obs, effCamera, f32);
     this.body.write(effCamera, flight, nearClip, grid.solidAngleArcsec2, bands, this.frameSeconds);
     if (this.items.write(effCamera, flight, bands, grid.solidAngleArcsec2 * (Math.PI / 648000) ** 2, this.frameSeconds)) this.invalidateBindGroups();
     this.bendStars(params);
@@ -2493,12 +2496,31 @@ export class RenderResources {
   private behind: { of: FarSky; reader: SkyReader } | null = null;
   private behindWgsl = '';
   /** Behind a hole the galaxy's light and dust are read in the direction from which each bent ray comes. The store for that is kept only while there is a hole. */
-  private bendGalaxy(): void {
-    this.dustVolume.bentRays = !!this.body.scene?.spheres.some(s => s.hole);
+  private bendGalaxy(params: ProceduralGalaxyParams, obs: ObsState, camera: CameraState, f32: Float32Array): void {
+    this.dustVolume.bentRays = !!this.body.scene?.spheres.some(s => s.hole) || readsSky(this.body.scene?.bent);
     const sky = this.dustVolume.bentSky;
     if (!sky) this.behind = null;
     else if (this.behind?.of !== sky) this.behind = { of: sky, reader: galaxyBehind(sky, this.behindWgsl ||= behindCode(resolveShaderImports(farSkyLightWgsl))) };
     this.body.sky = this.behind?.reader ?? null;
+    this.starsRound(params, obs, camera, f32);
+  }
+  private skyField: StellarField | null = null;
+  /** For a sky through bent space: every single star round the eye, not only those in the picture, sought as the picture's own are, by six looks of a right angle (lens/points.ts). */
+  private starsRound(params: ProceduralGalaxyParams, obs: ObsState, camera: CameraState, f32: Float32Array): void {
+    const data = this.currentData;
+    if (!data || !readsSky(this.body.scene?.bent)) { this.body.stars = null; this.skyField = null; return; }
+    const eye = cameraEye(camera), focal = cameraFocalPx(camera), key = JSON.stringify([this.lastModelKey, eye, focal, transportKey(obs), obs.showAtRest]);
+    if (this.body.stars?.key === key) return;
+    const field = this.skyField ??= new StellarField(), reserved = resolvedStarFracOf(params, data.structureCtx), far = Math.sqrt(f32[29]!) * f32[49]!;
+    this.body.stars = { key, slide: () => slideOf(obs), stars: () => {
+      const { lut, kExt } = compileBandLut(obs), lists = Array.from({ length: 6 }, (_, face) => {
+        const side = Math.min(2 * focal, 8192), look = { ...camera, mode: 'fly', flyPos: [...eye], flyQuat: mat3ToQuat(faceAxes(face)), flyVel: undefined, flyBankRad: 0, goToFlight: null, aim: undefined, winding: 1, sensorShortMm: undefined, focalLength_mm: undefined, fovYDeg: 90, width: side, height: side } as unknown as CameraState;
+        // Two faces share the stars on their edge: each keeps those that are most along its own axis.
+        const count = field.project(data, look, reserved), records = field.list.slice(0, count * RADIATIVE_SPLAT_3D_FLOATS), of = (i: number) => placeOf([0, 1, 2].map(k => records[i * RADIATIVE_SPLAT_3D_FLOATS + Word.pos + k]! - eye[k]!)).face;
+        return { records, count, weight: (i: number) => +(of(i) === face) };
+      });
+      return starSky(lists, eye, lut, kExt, far, this.body.cfg[2]);
+    } };
   }
   private starBendBuf: GPUBuffer | null = null;
   private starsSought = 0;
