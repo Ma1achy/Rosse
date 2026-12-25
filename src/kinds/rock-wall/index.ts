@@ -8,7 +8,7 @@ import type { V3 } from '../../engine/matter/types';
 import { madeCell } from '../../engine/made-land';
 import { packNormal } from '../../engine/surface/ball';
 import { VALLEY_MAKER, WALL_POINT, wallAt, wallsOf, type Maker } from '../../ground/core';
-import { isLiving } from '../../ground/makers';
+import { isStony } from '../../ground/makers';
 import wgsl from './wall.wgsl?raw';
 
 /** `s0`, `z0`: where the tile begins; `sideM`: its length and height. `mid`: its middle on the place's axes; its corners are counted from there. */
@@ -52,11 +52,12 @@ export function item(n: number, place: { frame: string; offset: [number, number,
 export const rockWall = kind({
   id: 'rock-wall',
   under: ['body'],
+  wanted: s => s.spheres.some(x => x.land?.place?.maker === 'valley') ? {} : null,
   place: {
     layers: [{ cellM: CELL, reachM: SEEN }],
     *items(ctx, cell) {
-      const made = ctx.body && madeCell(ctx.body, cell), maker = made?.place.maker;
-      if (!made || !maker || isLiving(maker)) return;
+      const made = ctx.body && madeCell(ctx.body, cell), maker = made?.maker;
+      if (!made || !maker || !isStony(maker)) return;
       for (const [n, t] of tiles(maker).entries()) { const p = made.there(...t.mid); if (made.uv(p)) yield item(n, { frame: cell.frame, offset: [...p], turn: made.turn }, t); }
     },
   },
