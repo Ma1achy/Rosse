@@ -5,6 +5,7 @@ import { VtPrimKind } from '../volume/layout';
 import { fineCentre, type VtPrimSource } from '../volume/prims';
 import { deviceMemoryBudget } from '../gpu/memory-budget';
 import { studyBuild, type StudyId } from './index';
+import { makeEdge } from './edge';
 import { makeNet } from './net';
 import { knotList, LIST_ROWS } from './planetary';
 import { makePlanetary, planetaryBytes, PLANETARY_GRIDS } from './planetary-make';
@@ -12,7 +13,7 @@ import { studyPlace } from './place';
 import { StudyRows } from './rows';
 import type { StudyBuild, V3 } from './types';
 import { studyUniform } from './uniform';
-import { noteFault } from '../gpu/faults';
+import { noteFault } from '../../core/spawn';
 
 export interface StudyMaps { texture: GPUTexture; list?: GPUTexture }
 export class VtStudy {
@@ -46,7 +47,7 @@ export class VtStudy {
     this.write();
     this.seenFrom = '';
     const s = this.build;
-    this.waiting = !!(s?.nebula || s?.net);
+    this.waiting = !!(s?.nebula || s?.net || s?.edge);
     if (!s || !this.waiting) return;
     this.making = this.make(s, () => this.build !== s).then(maps => {
       if (!maps) return;
@@ -62,6 +63,7 @@ export class VtStudy {
   ready(): Promise<void> { return this.making; }
   private async make(s: StudyBuild, gone: () => boolean): Promise<StudyMaps | null> {
     if (s.net) return { texture: await makeNet(this.device, s.net) };
+    if (s.edge) { const texture = await makeEdge(this.device, gone); return texture && { texture }; }
     // The old pictures' own grid where it takes no more than a third of what the card may be given, else a coarser one.
     const room = deviceMemoryBudget().budgetBytes / 3, [n, m] = PLANETARY_GRIDS.find(([n, m]) => planetaryBytes(n, m) <= room) ?? PLANETARY_GRIDS.at(-1)!;
     const texture = await makePlanetary(this.device, s.nebula!, this.uniforms, n, m, gone);

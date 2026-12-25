@@ -6,6 +6,8 @@ import { debris } from './debris';
 import { planetary } from './planetary';
 import netSrc from '../../shaders/photometric/study/net.wgsl?raw';
 import { net } from './net';
+import edgeSrc from '../../shaders/photometric/study/edge.wgsl?raw';
+import { edge } from './edge';
 import type { StudyBuild, StudyKind } from './types';
 
 export const STUDIES = {
@@ -18,9 +20,10 @@ export const STUDIES = {
   'planetary-21': { name: 'Planetary nebula 21', make: () => planetary('21') },
   'pulsar-middle': { name: 'Pulsar nebula, middle age', make: () => net('middle') },
   'pulsar-late': { name: 'Pulsar nebula, late', make: () => net('late') },
+  'cloud-edge': { name: 'Edge of a cloud lit by a hot star', make: edge },
 } as const satisfies Record<string, { name: string; make: () => StudyBuild }>;
 export type StudyId = keyof typeof STUDIES;
 export const isStudy = (id: string): id is StudyId => Object.hasOwn(STUDIES, id);
 export const studyBuild = (id: StudyId): StudyBuild => STUDIES[id].make();
-const SOURCES: Partial<Record<StudyKind, string>> = { debris: debrisSrc, planetary: `${gasSrc}\n${planetarySrc}`, net: netSrc };
-export function studySource(kind: StudyKind): string { const s = SOURCES[kind]; if (!s) throw new Error(`No shader for a study of the kind ${kind}`); return s; }
+const SOURCES: Record<StudyKind, string> = { debris: debrisSrc, planetary: `${gasSrc}\n${planetarySrc}`, net: netSrc, edge: edgeSrc };
+export const studySource = (kind: StudyKind): string => SOURCES[kind];

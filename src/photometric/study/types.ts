@@ -17,6 +17,8 @@ export interface StudyBuild {
   view: V3; up: V3; right: V3; half: number;
   /** Of the kind planetary: what its grid and its globules are made from. */
   nebula?: import('./planetary').WholeNebula;
+  /** Of the kind edge: its planes are made in workers. */
+  edge?: true;
   /** Of the kind net: which. */
   net?: import('./net').NetName;
 }

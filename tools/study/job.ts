@@ -4,6 +4,8 @@ import { studyBuild, studySource, type StudyId } from '../../src/photometric/stu
 import { studyUniform } from '../../src/photometric/study/uniform';
 import { knotList, LIST_ROWS } from '../../src/photometric/study/planetary';
 import { makeNet } from '../../src/photometric/study/net';
+import { DEPTH_PC, edgePlane, edgeShape } from '../../src/photometric/study/edge-gas';
+import { edgeTexels } from '../../src/photometric/study/edge';
 import { makePlanetary } from '../../src/photometric/study/planetary-make';
 import data from '../../src/photometric/study/debris.json';
 
