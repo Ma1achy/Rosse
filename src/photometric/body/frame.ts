@@ -22,7 +22,16 @@ const xyz = (v: ArrayLike<number>) => ({ x: v[0]!, y: v[1]!, z: v[2]! }), rgb = 
 const each = (f: (i: number) => number): V3 => [f(0), f(1), f(2)];
 
 /** Per channel, the observed wavelengths (um) it adds up and their weights (spectra.ts channelBands). */
-export interface Bands { channels: [um: number, weight: number][][]; z: number }
+export interface Bands {
+  channels: [um: number, weight: number][][]; z: number;
+  /** Width of each channel's filter in ln(wavelength) where the observer has set one (spectra.ts channelWidths); null or absent: a broad one. */
+  widths?: readonly (number | null)[];
+}
+/** Whether channel c is a filter no wider than `most` (ln wavelength) with this line of the source (um, at rest) in it. */
+export const onLine = (b: Bands, c: number, um: number, most: number) => {
+  const width = b.widths?.[c];
+  return width != null && width <= most && b.channels[c]!.some(([at]) => Math.abs(Math.log(at / (um * (1 + b.z)))) <= width / 2);
+};
 export interface BodyFrame {
   /** Spheres from the nearest outward, as drawn; `pairs` and `cover` count by this order. */
   order: Sphere[];

@@ -36,7 +36,7 @@ import { bandGrainOptics, grainK, grainOptics, type BandOptics } from './physics
 import { FLOW_SPECTRA } from './physics/gas/flow-spectra';
 import { NEBULAR_LINES, continuumOverHa, nebularLines, nebularRestUm, nebularTemperature, gridLogU, stromgrenLogU } from './physics/gas/nebula';
 import { lineFilterWeight } from './physics/gas/lines';
-import { coneBands } from './physics/cones';
+import { CONE_PARTS, coneBands, coneOf, coneSamples } from './physics/cones';
 import { params as gasParams } from './physics/data/params';
 import { channelTransport, type Passband } from './physics/spectrum/band';
 import { H, M_H, MSUN, PC, TAU_V_PER_H, umOfNu } from './physics/spectrum/domain';
@@ -660,7 +660,18 @@ export function displayStretch(obs: ObsState) {
   };
 }
 
-/** What each channel of the picture adds up, as compileBandLut does: observed wavelength (um) and weight of every continuum band. */
+/** The widths a custom observation gives its channels, for the bodies (body/frame.ts Bands); undefined where it gives none, as on film. */
+export function channelWidths(obs: ObsState): readonly (number | null)[] | undefined {
+  const film = obs.presentMode === 1 && obs.filmDevice && obs.filmDevice !== 'telescope';
+  return obs.surveyPreset === 'custom_lambda' && !film && obs.bandWidths?.some(w => w != null) ? [...obs.bandWidths] : undefined;
+}
+
+const CONE_SAMPLES = [0, 1, 2].map(i => coneSamples(i, CONE_PARTS));
+
+/**
+ * What each channel of the picture adds up, as compileBandLut does: observed wavelength (um) and weight of every continuum band. A cone of the eye is wide, and red and green
+ * are small differences of two of them, so it stands as several wavelengths along its curve. Every other band is one.
+ */
 export function channelBands(obs: ObsState): [um: number, weight: number][][] {
   const display = obs.presentMode === 1, plain = resolveBandWavelengthsUm({ ...obs, presentMode: 2 });
   const stock = display && obs.filmDevice && obs.filmDevice !== 'telescope' ? filmDevice(obs.filmDevice).stock : undefined;
@@ -668,7 +679,9 @@ export function channelBands(obs: ObsState): [um: number, weight: number][][] {
   return plain.map((um, c) => {
     if (stock) return [[layerBasis(stock, c, SED_TABLE.scrubber.wavelength_um, z).restUm * (1 + z), 1]];
     const mix = display ? channelMixFor(obs)?.[c]?.filter(t => !t.nebularDeltaOnly) : undefined;
-    return mix?.length ? mix.map(t => [bands.get(t.bandId)?.effectiveWavelengthUm ?? um, t.weight]) : [[um, 1]];
+    const spread = (id: string, um: number, weight: number): [number, number][] => CONE_SAMPLES[coneOf(id)]?.map(([at, w]) => [at, w * weight]) ?? [[um, weight]];
+    if (mix?.length) return mix.flatMap(t => spread(t.bandId, bands.get(t.bandId)?.effectiveWavelengthUm ?? um, t.weight));
+    return spread(obs.surveyPreset === 'custom_lambda' ? '' : obs.bandIds[c] ?? '', um, 1);
   });
 }
 

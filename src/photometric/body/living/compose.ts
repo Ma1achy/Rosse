@@ -6,11 +6,14 @@ import shadeWgsl from '../../../shaders/photometric/body/living/shade.wgsl?raw';
 import cloudReadWgsl from '../../../shaders/photometric/body/living/cloud-read.wgsl?raw';
 import waterWgsl from '../../../shaders/photometric/body/living/water.wgsl?raw';
 import wavesWgsl from '../../../shaders/photometric/body/living/waves.wgsl?raw';
+import streamWgsl from '../../../shaders/photometric/body/living/stream.wgsl?raw';
+import streamReadWgsl from '../../../shaders/photometric/body/living/stream-read.wgsl?raw';
 import seaCommonWgsl from '../../../shaders/photometric/planet/sea-common.wgsl?raw';
 import seaReadWgsl from '../../../shaders/photometric/planet/sea-read.wgsl?raw';
+import rimsWgsl from '../../../shaders/photometric/body/living/rims.wgsl?raw';
 import giantWgsl from '../../../shaders/photometric/body/living/giant.wgsl?raw';
 
-export const LIVING_SOURCES = { 'body/living/world.wgsl': worldWgsl, 'body/living/shade.wgsl': shadeWgsl, 'body/living/cloud-read.wgsl': cloudReadWgsl, 'body/living/waves.wgsl': wavesWgsl, 'body/living/water.wgsl': waterWgsl, 'body/living/giant.wgsl': giantWgsl };
+export const LIVING_SOURCES = { 'body/living/rims.wgsl': rimsWgsl, 'body/living/world.wgsl': worldWgsl, 'body/living/shade.wgsl': shadeWgsl, 'body/living/cloud-read.wgsl': cloudReadWgsl, 'body/living/waves.wgsl': wavesWgsl, 'body/living/water.wgsl': waterWgsl, 'body/living/giant.wgsl': giantWgsl, 'body/living/stream.wgsl': streamWgsl, 'body/living/stream-read.wgsl': streamReadWgsl };
 /** The wave passes' own readers, with their bindings as the trace's fourth group, and their table as a uniform: the trace has no storage buffer to spare. */
 export const WIND_ROWS = 400;
 function seaText(): string {
@@ -34,4 +37,4 @@ export const livingPart: TracePart = { id: 'living', module: `${resolveWgslModul
   if (dist == 0.0) { dist = alive.dist; }
   through *= alive.through;
   continue;
-}`, end: `textureStore(water_mirror, id.xy, vec4u(mirrored_word(), pack_light(mirrored.sky * view.omega / (len * len * len)), 0u, 0u));` } };
+}`, end: `textureStore(water_mirror, id.xy, vec4u(mirrored_word(), pack_light(mirrored.sky * view.omega / (len * len * len)), pack_light(mirrored.within * view.omega / (len * len * len)), mirrored_under()));` } };

@@ -56,7 +56,7 @@ export class VtHost {
   private readonly shells: VtShells;
   private readonly pn: VtPn;
   private readonly tiles: VtTiles;
-  private tilesAt = -1;
+  private tilesAt = -1; private atlasesAt = -1;
   /** Colours of the regions' lines and stars (VtSysRow.colour): 4 band tables of each galaxy. */
   private coloursAll: GPUBuffer;
   private scene: VtScene | null = null;
@@ -115,8 +115,8 @@ export class VtHost {
     this.coloursAll = buf('vt nebula colours', MAX_SYSTEMS * 4 * 16 * VT_COLOUR_ROWS, CS | CD);
     this.sampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
     this.gasSampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'repeat' });
-    this.flatMaps = device.createTexture({ size: [1, 1, 2], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING });
-    this.flatAtlas = device.createTexture({ size: [1, 1, 1], dimension: '3d', format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC });
+    this.flatMaps = device.createTexture({ label: 'no maps', size: [1, 1, 2], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING });
+    this.flatAtlas = device.createTexture({ label: 'no atlas', size: [1, 1, 1], dimension: '3d', format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC });
     this.store = new VtStore(device, VT_BUDGET);
     this.starlight = new Starlight(device, this.layout);
     this.ready = Promise.all([marched, this.starlight.ready, this.hii.ready, this.sum.ready, this.shells.ready, this.tiles.ready]).then(() => undefined);
@@ -408,12 +408,14 @@ export class VtHost {
     sc?.carried?.keep(this.device, this.tiles);
     // A piece that arrives brings a new texture: both groups of the scene must be made again.
     if (this.libraryAt !== library.version) { this.libraryAt = library.version; if (sc) sc.bg = sc.fillBg = undefined; }
+    const atlases = this.hii.atlas.version + this.shells.maps.version;
+    if (this.atlasesAt !== atlases) { this.atlasesAt = atlases; if (sc) sc.bg = sc.fillBg = undefined; }
     if (this.tilesAt !== this.tiles.version) { this.tilesAt = this.tiles.version; if (sc) sc.bg = sc.fillBg = undefined; }
     const held = fill ? sc?.fillBg : sc?.bg;
     if (held) return held;
     const bg = vtBindGroup(this.device, { layout: this.layout, systems: fill ? this.systems : this.viewSystems, nodes: this.nodes, prims: this.prims, tables: this.tables, comp: this.comp, frame: this.frame,
       stats: this.stats, neb: this.neb, nebFrame: this.nebFrame, dustIr: this.dustIr, sampler: this.sampler, gasSampler: this.gasSampler, lut: this.lut, library,
-      c1: sc ? this.store.pool.c1 : this.flatAtlas, gas: this.store.gas?.maps ?? this.flatMaps, hii: this.hii.atlas, tiles: this.tiles.texture, shell: this.shells.atlas ?? this.flatMaps });
+      c1: sc ? this.store.pool.c1 : this.flatAtlas, gas: this.store.gas?.maps ?? this.flatMaps, hii: this.hii.atlas.texture ?? this.flatMaps, tiles: this.tiles.texture, shell: this.shells.maps.texture ?? this.flatMaps });
     if (sc) sc[fill ? 'fillBg' : 'bg'] = bg;
     return bg;
   }

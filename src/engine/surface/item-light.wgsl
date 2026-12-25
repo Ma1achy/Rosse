@@ -1,7 +1,7 @@
 // The light of a place on a thing, for its mesh (light.wgsl) and for the point it is from afar (points.wgsl) alike.
 // Follows on body/light, body/air, light/view-struct, light/view, kind.wgsl, the head and matter.
 
-struct View { size: vec2f, focal: f32, omega: f32, balls: u32, sources: u32, near: f32, pad: f32 }
+struct View { size: vec2f, focal: f32, omega: f32, balls: u32, sources: u32, near: f32, pad: f32, sea: vec4f }   // sea: what a metre of water takes, rgb
 @group(0) @binding(0) var<uniform> view: View;
 @group(0) @binding(6) var<storage, read> matter_table: array<vec4u>;
 @group(0) @binding(13) var<uniform> sun_view: SunView;
@@ -63,7 +63,8 @@ fn item_light(it: Head, m: Matter, p: vec3f, h: f32, d: vec3f) -> vec3f {
     // Light that comes through a thin thing is shaded by what stands behind it.
     if (any(lit * direct > vec3f(0.0))) { sum += direct * lit * view_share(p * 1000.0, select(skin.n, -skin.n, dot(skin.n, l.dir) < 0.0), k); }
   }
-  if (airy) { for (var i = 0u; i < lamp_count(); i++) { let l = lamp_at(i, p * 1000.0); sum += l.light * matter_sun(skin, l.way, 0.0, out); } }
+  // On the world with air, or, where none has any, everywhere.
+  if (airy || air.top <= 0.0) { for (var i = 0u; i < lamp_count(); i++) { let l = lamp_at(i, p * 1000.0); sum += l.light * matter_sun(skin, l.way, 0.0, out); } }
   let tilt = 0.5 + 0.5 * dot(skin.n, up);
   let thrown = select(b.albedo, vec3f(0.0), b.star > 0.5) * select(ground + sky, ground, above > 0.0);
   sum += matter_sky(skin, sky * tilt + thrown * (1.0 - tilt) * dip * dip, out);
