@@ -16,7 +16,7 @@ it('has each scene once, and says of the invented that they are', () => {
 });
 it('opens each from where its picture was taken, and keeps it in a link', () => {
   for (const p of LENS_PLACES) {
-    const s = bentScene(own, p.bent, 0n); expect(s.look, p.id).toBeDefined(); expect(Math.hypot(...s.look!.fwd)).toBeGreaterThan(.1); expect(s.spheres.length).toBeGreaterThan(0);
+    const s = bentScene(own, p.bent, 0n); if (p.world) expect(p.bent).toMatchObject({ world: p.world }); expect(s.look, p.id).toBeDefined(); expect(Math.hypot(...s.look!.fwd)).toBeGreaterThan(.1); expect(s.spheres.length).toBeGreaterThan(0);
     expect(readBent(JSON.parse(JSON.stringify(p.bent))), p.id).toEqual(p.bent); expect(readSystem(JSON.parse(JSON.stringify(PLACES.find(q => q.id === p.id)!.system)))!.bent).toEqual(p.bent);
   }
   expect(readBent({ kind: 'flight', beta: [1, 1, 0] })).toBeNull(); expect(readBent({ kind: 'space', id: 'none', r: 50, above: 80 })).toBeNull(); expect(readBent({ kind: 'path', holes: [], balls: [] })).toBeNull();

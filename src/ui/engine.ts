@@ -374,7 +374,9 @@ export class Engine {
     this.changed();
   }
   private enterPlace(p: Place) {
-    this.openSystem(p.system);
+    const bent = p.system.bent;
+    // What falls or passes begins now, from where its picture was taken.
+    this.openSystem(bent?.kind === 'fall' || bent?.kind === 'path' && bent.balls.length ? { ...p.system, bent: { ...bent, at: String(this.session.clock.now) } } : p.system);
     this.session.camera.freeZeroGFly = true;
     const id = this.record!.bodies[0]!.id, seen = this.system?.look;
     if (p.system.bent && seen) { this.put({ at: seen.eye, rows: facing(seen.fwd, seen.up) }); Object.assign(this.session.camera, { fovYDeg: seen.fov, focalLength_mm: undefined }); this.about = { id }; return; }

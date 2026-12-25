@@ -16,6 +16,7 @@ import pathWgsl from '../../shaders/photometric/lens/path.wgsl?raw';
 import clusterWgsl from '../../shaders/photometric/lens/cluster.wgsl?raw';
 import observerWgsl from '../../shaders/photometric/lens/observer.wgsl?raw';
 import roundWgsl from '../../shaders/photometric/lens/round.wgsl?raw';
+import stationWgsl from '../../shaders/photometric/lens/station.wgsl?raw';
 import fallWgsl from '../../shaders/photometric/lens/fall.wgsl?raw';
 import type { Bands, BodyFrame } from '../body/frame';
 import type { PartLayer, TracePart } from '../body/parts';
@@ -25,7 +26,7 @@ import { SR_PER_ARCSEC2 } from './units';
 import { ARCSEC, clusterRows } from './cluster';
 import { Fall, fallRows, fallStart, hovering, rMinus } from './fall';
 import { ALL, observerRows, warpTable } from './flight';
-import { pathGroup, pathHole, type V3 } from './path';
+import { pathGroup, pathHole, unit, type V3 } from './path';
 import { SpaceMap } from './space-map';
 import type { StarSky } from './points';
 import type { Slide } from './slide';
@@ -62,8 +63,17 @@ ${bind(2, '<storage, read> cluster_light: array<ClusterLight>')}
 ${bind(3, '<uniform> cluster: ClusterHead')}
 fn bent_ray(p: vec2f, d: vec3f) -> BentRay { return BentRay(d, 1.0, cluster_seen(p * ${(1 / ARCSEC).toFixed(4)} + view.eye.xy) * view.white.xyz, BENT_OWN); }`,
   flight: `// #import ./observer.wgsl
+// #import ./station.wgsl
 ${bind(0, '<uniform> bent_eye: Observer')}
-fn bent_ray(p: vec2f, d: vec3f) -> BentRay { let s = boost_view(d, bent_eye); return BentRay(s.dir, select(own_g(s.dir, bent_eye), s.g, bent_eye.on.x == 1.0), vec3f(0.0), BENT_SKY); }`,
+${bind(1, '<uniform> bent_station: Station')}
+fn bent_ray(p: vec2f, d: vec3f) -> BentRay {
+  let s = boost_view(d, bent_eye); let g = select(own_g(s.dir, bent_eye), s.g, bent_eye.on.x == 1.0);
+  if (bent_station.right.w > 0.5) {
+    let S = bent_station; let w = s.dir.x * S.right.xyz + s.dir.y * S.up.xyz + s.dir.z * S.back.xyz; let gc = pow(g, view.x.w); let l = station_light(S, S.eye, w, view.fwd.w * 0.6, gc);
+    if (l.w > 0.5) { return BentRay(s.dir, g, l.xyz * pow(g, 4.0 * view.y.w) / gc, BENT_OWN); }
+  }
+  return BentRay(s.dir, g, vec3f(0.0), BENT_SKY);
+}`,
   warp: `// #import ./round.wgsl
 ${bind(0, '<storage, read> round_tab: array<vec2f>')}
 ${bind(1, '<uniform> round_map: Round')}
@@ -83,7 +93,7 @@ fn bent_ray(p: vec2f, d: vec3f) -> BentRay {
   return BentRay(d, 0.0, vec3f(0.0), BENT_DARK);
 }`,
 };
-const files = { 'lens/noise.wgsl': noiseWgsl, 'lens/kerr.wgsl': kerrWgsl, 'lens/path.wgsl': pathWgsl, 'lens/cluster.wgsl': clusterWgsl, 'lens/observer.wgsl': observerWgsl, 'lens/round.wgsl': roundWgsl, 'lens/fall.wgsl': fallWgsl };
+const files = { 'lens/noise.wgsl': noiseWgsl, 'lens/kerr.wgsl': kerrWgsl, 'lens/path.wgsl': pathWgsl, 'lens/cluster.wgsl': clusterWgsl, 'lens/observer.wgsl': observerWgsl, 'lens/round.wgsl': roundWgsl, 'lens/station.wgsl': stationWgsl, 'lens/fall.wgsl': fallWgsl };
 /** The layer's shader for one kind; `sky`: the text of the far sky with its bindings, for the kinds that read it. */
 export const viewCode = (kind: Kind, sky = '') => resolveWgslModule('lens/whole.wgsl', { ...files, 'lens/whole.wgsl': `${kind === 'cluster' ? viewWgsl.replace(/^\s*\/\/ #sky .*\n/gm, '') : viewWgsl.replace(/^(\s*)\/\/ #sky /gm, '$1')}\n${RAYS[kind]}\n${kind === 'cluster' ? '' : sky}` });
 
@@ -143,7 +153,7 @@ export class BentLayer implements PartLayer {
     const bandKey = JSON.stringify(bands), grown = this.seen.width !== f.width || this.seen.height !== f.height; if (grown) { retire(this.device, this.seen); this.seen = this.layer(f.width, f.height); this.shown = ''; }
     const sun = f.order.reduce((a, s) => s.albedo === undefined && !s.hole ? Math.max(a, s.temperatureK) : a, 0) || 5800, um = [0, 1, 2].map(c => { const l = bands.channels[c]!, all = l.reduce((a, [, w]) => a + w, 0) || 1; return l.reduce((a, [x, w]) => a + x * w, 0) / all / (1 + bands.z); });
     const s = b.kind === 'flight' ? { ...ALL, ...b.on } : ALL; if (b.kind === 'flight') q.writeBuffer(this.eye, 0, Float32Array.from(observerRows(up(f.view(b.beta)), s, b.left)));
-    const hide = b.kind === 'cluster' || b.kind === 'fall' || b.kind === 'space' ? 0xffffffff : b.kind === 'path' ? f.order.reduce((a, x, i) => b.balls.includes(x.id) || b.holes.some(h => h.ball === x.id) ? a | 1 << i : a, 0) : 0, pipe = this.pipe(b.kind), have = pipe && (b.kind === 'cluster' || this.stars) ? this.rays(b, f, scene, bandKey) : null;
+    const hide = b.kind === 'cluster' || b.kind === 'fall' || b.kind === 'space' ? 0xffffffff : b.kind === 'path' ? f.order.reduce((a, x, i) => b.balls.includes(x.id) || b.holes.some(h => h.ball === x.id) ? a | 1 << i : a, 0) : 0, pipe = this.pipe(b.kind), have = pipe && (b.kind === 'cluster' || this.stars) ? this.rays(b, f, scene, bandKey, um) : null;
     const look = BentLookRows.patch({ head: { on: Number(!!have), hide: hide >>> 0, moves: Number(b.kind === 'flight'), kelvin: sun }, um: rgb(um) }).data; q.writeBuffer(this.head, 0, look);
     if (!pipe || !have) { if (this.asking && b.kind === 'cluster') { this.asking = false; this.sky?.ask('bent', [], 0); } return grown; }
     if (bandKey !== this.bandsOf) { this.bandsOf = bandKey; this.keep('heats', bandKey, () => planckRows(bands)); }
@@ -167,15 +177,15 @@ export class BentLayer implements PartLayer {
   }
 
   /** What the ray of this kind needs: its axes of the picture, its buffers, and a twin for the coarse net. Null: not yet. */
-  private rays(b: Bent, f: BodyFrame, scene: BodyScene, bandKey: string): { right: V3; up: V3; fwd: V3; eye: V3; g: number; bound: Record<number, Bound>; key: string; scene?: V3[]; ways?: (x: number, y: number) => readonly number[] | null } | null {
+  private rays(b: Bent, f: BodyFrame, scene: BodyScene, bandKey: string, um: number[]): { right: V3; up: V3; fwd: V3; eye: V3; g: number; bound: Record<number, Bound>; key: string; scene?: V3[]; ways?: (x: number, y: number) => readonly number[] | null } | null {
     const plain = { right: [1, 0, 0] as V3, up: [0, 1, 0] as V3, fwd: [0, 0, -1] as V3, eye: [0, 0, 0] as V3, g: 1 }, to = viewToScene(f, scene), out = (v: readonly number[]) => [0, 1, 2].map(k => v[0]! * to[0]![k]! + v[1]! * to[1]![k]! + v[2]! * to[2]![k]!), ray = (x: number, y: number) => { const l = Math.hypot(x, y, f.focal); return [x / l, y / l, -f.focal / l]; };
     switch (b.kind) {
       case 'path': {
         const at = (id: string) => { const i = f.order.findIndex(s => s.id === id); return i < 0 ? null : { s: f.order[i]!, km: up(f.eyeKm[i]!) }; }, holes = b.holes.flatMap(h => { const p = at(h.ball); return p ? [{ ...h, km: p.km }] : []; }); if (holes.length !== b.holes.length) return null;
         // Lengths in GM/c^2 of all holes together.
-        const all = holes.reduce((a, h) => a + h.suns, 0), unit = all * SUN_KM, made = holes.map(h => pathHole(h.km.map(x => x / unit) as V3, h.suns / all, h.spin && up(f.view(h.spin)).map(x => x * Math.hypot(...h.spin!) / (Math.hypot(...f.view(h.spin!)) || 1)) as V3)), L = b.group ? pathGroup(made, b.group, 1) : made;
+        const all = holes.reduce((a, h) => a + h.suns, 0), rg = all * SUN_KM, made = holes.map(h => pathHole(h.km.map(x => x / rg) as V3, h.suns / all, h.spin && up(f.view(h.spin)).map(x => x * Math.hypot(...h.spin!) / (Math.hypot(...f.view(h.spin!)) || 1)) as V3)), L = b.group ? pathGroup(made, b.group, 1) : made;
         const mass = L.flatMap(h => [...h.at, b.off ? 0 : h.m, ...h.spin ?? [0, 0, 0], h.sphere, ...h.group?.centre ?? [0, 0, 0], h.group?.radius ?? 0, h.near, h.group ? 1 : 0, 1, 0]);
-        const balls = b.balls.flatMap(id => { const p = at(id); return p ? [[...p.km.map(x => x / unit), p.s.radiusM / 1e3 / unit, p.s.temperatureK, 3, 0, .62]] : []; }), S = b.off ? 0 : L.reduce((a, h) => a + h.m / (2 * Math.hypot(...h.at)), 0), key = JSON.stringify([mass, balls]);
+        const balls = b.balls.flatMap(id => { const p = at(id); return p ? [[...p.km.map(x => x / rg), p.s.radiusM / 1e3 / rg, p.s.temperatureK, 3, 0, .62]] : []; }), S = b.off ? 0 : L.reduce((a, h) => a + h.m / (2 * Math.hypot(...h.at)), 0), key = JSON.stringify([mass, balls]);
         if (S >= 1) return null;
         return { ...plain, g: (1 + S) / (1 - S), key, ways: (x, y) => out(ray(x, y)), bound: { [OWN]: this.keep('masses', key, () => Float32Array.from(mass)), [OWN + 1]: this.keep('balls', key, () => Float32Array.from(balls.length ? balls.flat() : new Array<number>(8).fill(0))), [OWN + 2]: this.keep('count', key, () => Uint32Array.of(b.off ? 0 : L.length, balls.length, 0, 0), true) } };
       }
@@ -183,7 +193,12 @@ export class BentLayer implements PartLayer {
         const key = `${b.id} ${b.mass}`; let made: ReturnType<typeof clusterRows> | undefined; const rows = () => made ??= clusterRows(b.id, b.mass), mid = f.order[0] ? up(f.eyeKm[0]!) : [0, 0, -1], near = 1 / Math.max(-mid[2]!, 1e-9);
         return { ...plain, eye: [-mid[0]! * near / ARCSEC, -mid[1]! * near / ARCSEC, 0], key, bound: { [OWN]: this.keep('cluster masses', key, () => rows().mass), [OWN + 1]: this.keep('cluster terms', key, () => rows().term), [OWN + 2]: this.keep('cluster lights', key, () => rows().light), [OWN + 3]: this.keep('cluster', key, () => rows().head, true) } };
       }
-      case 'flight': return { ...plain, key: JSON.stringify(b), bound: { [OWN]: this.eye }, ways: (x, y) => out(ray(x, y)) };
+      case 'flight': {
+        // The station's x is the way of flight, its z up as the system has it.
+        const st = new Float32Array(24), t = b.station; st.set([...um, 0], 20);
+        if (t) { const X = unit(b.beta), Y = unit(cross([0, 0, 1], X)), Z = cross(X, Y), on = (v: V3) => { const s = fromView(f, v); return [X, Y, Z].map(a => a[0] * s[0] + a[1] * s[1] + a[2] * s[2]); }; st.set([...t.eye, 3e-7, ...on([1, 0, 0]), 1, ...on([0, 1, 0]), 0, ...on([0, 0, 1]), 0, ...unit(t.sun), 0]); }
+        const key = `${JSON.stringify(b)} ${st.join()}`; return { ...plain, key, bound: { [OWN]: this.eye, [OWN + 1]: this.keep('station', key, () => st, true) }, ways: (x, y) => out(ray(x, y)) };
+      }
       case 'warp': {
         const axis = up(f.view(b.way)), l = Math.hypot(...axis);
         return { ...plain, key: `${b.speed}`, ways: (x, y) => out(ray(x, y)), bound: { [OWN]: this.keep('bubble', `${b.speed}`, () => warpTable(b.speed)), [OWN + 1]: this.keep('bubble way', axis.join(), () => Float32Array.of(axis[0] / l, axis[1] / l, axis[2] / l, -1), true) } };
@@ -212,6 +227,7 @@ export class BentLayer implements PartLayer {
   }
   destroy(): void { this.map.destroy(); this.seen.destroy(); for (const b of [this.head, this.eye, ...this.strips, ...[...this.held.values()].map(h => h.buffer)]) b.destroy(); }
 }
+const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /** The view's axes are right, down, back; the ray's are right, up, back. */
 const up = (v: readonly number[]): V3 => [v[0]!, -v[1]!, v[2]!];
 /** A vector on the ray's axes of the picture, on the system's. */

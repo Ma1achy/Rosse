@@ -10,7 +10,8 @@ export type Bent =
   /** A cluster or a galaxy far off as a lens; `mass`: times its own. The middle of the picture is its middle. */
   | { kind: 'cluster'; id: ClusterId; mass: number }
   /** An eye that moves so fast, of light's speed, on the system's axes. `left`: 1 - speed, where that is under a millionth. */
-  | { kind: 'flight'; beta: V3; left?: number; on?: Partial<Switches> }
+  | { kind: 'flight'; beta: V3; left?: number; on?: Partial<Switches>; /** The world one flies straight at. */ world?: string;
+    /** The old study's space station beside the way: where the eye is from its middle, 10 m, along the flight, to the left of it and up, at this moment; the light on it comes from `sun`, on the same axes. */ station?: { eye: V3; sun: V3 } }
   /** The eye at the middle of a warp bubble. Made up. */
   | { kind: 'warp'; way: V3; speed: number }
   /** The eye falls from rest far off into a hole of so many suns, `above` degrees from its pole; now at the radius r, GM/c^2, at the moment `at` of the clock. `still`: without what its own motion does. The system's x is outward, z the pole. */
