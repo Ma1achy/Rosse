@@ -4,6 +4,7 @@
 //   wait? (ms more, for a scene whose exposure or telescope pattern still settles), scene? (instead of a seed: a ready scene of the interface by its id; bent?: changes to what bends its light), suns? (instead of a seed: the built-in system from this pose of tests/body/poses.ts), hash? (also the SHA-256 of the linear light),
 //   up? (degrees over its orbit), fov?, look? (id of another body to look at), from? (m on the system's axes, with look), obs?, read? (an expression for the line printed)}.
 // The galaxy's march takes many minutes to compile in software: unless WHOLE=1 its long shaders get an empty body, and the galaxy next to no stars: the sky is black. STARS=1: its stars, without glow and dust.
+// READY=ms: how long to wait for a picture to settle, 400000 where it is not said; a galaxy seen by direction takes software half an hour.
 // All jobs share one page, so the shaders are made once. Prints a JSON line a job.
 import { chromium } from '@playwright/test';
 import { createServer, transformWithEsbuild } from 'vite';
@@ -50,7 +51,7 @@ try {
   await page.waitForFunction(() => window.__galaxySession, null, { timeout: 180000 });
   const ready = () => page.waitForFunction(whole => { const s = window.__galaxySession, t = s.telemetry(), now = performance.now(), f = s.renderer.gpu.frames;
     const ok = !s.renderer.resources?.body?.partsWaited && (!globalThis.__scene || s.renderer.resources?.body?.scene === globalThis.__scene) && globalThis.__landReady !== false && f >= globalThis.__from + 1 && (!whole || globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && t?.dustAccumulating === false && !t.opticsPending);
-    if (!ok) globalThis.__since = 0; else globalThis.__since ||= now; return ok && now - globalThis.__since > (whole ? 1500 : 200); }, process.env.WHOLE === '1', { timeout: 400000, polling: 250 });
+    if (!ok) globalThis.__since = 0; else globalThis.__since ||= now; return ok && now - globalThis.__since > (whole ? 1500 : 200); }, process.env.WHOLE === '1', { timeout: Number(process.env.READY ?? 400000), polling: 250 });
   for (const job of JSON.parse(readFileSync(jobFile, 'utf8'))) {
     const t0 = Date.now(); let note = '';
     try {

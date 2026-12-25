@@ -197,9 +197,9 @@ export class BentLayer implements PartLayer {
         return { ...plain, eye: [-mid[0]! * near / ARCSEC, -mid[1]! * near / ARCSEC, 0], key, bound: { [OWN]: this.keep('cluster masses', key, () => rows().mass), [OWN + 1]: this.keep('cluster terms', key, () => rows().term), [OWN + 2]: this.keep('cluster lights', key, () => rows().light), [OWN + 3]: this.keep('cluster', key, () => rows().head, true) } };
       }
       case 'flight': {
-        // The station's x is the way of flight, its z up as the system has it.
+        // The station's x is the way of flight, its z up as the system has it, whose axes are left-handed as one sees them.
         const st = new Float32Array(24), t = b.station; st.set([...um, 0], 20);
-        if (t) { const X = unit(b.beta), Y = unit(cross([0, 0, 1], X)), Z = cross(X, Y), on = (v: V3) => { const s = fromView(f, v); return [X, Y, Z].map(a => a[0] * s[0] + a[1] * s[1] + a[2] * s[2]); }; st.set([...t.eye, 3e-7, ...on([1, 0, 0]), 1, ...on([0, 1, 0]), 0, ...on([0, 0, 1]), 0, ...unit(t.sun), 0]); }
+        if (t) { const X = unit(b.beta), Y = unit(cross(X, [0, 0, 1])), Z = cross(Y, X), on = (v: V3) => { const s = fromView(f, v); return [X, Y, Z].map(a => a[0] * s[0] + a[1] * s[1] + a[2] * s[2]); }; st.set([...t.eye, 3e-7, ...on([1, 0, 0]), 1, ...on([0, 1, 0]), 0, ...on([0, 0, 1]), 0, ...unit(t.sun), 0]); }
         const key = `${JSON.stringify(b)} ${st.join()}`; return { ...plain, key, bound: { [OWN]: this.eye, [OWN + 1]: this.keep('station', key, () => st, true) }, ways: (x, y) => out(ray(x, y)) };
       }
       case 'warp': {

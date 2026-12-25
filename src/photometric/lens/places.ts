@@ -14,8 +14,8 @@ const high = (across: number, shape: number) => 2 * Math.atan(Math.tan(across * 
 /** Of the black hole in the middle of our galaxy: that of the old pictures. */
 const HEAVY = 4.3e6, SPAN = [18, 2, -1] as const, TILT = [-.75, .25, .6] as const;
 const dot = (a: readonly number[], b: readonly number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!, unit = (a: readonly number[]): V3 => { const l = Math.sqrt(dot(a, a)); return [a[0]! / l, a[1]! / l, a[2]! / l]; }, cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-/** The old pictures' axes on the galaxy's: their galaxy's middle stood (18, 2, -1) kpc beyond the hole, its pole at (-.75, .25, .6). */
-const Z = unit(TILT), X = unit(SPAN.map((v, i) => -(v - dot(SPAN, Z) * Z[i]!))), Y = cross(Z, X), turned = (v: readonly number[]): V3 => [dot(v, X), dot(v, Y), dot(v, Z)];
+/** The old pictures' axes on the galaxy's: their galaxy's middle stood (18, 2, -1) kpc beyond the hole, its pole at (-.75, .25, .6). The scene's axes are left-handed as one sees them, the old ones were not. */
+const Z = unit(TILT), X = unit(SPAN.map((v, i) => -(v - dot(SPAN, Z) * Z[i]!))), Y = cross(X, Z), turned = (v: readonly number[]): V3 => [dot(v, X), dot(v, Y), dot(v, Z)];
 /** Where that hole stands, kpc from the galaxy's middle. */
 export const BEFORE_GALAXY: V3 = turned(SPAN.map(v => -v));
 
@@ -55,7 +55,7 @@ export function bentScene(own: BodyScene, bent: Bent, now: Moment): BodyScene {
       const all = bent.holes.reduce((a, h) => a + h.suns, 0), m = M(all), first = bent.holes[0]!;
       if (bent.balls.length) {
         const gone = bent.at ? seconds(now - BigInt(bent.at)) : 0, speed = 2.99792458e8 / Math.sqrt(STAR.x) / m;
-        return { ...own, bent, calm: 1, spheres: [dark(first.ball, [0, 0, 0], 2 * m), { id: bent.balls[0]!, position: [STAR.x * m, (STAR.y - gone * speed) * m, STAR.z * m], radiusM: STAR.r * m, temperatureK: STAR.kelvin }], look: look([-420 * m, 0, 0], [1, 0, 0], [0, 0, 1], high(62, 640 / 1200)) };
+        return { ...own, bent, calm: 1, spheres: [dark(first.ball, [0, 0, 0], 2 * m), { id: bent.balls[0]!, position: [STAR.x * m, (gone * speed - STAR.y) * m, STAR.z * m], radiusM: STAR.r * m, temperatureK: STAR.kelvin }], look: look([-420 * m, 0, 0], [1, 0, 0], [0, 0, 1], high(62, 640 / 1200)) };
       }
       if (bent.holes.length > 1) {
         const apart = bent.apart ?? 14, u = unit([0, 1, .35]), at = bent.holes.map((_, i) => turned(u.map(v => v * apart * (i ? .6 : -.4) * m))), wide = apart > 20;
@@ -72,7 +72,7 @@ export function bentScene(own: BodyScene, bent: Bent, now: Moment): BodyScene {
       const w = own.spheres.find(s => s.id === bent.world), b = bent.beta;
       if (bent.station) {
         // The station held in the middle, where the ship sees it.
-        const X = unit(b), Y = unit(cross([0, 0, 1], X)), Z = cross(X, Y), e = bent.station.eye, to = [0, 1, 2].map(i => -(e[0] * X[i]! + e[1] * Y[i]! + e[2] * Z[i]!)); return { ...own, bent, look: look(OUT, toShip(unit(to), b).dir, [0, 0, 1], high(76, .5625)) };
+        const X = unit(b), Y = unit(cross(X, [0, 0, 1])), Z = cross(Y, X), e = bent.station.eye, to = [0, 1, 2].map(i => -(e[0] * X[i]! + e[1] * Y[i]! + e[2] * Z[i]!)); return { ...own, bent, look: look(OUT, toShip(unit(to), b).dir, [0, 0, 1], high(76, .5625)) };
       }
       if (!w) return { ...own, bent, look: look(OUT, b, [0, 0, 1], 60) };
       // Flight makes what lies ahead smaller: so near that its half width among the stars, seen from the ship, is that of the old picture. A third of the lit side is night.

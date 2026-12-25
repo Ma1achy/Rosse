@@ -20,6 +20,6 @@ it('asks for the directions of the bent rays, and is read anew when a tile has c
   r.ask('hole', [[0, 0, 1]], 1e-3); expect(asked).toEqual([['hole', [[0, 0, 1]], 1e-3]]); const was = r.stamp(); stats.tiles++; expect(r.stamp()).not.toBe(was);
 });
 it('is kept only while there is a hole, and the view itself is still marched', () => {
-  expect(read('photometric/renderer.ts')).toContain('this.dustVolume.bentRays = !!this.body.scene?.spheres.some(s => s.hole);');
+  expect(read('photometric/renderer.ts')).toContain('this.dustVolume.bentRays = !!this.body.scene?.spheres.some(s => s.hole) || readsSky(this.body.scene?.bent);');
   expect(read('photometric/volume/far-sky.ts')).toContain('if (!whole || !draws) return false;'); expect(read('photometric/dust-volume.ts')).toContain('this.pagePieces(cut), this.farSky.on)) return false;');
 });
