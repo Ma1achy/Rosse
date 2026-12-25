@@ -1,10 +1,11 @@
-/** The body pass alone with the light of docs/ports/engine-light.md: quick pictures, and its numbers against the slow answer on the processor. Imported by a page served by vite (tools/light/alone.mjs). */
+/** The body pass alone with the light of docs/ports/port-engine-light.md: quick pictures, and its numbers against the slow answer on the processor. Imported by a page served by vite (tools/light/alone.mjs). */
 import { defaultCamera, type CameraState } from '../../src/core/camera';
 import { convertVector } from '../../src/core/frames';
 import { MILKY_WAY_KPC_PER_UNIT } from '../../src/photometric/milky-way';
 import { BodyPass, bodyTraceCode } from '../../src/photometric/body/pass';
-import { SUN_READS, groundOpen } from '../../src/photometric/body/sunview';
-import { radiance, systemFrames, twoSuns, type BodyScene } from '../../src/photometric/body/scene';
+import { groundOpen, sunviewPart } from '../../src/photometric/body/sunview';
+import { radiance } from '../../src/photometric/body/planck';
+import { systemFrames, twoSuns, type BodyScene } from '../../src/photometric/body/scene';
 import { makePage } from '../../src/photometric/body/land/page';
 import { heightsOf } from '../../src/photometric/body/arrive';
 import { world, type World } from '../../src/photometric/body/land/relief';
@@ -47,10 +48,13 @@ let dev: GPUDevice | null = null, passes = new Map<string, BodyPass>(); const er
 const bands = { channels: [0.61, 0.547, 0.462].map(x => Array.from({ length: 9 }, (_, i) => [x * (0.9 + 0.025 * i), 1 / 9] as [number, number])), z: 0 };
 async function ready(v: View, w: number, h: number) {
   if (!dev) { dev = await (await navigator.gpu.requestAdapter())!.requestDevice(); dev.addEventListener('uncapturederror', e => errors.push((e as GPUUncapturedErrorEvent).error.message.slice(0, 900))); }
-  const key = v.veil ?? '', made = passes.get(key), pass = made ?? new BodyPass(dev); passes.set(key, pass);
-  if (!made) { pass.landLayers = 2; pass.suns.veil = v.veil; pass.makePage = q => { const n = JSON.stringify([q.land, q.radiusM]); let x = lands.get(n); if (!x) lands.set(n, x = world(q.land, q.radiusM)); return makePage(x, q.face, q.level, q.i, q.j); }; await pass.compile(); }
+  const key = v.plain ? 'plain' : v.veil ?? '', made = passes.get(key), pass = made ?? new BodyPass(dev); passes.set(key, pass);
+  if (!made) { pass.landLayers = 2; pass.hazeShadows = !v.plain; pass.veil = v.veil; pass.makePage = q => { const n = JSON.stringify([q.land, q.radiusM]); let x = lands.get(n); if (!x) lands.set(n, x = world(q.land, q.radiusM)); return makePage(x, q.face, q.level, q.i, q.j); }; await pass.compile(); }
   const all = viewOf(v, w, h), frames = flightFrames(MILKY_WAY_KPC_PER_UNIT, systemFrames(all.scene)); pass.scene = all.scene; pass.size(w, h);
-  pass.write(all.camera, frames, 1e9, 1, bands); if (v.plain) dev.queue.writeBuffer(pass.suns.sheets, 0, new Float32Array(pass.suns.sheets.size / 4)); return { ...all, pass, frames };
+  const write = () => pass.write(all.camera, frames, 1e9, 1, bands); write();
+  // The parts' shaders are made in the background: the picture is asked for when they are there.
+  for (const t = performance.now(); pass.partsWaited && performance.now() - t < 6e5;) { await new Promise(go => setTimeout(go, 20)); write(); }
+  if (pass.partsWaited) throw new Error(`Still waiting for ${pass.parts}`); return { ...all, pass, frames };
 }
 async function readBack(code: string, entries: GPUBindGroupEntry[], n: number, bytes: number, into: number): Promise<ArrayBuffer> {
   const d = dev!, pipe = d.createComputePipeline({ layout: 'auto', compute: { entryPoint: 'm', module: d.createShaderModule({ code }) } }), out = d.createBuffer({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC }), back = d.createBuffer({ size: bytes, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }), q = d.createCommandEncoder(), p = q.beginComputePass();
@@ -59,13 +63,15 @@ async function readBack(code: string, entries: GPUBindGroupEntry[], n: number, b
 }
 /** Linear light over that of a white wall in the first sun. */
 export async function draw(v: View) {
-  const w = v.width ?? 480, h = v.height ?? 300, { pass, scene, camera, ground } = await ready(v, w, h), e = dev!.createCommandEncoder(), due = pass.suns.due, t = performance.now(); pass.encode(e); dev!.queue.submit([e.finish()]); await dev!.queue.onSubmittedWorkDone();
+  const w = v.width ?? 480, h = v.height ?? 300, { pass, scene, camera, ground } = await ready(v, w, h), e = dev!.createCommandEncoder(), due = pass.suns?.views.due ?? 0, t = performance.now(); pass.encode(e); dev!.queue.submit([e.finish()]); await dev!.queue.onSubmittedWorkDone();
   const words = new Uint32Array(await readBack(`@group(0) @binding(0) var a: texture_2d<u32>; @group(0) @binding(1) var<storage, read_write> o: array<vec4u>;
     @compute @workgroup_size(64) fn m(@builtin(global_invocation_id) i: vec3u) { let s = textureDimensions(a); if (i.x >= s.x * s.y) { return; } o[i.x] = textureLoad(a, vec2u(i.x % s.x, i.x / s.x), 0); }`, [{ binding: 0, resource: pass.light.createView() }], Math.ceil(w * h / 64), w * h * 16, 1));
   const { unpackLight } = await import('../../src/photometric/gpu/packed-light'), light = unpackLight(Uint32Array.from({ length: w * h }, (_, i) => words[4 * i]!)), b = scene.spheres.find(x => x.id === 'world')!, S = scene.spheres[0]!, d = Math.hypot(...add(b.position, S.position, -1)), sr = (Math.PI / 648000) ** 2, white = [0.61, 0.547, 0.462].map(x => radiance(S.temperatureK, x) * (S.radiusM / d) ** 2 * sr), rgb = new Float32Array(3 * w * h);
   let bad = 0; for (let i = 0; i < w * h; i++) for (let c = 0; c < 3; c++) { const x = light[4 * i + c]! / white[c]!; if (!Number.isFinite(x)) bad++; rgb[3 * i + c] = x; }
   return { rgb, w, h, ground: Math.round(ground), sheets: due, use: filmUse(litBalls(pass.frame!, camera)), glare: sunGlare(pass.frame!, camera, 1), over: skySide(pass.frame!, camera, 1), bad, ms: Math.round(performance.now() - t), errors: errors.splice(0) };
 }
+/** The light itself, for a comparison of two versions of the engine: every pixel's three numbers. */
+export async function numbers(v: View) { const r = await draw(v); return { ...r, rgb: Array.from(r.rgb, x => +x.toPrecision(7)) }; }
 /** Developed by the display's own curve, on the processor. */
 export async function png(v: View): Promise<{ b64: string; info: object }> {
   const { rgb, w, h, use, glare, over, ...info } = await draw(v), y = new Float32Array(w * h); for (let i = 0; i < w * h; i++) y[i] = .2126 * rgb[3 * i]! + .7152 * rgb[3 * i + 1]! + .0722 * rgb[3 * i + 2]!;
@@ -80,10 +86,10 @@ export async function compareShadows(v: View, n = 1500) {
   const b = scene.spheres.find(x => x.id === 'world')!, R = b.radiusM / 1e3, row = pass.frame!.order.indexOf(b), solid = frames.solid!.find(x => x.frame.id.endsWith('/world'))!, axes = viewAxes(camera, frames, solid.ground!), H = heights(b.radiusM), to = (q: V3): V3 => add(add(axes[0]!.map(x => x * q[0]) as V3, axes[1]!, q[1]), axes[2]!, q[2]);
   let s = 5; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647, eye = pass.frame!.eyeKm[row]!.map(x => -x) as V3, places: V3[] = [], pairs = pass.frame!.pairs, o = (row * pass.frame!.order.length + pass.frame!.sourceRow[0]!) * 4, sun = unit([pairs[o]!, pairs[o + 1]!, pairs[o + 2]!]);
   while (places.length < n) { const far = 40 * rnd() ** 2, a = 6.283 * rnd(), side = unit(cross(unit(eye), [0.3, 0.5, 0.8])), p = unit(add(add(eye, side, far * Math.cos(a)), unit(cross(unit(eye), side)), far * Math.sin(a))), g = H(unit(to(p))) / 1e3; places.push(p.map(x => x * (R + g + 0.06 + 1.5 * rnd() ** 2)) as V3); }
-  const data = new Float32Array(4 * n); places.forEach((p, i) => data.set(p, 4 * i)); const buf = dev!.createBuffer({ size: data.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }); dev!.queue.writeBuffer(buf, 0, data); void SUN_READS;
-  const text = bodyTraceCode(), sheet = text.slice(text.indexOf('struct SunSheet'), text.indexOf('// The mean over a step of a ray')), got = new Float32Array(await readBack(`${sheet}
+  const data = new Float32Array(4 * n); places.forEach((p, i) => data.set(p, 4 * i)); const buf = dev!.createBuffer({ size: data.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }); dev!.queue.writeBuffer(buf, 0, data);
+  const text = bodyTraceCode([sunviewPart]), sheet = text.slice(text.indexOf('struct SunSheet'), text.indexOf('// The mean over a step of a ray')), got = new Float32Array(await readBack(`${sheet}
     @group(0) @binding(1) var<storage, read> at: array<vec4f>; @group(0) @binding(2) var<storage, read_write> o: array<vec2f>;
-    @compute @workgroup_size(64) fn m(@builtin(global_invocation_id) i: vec3u) { if (i.x < ${n}u) { let s = sun_open(${row}u, 0u, at[i.x].xyz, false); o[i.x] = vec2f(s.ground, s.veil); } }`, [{ binding: 19, resource: { buffer: pass.suns.sheets } }, { binding: 20, resource: pass.suns.texture.createView({ dimension: '2d-array' }) }, { binding: 1, resource: { buffer: buf } }], Math.ceil(n / 64), 8 * n, 2)); buf.destroy();
+    @compute @workgroup_size(64) fn m(@builtin(global_invocation_id) i: vec3u) { if (i.x < ${n}u) { let s = sun_open(${row}u, 0u, at[i.x].xyz, false); o[i.x] = vec2f(s.ground, s.veil); } }`, [{ binding: 26, resource: { buffer: pass.suns!.views.sheets } }, { binding: 27, resource: pass.suns!.views.texture.createView({ dimension: '2d-array' }) }, { binding: 1, resource: { buffer: buf } }], Math.ceil(n / 64), 8 * n, 2)); buf.destroy();
   const top = Math.max(...Array.from({ length: 4000 }, (_, i) => { const z = 1 - 2 * (i + .5) / 4000, q = Math.sqrt(1 - z * z); return H([q * Math.cos(2.399963 * i), q * Math.sin(2.399963 * i), z]); })) / 1e3 + 1.5;
   let same = 0, dark = 0, both = 0; const bands = [6, 20, 60].map(km => ({ km, places: 0, agree: 0, inShadow: 0, found: 0 })); const way = unit(to(sun)); places.forEach((p, i) => { const true_ = groundOpen(to(p), way, R, top, d => H(d) / 1e3), g = got[2 * i]!; const z = bands.find(x => Math.hypot(...add(p, eye, -1)) < x.km) ?? bands[2]!; z.places++; if (true_ < .5) z.inShadow++; if (Math.abs(true_ - g) < .5) z.agree++; if (true_ < .5 && g < .5) z.found++; if (true_ < .5) dark++; if (Math.abs(true_ - g) < .5) same++; if (true_ < .5 && g < .5) both++; });
   const sunUp = 90 - Math.acos(dot(unit(eye), sun)) / rad; return { places: n, sunUp, wrongDark: (n * (1 - same / n) - (dark - both)) / n, agree: same / n, inShadow: dark / n, found: both / Math.max(dark, 1), bands, veil: got.filter((_, i) => i % 2 === 1).reduce((a, x) => a + x, 0) / n, errors: errors.splice(0) };

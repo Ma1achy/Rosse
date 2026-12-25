@@ -182,7 +182,7 @@ export class SunLayer implements PartLayer {
   readonly views: SunViews;
   /** Given before each `write`: the store of the ground's pages, and the trace's own bindings. */
   land: LandStore | null = null; shared: () => GPUBindGroupEntry[] = () => [];
-  constructor(device: GPUDevice, trace: () => string, ready: () => void) { this.views = new SunViews(device, trace, ready); }
+  constructor(device: GPUDevice, trace: () => string, ready: () => void, veil?: string) { this.views = new SunViews(device, trace, ready, veil); }
   /** Only air shows them; a living planet's own march has them already. */
   static wanted(scene: BodyScene) { return scene.spheres.some(s => s.air && !s.planet); }
   wanted(scene: BodyScene) { return SunLayer.wanted(scene); }
