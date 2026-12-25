@@ -23,16 +23,19 @@ import { waterOf, waterSteps } from './living/water';
 import { Kept } from './kept';
 import { LivingPass } from './living/pass';
 import { BodyTables } from './tables';
+import type { Jobs } from '../../engine/jobs';
 import { partsKey, readyFor, withParts, type AirNow, type PartLayer, type TracePart } from './parts';
 import { RingLayer } from './ring';
 import { StarLayer } from './star';
+import { GiantLayer } from './giant';
+import { SunLayer } from './sun';
 import { HoleLayer, type SkyReader } from './hole/layer';
 import { CloseGround } from './land/close';
 import { ZodiacLayer } from './zodiac';
 import { ThrownLayer } from './thrown';
 
 /** Struct View of body/trace.wgsl. */
-export const ViewRows = new Table('VIEW', { size: ['width', 'height', 'focal', 'omega'], count: ['balls:u32', 'sources:u32'] } as const);
+export const ViewRows = new Table('VIEW', { size: ['width', 'height', 'focal', 'omega'], count: ['balls:u32', 'sources:u32', 'sun:u32', 'giant:u32'] } as const);
 
 export const bodyTraceCode = (parts: readonly TracePart[] = []) => withParts(resolveWgslModule('body/trace.wgsl', {
   'body/trace.wgsl': traceWgsl, 'body/light.wgsl': lightWgsl, 'body/air.wgsl': airWgsl, 'body/mist.wgsl': mistWgsl, 'body/land.wgsl': landWgsl, 'packed-light.wgsl': packedLightWgsl,
@@ -48,6 +51,8 @@ const reach = (s: Sphere) => s.planet ? 1e7 : undefined;
 const WATERS = new Kept<Float32Array<ArrayBuffer>>(4), AIRS = new Kept<AirParts>(6), airKey = (s: Sphere, bands: Bands) => JSON.stringify([s.air, s.radiusM, s.gravity, bands, ...s.planet ? [reach(s)] : []]), airWork = (s: Sphere, bands: Bands) => () => airSteps(s.air!, s.radiusM, s.gravity!, bands, reach(s));
 const PARTS: { id: string; wanted(scene: BodyScene): boolean; make(device: GPUDevice, ready: () => void): PartLayer }[] = [
   { id: 'rings', wanted: s => s.spheres.some(x => x.ring), make: d => new RingLayer(d) },
+  { id: 'sun', wanted: SunLayer.wanted, make: (_, ready) => new SunLayer(ready) },
+  { id: 'giant', wanted: GiantLayer.wanted, make: () => new GiantLayer() },
   { id: 'star', wanted: StarLayer.wanted, make: d => new StarLayer(d) },
   { id: 'hole', wanted: HoleLayer.wanted, make: (d, ready) => new HoleLayer(d, ready) },
   { id: 'living', wanted: LivingPass.wanted, make: (d, ready) => new LivingPass(d, ready) },
@@ -69,6 +74,8 @@ export class BodyPass {
   frame: BodyFrame | null = null;
   /** The galaxy by direction (volume/far-sky.ts), where it is kept: what bent rays read. */
   sky: SkyReader | null = null;
+  /** The shared queue of work off the page's thread, for parts that make tables (sun.ts). */
+  jobs: (() => Jobs) | null = null;
   light!: GPUTexture; through!: GPUTexture; dist!: GPUTexture;
   /** One texel: dust column and light in front of the system (front.wgsl). */
   readonly front: GPUTexture;
@@ -236,7 +243,7 @@ export class BodyPass {
     const means = new Map(this.scene.spheres.flatMap(x => { const mean = this.land.mean(x.id, bands); return mean ? [[x.id, { mean: LivingPass.mean(x, mean), row: this.land.row(x.id)! }] as const] : []; }));
     const dev = this.device, f = this.frame = bodyFrame(this.scene, camera, frames, bands, means);
     const focal = cameraFocalPx(camera), unitM = frames.scene.unitPc * M_PER_PC, w = camera.width, h = camera.height;
-    const view = ViewRows.patch({ size: { width: w, height: h, focal, omega: solidAngleArcsec2 * SR_PER_ARCSEC2 }, count: { balls: f.order.length, sources: f.sourceRow.length } }).data;
+    const view = ViewRows.patch({ size: { width: w, height: h, focal, omega: solidAngleArcsec2 * SR_PER_ARCSEC2 }, count: { balls: f.order.length, sources: f.sourceRow.length, sun: 0, giant: 0 } }).data;
     dev.queue.writeBuffer(this.view, 0, view);
     const data = [f.balls, f.sources, f.pairs, f.cover];
     if (data.some((d, i) => this.buffers[i]?.size !== d.byteLength)) {
@@ -248,7 +255,8 @@ export class BodyPass {
     const air = this.writeAir(f, bands);
     this.land.write(this.scene, camera, frames, f, bands, 1 / focal);
     this.writeWarm(f, bands);
-    for (const l of this.drawn) { if ('sky' in l) l.sky = this.sky; if (l instanceof CloseGround) l.land = this.land; if (l.write(f, bands, this.scene, { camera, frames, seconds }, air, l.part.tables ? this.tables.room(l.part.id) : undefined)) this.bg = null; }
+    for (const l of this.drawn) { if ('sky' in l) l.sky = this.sky; if (l instanceof SunLayer) l.jobs = this.jobs; if (l instanceof CloseGround) l.land = this.land; if (l.write(f, bands, this.scene, { camera, frames, seconds }, air, l.part.tables ? this.tables.room(l.part.id) : undefined)) this.bg = null; }
+    for (const id of ['sun', 'giant'] as const) if (this.drawn.some(l => l.part.id === id)) new Uint32Array(view.buffer)[ViewRows.float('count', id)] = this.tables.room(id).first;
     withoutDiscs(f, this.drawn.find((l): l is HoleLayer => l.part.id === 'hole')?.row ?? -1, !this.without('hole'));
     data.forEach((d, i) => dev.queue.writeBuffer(this.buffers[i]!, 0, d.buffer as ArrayBuffer));
     this.bg ??= dev.createBindGroup({ layout: this.pipe.getBindGroupLayout(0), entries: [
@@ -308,7 +316,7 @@ export class BodyPass {
     const p = s?.planet, need = !!p && wet(p) && this.life!.store.eyeHighM < 12, key = need ? JSON.stringify([p, bands]) : '';
     if (!need || key === this.waterOf) return;
     const work = () => waterSteps(waterOf(p), (c, f) => { let a = 0, all = 0; for (const [um, w] of bands.channels[c]!) { a += w * f(um / (1 + bands.z)); all += w; } return all ? a / all : 0; }, [0.1, 0.1, 0.1]), there = WATERS.peek(key);
-    if (!there) { void WATERS.soon(key, work).then(() => this.onLand()); return; }
+    if (!there) { WATERS.soon(key, work).then(() => this.onLand(), (e: unknown) => noteFault('The light under water could not be worked out.', e instanceof Error ? e.stack ?? e.message : String(e))); return; }
     this.waterOf = key; this.device.queue.writeBuffer(this.air, 4 * WATER_AT, there);
   }
   private waterOf = '';

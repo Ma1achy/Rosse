@@ -1,4 +1,5 @@
 /** What was changed of a galaxy, each with a box to switch it, and what can be done with all of it. It comes with the engine. */
+import { DISCS, type DiscState } from '../universe/systems/hole';
 import type { Digicam } from './digicam';
 import type { Engine } from './engine';
 import { fitsMap } from './chart';
@@ -39,6 +40,7 @@ export class ChangesPage {
     const rows = e.valuesOf(id).map((v): Row => {
       const own = v.path in e.edits, n = Number(v.value), [lo, hi] = v.range ?? [0, 1], put = (x: number | string | undefined, again?: boolean) => { e.setValue(v, x, again); m.touch(); };
       const base = { id: 'value-' + v.path, name: v.name, lit: own, ...(own ? { remove: () => put(undefined) } : {}) };
+      if (v.path.endsWith('.fed.disc')) { const all = Object.keys(DISCS) as DiscState[], next = (d: number) => put(all[(all.indexOf(v.value as DiscState) + d + all.length) % all.length]!); return { ...base, text: DISCS[v.value as DiscState].name, step: next, run: () => next(1), does: 'Next' }; }
       if (v.path.endsWith('.make')) { const next = (d: number) => put(MAKES[(MAKES.indexOf(String(v.value)) + d + MAKES.length) % MAKES.length]); return { ...base, text: String(v.value), step: next, run: () => next(1), does: 'Next' }; }
       const said = v.path.endsWith('.name') && !own ? e.targets().find(t => t.id === id)?.name ?? String(v.value) : String(v.value);
       if (!v.range) return { ...base, text: said, typed: said, type: t => { if (!t.trim() || t.length > 40) return false; put(t.trim()); return true; } };

@@ -62,7 +62,8 @@ import { JETS, PLACES, type Place } from './places';
 import { seededJets } from '../photometric/volume/flow';
 import { SYSTEMS, systemOf } from '../photometric/body/living/scenes';
 import { nextFlare } from '../photometric/body/star';
-import { DISC_RG, SHADOW_RG } from '../universe/systems/hole';
+import { sunLike, sunSpots } from '../photometric/body/sun';
+import { DISCS, SHADOW_RG } from '../universe/systems/hole';
 import { add, cross, dot, facing, flight, len, round, turned, unit, type Flight, type Pose, type Rows, type V3 } from './travel';
 
 const M_PER_PC = 3.0856775814913673e16;
@@ -113,7 +114,7 @@ export class Engine {
 
   readonly film = film;
   readonly scenes = ALL_SCENARIOS;
-  readonly places: readonly { id: string; name: string; kind: string }[] = [...PLACES, JETS];
+  readonly places: readonly { id: string; name: string; kind: string }[] = [...PLACES.filter(p => !p.unlisted), JETS];
   /** Set out as soon as the galaxy's young clusters are known. */
   private toJet = false;
   /** Star systems that can be opened by name. */
@@ -145,7 +146,7 @@ export class Engine {
   /** The record of a system made from a seed or a star; null at the built-in one and in the galaxy. */
   get record(): StarSystem | null { return this.host?.system ?? null; }
   /** Radius of all there is to see of a body, m: a hole's disc is wider than the hole. */
-  private wide(b: Sphere) { return this.record && bodyOf(this.record, b.id)?.fed ? b.radiusM * DISC_RG / SHADOW_RG : b.radiusM; }
+  private wide(b: Sphere) { const fed = this.record && bodyOf(this.record, b.id)?.fed; return fed ? b.radiusM * DISCS[fed.disc ?? 'thin'].outerRg / SHADOW_RG : b.radiusM; }
   private called(id: string): string { const r = this.record; return !r ? NAMES[id] ?? id : r.spec.fed || `${id}.name` in this.edits ? bodyOf(r, id)?.name ?? id : this.names(r).get(id) ?? bodyOf(r, id)?.name ?? id; }
   private named: { of: StarSystem | null; seed: number; names: Map<string, string> } = { of: null, seed: -1, names: new Map() };
   /** The words for every body of the system (names/name.ts), made once. */
@@ -387,7 +388,7 @@ export class Engine {
     const id = this.record!.bodies[0]!.id, star = () => this.sphere(id)!, look = star().star;
     let side: V3 | null = null;
     if (p.flare && look) {
-      const f = nextFlare(look, star().temperatureK, this.session.clock.now);
+      const f = nextFlare(look, star().temperatureK, this.session.clock.now, sunLike(star()) ? t => sunSpots(star(), t) : undefined);
       if (f) { this.setMoment(f.time); const a = star().star!.axes; side = [0, 1, 2].map(i => f.at[0] * a[i]! + f.at[1] * a[3 + i]! + f.at[2] * a[6 + i]!) as V3; }
     }
     const b = star(), axes = b.hole?.axes ?? b.star!.axes, up = axes.slice(6, 9) as V3, a = p.above * Math.PI / 180, dir = side ? unit(add(side, up, .15)) : unit(add([0, 0, 0], axes.slice(0, 3) as V3, Math.cos(a)).map((x, i) => x + Math.sin(a) * up[i]!) as V3);

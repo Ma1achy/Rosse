@@ -33,7 +33,7 @@ import { BAND_LAYERS, channelMixFor, whiteOf } from './observe/band-colours';
 import type { DiffractionSpikeMode, ObsState, ProceduralGalaxyParams, SurveyPresetId } from './types';
 import { caseBPerPhoton, lineRestUm } from './physics/gas/lines';
 import { bandGrainOptics, grainK, grainOptics, type BandOptics } from './physics/dust/grain';
-import { FLOW_SPECTRA } from './physics/gas/flow-spectra';
+import { FLOW_SPECTRA, flowSpectrumIndex, radioWeights } from './physics/gas/flow-spectra';
 import { NEBULAR_LINES, continuumOverHa, nebularLines, nebularRestUm, nebularTemperature, gridLogU, stromgrenLogU } from './physics/gas/nebula';
 import { lineFilterWeight } from './physics/gas/lines';
 import { coneBands } from './physics/cones';
@@ -660,6 +660,12 @@ export function displayStretch(obs: ObsState) {
   };
 }
 
+/** The widths a custom observation gives its channels, for the bodies (body/frame.ts Bands); undefined where it gives none, as on film. */
+export function channelWidths(obs: ObsState): readonly (number | null)[] | undefined {
+  const film = obs.presentMode === 1 && obs.filmDevice && obs.filmDevice !== 'telescope';
+  return obs.surveyPreset === 'custom_lambda' && !film && obs.bandWidths?.some(w => w != null) ? [...obs.bandWidths] : undefined;
+}
+
 /** What each channel of the picture adds up, as compileBandLut does: observed wavelength (um) and weight of every continuum band. */
 export function channelBands(obs: ObsState): [um: number, weight: number][][] {
   const display = obs.presentMode === 1, plain = resolveBandWavelengthsUm({ ...obs, presentMode: 2 });
@@ -911,9 +917,11 @@ export function flowLineRows(obs: ObsState, tap = false): Float32Array<ArrayBuff
   const unit = observedFluxScale(obs.distanceMpc, obs.redshiftZ) * 3.828e33 / (solarLnu * 2.99792458e14);
   const z = bandRedshift(obs);
   type Weight = (restUm: number) => number;
-  const put = (table: number, c: number, weight: Weight) => FLOW_KINDS.forEach((groups, n) => groups.forEach((lines, k) => {
-    out[4 * (3 * (FLOW_KINDS.length * table + n) + k) + c] = unit * lines.reduce((s, [um, share]) => s + share * um * weight(um), 0);
+  const radio = flowSpectrumIndex('radio'), put = (table: number, c: number, weight: Weight) => FLOW_KINDS.forEach((groups, n) => groups.forEach((lines, k) => {
+    if (n !== radio) out[4 * (3 * (FLOW_KINDS.length * table + n) + k) + c] = unit * lines.reduce((s, [um, share]) => s + share * um * weight(um), 0);
   }));
+  // A continuum has L_nu at once: no width of a filter comes in. The unit's um is that of 1.4 GHz.
+  const putRadio = (table: number, c: number, um: readonly (readonly [um: number, weight: number])[]) => { for (const [at, w] of um) radioWeights(at / (1 + z)).forEach((x, k) => { out[4 * (3 * (FLOW_KINDS.length * table + radio) + k) + c]! += unit * 299792.458 / 1.4 * w * x; }); };
   const synthetic = (um: number): Weight => gridLineWeight(scrubberWeights(um, z));
   const filter = (id: string, c: number): Weight => bands.has(id) ? um => lineFilterWeight(id, um, z) : synthetic(obs.bandWavelengthsUm[c] ?? .55);
   if (tap) {
@@ -934,7 +942,8 @@ export function flowLineRows(obs: ObsState, tap = false): Float32Array<ArrayBuff
       obs.surveyPreset !== 'custom_lambda' ? filter(obs.bandIds[c] ?? '', c) : synthetic(obs.bandWavelengthsUm[c] ?? .55);
     put(0, c, um => own(um) + (ha > 0 && NARROWBAND_DISPLAY[c] ? NARROWBAND_DISPLAY[c]! * extra(um) : 0));
   }
-  if (display && !stock) channelMixFor(obs)?.forEach((terms, c) => terms.slice(1, 4).forEach((t, i) => put(i + 1, c, um => t.weight * filter(t.bandId, c)(um))));
+  if (display && !stock) channelMixFor(obs)?.forEach((terms, c) => terms.slice(1, 4).forEach((t, i) => { put(i + 1, c, um => t.weight * filter(t.bandId, c)(um)); putRadio(i + 1, c, [[bands.get(t.bandId)?.effectiveWavelengthUm ?? .55, t.weight]]); }));
+  channelBands(obs).forEach((um, c) => putRadio(0, c, um));
   return out;
 }
 

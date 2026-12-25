@@ -9,7 +9,7 @@
 
 struct View {
   size: vec2f, focal: f32, omega: f32,   // pixels; steradians of the middle pixel
-  balls: u32, sources: u32, pad0: u32, pad1: u32,
+  balls: u32, sources: u32, sun: u32, giant: u32,   // sun, giant: layers of the shared tables where the rows of body/sun.wgsl and body/giant.wgsl begin
 }
 @group(0) @binding(0) var<uniform> view: View;
 @group(1) @binding(0) var<uniform> strip: vec4u;   // y: the first row of this part of the picture
