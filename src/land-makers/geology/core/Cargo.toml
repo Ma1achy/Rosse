@@ -7,6 +7,9 @@ description = "The ground of a world from its inside and its past: plates, crust
 [lib]
 crate-type = ["rlib", "cdylib"]
 
+[dependencies]
+shared = { path = "../../../core/shared" }
+
 [profile.release]
 opt-level = 3
 lto = true

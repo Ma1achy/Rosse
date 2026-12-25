@@ -2,7 +2,7 @@
 export const sat = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const smooth = (a: number, b: number, x: number) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-export const hash = (x: number, y: number, z: number) => { let h = Math.imul(x, 0x8da6b343) ^ Math.imul(y, 0xd8163841) ^ Math.imul(z, 0xcb1ab31f); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; };
+export const hash = (x: number, y: number, z: number) => stirLand(cellMix(x, y, z)) >>> 0;
 export const rnd = (x: number, y: number, z: number) => hash(x, y, z) / 4294967296;
 const G = new Float32Array(256 * 3); for (let i = 0; i < 256; i++) { const z = 1 - (2 * i + 1) / 256, a = i * 2.399963229728653, r = Math.sqrt(1 - z * z); G[i * 3] = r * Math.cos(a); G[i * 3 + 1] = r * Math.sin(a); G[i * 3 + 2] = z; }
 const P = new Uint8Array(1024); { let s = 12345; const p = Array.from({ length: 256 }, (_, i) => i); for (let i = 255; i > 0; i--) { s = Math.imul(s, 1103515245) + 12345 | 0; const j = (s >>> 8) % (i + 1), t = p[i]!; p[i] = p[j]!; p[j] = t; } for (let i = 0; i < 1024; i++) P[i] = p[i & 255]!; }
@@ -47,3 +47,4 @@ export function quad(A: Float32Array, nx: number, ny: number, u: number, v: numb
   u = u < 1 ? 1 : u > nx - 2 ? nx - 2 : u; v = v < 1 ? 1 : v > ny - 2 ? ny - 2 : v; const i = Math.round(u), j = Math.round(v), a = u - i, b = v - j, x0 = 0.5 * (0.5 - a) ** 2, x1 = 0.75 - a * a, x2 = 0.5 * (0.5 + a) ** 2, o = (j - 1) * nx + i, p = o + nx, q = p + nx;
   return 0.5 * (0.5 - b) ** 2 * (A[o - 1]! * x0 + A[o]! * x1 + A[o + 1]! * x2) + (0.75 - b * b) * (A[p - 1]! * x0 + A[p]! * x1 + A[p + 1]! * x2) + 0.5 * (0.5 + b) ** 2 * (A[q - 1]! * x0 + A[q]! * x1 + A[q + 1]! * x2);
 }
+import { cellMix, stirLand } from '../../core/stirs.ts';

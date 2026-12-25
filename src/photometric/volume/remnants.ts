@@ -8,6 +8,7 @@ import { random } from '../physics/gas/clouds';
 import type { AnalyticDiscGas } from '../physics/gas/gas-field';
 import { params as gasParams } from '../physics/data/params';
 import { oh12 } from '../physics/gas/metallicity';
+import { normal } from './hii-clusters';
 import { blastRadius, CC_FROM, CC_PER_MSUN, CC_UNTIL, HA_PER_HB, HA_PER_PHOTON, IA_PER_CC, opticalUntil, OUTSIDE, pulsarRadius, WR_PER_SFR, WR_RINGS } from '../physics/nebular/remnant';
 import { carryFront, FEW, sectorLight, type Surroundings } from '../physics/nebular/surroundings';
 import type { ObRootDonor } from '../subsystems/star-clusters';
@@ -50,8 +51,6 @@ export const SHELLS_MAX = 4096;
 /** Ages are drawn up to here, kyr: no remnant in gas above 0.03 per cm^3 is optical for longer. */
 const WINDOW = 500;
 
-const normal = (seed: number, i: number, l: number) =>
-  Math.sqrt(-2 * Math.log(Math.max(1e-9, random(seed, i, l)))) * Math.cos(2 * Math.PI * random(seed, i, l + 1));
 const unit = (seed: number, i: number, l: number): V3 => {
   const z = 2 * random(seed, i, l) - 1, a = 2 * Math.PI * random(seed, i, l + 1), r = Math.sqrt(1 - z * z);
   return [r * Math.cos(a), r * Math.sin(a), z];
