@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import { OFF } from '../../../src/kinds/loose-stones/index';
+import { OFF, looseStones } from '../../../src/kinds/loose-stones/index';
 import { share } from '../../../src/engine/strewn';
+import { livingScene } from '../../../src/photometric/body/living/scenes';
 import { LIBRARY, POINT_WORDS, SHAPES, SWELL, cut, plainWay, pointsOf, way } from '../../../src/kinds/loose-stones/shape';
 import { ballCorner } from '../../../src/engine/surface/ball';
 import type { V3 } from '../../../src/engine/matter/types';
@@ -22,3 +23,4 @@ it('its mesh is closed and faces outward', () => {
   for (let i = 0; i < SHAPES * n; i++) expect(f[i * POINT_WORDS + 4]).toBeLessThanOrEqual(1);
 });
 it('small stones cover more ground than large ones, and all together what was asked', () => { const k = .1; expect(share(.25, k)).toBeGreaterThan(share(1, k)); let sum = 0; for (let d = 64; d > 1e-6; d /= 2) sum += share(d, k); expect(sum).toBeCloseTo(k, 5); expect(share(1, 0)).toBe(0); });
+it('lie on dry land that nobody laid by hand, and not under the plants of a wet world', () => { expect(looseStones.wanted!(livingScene('dry'))).toEqual({}); for (const w of ['wet', 'giant'] as const) expect(looseStones.wanted!(livingScene(w)), w).toBeNull(); });
