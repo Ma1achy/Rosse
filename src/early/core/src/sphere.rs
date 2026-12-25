@@ -243,3 +243,16 @@ mod tests {
         assert!(a.re.iter().zip(&b.re).chain(a.im.iter().zip(&b.im)).all(|(x, y)| (x - y).abs() < 1e-9));
     }
 }
+
+/// Slopes of the bending's potential on `rings` rings, twice as many points in each: with the angle from the pole, then along the ring (sheets.py full_temperature; waves to l = 260).
+pub fn deflection(potential: &[f64], rings: usize) -> Vec<f32> {
+    let (mu, w) = leggauss(rings);
+    let mut a = analyse(potential, &mu, &w, 260.min(rings - 1));
+    let nlon = 2 * rings;
+    let e = 1e-3;
+    let shifted = |s: f64| -> Vec<f64> { mu.iter().map(|m| (m.acos() + s * e).cos()).collect() };
+    let (north, south) = (synthesise(&a, &shifted(-1.0), nlon), synthesise(&a, &shifted(1.0), nlon));
+    for m in 0..=a.lmax { let o = a.at(m); for i in o..o + a.lmax + 1 - m { let (r, j) = (a.re[i], a.im[i]); a.re[i] = -(m as f64) * j; a.im[i] = m as f64 * r; } }
+    let round = synthesise(&a, &mu, nlon);
+    (0..rings * nlon).flat_map(|i| { let s = (1.0 - mu[i / nlon].powi(2)).sqrt(); [((south[i] - north[i]) / (2.0 * e)) as f32, (round[i] / s) as f32] }).collect()
+}

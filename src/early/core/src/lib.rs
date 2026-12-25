@@ -5,3 +5,5 @@ pub mod sphere;
 pub mod table;
 pub mod door;
 pub mod layer;
+pub mod cluster;
+pub mod noise;

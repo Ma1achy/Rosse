@@ -1,5 +1,5 @@
 //! What the page's workers ask. Numbers go in through `room`, tables through `load`; answers lie at `at`, `size` words of 32 bits.
-use crate::{field, layer, sphere, table::Tables};
+use crate::{cluster, field, layer, sphere, table::Tables};
 use std::cell::RefCell;
 
 #[derive(Default)]
@@ -34,3 +34,8 @@ const TILE: usize = 72;
 #[no_mangle] pub extern "C" fn bake(seed: f64, i0: usize, i1: usize, j0: usize, j1: usize) { hall(|h| { let s = slab(&h.given); h.out = layer::bake(&h.tables, &s, seed as u64, [i0, i1], [j0, j1]); }) }
 fn slab(g: &[f64]) -> layer::Slab { layer::Slab { axis: [g[0], g[1], g[2]], half: [g[3], g[4]], du: g[5], dr: g[6], bands: g[7] as usize } }
 #[no_mangle] pub extern "C" fn depth(dr: f64) -> usize { hall(|h| layer::Slab { axis: [1.0, 0.0, 0.0], half: [0.0; 2], du: 1.0, dr, bands: 0 }.nr(&h.tables)) }
+/// Given: the bending's potential on `rings` rings. Its two slopes.
+#[no_mangle] pub extern "C" fn deflection(rings: usize) { hall(|h| h.out = sphere::deflection(&h.given, rings)) }
+/// Angles from the pole of the rings of a sky, the south first.
+#[no_mangle] pub extern "C" fn rings(n: usize) { hall(|h| h.out = sphere::leggauss(n).0.iter().map(|m| m.acos() as f32).collect()) }
+#[no_mangle] pub extern "C" fn merger(w: usize, h: usize, step: f64, row: usize, rows: usize, n: usize) { hall(|a| a.out = cluster::merger(&a.tables, w, h, step, row, rows, n)) }

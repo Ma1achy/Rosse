@@ -41,49 +41,67 @@ fn curvature_amp(k: f64, band: usize, p: &[f64]) -> f64 {
 }
 fn wave(i: usize, n: usize, h: f64) -> f64 { let j = if 2 * i < n { i as f64 } else { i as f64 - n as f64 }; 2.0 * PI * j / (n as f64 * h) }
 
-/// One band's kernels of one torus, two to a volume: they are round, so their transforms are plain numbers and two go as the parts of one.
-pub struct Kernels { pub band: usize, m: [usize; 3], pairs: Vec<(Vec<f32>, Vec<f32>)>, count: usize }
+/// One band's kernels in space, two to a volume, cut at their reach.
+pub struct Shapes { band: usize, side: usize, pairs: Vec<(Vec<f32>, Vec<f32>)>, count: usize }
+/// Their transforms on one torus. They are even, so these are plain numbers, and two go as the parts of one.
+pub struct Kernels { band: usize, m: [usize; 3], pairs: Vec<(Vec<f32>, Vec<f32>)>, count: usize }
 /// `u`: rows of S(k), one for each kernel, on the wave numbers ln `lk`.
-pub fn kernels(band: usize, lk: &[f64], u: &[&[f64]], amp: &[f64], m: [usize; 3]) -> Kernels {
+pub fn shapes(band: usize, lk: &[f64], u: &[&[f64]], amp: &[f64]) -> Shapes {
     let (h, reach) = (spacing(band), reach(band));
     let mut n = if reach > 40 { 2 * reach + 2 } else { 4 * reach };
     n = fast_len(n.max(2 * reach + 2));
     n += n % 2;
     // the inverse of the cubic spline's own blur, so that spline taps return the field
     let b: Vec<f64> = (0..n).map(|i| 3.0 / (2.0 + (wave(i, n, h) * h).cos())).collect();
-    let mut pairs = vec![];
-    for two in u.chunks(2) {
+    // round but for that blur: one number for each |k|^2 in steps of the torus
+    let sq = |i: usize| { let j = i.min(n - i); j * j };
+    let base = 2.0 * PI / (n as f64 * h);
+    let round: Vec<Vec<f64>> = u.iter().map(|row| (0..=3 * (n / 2) * (n / 2)).map(|q| {
+        if q == 0 { return 0.0; }
+        let k = base * (q as f64).sqrt();
+        let a = curvature_amp(k, band, amp);
+        if a == 0.0 { 0.0 } else { a * interp(k.max(1e-12).ln(), lk, row) }
+    }).collect()).collect();
+    let (r_, side) = (reach as i64, 2 * reach + 1);
+    let pairs = round.chunks(2).map(|two| {
         let mut v = Volume::new([n; 3]);
         for i in 0..n { for j in 0..n { for l in 0..n {
-            if i + j + l == 0 { continue; }
-            let k = (wave(i, n, h).powi(2) + wave(j, n, h).powi(2) + wave(l, n, h).powi(2)).sqrt();
-            let a = curvature_amp(k, band, amp);
-            if a == 0.0 { continue; }
-            let (a, q, o) = (a * b[i] * b[j] * b[l], k.max(1e-12).ln(), (i * n + j) * n + l);
-            v.re[o] = (a * interp(q, lk, two[0])) as f32;
-            if two.len() > 1 { v.im[o] = (a * interp(q, lk, two[1])) as f32; }
+            let (q, c, o) = (sq(i) + sq(j) + sq(l), b[i] * b[j] * b[l], (i * n + j) * n + l);
+            v.re[o] = (two[0][q] * c) as f32;
+            if two.len() > 1 { v.im[o] = (two[1][q] * c) as f32; }
         } } }
         v.back();
-        // cut at its reach, and onto the torus of the box
-        let mut w = Volume::new(m);
-        let r_ = reach as i64;
+        let (mut re, mut im) = (vec![0f32; side * side * side], vec![0f32; side * side * side]);
         for x in -r_..=r_ { for y in -r_..=r_ { for z in -r_..=r_ {
             let r = ((x * x + y * y + z * z) as f64).sqrt();
             let t = ((reach as f64 - r) / (0.3 * reach as f64)).clamp(0.0, 1.0);
-            if t == 0.0 { continue; }
             let c = (t * t * (3.0 - 2.0 * t)) as f32;
-            let at = |x: i64, y: i64, z: i64, n: [usize; 3]| (x.rem_euclid(n[0] as i64) as usize * n[1] + y.rem_euclid(n[1] as i64) as usize) * n[2] + z.rem_euclid(n[2] as i64) as usize;
-            let (from, to) = (at(x, y, z, [n; 3]), at(x, y, z, m));
-            w.re[to] = v.re[from] * c; w.im[to] = v.im[from] * c;
+            let w = |q: i64| q.rem_euclid(n as i64) as usize;
+            let (from, to) = ((w(x) * n + w(y)) * n + w(z), (((x + r_) as usize * side) + (y + r_) as usize) * side + (z + r_) as usize);
+            re[to] = v.re[from] * c; im[to] = v.im[from] * c;
         } } }
-        drop(v);
-        // even and real, both: the transform of re + i im has the one's in its real part and the other's in its imaginary part
-        w.forward();
-        pairs.push((w.re, w.im));
-    }
-    Kernels { band, m, pairs, count: u.len() }
+        (re, im)
+    }).collect();
+    Shapes { band, side, pairs, count: u.len() }
 }
-pub fn torus(n: [usize; 3], band: usize) -> [usize; 3] { n.map(|a| fast_len(a + 2 * reach(band))) }
+impl Shapes {
+    pub fn on(&self, m: [usize; 3]) -> Kernels {
+        let (side, r) = (self.side, (self.side / 2) as i64);
+        let pairs = self.pairs.iter().map(|(re, im)| {
+            let mut w = Volume::new(m);
+            let at = |i: usize, n: usize| (i as i64 - r).rem_euclid(n as i64) as usize;
+            for x in 0..side { for y in 0..side { for z in 0..side {
+                let (from, to) = ((x * side + y) * side + z, (at(x, m[0]) * m[1] + at(y, m[1])) * m[2] + at(z, m[2]));
+                w.re[to] = re[from]; w.im[to] = im[from];
+            } } }
+            // the transform of re + i im has the one's in its real part and the other's in its imaginary part
+            w.forward();
+            (w.re, w.im)
+        }).collect();
+        Kernels { band: self.band, m, pairs, count: self.count }
+    }
+}
+pub fn torus(n: [usize; 3], band: usize) -> [usize; 3] { n.map(|a| fast_len((a + 2 * reach(band)).next_multiple_of(8))) }
 
 /// Spline coefficients on cells [lo, lo+n), one volume after another for each kernel; the kernels change fastest in what comes back.
 pub fn volumes(lo: [i64; 3], n: [usize; 3], seed: u64, k: &Kernels) -> Vec<f32> {
@@ -200,24 +218,33 @@ pub fn project(t: &Tables, s: Source, d: &[f64], bottom: usize, top: usize, seed
             if !hit.is_empty() { todo.push(([i, j, k], hit)); }
         } } }
         if todo.is_empty() { continue; }
-        let n = [tile + 5; 3];
-        let kern = kernels(band, lk, &ray.u, amp, torus(n, band));
+        let shape = shapes(band, lk, &ray.u, amp);
+        // the last few sizes of torus, so that tiles alike share their kernels
+        let mut kept: Vec<Kernels> = vec![];
         let (c, dr) = (ray.u.len(), r[1] - r[0]);
         for (at, hit) in todo {
             let lo = at.map(|v| v * tile as i64);
-            let vol = volumes(lo.map(|v| v - 2), n, seed, &kern);
+            let c0 = [0, 1, 2].map(|a| lo[a] as f64 * h - obs[a]);
+            let place = |p: u32, i: usize| [0, 1, 2].map(|a| (obs[a] + d[3 * p as usize + a] * r[i]) / h - lo[a] as f64);
+            // whole cells decide the owner, so a ray along a tile's face belongs to exactly one tile
+            let owns = |g: &[f64; 3]| g.iter().all(|&g| { let f = g.floor(); f >= 0.0 && f < tile as f64 });
+            let run = |p: u32| {
+                let (t0, t1) = meets(&d[3 * p as usize..], c0, size, h, first, end).unwrap();
+                (((t0 - first) / dr) as i64 - 1).max(0) as usize..(((t1 - first) / dr) as usize + 2).min(r.len())
+            };
+            // only the part of the tile that the rays use is made
+            let (mut least, mut most) = ([i64::MAX; 3], [i64::MIN; 3]);
+            for &p in &hit { for i in run(p) { let g = place(p, i); if owns(&g) { for a in 0..3 { least[a] = least[a].min(g[a] as i64); most[a] = most[a].max(g[a] as i64); } } } }
+            if least[0] > most[0] { continue; }
+            let n = [0, 1, 2].map(|a| (most[a] - least[a] + 1) as usize + 5);
+            let m = torus(n, band);
+            let which = kept.iter().position(|k| k.m == m).unwrap_or_else(|| { if kept.len() > 2 { kept.remove(0); } kept.push(shape.on(m)); kept.len() - 1 });
+            let vol = volumes([0, 1, 2].map(|a| lo[a] + least[a] - 2), n, seed, &kept[which]);
             for p in hit {
-                let q = &d[3 * p as usize..3 * p as usize + 3];
-                let c0 = [0, 1, 2].map(|a| lo[a] as f64 * h - obs[a]);
-                let (t0, t1) = meets(q, c0, size, h, first, end).unwrap();
-                let (i0, i1) = ((((t0 - first) / dr) as i64 - 1).max(0) as usize, (((t1 - first) / dr) as usize + 2).min(r.len()));
                 let mut sum = 0f64;
-                for i in i0..i1 {
-                    let g = [0, 1, 2].map(|a| (obs[a] + q[a] * r[i]) / h - lo[a] as f64);
-                    // whole cells decide the owner, so a ray along a tile's face belongs to exactly one tile
-                    if g.iter().all(|&g| { let f = g.floor(); f >= 0.0 && f < tile as f64 }) {
-                        sum += tap(&vol, n, &ray.w[i * c..(i + 1) * c], g[0] + 2.0, g[1] + 2.0, g[2] + 2.0) as f64;
-                    }
+                for i in run(p) {
+                    let g = place(p, i);
+                    if owns(&g) { let q = [0, 1, 2].map(|a| g[a] - least[a] as f64 + 2.0); sum += tap(&vol, n, &ray.w[i * c..(i + 1) * c], q[0], q[1], q[2]) as f64; }
                 }
                 out[p as usize] += sum;
             }

@@ -1,5 +1,5 @@
 //! cloud/cmb layer.py, by line: the wall of light as a place. The page's shader marches it (first-light.wgsl); `march` here is the same sum in numbers, for tests and for the gain that gives a wanted contrast.
-use crate::field::{kernels, spacing, tap, torus, volumes};
+use crate::field::{shapes, spacing, tap, torus, volumes};
 use crate::table::{interp, interp_down, Tables};
 
 /// Rows: right, up, forward.
@@ -55,7 +55,7 @@ pub fn bake(t: &Tables, b: &Slab, seed: u64, i: [usize; 2], j: [usize; 2]) -> Ve
         let cuts = n.map(|a| a.saturating_sub(4).div_ceil(LONG).max(1));
         let size = [0, 1, 2].map(|a| n[a].saturating_sub(4).div_ceil(cuts[a]) + 4);
         let rows: Vec<&[f64]> = u.v.chunks(u.dims[1]).collect();
-        let k = kernels(band, lk, &rows, amp, torus(size, band));
+        let k = shapes(band, lk, &rows, amp).on(torus(size, band));
         for ca in 0..cuts[0] { for cb in 0..cuts[1] { for cc in 0..cuts[2] {
             let at = [ca, cb, cc];
             let first = [0, 1, 2].map(|a| lo[a] + (at[a] * (size[a] - 4)) as i64);
