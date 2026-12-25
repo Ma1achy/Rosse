@@ -27,7 +27,7 @@ import { SearchPage } from './search-page';
 import { PicturesPage } from './pictures-page';
 import { toSaved, type PlaceRecord } from '../names/place';
 import { Namer } from '../names/name';
-import { isAddress, type GalaxyAt, type Where } from '../names/where';
+import { isAddress, worldKind, type GalaxyAt, type Where } from '../names/where';
 import { addressOf } from '../session/universe';
 import { starKind, type Look } from '../search/find';
 import { numberOf } from '../names/number';
@@ -77,9 +77,11 @@ export interface SavedView { hash: string; /** Seed of its universe, where that 
 export interface Time { kind: 'none' | 'system' | 'merger'; text: string; playing: boolean; rate: string }
 
 const NAMES: Record<string, string> = { 'sun a': 'Sun A', 'sun b': 'Sun B', world: 'World', moon: 'Moon' };
-const KINDS: Record<string, string> = { rock: 'Rocky world', cloud: 'Cloudy world', sea: 'World with a sea', ice: 'Icy world', neptune: 'Ice giant', giant: 'Gas giant', soot: 'Dark world' };
-const kindOf = (s: Sphere, own?: StarSystem | null) => { const b = own && bodyOf(own, s.id); return b ? b.fed ? 'Black hole' : b.kind === 'star' ? starWords(b) : b.kind === 'comet' ? 'Comet' : b.kind === 'moon' ? 'Moon' : KINDS[b.make]! : plainKind(s); };
-const airOf = (pa: number) => pa > 0 ? 'Air ' + (pa >= 100 ? say.value(pa / 1e5) + ' bar' : say.value(pa) + ' Pa') : 'No air';
+const KINDS: Record<string, string> = { rock: 'Rocky world', cloud: 'Cloudy world', sea: 'World with a sea', ice: 'Icy world', soot: 'Dark world' };
+const kindOf = (s: Sphere, own?: StarSystem | null) => { const b = own && bodyOf(own, s.id); return b ? b.fed ? 'Black hole' : b.kind === 'star' ? starWords(b) : b.kind === 'comet' ? 'Comet' : b.kind === 'moon' ? 'Moon' : ofGas(b) ? gasWords(b) : KINDS[b.make]! : plainKind(s); };
+const ofGas = (b: Pick<Body, 'make'>) => b.make === 'giant' || b.make === 'neptune', gasWords = (b: Body) => { const k = worldKind(b); return k[0]!.toUpperCase() + k.slice(1); };
+/** A ball of gas is air all the way down: it has no ground for a pressure to be told at. */
+const airOf = (b: Pick<Body, 'air' | 'make'>) => ofGas(b) ? 'Air of hydrogen and helium, no surface' : airText(b.air), airText = (pa: number) => pa > 0 ? 'Air ' + (pa >= 100 ? say.value(pa / 1e5) + ' bar' : say.value(pa) + ' Pa') : 'No air';
 const suns = (kg: number) => { const m = kg / SUN_KG; return m >= 1e9 ? say.value(m / 1e9) + ' billion suns' : m >= 1e6 ? say.value(m / 1e6) + ' million suns' : say.value(m) + (m === 1 ? ' sun' : ' suns'); };
 /** A star by its surface and size (search/find.ts), in one or two words. */
 const starWords = (b: Pick<Body, 'temperature' | 'radius'>) => ({ 'red dwarf': 'Red dwarf', 'sunlike star': 'Yellow star', 'white star': 'White star', 'blue star': 'Blue star', 'giant star': 'Giant star' })[starKind(b)];
@@ -240,7 +242,7 @@ export class Engine {
     if (n && this.name() === this.called(n.id)) {
       if (out[0] === this.name()) out.pop();
       const b = this.record && bodyOf(this.record, n.id), o = this.over(n);
-      if (this.onGround) return [...out, ...(n.gravity ? [say.value(n.gravity / 9.80665) + ' g'] : []), ...(b ? [airOf(b.air)] : []), this.placeText(), say.length(o.height)];
+      if (this.onGround) return [...out, ...(n.gravity ? [say.value(n.gravity / 9.80665) + ' g'] : []), ...(b ? [airOf(b)] : []), this.placeText(), say.length(o.height)];
       out.push(b?.fed ? suns(b.mass) : say.length(2 * n.radiusM)); return out;
     }
     if (p.arms >= .5 && !p.mergerActive && p.subjectMode === undefined && this.kind().includes('piral')) out[0] += `, ${Math.round(p.arms)} arms`;
@@ -272,7 +274,7 @@ export class Engine {
       if (b.kind === 'star') { out.unshift(suns(b.mass)); if (b.day) out.push('Spin ' + say.duration(b.day)); }
       else {
         if (b.warmth > 0) out.push(say.heat(b.warmth));
-        out.push(airOf(b.air));
+        out.push(airOf(b));
         if (b.day) out.push('Day ' + say.duration(b.day));
         const year = periodOf(r, b.id); if (Number.isFinite(year)) out.push((b.kind === 'moon' ? 'Round in ' : 'Year ') + say.duration(year));
       }

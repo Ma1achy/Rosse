@@ -25,6 +25,7 @@ import { LivingPass } from './living/pass';
 import { BodyTables } from './tables';
 import { partsKey, readyFor, withParts, type AirNow, type PartLayer, type TracePart } from './parts';
 import { RingLayer } from './ring';
+import { giantLook } from './giants/look';
 import { StarLayer } from './star';
 import { HoleLayer, type SkyReader } from './hole/layer';
 import { CloseGround } from './land/close';
@@ -43,11 +44,13 @@ const STRIPS = 8;
 /** Pixels kept round a covered disc where the march still runs: the raster and the tent read that far. */
 const MARGIN_PX = 8;
 
+/** A flattened planet hides no more than its pole does. */
+const narrowest = (s: Sphere) => s.planet?.giant ? s.radiusM / giantLook(s).inv : s.radiusM;
 /** How far into the infrared gas and grains scatter: all the way where the air's own glow is known, as on a living planet (living/gas.ts). */
 const reach = (s: Sphere) => s.planet ? 1e7 : undefined;
 const WATERS = new Kept<Float32Array<ArrayBuffer>>(4), AIRS = new Kept<AirParts>(6), airKey = (s: Sphere, bands: Bands) => JSON.stringify([s.air, s.radiusM, s.gravity, bands, ...s.planet ? [reach(s)] : []]), airWork = (s: Sphere, bands: Bands) => () => airSteps(s.air!, s.radiusM, s.gravity!, bands, reach(s));
 const PARTS: { id: string; wanted(scene: BodyScene): boolean; make(device: GPUDevice, ready: () => void): PartLayer }[] = [
-  { id: 'rings', wanted: s => s.spheres.some(x => x.ring), make: d => new RingLayer(d) },
+  { id: 'rings', wanted: s => s.spheres.some(x => x.ring || x.tilted), make: (d, ready) => new RingLayer(d, ready) },
   { id: 'star', wanted: StarLayer.wanted, make: d => new StarLayer(d) },
   { id: 'hole', wanted: HoleLayer.wanted, make: (d, ready) => new HoleLayer(d, ready) },
   { id: 'living', wanted: LivingPass.wanted, make: (d, ready) => new LivingPass(d, ready) },
@@ -267,7 +270,7 @@ export class BodyPass {
     // Not a hole: light comes round it.
     const r = cameraRotationMatrix(camera), wide = f.eyeKm.map((c, i) => {
       const d = Math.hypot(...c), margin = MARGIN_PX / focal;
-      return { c, d, a: Math.asin(Math.min(f.order[i]!.radiusM / 1e3 / d, 1)) - margin };
+      return { c, d, a: Math.asin(Math.min(narrowest(f.order[i]!) / 1e3 / d, 1)) - margin };
     })
       .filter((x, i) => !f.order[i]!.hole && x.a > 0 && x.d * 1e3 < near * unitM).sort((x, y) => y.a - x.a);
     wide.slice(0, 2).forEach(({ c, d, a }, i) =>

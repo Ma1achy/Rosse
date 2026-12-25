@@ -15,6 +15,7 @@ import { DISC_RG, FEEDING } from '../../universe/systems/hole';
 import { gravityM, SHADOW_RG, thinDisc, type HoleDisc } from './hole/index';
 import type { SystemDust } from './zodiac';
 import type { Ring } from '../../universe/systems/record';
+import type { Tilted } from './rings/tilted';
 import { finestLevel } from './land/cube';
 import { waitsForPlace } from './land/placed';
 import { heldHeight, heldWhole } from './land/held';
@@ -47,6 +48,8 @@ export interface Sphere {
   planet?: Planet;
   /** Flat rings about its equator, with the temperature of their grains (ring.ts). */
   ring?: Ring & { kelvin: number };
+  /** Rings that need not lie flat: tilted, warped, oval, through one another (rings/tilted.ts). */
+  tilted?: Tilted;
   /** What a world of planet-lava has thrown up: the plumes of its vents, or the disc of a giant impact (thrown.ts). */
   thrown?: 'plumes' | 'disc';
   /** Turning about `pole` (system axes) once in `periodS`. */
