@@ -1,0 +1,7 @@
+#!/bin/bash
+mkdir -p out; RED=""
+npx tsc --noEmit -p . > out/types.txt 2>&1 || { head -30 out/types.txt; RED="$RED types"; }
+node_modules/.bin/vitest run --maxWorkers=2 --reporter=default --reporter=json --outputFile.json=out/tests.json tests/unit/kinds/sea-find.test.ts > out/tests.txt 2>&1 || true
+grep -v "^$" out/tests.txt | tail -170
+node -e "const r = JSON.parse(require('fs').readFileSync('out/tests.json')); console.log('PAGE TESTS', r.numPassedTests, 'passed', r.numFailedTests, 'failed'); process.exit(r.numTotalTests > 0 && !r.numFailedTests && r.testResults.every(f => f.status === 'passed') ? 0 : 1)" || RED="$RED page"
+rm -f out/tests.json; if [ -n "$RED" ]; then echo "RED:$RED"; exit 1; fi; echo "ALL GREEN"
