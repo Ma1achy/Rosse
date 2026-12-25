@@ -8,12 +8,12 @@
 
 yes; ~ = with the change named; no. **Outside the dust and disc columns this is judgement from the cause, not a result.**
 
-| | Galaxy dust, gas | Nebulae, remnants, planetary nebulae | Jets (young star, hole) | Hole's disc | Clouds, dust storms, smoke, plumes | Air, haze, fog, god rays | Water | Giants' depths | Comet tail, aurora, warm star dust | First light |
+| | Galaxy dust, gas | Nebulae, remnants, planetary nebulae | Jets (young star, hole) | Hole's disc | Clouds, dust storms, smoke, plumes | Air, haze, fog, god rays | Water | Giants' depths | Comet tail (not built yet, 25 December), aurora, warm star dust | First light |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **1 Skip empty** | outside yes; inside no: never empty | yes | yes | ~ meet its surface in closed form | yes, a map per layer | no: fills all | no | ~ between decks | yes, best case | no |
 | **2 Steps by depth and pixel** | ~ fixed count of dust reads | yes | yes | ~ along the bent path | yes | ~ long steps fail at dusk | yes | yes | ~ thin: by pixel only | yes |
 | **3 Detail by pixel** | yes, in use | yes | yes | ~ in r, angle | ~ edges must not fade | no detail | no detail | yes | yes | yes |
-| **4 Stored light** | ~ cells tied to the galaxy | ~ own star is exact | ~ young star's only | ~ thick discs only | yes | yes | yes | yes | ~ comet, star dust only | no: glows |
+| **4 Stored light** | ~ cells tied to the galaxy | ~ own star is exact | ~ young star's only | ~ thick discs only | yes | yes | yes | yes | ~ star dust only; comet: not built | no: glows |
 | **5 Stored field** | no: too many cells | yes | yes | yes | ~ broad part stored, edge from noise | ~ tables | ~ tables | ~ near bricks | yes | yes |
 | **6 Few rays, rebuild** | outside ~; inside no | ~ thin bright rims need every ray | ~ same | yes, not at the photon ring | yes | yes | yes | yes | yes | yes |
 | **7 Kept picture, moved** | yes, from outside | yes | ~ young star's only | no: keep the gas, not the picture | ~ moved by wind too | no: cheap table | no | ~ far only | ~ aurora no | yes |

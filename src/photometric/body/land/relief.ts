@@ -7,10 +7,11 @@ import { REACH, basins, exposure, gather, lostCraterSlope, secondaries, stamp, t
 import { add, clamp, cross, dot, fbm, hash4, len, lost, mix, noise, ridges, sat, scale, shown, smooth, unit } from './noise';
 import type { Substance } from './spectra';
 import { climateOf, lies, weathered, type Weathered } from './weathered';
+import { globeLevel } from '../../../alien/globe';
 import { broaden, lieOf, type Lie, type PlacedLand } from './placed';
 import { showsStrewn, strew, type Strewn } from './strewn';
 import type { V3 } from '../light';
-import { madeList, madeWorld, painted, type MadeKind, type MadeWorld } from './made';
+import { madeList, madeWorld, painted, reachOf, type MadeKind, type MadeWorld } from './made';
 import { madeHeights } from './made-page';
 import type { Planet } from '../living/record';
 import { LIVE, globeOf, livingMatter, livingSheet, type Living, type LivingSheet } from '../living/relief';
@@ -29,11 +30,15 @@ export function world(land: Land, radiusM: number): World {
 /** With the place made by hand, if there is one. */
 function settled(w: World): World {
   // The place stands as high as the land round its middle, taken over some hundred metres.
-  if (w.place) { const lie = lieOf(w.place, direction), { radiusM } = w; w.placed = { lie, level: groundHeight(w, Math.max(0, Math.round(Math.log2(texelM(radiusM, 0) / 100))))(lie.mid) }; }
+  if (w.place) { const lie = lieOf(w.place, direction), { radiusM } = w; w.placed = { lie, level: w.place.level ?? (w.place.alien && globeLevel(w.place.alien.id)) ?? groundHeight(w, Math.max(0, Math.round(Math.log2(texelM(radiusM, 0) / 100))))(lie.mid) }; }
   return w;
 }
 /** Bounds of the height, m: the shell in which a ray looks for the ground. */
 export const TOP_M = 23000, BOTTOM_M = -12000;
+/** The same for one ground, which on a small body reaches farther. */
+export const endsOf = (land: { made?: MadeKind }) => reachOf(land) ?? { top: TOP_M, bottom: BOTTOM_M };
+/** Whether a ground reaches so far from its ball that a step along the one is no step along the other: land.wgsl `land_uneven` asks the same. */
+export const unevenOf = (land: { made?: MadeKind }, radiusM: number): boolean => endsOf(land).top > 0.1 * radiusM;
 
 /** What varies over tens of km and more. */
 const M = { h: 0, relief: 1, age: 2, sand: 3, rift: 4, low: 5 }, FIELDS = 6;
