@@ -1,3 +1,5 @@
+import type { FirstLightObs } from '../early/settings';
+import type { WebObs } from '../early/web-view';
 import type { CameraState } from '../core/camera';
 import type { LookId } from '../graph/looks';
 
@@ -336,7 +338,7 @@ export interface ProceduralGalaxyParams {
   starSubjectBright?: number;
 }
 
-export interface ObsState extends DarkObs, NumbersObs {
+export interface ObsState extends DarkObs, NumbersObs, FirstLightObs, WebObs {
   surveyPreset: SurveyPresetId;
   bandIds: [string, string, string];
   /** Bands with a colour each, in place of the three above, which then name the strongest of each channel (observe/band-colours.ts). */

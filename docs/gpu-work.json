@@ -75,6 +75,12 @@
     {"file": "src/engine/surface/host.ts", "sites": 1, "pass": "things joined with the spheres", "grows": "pixels", "worst": "8 strips of 3024 x 240", "bound": "strips"},
     {"file": "src/engine/surface/host.ts", "sites": 1, "pass": "water mirror", "grows": "pixels of still water x (48 steps through the picture and 5 halvings, then the things of the list, 128 at most)", "worst": "8 strips of 3024 x 240, all of it water; only while things are drawn; not measured on a chip yet", "bound": "strips"},
     {"file": "src/engine/surface/points.ts", "sites": 1, "pass": "points lit", "grows": "things too small for a mesh x 96 places x suns (8 at most)", "worst": "4,096 points in one dispatch that is not divided; not measured on a chip yet, and no kind on the page has a point", "bound": "cap"},
-    {"file": "src/engine/surface/points.ts", "sites": 1, "pass": "points seen", "grows": "points x 16 pixels, again in every strip", "worst": "4,096 points in each of 8 strips, two targets", "bound": "cap"}
+    {"file": "src/engine/surface/points.ts", "sites": 1, "pass": "points seen", "grows": "points x 16 pixels, again in every strip", "worst": "4,096 points in each of 8 strips, two targets", "bound": "cap"},
+    {"file": "src/photometric/gpu/first-light.ts", "sites": 1, "pass": "first light behind the sky", "grows": "points of the plane x steps of the layer, only when the view or the band changes", "worst": "six strips of 1512 x 32 a frame, each its own submit; near the wall about 62 steps of 27 loads a point", "bound": "cap"},
+    {"file": "src/photometric/gpu/first-light.ts", "sites": 1, "pass": "first light sheet, when it is on", "grows": "pixels; with polarisation x 52 steps along the texture", "worst": "3024 x 1890", "bound": "alone"},
+    {"file": "src/photometric/gpu/early-web.ts", "sites": 2, "pass": "web of matter, when it is on", "grows": "blocks in view (800 at most) x samples", "worst": "three blocks of 2.1 million samples a frame at rest, 48 of 33 thousand while the view changes, 96 in a frame that waits for them; each its own submit", "bound": "cap"},
+    {"file": "src/photometric/gpu/early-web.ts", "sites": 2, "pass": "web: galaxies and tone", "grows": "galaxies (20,000 at most) x their pixels; pixels", "worst": "3024 x 1890 x 7 images", "bound": "alone"},
+    {"file": "src/photometric/gpu/first-gas.ts", "sites": 1, "pass": "first bubble, when it is on", "grows": "pixels x 220 steps, once", "worst": "four strips of 1512 x 16 a frame, each its own submit", "bound": "cap"},
+    {"file": "src/photometric/gpu/first-gas.ts", "sites": 1, "pass": "first bubble: tone", "grows": "pixels", "worst": "3024 x 1890", "bound": "alone"}
   ]
 }

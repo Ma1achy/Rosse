@@ -15,7 +15,7 @@ import { ETA_NOW } from '../universe/cosmology';
 import { KNOTS, type Address, type Cone, type FarEntries, type GalaxyRecord, type Place, type Vec3, type Wish } from '../universe/interface';
 import { Pool, type Post } from '../universe/pool';
 import { browserShelf, type Shelf } from '../engine/shelf';
-import { MOST_GALAXIES, THIN, axesOf, ballShare, between, firstLight, keyOf, meanWord, pickSpot, plainLight, project, readEntries, skyTable, spots, unresolved, type Counts, type Listing, type Seen, type SkySource, type Spot, type View } from '../universe/sky';
+import { MOST_GALAXIES, THIN, axesOf, ballShare, between, keyOf, meanWord, pickSpot, plainLight, project, readEntries, skyTable, spots, unresolved, type Counts, type Listing, type Seen, type SkySource, type Spot, type View } from '../universe/sky';
 import { ensureParamDefaults } from './defaults';
 
 /** What is asked of a session: the part of RendererSession used here, so that tests need no graphics. */
@@ -195,6 +195,14 @@ export class Universe implements SkySource {
     this.host.markDirty();
   }
 
+  /** Where the first scene stood: from there the first light is the map that home sees (docs/ports/port-early-universe.md). */
+  private home: Place | null = null;
+  stands(p: ArrayLike<number>, unitKpc: number) {
+    if (!this.stage) return null;
+    const a = this.stage.axes, k = unitKpc / 1000, from = between(this.home ??= this.stage.place, this.stage.place);
+    const off = [0, 1, 2].map(i => k * (p[0]! * a[0][i]! + p[1]! * a[1][i]! + p[2]! * a[2][i]!)), zero = between({ cell: [0, 0, 0], offset: [0, 0, 0] }, this.stage.place);
+    return { axes: a, at: from.map((x, i) => x + off[i]!) as Vec3, place: zero.map((x, i) => x + off[i]!) as Vec3 };
+  }
   // --- the sky, for the renderer ----------------------------------------------------
   private cached: { key: string; mean: number[]; data: Float32Array<ArrayBuffer> } | null = null;
   sky(eye: Parameters<SkySource['sky']>[0], waves: readonly number[], base: number) {
@@ -206,7 +214,7 @@ export class Universe implements SkySource {
     const { data, counts } = skyTable(v, this.galaxies(), waves, base, this.hidden);
     this.counts = counts;
     const faint = this.means ? unresolved(this.means.mean, KNOTS, waves) : waves.map(() => 0);
-    return this.cached = { key, data, mean: meanWord(faint.map((x, i) => x + firstLight(waves[i]!))) };
+    return this.cached = { key, data, mean: meanWord(faint) };
   }
   private shown: { version: number; list: Seen[] } | null = null;
   /** The listing, with the scenes that are no record in place of those that are. */
