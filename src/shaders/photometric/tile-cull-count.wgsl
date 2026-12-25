@@ -129,11 +129,20 @@ fn eval_band_lut(offset: u32, log_amp: f32, u_vec: vec4<f32>, dust_or_neb: f32, 
   return amp * (select(sc, vec3f(0), lines_only) + f_neb * sn);
 }
 
+// An H II region too small to see (family 3, volume/regions-as-points.ts): the four rows of its galaxy's colour (layout.ts VtSysRows.colour) in this
+// filter layer. share: high-ion lines, [N II], [S II] with [O I], and starlight, over the hydrogen light.
+const FAMILY_REGION = 3u;
+fn region_flux(galaxy: u32, table: u32, log_amp: f32, share: vec4f) -> vec3f {
+  let row = 16u * BAND_LUT_TOTAL_VEC4S + 1u + 16u * galaxy + 4u * table; // renderer.ts REGION_LINES_AT
+  let rim = vec3f(band_lut[row].w, band_lut[row + 1u].w, band_lut[row + 2u].w);
+  return softplus_f32(log_amp) * (share.x * band_lut[row].xyz + band_lut[row + 1u].xyz + share.y * band_lut[row + 2u].xyz + share.z * rim + share.w * band_lut[row + 3u].xyz);
+}
+
 // Packets of a stored flow (family 2): the strengths of its spectrum's three groups, each a
 // row of the band table's line block (photometric/spectra.ts flowLineRows), after the four tables.
 // #flow const FAMILY_LINES = 2u;
 // #flow fn line_flux(table: u32, log_amp: f32, share: vec4f) -> vec3f {
-// #flow   let first = 16u * BAND_LUT_TOTAL_VEC4S + 1u; // after four galaxies' tables (renderer.ts FLOW_LINES_AT)
+// #flow   let first = 16u * BAND_LUT_TOTAL_VEC4S + 1u + 64u; // after four galaxies' tables and their regions' rows (renderer.ts FLOW_LINES_AT)
 // #flow   let row = first + (arrayLength(&band_lut) - first) / 4u * table + 3u * u32(share.w);
 // #flow   return softplus_f32(log_amp) * (share.x * band_lut[row].xyz + share.y * band_lut[row + 1u].xyz + share.z * band_lut[row + 2u].xyz);
 // #flow }
@@ -164,14 +173,16 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
 
   // A compact primitive can still reference a culled catalogue entry.
   dust_emit[2u * idx] = vec4f(0.0);
-  let w_lod = lod_weights[idx];
+  var w_lod = lod_weights[idx];
+  // #place star_second
   if (w_lod <= 0.) {
     tile_bounds[idx] = vec4<u32>(0u, 0u, 0u, 0u);
     return;
   }
 
   let sp = base_splats[idx];
-  let res = residuals[idx];
+  // One of zero stands for all but in a fixture.
+  let res = residuals[min(idx, arrayLength(&residuals) - 1u)];
 
   let pop_u = sp.meta_word;
   let comp = meta_component(pop_u);
@@ -206,6 +217,9 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   let galaxy = 4u * min(sp.seed_id >> 24u, 3u) * BAND_LUT_TOTAL_VEC4S;
   let layer_lut = galaxy + u32(obs.screen_cfg.w) * BAND_LUT_TOTAL_VEC4S;
   var flux_unw_nmgy = eval_band_lut(galaxy, log_amp, u_vec, dust_or_neb, is_dust_emit, false);
+  let is_region = meta_family(pop_u) == FAMILY_REGION;
+  let of_galaxy = min(sp.seed_id >> 24u, 3u);
+  if (is_region) { flux_unw_nmgy = region_flux(of_galaxy, 0u, log_amp, u_vec); }
   // #flow let is_lines = meta_family(pop_u) == FAMILY_LINES;
   // #flow if (is_lines) { flux_unw_nmgy = line_flux(0u, log_amp, u_vec); }
   if (debug_mode == 3u) {
@@ -223,6 +237,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   var emitted = flux_obs_nmgy;
   if (obs.screen_cfg.w > 0.0) {
     emitted = w_lod * eval_band_lut(layer_lut, log_amp, u_vec, dust_or_neb, is_dust_emit, false);
+    if (is_region) { emitted = w_lod * region_flux(of_galaxy, u32(obs.screen_cfg.w), log_amp, u_vec); }
     // #flow if (is_lines) { emitted = w_lod * line_flux(u32(obs.screen_cfg.w), log_amp, u_vec); }
   }
   // A single star's colour (near-field.ts) is an optical depth over a hot continuum; it leaves r alone.

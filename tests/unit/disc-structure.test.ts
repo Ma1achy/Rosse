@@ -4,7 +4,7 @@ import { CALM } from '../../src/photometric/physics/dust/gas-maps';
 import { describe, expect, it } from 'vitest';
 import { PRESETS } from '../../src/photometric/generated/config';
 import { barFront } from '../../src/photometric/physics/gas/gas-field';
-import shader from '../../src/shaders/photometric/gas-maps.wgsl?raw';
+import { source as shader } from '../../src/photometric/physics/dust/gas-compute';
 import { findScenario } from '../../src/photometric/presets';
 import { buildGalaxyStructureContext } from '../../src/photometric/subsystems/galaxy-field';
 import {
@@ -14,7 +14,7 @@ import {
 const mw = buildGalaxyStructureContext(findScenario('milky_way')!.params);
 describe('kiloparsec structure of the gas disc', () => {
   it('has unit spread, and unit mean as a density', () => {
-    const base = { ...discStructure(mw), sun: 0 }, n = 60;
+    const base = { ...discStructure(mw), sun: 0, calm: false }, n = 60;
     let a = 0, a2 = 0, b2 = 0, gain = 0, count = 0;
     // Many patterns: one disc holds only a few of the longest periods.
     for (let k = 0; k < 24; k++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
@@ -41,7 +41,7 @@ describe('kiloparsec structure of the gas disc', () => {
     expect(structureAt(s, 8.2, Math.PI, 100)).toMatchObject({ shift: 0, log: 0 });
   });
   it('opens holes that keep the gas and cover the measured share of the disc', () => {
-    const base = { ...discStructure(mw), sun: 0 }, setting = { share: HOLE_SUN, reach: 1.5 }, n = 260;
+    const base = { ...discStructure(mw), sun: 0, calm: false }, setting = { share: HOLE_SUN, reach: 1.5 }, n = 260;
     let gas = 0, open = 0, count = 0;
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
       const x = (i + .5) / n * 24 + 3, y = (j + .5) / n * 24 + 3;

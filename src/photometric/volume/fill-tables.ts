@@ -4,7 +4,7 @@
  * that only the fill kernels read (vt-fill.wgsl). Computed once per system
  * version from the galaxy's field contracts, never from packets.
  */
-import { defaultDustFieldParams, dustFieldUniform, inverseWeight } from '../physics/dust/field';
+import { defaultDustFieldParams, dustFieldUniform, inverseWeight, RISE_KPC } from '../physics/dust/field';
 import { solarLayer } from '../physics/dust/density';
 import { CALM_LOSS, GAS_PARAM_VEC4, HALPHA_PER_SFR, HALPHA_UNIT, GAS_TABLE } from '../physics/dust/gas-maps';
 import { SFR_SUN } from '../physics/gas/disc-structure';
@@ -54,6 +54,9 @@ export function eddyDrive(g: Float32Array, topPeriod: number): [number, number] 
   return [radius(k), k ? Math.min(.9, Math.max(0, (size(j) - x) / (1 - x))) : 1];
 }
 
+/** The noise of cloud/galaxy-real: in a galaxy of the measured laws, but for the Milky Way, whose dust is fitted from within. */
+export const hasLanes = (ctx: GalaxyStructureContext) => !isAccepted(ctx.params) && !!ctx.gas && !ctx.gas.tables.profiles.ring;
+
 /**
  * GAMER field parameters of a galaxy: the live march's rules (b scales the
  * log-column width, sub-Alfvenic fields move octaves to filaments, external
@@ -80,6 +83,12 @@ export function vtDustField(ctx: GalaxyStructureContext, ism: VtIsm, lutReady: b
   if (gasParams && !lutReady) fp.drive = eddyDrive(gasParams, fp.topPeriod);
   if (!lutReady) fp.strength = 0;
   fp.flat = isAccepted(ctx.params);
+  if (hasLanes(ctx)) {
+    // As cloud/galaxy-real has it: its noise (gamer.ts GAMER_LANES), drawn out above the plane; the largest eddies live 49 Myr, 3.7 turnovers of the layer at the
+    // Sun, and are half that old on average, 1.85 times the strain of one; and none is larger than its layer.
+    fp.rise = RISE_KPC / kpcPerUnit; fp.lanes = true; fp.shear = 2.4;
+    if (gasParams) fp.drive = eddyDrive(gasParams, fp.topPeriod);
+  }
   return dustFieldUniform(fp);
 }
 
