@@ -100,8 +100,15 @@
     pushDebugGroup() { } popDebugGroup() { } insertDebugMarker() { }
     finish() { return { units: this.list, label: this.label } }
   }
+  // What a copy moves, for the log: the names of both ends and the size.
+  const called = x => `'${x?.label || 'unnamed'}'`, copyName = (n, a) => {
+    if (n === 'copyBufferToBuffer') { const [from, , to, , size] = typeof a[1] === 'object' ? [a[0], 0, a[1], 0, a[2]] : a, bytes = size ?? from.size; return `${n} from ${called(from)} to ${called(to)}, ${bytes > 1024 ? Math.round(bytes / 1024) + ' kB' : bytes + ' bytes'}` }
+    if (n !== 'copyBufferToTexture') return n
+    const [from, to, size] = a, [w, h = 1, d = 1] = Array.isArray(size) ? size : [size.width, size.height, size.depthOrArrayLayers]
+    return `${n} from ${called(from.buffer)} to ${called(to.texture)}, ${w} x ${h} x ${d}, ${Math.round((from.bytesPerRow ?? 0) * h * d / 1024)} kB`
+  }
   for (const n of ['copyBufferToBuffer', 'copyBufferToTexture', 'copyTextureToBuffer', 'copyTextureToTexture', 'clearBuffer', 'resolveQuerySet', 'writeTimestamp'])
-    Encoder.prototype[n] = function (...a) { this.list.push({ kind: 'copy', name: n, a, key: n }) }
+    Encoder.prototype[n] = function (...a) { this.list.push({ kind: 'copy', name: n, a, key: copyName(n, a) }) }
   wrap(GPUDevice, 'createCommandEncoder', function (_, d) { alive(); return new Encoder(this, d) })
 
   // ---------------------------------------------------------------- the queue: in order, each finished before the next
@@ -140,6 +147,8 @@
   /**
    * Where the stamps of a piece go, or why it has none: they lie on its first and last pass. A copy has no clock. A pass has room for one: where the page's own
    * runs from the begin to the end of the piece, that is read. (A small pass before and after would not do: nothing ties it to the work, and the chip runs it out of order.)
+   * Where a pass with a clock of the page goes in parts, the parts bear the guard's stamps, and the page's own begin and end are written by two small passes beside
+   * the first and the last part. For the page that is near enough; no piece is judged by it.
    */
   const theirs = u => (u.pass?.desc ?? u.desc)?.timestampWrites
   /** What may go together: a copy goes alone (only so can it be sent again), one pass with a clock of the page (which is read), and all else (which is stamped). */
@@ -148,8 +157,15 @@
     const c = clockOf(dev), a = units[0], b = units[units.length - 1], t = theirs(a)
     if (c.off) { rec.says = c.off; return null }
     const whole = t && (a.kind === 'render' ? units.length === 1 : a.pass === b.pass && a.first && b.last) && t.beginningOfPassWriteIndex !== undefined && t.endOfPassWriteIndex !== undefined
-    if (!whole && (a.kind === 'copy' || b.kind === 'copy' || t || theirs(b))) { rec.says = 'not stamped: a copy, or part of a pass with a clock of the page'; return null }
-    c.list.push(rec); rec.page = whole; return { querySet: c.set, at: 2 * (c.list.length - 1), page: whole && t, to: c.page }
+    if (a.kind === 'copy' || b.kind === 'copy') { rec.says = 'not stamped: a copy'; return null }
+    c.list.push(rec); rec.page = whole; return { querySet: c.set, at: 2 * (c.list.length - 1), page: whole && t, lent: !whole && t, to: c.page }
+  }
+  /** Writes one stamp of the page beside a part of its pass. The pass does next to nothing, but not nothing: some chips leave an empty one out, stamp and all. */
+  const idler = new WeakMap()
+  function mark(dev, enc, t, side) {
+    if (t[side] === undefined) return
+    let p = idler.get(dev); if (!p) idler.set(dev, p = call(GPUDevice, 'createComputePipeline', dev, { label: 'stamp', layout: 'auto', compute: { module: call(GPUDevice, 'createShaderModule', dev, { label: 'stamp', code: '@compute @workgroup_size(1) fn main() {}' }), entryPoint: 'main' } }))
+    const pass = enc.beginComputePass({ label: 'stamp', timestampWrites: { querySet: t.querySet, [side]: t[side] } }); pass.setPipeline(p); pass.dispatchWorkgroups(1); pass.end()
   }
   function stamped(c, rec, begin, end) {
     const before = c.end; if (end) c.end = end
@@ -196,11 +212,21 @@
     const top = [...lists.values()].sort((x, y) => y - x).slice(0, 12).join(); if (top !== longest) globalThis.gpuPiece?.(`longest lists: ${longest = top}, of ${lists.size} nodes`, 0, 0)
     globalThis.gpuPiece?.(`counters ${what}: ${now.map((x, i) => x - (k.was?.[i] ?? 0)).join()}`, 0, 0); k.was = now
   }
+  // While the page's own thread is held, the word that a piece is done comes late, and that time is not the chip's. A clock of 5 ms that did not tick shows it.
+  // A hidden page's clocks are slowed by the browser: there they show nothing.
+  const holds = []; let tick = performance.now()
+  globalThis.setInterval?.(() => { const n = performance.now(); if (n - tick > 15) { holds.push([tick + 5, n]); if (holds.length > 400) holds.shift() } tick = n }, 5)
+  const heldIn = (a, b) => {
+    if (!globalThis.setInterval || globalThis.document?.hidden) return 0
+    let ms = b - tick > 15 ? Math.max(0, b - Math.max(a, tick + 5)) : 0
+    for (let i = holds.length - 1; i >= 0 && holds[i][1] > a; i--) ms += Math.max(0, Math.min(b, holds[i][1]) - Math.max(a, holds[i][0]))
+    return Math.min(ms, b - a)
+  }
   /**
-   * One submission: its own time in ms. Up to a fifth of the limit that is the time on the wall less the waiting for others. Over it the chip's own
+   * One submission: its own time in ms. Up to a fifth of the limit on the wall that is this time less the waiting for others. Over it the chip's own
    * stamps decide where they can be read and end after they begin; what the wall shows beyond them is a stall, which is said and ends the
    * job only over set.stall. Without stamps the wall decides, but a piece of a march or a single copy (`repeats`: sent twice it writes the same; of two copies the first may read what the second wrote) that shared
-   * its time with a compile is sent once more first. Other work is not sent twice: it may add to what it has written.
+   * its time with a compile or with a held page is sent once more first; what the page was held is taken off, since a copy bears no stamps. Other work is not sent twice: it may add to what it has written.
    * A march may be repeated because every kernel of it only stores: a class a tile, queues counted afresh, pictures written from the last frame's, which is
    * another texture. Only its counters (vtCount) then count twice.
    */
@@ -211,7 +237,8 @@
     call(GPUQueue, 'submit', q, [encode(dev, units, clock)])
     const late = globalThis.setTimeout?.(() => stop(`a submission is not back after ${set.stall} ms`, 'limit'), set.stall)
     try { await Promise.race([call(GPUQueue, 'onSubmittedWorkDone', q), halted]) } finally { during = null; globalThis.clearTimeout?.(late) }
-    const all = rec.wall = performance.now() - t0, meanwhile = beside.size ? `; ${beside.size} pipelines compiled meanwhile: ${[...beside].join(', ')}` : ''
+    const all = rec.wall = performance.now() - t0, held = heldIn(t0, t0 + all), meanwhile = (beside.size ? `; ${beside.size} pipelines compiled meanwhile: ${[...beside].join(', ')}` : '') + (held > 0 ? `; the page's own thread was held ${held.toFixed(0)} ms of it` : '')
+    if (held > 0 || beside.size) rec.beside = `, ${all.toFixed(1)} on the wall, the page held ${held.toFixed(1)} of it${beside.size ? `, ${beside.size} pipelines compiled meanwhile` : ''}`
     stats.sent++; stats.units += units.length; stats.longest = Math.max(stats.longest, all)
     alive()
     if (all > set.stall) stop(`a submission took ${all.toFixed(0)} ms, limit ${set.stall}${meanwhile}`, 'limit')
@@ -224,18 +251,25 @@
         if (all - ms > set.limit) { stats.stalls++; console.error(`GPU STALL ${new Date().toISOString()} ${set.job}, ${flying}: ${rec.says}${meanwhile}`) }
         if (ms > set.stop) stop(`a submission took ${ms.toFixed(0)} ms on the chip, limit ${set.stop}${meanwhile}`, 'limit')
       } else {
-        if (repeats && beside.size) { stats.stalls++; console.error(`GPU STALL ${new Date().toISOString()} ${set.job}, ${flying}: ${all.toFixed(0)} ms on the wall, ${rec.says}, sent once more${meanwhile}`); return run(q, dev, units, what, false) }
+        if (repeats && (beside.size || held > 0)) { stats.stalls++; console.error(`GPU STALL ${new Date().toISOString()} ${set.job}, ${flying}: ${all.toFixed(0)} ms on the wall, ${rec.says}, sent once more${meanwhile}`); return run(q, dev, units, what, false) }
         // The waiting for others is in it. Theirs or ours? An empty submission, asked at once, tells what they take now.
         const usual = wait, now = await soon(ping(q, dev, true))
-        if (all > set.stop) stop(`a submission took ${all.toFixed(0)} ms, waiting for others included; an empty one took ${Number.isFinite(now) ? now.toFixed(0) + ' ms' : 'over a second'} just after it, ${usual.toFixed(0)} ms as a rule${meanwhile}`, 'limit')
-        ms = Math.max(0.05, all - Math.max(wait, Number.isFinite(now) ? now : 0))
+        if (all - held > set.stop) stop(`a submission took ${all.toFixed(0)} ms, waiting for others included; an empty one took ${Number.isFinite(now) ? now.toFixed(0) + ' ms' : 'over a second'} just after it, ${usual.toFixed(0)} ms as a rule${meanwhile}`, 'limit')
+        ms = Math.max(0.05, all - held - Math.max(wait, Number.isFinite(now) ? now : 0))
       }
     }
     alive()
-    if (ms > set.limit / 5 || clocks.get(dev).list.length === PIECES) await readClock(q, dev)
-    // Under the limit too a dear piece counts at its own stamps: a wait taken for work would hold every later piece of its march to the least number of rows.
-    // Equal stamps, not before the last piece's end, are less than one step of the chip's clock. Over the limit on the wall they count as none.
-    if (ms > set.limit / 5 && (rec.end > rec.begin || all <= set.limit && rec.end === rec.begin && rec.end !== undefined)) ms = Math.min(ms, Math.max(0.1, rec.ms))
+    // By the wall, not by what is left of it: the usual wait may be put too high (the first empty submissions of a page are slow), and then nearly nothing is left of a dear piece.
+    if (all > set.limit / 5 || clocks.get(dev).list.length === PIECES) await readClock(q, dev)
+    // Under the limit too a dear piece counts at its own stamps, be they less or more: a wait taken for work would hold every later piece of its march to the least number of rows,
+    // and work taken for a wait would let a probe pass that is too dear. Equal stamps are less than one step of the chip's clock. Over the limit on the wall they count as none.
+    if (all > set.limit / 5 && all <= set.limit || ms > set.limit / 5) {
+      if (rec.end > rec.begin) ms = Math.max(0.1, rec.ms)
+      else if (all <= set.limit) {
+        // No clock: of the waits no more is taken off than an empty submission takes now.
+        if (rec.end === rec.begin && rec.end !== undefined) ms = Math.min(ms, 0.1); else { const now = await ping(q, dev, true); ms = Math.max(ms, 0.05, all - Math.min(...pings, now)) }
+      }
+    }
     if (set.log) globalThis.gpuPiece?.(flying, +ms.toFixed(2), beside.size)
     if (set.log && (ms > 15 || lists.size > 1 && / rows (6[4-9]|7\d) to .*ks_(prim|classify)$/.test(flying))) await counters(q, dev, flying)
     if (ms > set.limit) stats.over++
@@ -326,13 +360,13 @@
   function encode(dev, units, clock) {
     const enc = call(GPUDevice, 'createCommandEncoder', dev), final = units[units.length - 1]
     const stamp = (first, end) => clock && !clock.page && (first || end) ? { querySet: clock.querySet, ...first && { beginningOfPassWriteIndex: clock.at }, ...end && { endOfPassWriteIndex: clock.at + 1 } } : undefined
-    let pass = null, of = null
+    let pass = null, of = null; const lent = clock?.lent; if (lent && (units[0].kind === 'render' || units[0].first)) mark(dev, enc, lent, 'beginningOfPassWriteIndex')
     const close = () => { pass?.end(); pass = of = null }
     for (const u of units) {
       if (u.kind === 'compute') {
         if (of !== u.pass) {
           close(); of = u.pass
-          const end = units.findLast(x => x.pass === of), t = of.desc?.timestampWrites, w = t && { querySet: t.querySet }
+          const end = units.findLast(x => x.pass === of), t = !lent && of.desc?.timestampWrites, w = t && { querySet: t.querySet }
           if (t && u.first && t.beginningOfPassWriteIndex !== undefined) w.beginningOfPassWriteIndex = t.beginningOfPassWriteIndex
           if (t && end.last && t.endOfPassWriteIndex !== undefined) w.endOfPassWriteIndex = t.endOfPassWriteIndex
           pass = enc.beginComputePass({ ...of.desc, timestampWrites: w ? Object.keys(w).length > 1 ? w : undefined : stamp(u === units[0], of === final.pass) })
@@ -343,7 +377,7 @@
       } else if (u.kind === 'render') { close(); const s = stamp(u === units[0], u === final), r = enc.beginRenderPass(s ? { ...u.desc, timestampWrites: s } : u.desc); for (const [n, a] of u.ops) r[n](...a); r.end() }
       else { close(); enc[u.name](...u.a) }
     }
-    close()
+    close(); if (lent && (final.kind === 'render' || final.last)) mark(dev, enc, lent, 'endOfPassWriteIndex')
     // The page's own stamps are taken at once: the next frame writes over them.
     if (clock?.page) [clock.page.beginningOfPassWriteIndex, clock.page.endOfPassWriteIndex].forEach((i, k) => enc.resolveQuerySet(clock.page.querySet, i, 1, clock.to, 256 * clock.at + 256 * k))
     return enc.finish()

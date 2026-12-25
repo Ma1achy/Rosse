@@ -39,7 +39,7 @@ const ran = (probes, scale, name) => probes.some(x => x.scale === scale && (!nam
  */
 export function judge(costs, scale, { limit = 100, state } = {}) {
   const all = costs.map(([name, ms, m]) => m?.small === undefined ? { name: m?.at ? `${name}, ${m.at}` : name, ms, grows: 4, chip: m?.chip } : { name: `${name}, ${m.smallAt}`, ms: m.small, grows: 2, chip: m.smallChip })
-  const most = (list, f) => list.length ? list.reduce((a, b) => f(b) > f(a) ? b : a) : null, marches = costs.filter(c => c[2]?.at), clock = c => c?.says ? ` (${c.says})` : '', small = most(marches.filter(c => c[2].small !== undefined), c => c[2].small), big = most(marches, c => c[1])
+  const most = (list, f) => list.length ? list.reduce((a, b) => f(b) > f(a) ? b : a) : null, marches = costs.filter(c => c[2]?.at), clock = c => c?.says ? ` (${c.says}${c.beside ?? ''})` : '', small = most(marches.filter(c => c[2].small !== undefined), c => c[2].small), big = most(marches, c => c[1])
   if (big) console.log(`probe at ${scale}: dearest march piece '${big[0]}' ${big[2].at}, ${big[1].toFixed(1)} ms${clock(big[2].chip)}; dearest smallest one ${small ? `'${small[0]}' ${small[2].smallAt}, ${small[2].small.toFixed(1)} ms${clock(small[2].smallChip)}` : 'not timed'}`)
   for (const [name] of marches.filter(c => c[2].small === undefined)) console.log(`probe at ${scale}: '${name}' was never timed in a smallest piece`)
   const { name, ms, grows, chip } = most(all, x => x.ms * x.grows) ?? { name: '', ms: 0, grows: 4 }
