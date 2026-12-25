@@ -360,7 +360,7 @@ export class VtHost {
       this.studyAt = this.study.version;
       sc.primsAt = t.made;
       this.flowsAt = this.flows.version;
-      const pr = packPrims(sc, this.flows.prims, this.study.prim(1000 * sc.kpcPerUnit * sc.places[0]!.scale));
+      const pr = packPrims(sc, this.flows.prims, this.study.id === null ? null : this.study.prim(1000 * sc.kpcPerUnit * sc.places[0]!.scale));
       if (pr.byteLength > this.prims.size) {
         // Passes of this frame, recorded before the list grew, still read the old one.
         retire(this.device, this.prims);

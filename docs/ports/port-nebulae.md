@@ -71,3 +71,14 @@ Camera: the scene's own. Old pictures are on the branches `cloud/NAME-images`.
 | 20 | `bow-shock` | variety-2: `close/bubble-48.png` |
 | 21 | `young-region-pillars` | pillars: `02-regions-00-03.png` |
 | 22 | `young-region` | nebula-shapes: `full-64.png` |
+
+## The whole suite
+
+RUN once, in six parts, on a machine of four cores without a graphics chip: of 3719 unit tests 3707 passed, 7 failed and 5 are marked as skipped or to do in their own files.
+
+- Three failures came from this port and are mended, each of the three files run again: an old check that started its browser by itself, two passes missing from `docs/gpu-work.json`, and a stand-in for the scene host without a study (`vt-scene-swap`).
+- Two in `splat.test.ts` ran out of time beside other work. Alone they pass (43 of 43, twice) and take the time they take on `foundation-next` (49 s and 48 s).
+- Two fail on `foundation-next` as well: `soft-browser.test.ts`, "refuses where there is none" (this machine has a browser at the place it looks last), and `made-worlds.test.ts`, "stands each old view over its ground" (39 minutes where it is allowed 2; one view alone takes 96 s on both branches).
+- The runner itself reported "Timeout calling onTaskUpdate" in the longest parts. No test is named by it.
+
+The suite was not run a second time as a whole after the mends.
