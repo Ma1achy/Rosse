@@ -22,10 +22,13 @@ export function worldKind(b: Pick<Body, 'kind' | 'make' | 'warmth'>): WorldKind 
   if (b.kind === 'dwarf') return 'small world';
   switch (b.make) {
     case 'giant': return b.warmth > 1000 ? 'hot giant' : 'gas giant';
-    case 'neptune': return 'ice giant';
+    // Named for ices in the cold: a warm one is a ball of gas, and a hot one a hot giant.
+    case 'neptune': return b.warmth > 1000 ? 'hot giant' : b.warmth > 200 ? 'gas giant' : 'ice giant';
     case 'sea': return 'ocean world';
     case 'ice': return 'ice world';
     case 'cloud': return 'cloud world';
     default: return b.warmth > 1000 ? 'lava world' : 'rock world';
   }
 }
+/** A star's place and numbers can be used: what comes from outside is not trusted. */
+export const soundStar = (s: StarAt) => Number.isSafeInteger(s?.seed) && s.seed >= 0 && Array.isArray(s.at) && s.at.length === 3 && [...s.at, s.light, s.age, s.metals].every(Number.isFinite) && s.light > 0 && s.age > 0 && s.age <= 14 && Math.abs(s.metals) <= 4;

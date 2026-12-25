@@ -8,9 +8,20 @@ struct Vertex {
   edge: f32,   // 0 to 1: how near an edge that can wear
   own: f32,    // 0 to 1: this piece's own number
 }
+// Of kinds that say so (kind.ts, GpuPart): set by K_pose, for each corner; the first by the light pass too, for each sample; the last by K_matter, for a pane.
+var<private> corner_sky: f32 = 1.0;
+var<private> corner_pane: bool = false;
+var<private> pane_through: vec3f = vec3f(0.0);
 struct Hit { p: vec3f, n: vec3f, uv: vec2f, part: u32, edge: f32, own: f32 }
 
 fn turned(v: vec3f, q: vec4f) -> vec3f { let t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }
+
+// A unit vector and a share, in one word: 12 bits each way and 8. Twin: `pack` in src/craft/laid/mesh.ts.
+fn short_way(w: u32) -> vec3f { let q = vec2f(f32(w & 4095u), f32((w >> 12u) & 4095u)); return unfolded(max((q - select(vec2f(0.0), vec2f(4096.0), q >= vec2f(2048.0))) / 2047.0, vec2f(-1.0))); }
+fn short_word(n: vec3f, share: f32) -> u32 {
+  let q = vec2i(round(folded(n) * 2047.0));
+  return (bitcast<u32>(q.x) & 4095u) | ((bitcast<u32>(q.y) & 4095u) << 12u) | (u32(clamp(share, 0.0, 1.0) * 255.0 + 0.5) << 24u);
+}
 
 // How a part of a thing lies now (Kind.joints): from its place at rest on the item's axes to where it is. Twins in joints.ts.
 struct Joint { turn: vec4f, at: vec3f, size: f32 }

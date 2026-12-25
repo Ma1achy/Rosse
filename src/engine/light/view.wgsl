@@ -1,21 +1,11 @@
 // Follows on view-struct.wgsl.
 // The sun view: what stands between a place and the strongest source, seen from that source (view.ts). Whoever takes this in declares
-//   var<uniform> sun_view: SunView;  var sun_depth: texture_depth_2d_array;  var sun_near: sampler_comparison;
+//   var<uniform> sun_view: SunView (the spheres' trace: a private one, things.wgsl);  var sun_depth: texture_depth_2d_array;  var sun_near: sampler_comparison;
 // and multiplies DIRECT light by view_share, never the sky's. Without things near all of it is 1.
 
 const SUN_TEXELS = 1024.0;
 const SUN_SEARCH = 6u;
 const SUN_READS = 10u;
-
-// Do the things of this layer stand there as bodies? Until then the ground's surface carries them. `face`: of the cube; uv: on it, -1 to 1.
-fn carried_there(layer: u32, face: u32, uv: vec2f) -> bool {
-  let w = sun_view.carried[layer].window;
-  if (w.x != face + 1u) { return false; }
-  let cell = vec2i(floor((uv * 0.5 + 0.5) * f32(w.y))) - vec2i(w.zw);
-  if (any(cell < vec2i(0)) || any(cell > vec2i(31))) { return false; }
-  let row = sun_view.carried[layer].rows[u32(cell.y) / 4u];
-  return ((row[u32(cell.y) % 4u] >> u32(cell.x)) & 1u) == 1u;
-}
 
 // Points spread evenly over a disc of radius 1.
 fn sun_spread(i: u32, n: u32) -> vec2f { let a = 2.39996323 * f32(i) + 0.6; return sqrt((f32(i) + 0.5) / f32(n)) * vec2f(cos(a), sin(a)); }
@@ -53,8 +43,16 @@ fn view_share(p: vec3f, n: vec3f, src: u32) -> f32 {
     if (widest > 8.0 * texel && k < 2u) { continue; }
     let blur = max(widest, 0.75 * texel) / (2.0 * square.w);
     var share = 0.0;
-    for (var i = 0u; i < SUN_READS; i++) { share += textureSampleCompareLevel(sun_depth, sun_near, place + blur * sun_spread(i, SUN_READS), i32(k), depth); }
-    share /= f32(SUN_READS);
+    // With a moon before it only what is left of the source shines: every gap between leaves then throws its shape on the ground.
+    let looks = select(SUN_READS, u32(sun_view.moon.w), sun_view.moon.z > 0.0);
+    var left = 0.0;
+    for (var i = 0u; i < looks; i++) {
+      let s = sun_spread(i, looks);
+      if (distance(s, sun_view.moon.xy) < sun_view.moon.z) { continue; }
+      share += textureSampleCompareLevel(sun_depth, sun_near, place + blur * s, i32(k), depth);
+      left += 1.0;
+    }
+    share = select(1.0, share / max(left, 1.0), left > 0.0);
     // Out at the far edge of the last square shadows fade out.
     return select(share, mix(share, 1.0, smoothstep(0.85, 0.97, edge)), k == 2u);
   }
