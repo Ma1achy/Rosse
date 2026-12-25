@@ -17,6 +17,7 @@ import type { V3 } from '../light';
 import type { PartLayer, TracePart } from '../parts';
 import { radiance } from '../planck';
 import { AU_M, type BodyScene } from '../scene';
+import { boiledCode, boiledNumbers, boiledPoints, BOILED_REACH, BoilRows, BOIL_UNIT, RIM_NMGY } from './boiled';
 import { loadJet, type JetPiece } from './jet';
 import { BirthTables } from './made';
 import { optics, otherStar, planetLight, sizes, starSpec } from './optics';
@@ -33,7 +34,7 @@ export const MarchRows = new Table('MARCH', {
 /** Struct Points. */
 export const PointRows = new Table('POINTS', { count: ['n'], eye: ['x', 'y', 'z', 'seed'], rim: ['tau', 'hin', 'rag', 'tilt'], rimB: ['node', 'time'], at: 6 } as const);
 /** Struct Birth of birth/look.wgsl. */
-export const BirthRows = new Table('BIRTH', { unit: ['r', 'g', 'b', 'ball'], place: ['x', 'y', 'texel', 'km'], used: ['width', 'height', 'ready', 'points'], points: 12 } as const);
+export const BirthRows = new Table('BIRTH', { unit: ['r', 'g', 'b', 'ball'], place: ['x', 'y', 'texel', 'km'], used: ['width', 'height', 'ready', 'points'], points: 24 } as const);
 
 export const birthMarchCode = () => resolveWgslModule('body/birth/march.wgsl', { 'body/birth/march.wgsl': marchWgsl, 'body/birth/noise.wgsl': noiseWgsl, 'body/birth/layer.wgsl': layerWgsl });
 /** What stands in the trace: the disc's light and its points over what is behind, then its star through its own part of the dust, then the rest of the ray through all of it. */
@@ -98,15 +99,16 @@ export function pointsOf(b: Birth, flow: BirthTables['flow'], um: readonly numbe
   return all.slice(0, 6);
 }
 
-interface Job { width: number; height: number; done: number; data: Float32Array<ArrayBuffer>; points: boolean }
+interface Job { width: number; height: number; done: number; data: Float32Array<ArrayBuffer>; points: boolean; boiled: boolean }
+interface View { centre: V3; e: ReturnType<typeof eyeOf>; w: { x: number; y: number; w: number; h: number }; near: V3; away: number; fwd: V3; texel: number; wide: number; high: number; still: boolean }
 type Bound = GPUBuffer | GPUBindingResource;
 export class BirthLayer implements PartLayer {
   readonly part = birthPart;
   private readonly head: GPUBuffer; private readonly points: GPUBuffer; private readonly clear: GPUTexture; private readonly none3: GPUTexture; private readonly none2: GPUTexture; private readonly sampler: GPUSampler;
   private seen: GPUTexture[] = []; private readonly strips: GPUBuffer[] = [];
-  private pipes?: { march: GPUComputePipeline; clear: GPUComputePipeline }; private asked = false; private failed = false;
+  private pipes?: { march: GPUComputePipeline; clear: GPUComputePipeline }; private asked = false; private failed = false; private boil?: GPUComputePipeline; private boilAsked = false;
   private tables: BirthTables | null = null; private next: BirthTables | null = null; private of = '';
-  private jet: JetPiece | null = null; private jetV: GPUTexture | null = null; private jetAsked = false;
+  private jet: JetPiece | null = null; private jetV: GPUTexture | null = null; private jetAsked = false; private jetTries = 0; private jetLost = false;
   private shown = ''; private done = 0; private most = PASSES; private last = ''; private turn = 0; private job: Job | null = null;
 
   /** `tables`: a test or tool hands in its own. */
@@ -120,7 +122,9 @@ export class BirthLayer implements PartLayer {
   }
   static wanted(scene: BodyScene) { return scene.spheres.some(s => s.birth); }
   wanted(scene: BodyScene) { return BirthLayer.wanted(scene); }
-  get waits() { return !this.failed && !!this.asked && (!this.pipes || !this.tables?.done && !this.tables?.failed || this.jetAsked && !this.jet || this.done < this.most); }
+  get waits() { return !this.failed && (this.boilAsked || this.asked) && (this.boils ? !this.boil : !this.pipes || !this.tables?.done && !this.tables?.failed || this.jetAsked && !this.jet && !this.jetLost || this.done < this.most) || !this.failed && this.boils && !!this.boil && this.done < this.most; }
+  /** The one in the scene is boiled away by a hot star: it needs no grid. */
+  private boils = false;
   entries(): GPUBindGroupEntry[] { return [{ binding: 26, resource: { buffer: this.head } }, { binding: 27, resource: this.seen[this.turn]!.createView() }, { binding: 28, resource: this.clear.createView() }]; }
 
   private room(width: number, height: number): boolean {
@@ -139,7 +143,10 @@ export class BirthLayer implements PartLayer {
     if (this.jetAsked) return;
     this.jetAsked = true;
     void loadJet().then(j => { this.jet = j; this.jetV = this.device.createTexture({ label: 'birth jet', format: 'rgba16float', dimension: '3d', size: j.cells, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
-      this.device.queue.writeTexture({ texture: this.jetV }, j.half, { bytesPerRow: 8 * j.cells[0], rowsPerImage: j.cells[1] }, j.cells); this.ready(); }, (e: unknown) => { this.jetAsked = false; this.jet = null; console.error('The jet of a young star did not come.', e); });
+      this.device.queue.writeTexture({ texture: this.jetV }, j.half, { bytesPerRow: 8 * j.cells[0], rowsPerImage: j.cells[1] }, j.cells); this.ready(); }, (e: unknown) => {
+      // It may not have come over the net: again after 1, 4 and 16 seconds, then the disc is drawn without it.
+      if (this.jetTries < 3) setTimeout(() => { this.jetAsked = false; this.ready(); }, 1000 * 4 ** this.jetTries++); else { this.jetLost = true; console.error('The jet of a young star did not come.', e); this.ready(); }
+    });
   }
   /** Tables of the system of this moment. While those of another moment are made the earlier ones stand; when they are whole they are let go. */
   private system(b: Birth, um: number[], sand: boolean): BirthTables {
@@ -151,50 +158,73 @@ export class BirthLayer implements PartLayer {
     return this.tables;
   }
 
-  write(f: BodyFrame, bands: Bands, scene: BodyScene): boolean {
-    this.job = null; const q = this.device.queue, row = f.order.findIndex(s => s.birth), star = f.order[row], none = () => { q.writeBuffer(this.head, 0, new Float32Array(4 * BirthRows.rows)); return false; };
-    if (!star?.birth) return none();
-    this.ask();
-    const um = waves(bands), sandOnly = Math.min(...um) >= SAND_UM, t = this.system(birthAt(star.birth.disc, seconds(scene.time - star.birth.since) / YEAR_S), um, sandOnly), b = t.birth;
-    if (b.jet && !sandOnly) this.askJet();
-    if (!this.pipes || (sandOnly ? !t.sand : !t.light || !t.dust)) return none();
-    const auKm = AU_M / 1e3, centre = f.eyeKm[row]!, reach = sandOnly ? 1.87 * at(b, 'rd') : b.rmax, w = window(centre, reach * auKm, f.focal, f.width, f.height);
-    if (!w || reach * auKm / Math.hypot(...centre) * f.focal < 1) return none();
-    const e = eyeOf(centre, [0, 1, 2].map(i => f.view(star.birth!.axes.slice(3 * i, 3 * i + 3))), auKm);
-    // Of the middle of the window, not of the picture: rays are told from the point of the picture's middle ray nearest the star.
-    const away = Math.max(0, -(e.eye[0] * e.fwd[0] + e.eye[1] * e.fwd[1] + e.eye[2] * e.fwd[2])), near = e.eye.map((x, i) => x + away * e.fwd[i]!) as V3, view = [...e.eye, ...e.fwd, ...e.up, f.focal, f.width, f.height].map(x => x.toPrecision(7)).join(), still = view === this.last; this.last = view;
+  /** Where the disc stands in the picture and the part of it that is marched; null: none of it. */
+  private seenFrom(f: BodyFrame, row: number, axes: readonly number[], reach: number): View | null {
+    const auKm = AU_M / 1e3, centre = f.eyeKm[row]!, w = window(centre, reach * auKm, f.focal, f.width, f.height);
+    if (!w || reach * auKm / Math.hypot(...centre) * f.focal < 1) return null;
+    const e = eyeOf(centre, [0, 1, 2].map(i => f.view(axes.slice(3 * i, 3 * i + 3))), auKm), away = Math.max(0, -(e.eye[0] * e.fwd[0] + e.eye[1] * e.fwd[1] + e.eye[2] * e.fwd[2]));
+    const view = [...e.eye, ...e.fwd, ...e.up, f.focal, f.width, f.height].map(x => x.toPrecision(7)).join(), still = view === this.last; this.last = view;
     const cap = still ? WIDEST : MOVING, texel = Math.max(1, w.w / cap, w.h / cap), wide = Math.ceil(w.w / texel), high = Math.ceil(w.h / texel), aside = [(w.x + wide * texel / 2 - f.width / 2) / f.focal, -(w.y + high * texel / 2 - f.height / 2) / f.focal] as const;
-    // The window's own middle on the image plane goes into the forward axis and the near point.
-    const fwd = e.fwd.map((x, i) => x + aside[0] * e.right[i]! + aside[1] * e.up[i]!) as V3, mid = near.map((x, i) => x + away * (aside[0] * e.right[i]! + aside[1] * e.up[i]!)) as V3;
-    const m = marchNumbers(b, t, this.jet, bands, { near: mid, away, right: e.right, up: e.up, fwd, pixel: texel / f.focal, width: wide, height: high }), W = white(bands);
-    this.most = m.sand ? SAND_PASSES : PASSES;
-    const now = `${m.data.join()} ${t.dust?.which} ${t.light?.key} ${this.of} ${!!this.jet}`, fresh = this.room(wide, high);
+    // The window's own middle on the image plane goes into the forward axis; rays are told from the point of the middle ray nearest the star.
+    const fwd = e.fwd.map((x, i) => x + aside[0] * e.right[i]! + aside[1] * e.up[i]!) as V3, near = e.eye.map((x, i) => x + away * fwd[i]!) as V3;
+    return { centre, e, w, near, away, fwd, texel, wide, high, still };
+  }
+  /** Head of the trace's part, and the next pass if one is to be made. True: the trace must bind it again. */
+  private give(v: View, row: number, data: Float32Array<ArrayBuffer>, light: number[], points: { at: V3; flux: number[]; which: number }[], shown: number, of: string, boiled: boolean): boolean {
+    const q = this.device.queue, now = `${data.join()} ${of}`, fresh = this.room(v.wide, v.high);
     if (now !== this.shown || fresh) { this.shown = now; this.done = 0; }
-    const pts = pointsOf(b, t.flow, um), P = PointRows.patch({ count: { n: pts.length }, eye: { ...xyz(e.eye), seed: at(b, 'seed') }, rim: { tau: at(b, 'tau_in'), hin: at(b, 'hin'), rag: at(b, 'inner_rag'), tilt: at(b, 'inner_tilt') }, rimB: { node: at(b, 'inner_node'), time: at(b, 'time') }, at: [...pts.flatMap(p => [...p.at, 0]), ...Array<number>(24).fill(0)].slice(0, 24) }).data;
-    const on = pts.flatMap((p, i) => {
-      const v = p.at.map((x, k) => x - e.eye[k]!), a = (u: V3) => v[0]! * u[0] + v[1]! * u[1] + v[2]! * u[2], z = a(e.fwd), shown = z > 0 && !m.sand;
-      return [shown ? a(e.right) / z : 1e6, shown ? -a(e.up) / z : 1e6, i, i ? 1 : m.sand ? 1 : STAR_SHOWN, ...p.flux.map((x, c) => x * W[c]! / Math.max(z * z, 1e-12)), 0];
+    const on = points.flatMap(p => {
+      const to = p.at.map((x, k) => x - v.e.eye[k]!), a = (u: V3) => to[0]! * u[0] + to[1]! * u[1] + to[2]! * u[2], z = a(v.e.fwd);
+      return [z > 0 ? a(v.e.right) / z : 1e6, z > 0 ? -a(v.e.up) / z : 1e6, p.which, shown, ...p.flux.map(x => x / Math.max(z * z, 1e-12)), 0];
     });
-    const drawn = this.done > 0 || !!this.pipes; q.writeBuffer(this.points, 0, P as Float32Array<ArrayBuffer>);
-    q.writeBuffer(this.head, 0, BirthRows.patch({ unit: { ...rgb(m.unit.map((x, c) => x * W[c]!)), ball: row }, place: { x: w.x, y: w.y, texel, km: auKm }, used: { width: wide, height: high, ready: Number(drawn), points: pts.length }, points: [...on, ...Array<number>(48).fill(0)].slice(0, 48) }).data as Float32Array<ArrayBuffer>);
+    q.writeBuffer(this.head, 0, BirthRows.patch({ unit: { ...rgb(light), ball: row }, place: { x: v.w.x, y: v.w.y, texel: v.texel, km: AU_M / 1e3 }, used: { width: v.wide, height: v.high, ready: 1, points: points.length }, points: [...on, ...Array<number>(96).fill(0)].slice(0, 96) }).data as Float32Array<ArrayBuffer>);
     if (this.done < this.most) {
-      new Uint32Array(m.data.buffer)[MarchRows.float('turn', 'done')] = this.done; this.job = { width: wide, height: high, done: this.done, data: m.data, points: this.done === 0 }; this.turn = 1 - this.turn; this.done++;
+      this.job = { width: v.wide, height: v.high, done: this.done, data, points: this.done === 0 && !boiled, boiled }; this.turn = 1 - this.turn; this.done++;
       queueMicrotask(this.ready); return true;
     }
-    if (!still) queueMicrotask(this.ready);
+    if (!v.still) queueMicrotask(this.ready);
     return fresh;
+  }
+  write(f: BodyFrame, bands: Bands, scene: BodyScene): boolean {
+    this.job = null; const row = f.order.findIndex(s => s.birth), birth = f.order[row]?.birth, none = () => { this.device.queue.writeBuffer(this.head, 0, new Float32Array(4 * BirthRows.rows)); return false; };
+    if (!birth) return none();
+    const um = waves(bands), W = white(bands); this.boils = birth.disc === 'boiled';
+    if (birth.disc === 'boiled') {
+      this.askBoil(); this.most = PASSES; const v = this.boil && this.seenFrom(f, row, birth.axes, BOILED_REACH), seen = um.map(u => u > .38 && u < .75 ? RIM_NMGY : 0);
+      return v ? this.give(v, row, boiledNumbers({ ...v, eye: v.e.eye, right: v.e.right, up: v.e.up, pixel: v.texel / f.focal, width: v.wide, height: v.high }), seen.map(x => x * BOIL_UNIT), boiledPoints().map(p => ({ at: p.at, flux: p.flux.map((x, c) => x * seen[c]!), which: -1 })), 0, 'boiled', true) : none();
+    }
+    this.ask();
+    const sandOnly = Math.min(...um) >= SAND_UM, t = this.system(birthAt(birth.disc, seconds(scene.time - birth.since) / YEAR_S), um, sandOnly), b = t.birth;
+    if (b.jet && !sandOnly) this.askJet();
+    if (!this.pipes || (sandOnly ? !t.sand : !t.light || !t.dust)) return none();
+    const v = this.seenFrom(f, row, birth.axes, sandOnly ? 1.87 * at(b, 'rd') : b.rmax);
+    if (!v) return none();
+    const m = marchNumbers(b, t, this.jet, bands, { near: v.near, away: v.away, right: v.e.right, up: v.e.up, fwd: v.fwd, pixel: v.texel / f.focal, width: v.wide, height: v.high }), pts = m.sand ? [] : pointsOf(b, t.flow, um);
+    this.most = m.sand ? SAND_PASSES : PASSES;
+    this.device.queue.writeBuffer(this.points, 0, PointRows.patch({ count: { n: pts.length }, eye: { ...xyz(v.e.eye), seed: at(b, 'seed') }, rim: { tau: at(b, 'tau_in'), hin: at(b, 'hin'), rag: at(b, 'inner_rag'), tilt: at(b, 'inner_tilt') }, rimB: { node: at(b, 'inner_node'), time: at(b, 'time') },
+      at: [...pts.flatMap(p => [...p.at, 0]), ...Array<number>(24).fill(0)].slice(0, 24) }).data as Float32Array<ArrayBuffer>);
+    return this.give(v, row, m.data, m.unit.map((x, c) => x * W[c]!), pts.map((p, i) => ({ at: p.at, flux: p.flux.map((x, c) => x * W[c]!), which: i })), m.sand ? 0 : STAR_SHOWN, `${t.dust?.which} ${t.light?.key} ${this.of} ${!!this.jet}`, false);
+  }
+  private askBoil(): void {
+    if (this.boilAsked) return;
+    this.boilAsked = true; const d = this.device;
+    void computePipeline(d, 'birth boiled', { label: 'birth boiled', layout: 'auto', compute: { module: d.createShaderModule({ label: 'birth boiled', code: boiledCode() }), entryPoint: 'boiled' } }).then(p => { this.boil = p; this.ready(); }, (e: unknown) => { this.failed = true; console.error('A disc boiled away by a hot star cannot be drawn: its shader.', e); this.ready(); });
   }
   /** The next pass, before the trace that reads it: strips of at most 16384 texels. */
   encode(enc: GPUCommandEncoder, between?: () => void): void {
     const j = this.job, d = this.device, t = this.tables;
-    if (!j || !this.pipes || !t) return;
+    if (!j || !(j.boiled ? this.boil : this.pipes && t)) return;
     const run = (p: GPUComputePipeline, label: string, bound: Record<number, Bound>, groups: [number, number, number]) => { const c = enc.beginComputePass({ label }); c.setPipeline(p);
       c.setBindGroup(0, d.createBindGroup({ layout: p.getBindGroupLayout(0), entries: Object.entries(bound).map(([b, r]) => ({ binding: Number(b), resource: r instanceof GPUBuffer ? { buffer: r } : r })) })); c.dispatchWorkgroups(...groups); c.end(); };
-    const rows = Math.max(4, Math.floor(16384 / j.width / 4) * 4), grid = (t.dust?.grid ?? this.none3).createView(), strip = (i: number) => this.strips[i] ??= d.createBuffer({ label: 'birth strip', size: j.data.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const rows = Math.max(4, Math.floor(16384 / j.width / 4) * 4), done = j.boiled ? BoilRows.float('turn', 'done') : MarchRows.float('turn', 'done'), grid = (t?.dust?.grid ?? this.none3).createView(), strip = (i: number) => this.strips[i] ??= d.createBuffer({ label: 'birth strip', size: 16 * Math.max(MarchRows.rows, BoilRows.rows), usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     for (let y = 0, i = 0; y < j.height; y += rows, i++) {
-      const v = j.data.slice(); new Uint32Array(v.buffer)[MarchRows.float('turn', 'first')] = y; d.queue.writeBuffer(strip(i), 0, v);
-      if (!i && j.points) run(this.pipes.clear, 'birth points', { 0: strip(0), 1: grid, 5: this.sampler, 9: this.points, 10: this.clear.createView() }, [6, 1, 1]);
-      run(this.pipes.march, 'birth march', { 0: strip(i), 1: grid, 2: (t.light?.a ?? this.none3).createView(), 3: (t.light?.b ?? this.none3).createView(), 4: (this.jetV ?? this.none3).createView(), 5: this.sampler, 6: this.seen[this.turn]!.createView(), 7: this.seen[1 - this.turn]!.createView(), 8: (t.sand ?? this.none2).createView() }, [Math.ceil(j.width / 8), Math.ceil(Math.min(rows, j.height - y) / 4), 1]);
+      const v = j.data.slice(), n = new Uint32Array(v.buffer); n[done] = j.done; n[done + 1] = y; d.queue.writeBuffer(strip(i), 0, v);
+      const size: [number, number, number] = [Math.ceil(j.width / 8), Math.ceil(Math.min(rows, j.height - y) / 4), 1], out = { 6: this.seen[this.turn]!.createView(), 7: this.seen[1 - this.turn]!.createView() };
+      if (j.boiled) run(this.boil!, 'birth boiled', { 0: strip(i), ...out }, size);
+      else if (this.pipes && t) {
+        if (!i && j.points) run(this.pipes.clear, 'birth points', { 0: strip(0), 1: grid, 5: this.sampler, 9: this.points, 10: this.clear.createView() }, [6, 1, 1]);
+        run(this.pipes.march, 'birth march', { 0: strip(i), 1: grid, 2: (t.light?.a ?? this.none3).createView(), 3: (t.light?.b ?? this.none3).createView(), 4: (this.jetV ?? this.none3).createView(), 5: this.sampler, ...out, 8: (t.sand ?? this.none2).createView() }, size);
+      }
       between?.();
     }
   }

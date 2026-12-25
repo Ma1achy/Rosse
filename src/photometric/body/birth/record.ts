@@ -71,4 +71,6 @@ export function bodies(b: Birth, f: Flow, disc = .33): Young[] {
 /** Cells: radius, latitude, azimuth; octaves of the billows; cells of each in the coarse copy. `whole`: that of the kept pictures (views.py, FULL). `first`: a quick one that stands until the whole one is made. */
 export interface Cells { shape: [number, number, number]; octaves: number; by: [number, number, number] }
 export const CELLS: Record<'whole' | 'first', Cells> = { whole: { shape: [648, 160, 768], octaves: 5, by: [9, 4, 16] }, first: { shape: [324, 80, 384], octaves: 4, by: [6, 3, 8] } };
-export const cellsOf = (b: Birth, which: 'whole' | 'first'): Cells => b.kind === 'broken' && which === 'whole' ? { ...CELLS.whole, shape: [504, 320, 768] } : CELLS[which];
+/** Kinds whose kept picture had a grid of its own. */
+export const OWN_SHAPE: Partial<Record<BirthKind, Cells['shape']>> = { broken: [504, 320, 768] };
+export const cellsOf = (b: Birth, which: 'whole' | 'first'): Cells => ({ ...CELLS[which], ...which === 'whole' && OWN_SHAPE[b.kind] ? { shape: OWN_SHAPE[b.kind]! } : {} });

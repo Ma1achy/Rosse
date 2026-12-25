@@ -56,7 +56,7 @@ export class BirthTables {
     // Nobody waits for the workers now: they hold a whole system each.
     this.crew?.stop(); this.crew = null; this.done = true; this.ready();
   }
-  private texture(label: string, format: GPUTextureFormat, [x, y, z]: readonly [number, number, number]): GPUTexture { return this.device.createTexture({ label, format, dimension: '3d', size: [x, y, z], usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }); }
+  private texture(label: string, format: GPUTextureFormat, [x, y, z]: readonly [number, number, number]): GPUTexture { return this.device.createTexture({ label, format, dimension: '3d', size: [x, y, z], usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT }); }
   private async maps(): Promise<void> {
     this.tellSystem(cellsOf(this.birth, 'first'));
     const { rows, map } = await this.crew!.run('birth', 'sand', {}, BIRTH_JOBS.jobs!.sand!.estimateMs) as { rows: number; map: Float32Array<ArrayBuffer> }, wide = map.length / rows;

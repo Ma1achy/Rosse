@@ -1,6 +1,6 @@
 // A young disc in the body trace, read from the layer its march made (src/photometric/body/birth/layer.ts), and the points of light in it.
-struct BirthPoint { at: vec4f, light: vec4f }   // pixel; which of the shares let through is its own; light over the middle pixel's solid angle
-struct Birth { unit: vec4f, place: vec4f, used: vec4f, points: array<BirthPoint, 6> }   // light of 1; row of its star's ball; corner of the layer, texel, km in an au; texels used, 1 where it is ready, points; share of the star shown
+struct BirthPoint { at: vec4f, light: vec4f }   // place on the image plane; which of the shares let through is its own (-1: that of the layer there); share of the star itself shown; light
+struct Birth { unit: vec4f, place: vec4f, used: vec4f, points: array<BirthPoint, 12> }   // light of 1; row of its star's ball; corner of the layer, texel, km in an au; texels used, 1 where it is ready, points; share of the star shown
 @group(0) @binding(26) var<uniform> birth: Birth;
 @group(0) @binding(27) var birth_seen: texture_2d<u32>;
 @group(0) @binding(28) var birth_clear: texture_2d<f32>;
@@ -23,7 +23,9 @@ fn birth_points(p: vec2f) -> vec3f {
   var sum = vec3f(0.0);
   for (var k = 0; k < i32(birth.used.w); k++) {
     let o = (p - birth.points[k].at.xy) * view.focal; if (any(abs(o) >= vec2f(2.0))) { continue; }
-    sum += birth.points[k].light.rgb / view.omega * spline(o.x) * spline(o.y) * textureLoad(birth_clear, vec2i(i32(birth.points[k].at.z), 0), 0).rgb;
+    let which = i32(birth.points[k].at.z); var c: vec3f;
+    if (which < 0) { c = birth_look(vec2u(clamp(birth.points[k].at.xy * view.focal + 0.5 * view.size, vec2f(0.0), view.size - 1.0))).clear; } else { c = textureLoad(birth_clear, vec2i(which, 0), 0).rgb; }
+    sum += birth.points[k].light.rgb / view.omega * spline(o.x) * spline(o.y) * c;
   }
   return sum;
 }
