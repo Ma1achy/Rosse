@@ -3,7 +3,7 @@
  *
  * height    rg16float   height from the page's middle, m; variance of the slopes left out
  * share     rgba8unorm  shares of the first four substances the head names; what is missing to 1 with the fifth is the head's `rest`
- * state     rgba8unorm  loose cover, wetness, fresh water (both 0 on a dry world; living/relief.ts), share of the fifth substance
+ * state     rgba8unorm  loose cover, wetness, fresh water (both 0 on a dry world; living/relief.ts), share of the fifth substance; of a painted page: of the sky that trees hide
  * cover     rgba8unorm  square root of the ground under loose pieces wider than 2 m, 0.5 to 2 m, 12 cm to 0.5 m, and finer
  * horizon   2 x rgba8snorm at every second node: height of the ground's edge in eight compass directions, as root of the sine.
  *           For the light of the sky and far shadow only. Its steps are wider than a sun, so a sun half set is a march's work.
@@ -11,7 +11,7 @@
 import { CELLS, STORE, direction, nodeAt, texelM } from './cube';
 import { FIELDS, listOf, matter, sheet, type Matter, type Sheet, type World } from './relief';
 import { add, cross, len, mix, scale, unit } from './noise';
-import { PAINTED, PAINT_UM, WIDEST_PAINT_M, paint } from './placed';
+import { PAINTED, PAINT_UM, paint, paints } from './placed';
 import { reflectance } from './spectra';
 import { COLOUR_M, strewnPaint } from './strewn';
 import type { V3 } from '../light';
@@ -29,7 +29,7 @@ export function makePage(w: World, face: number, level: number, i: number, j: nu
   if (w.made && !w.placed) return madePage(w.made, face, level, i, j);
   const R = w.radiusM, texel = texelM(R, level), W = STORE + 2, x0 = i * CELLS - 2, y0 = j * CELLS - 2, s = sheet(w, face, level, x0, y0, W, W);
   const at = (k: number) => direction(face, nodeAt(level, x0 + k % W), nodeAt(level, y0 + Math.floor(k / W)));
-  const by = w.placed && texel < WIDEST_PAINT_M ? paint(w.place!, w.placed.lie, w.placed.level, R, texel, W * W, at, !!w.living) : strewnOn(w, texel, s, W * W, at);
+  const by = w.placed && paints(w.place!, texel) ? paint(w.place!, w.placed.lie, w.placed.level, R, texel, W * W, at, !!w.living) : strewnOn(w, texel, s, W * W, at);
   // On the way out of the place its height goes over into the land's, broad and fine together.
   if (by?.share.some(x => x > 0)) return painted(w, face, level, i, j, s, by);
   const page: Page = { height: new Float32Array(STORE * STORE * 2), share: new Uint8Array(STORE * STORE * 4), state: new Uint8Array(STORE * STORE * 4), cover: new Uint8Array(STORE * STORE * 4),
@@ -71,6 +71,7 @@ function painted(w: World, face: number, level: number, i: number, j: number, s:
     page.share[4 * k + 3] = by.way[o]! * 16;
     page.state[4 * k] = 255;
     if (w.living) { page.state[4 * k + 1] = Math.round(255 * (one.wet ?? 0)); page.state[4 * k + 2] = Math.round(255 * (by.water[o]! + (one.water ?? 0) * (1 - p))); }
+    if (by.hidden) page.state[4 * k + 3] = Math.round(255 * by.hidden[o]! * p);
     one.cover.forEach((v, q) => { page.cover[4 * k + q] = Math.round(255 * Math.sqrt(v * (1 - p))); });
   }
   return page;
