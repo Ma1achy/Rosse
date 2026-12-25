@@ -12,7 +12,7 @@ import { PLACES } from '../../../src/ui/places';
 const own = fedHole();
 it('has each scene once, and says of the invented that they are', () => {
   expect(new Set(PLACES.map(p => p.id)).size).toBe(PLACES.length);
-  for (const p of LENS_PLACES) if (p.bent.kind === 'warp' || p.kind === 'Invented holes' || p.id.startsWith('dark')) expect(p.note).toMatch(/^Hypothetical/);
+  for (const p of LENS_PLACES) expect([p.id, p.kind.startsWith('Hypothetical')]).toEqual([p.id, p.bent.kind === 'warp' || p.id.startsWith('dark') || /^Hypothetical/.test(p.note ?? '')]);
 });
 it('opens each from where its picture was taken, and keeps it in a link', () => {
   for (const p of LENS_PLACES) {

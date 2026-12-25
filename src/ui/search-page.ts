@@ -72,7 +72,7 @@ export class SearchPage {
   /** A scene of the list: a galaxy with its own form, anything else with what it is before its name. */
   scene(r: Row): Row {
     const form = this.formOf(r.id); if (form) return { ...r, name: realOf(r.id.slice(6)) ?? r.name, text: undefined, sign: { kind: 'galaxy', form } };
-    const t = r.text ?? ''; return { ...r, lead: r.name.startsWith(t) ? undefined : t, text: undefined, sign: /lack hole/.test(t) ? { kind: 'hole' } : /system|Star|Seed|Jets|Detector/.test(t) ? { kind: 'star' } : { kind: 'galaxy', form: FORMS[/^Lens/.test(t) ? 'elliptical' : 'spiral']! } };
+    const t = r.text ?? ''; return { ...r, lead: r.name.startsWith(t) ? undefined : t, text: undefined, sign: /lack hole|ypothetical hole|Other space-time|Falling in/.test(t) ? { kind: 'hole' } : /system|Star|Seed|Jets|Detector|light$/.test(t) ? { kind: 'star' } : { kind: 'galaxy', form: FORMS[/^Lens/.test(t) ? 'elliptical' : 'spiral']! } };
   }
   visited(p: Picture): Row { return { id: 'visited-' + p.id, name: p.name, lead: say.date(p.when, false), sign: { kind: 'picture', image: p.small }, run: () => this.m.openPicture(p), does: 'Go' }; }
   /** The things of the tab, while nothing is typed. */

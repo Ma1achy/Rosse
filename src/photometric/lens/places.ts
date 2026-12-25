@@ -23,7 +23,7 @@ export interface LensPlace { id: string; name: string; kind: string; note?: stri
 const lens = 'Bent light', fast = 'Fast flight', made = 'Hypothetical: nobody has seen one';
 const hole = (id: string, name: string, spin?: V3): LensPlace => ({ id, name, kind: lens, at: BEFORE_GALAXY, bent: { kind: 'path', holes: [{ ball: 'A', suns: HEAVY, spin }], balls: [] } });
 const pair = (id: string, name: string, apart: number): LensPlace => ({ id, name, kind: lens, at: BEFORE_GALAXY, bent: { kind: 'path', holes: [{ ball: 'A', suns: .6 * HEAVY }, { ball: 'B', suns: .4 * HEAVY }], group: 300, apart, balls: [] } });
-const far = (id: string, name: string, which: ClusterId, note?: string): LensPlace => ({ id, name, kind: lens, note, at: 'sun', bent: { kind: 'cluster', id: which, mass: 1 } });
+const far = (id: string, name: string, which: ClusterId, note?: string): LensPlace => ({ id, name, kind: note ? 'Hypothetical lens' : lens, note, at: 'sun', bent: { kind: 'cluster', id: which, mass: 1 } });
 /** Toward the galaxy's middle. */
 const AHEAD = unit(SUN_POSITION.map(x => -x || 0)), flight = (id: string, name: string, speed: number, system = { seed: 7, mass: 1, age: 4.6 }): LensPlace => ({ id, name, kind: fast, at: 'sun', bent: { kind: 'flight', beta: AHEAD.map(x => x * speed || 0) as V3 }, system });
 const falling = (id: string, name: string, spin: number, r: number, above: number): LensPlace => ({ id, name, kind: 'Falling in', at: 'sun', bent: { kind: 'fall', suns: HEAVY, spin, r, above } });
@@ -37,8 +37,8 @@ const ALL: readonly LensPlace[] = [
   ...([.9, .5] as const).map((v): LensPlace => ({ ...flight(`flight-past-station-${v}`, `Flight past a space station at ${v} of the speed of light`, v), bent: { kind: 'flight', beta: AHEAD.map(x => x * v || 0) as V3, station: { eye: [v === .9 ? .2 * v / Math.sqrt(1 - v * v) : 0, -11.5, 4.6], sun: [-.35, -.75, .5] } } })),
   // As the old picture: the ocean world as large in the picture as it was there, at 0.4 of the speed of light.
   { ...flight('flight-to-world', 'Flight at 0.4 of the speed of light to an ocean world', .4, { seed: 54, mass: 1, age: 4.6 }), world: 'A2' }, { ...flight('flight-to-world-0.9', 'Flight at 0.9 of the speed of light to an ocean world', .9, { seed: 54, mass: 1, age: 4.6 }), world: 'A2' },
-  ...([.7, 2] as const).map((v): LensPlace => ({ id: `warp-${v}`, name: `Warp bubble at ${v} times light`, kind: fast, note: 'Hypothetical: it needs energy below none', at: 'sun', bent: { kind: 'warp', way: AHEAD, speed: v }, system: { seed: 7, mass: 1, age: 4.6 } })),
-  ...SPACES.map((s): LensPlace => ({ id: `space-${s.id}`, name: s.name, kind: s.hypothetical ? 'Invented holes' : 'Other space-times', note: s.hypothetical ? `${made}. ${s.note}` : s.note, at: 'sun', bent: { kind: 'space', id: s.id, r: 50, above: 80 } })),
+  ...([.7, 2] as const).map((v): LensPlace => ({ id: `warp-${v}`, name: `Warp bubble at ${v} times light`, kind: 'Hypothetical flight', note: 'Hypothetical: it needs energy below none', at: 'sun', bent: { kind: 'warp', way: AHEAD, speed: v }, system: { seed: 7, mass: 1, age: 4.6 } })),
+  ...SPACES.map((s): LensPlace => ({ id: `space-${s.id}`, name: s.name, kind: s.hypothetical ? 'Hypothetical hole' : 'Other space-time', note: s.hypothetical ? `${made}. ${s.note}` : s.note, at: 'sun', bent: { kind: 'space', id: s.id, r: 50, above: 80 } })),
 ];
 
 /** Where one flies: far enough from the system's star that it is one star of many. */
