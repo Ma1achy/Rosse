@@ -16,25 +16,29 @@ export interface Options {
   /** A thumb on the lower left moves instead of turning. */ thumb?: () => boolean;
   /** Pixels of the picture for a place on the screen. */ place?: (x: number, y: number) => readonly [number, number];
 }
+/** Points a finger may tremble before it moves anything. */
+export const SLOP = 7;
 /** Pointer, wheel and fingers on one element. */
 export function listenPointer(el: HTMLElement, say: (e: Event) => void, o: Pick<Options, 'thumb' | 'place'> = {}): () => void {
   let down = 0, x = 0, y = 0, skip = 0, tapAt = -1e9, tapX = 0, tapY = 0;
-  const fingers = new Map<number, { x: number; y: number; x0: number; y0: number; thumb: boolean }>(); let most = 0, way = 0, since = 0, pinch: { d: number; x: number; y: number } | undefined;
+  const fingers = new Map<number, { x: number; y: number; x0: number; y0: number; thumb: boolean }>(); let most = 0, way = 0, since = 0, pinch: { d: number; x: number; y: number } | undefined, live = false;
   const locked = () => document.pointerLockElement === el, BUTTON = [0, 2, 1, 3, 4];
   const point = (at: number, px: number, py: number) => { const p = o.place?.(px, py); if (p) say({ at, kind: 'point', x: p[0], y: p[1] }); };
   const buttons = (at: number, now: number) => { for (let i = 0; i < 5; i++) if ((now ^ down) >> i & 1) say({ at, kind: now >> i & 1 ? 'down' : 'up', input: `mouse:${BUTTON[i]}` }); down = now; };
   const free = () => [...fingers.values()].filter(f => !f.thumb);
   const spread = () => { const l = free(), a = l[0]!, b = l[1]!; return { d: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  /** All fingers are gone, or are no longer ours: nothing goes on by itself. */
+  const forget = (at: number) => { if (!fingers.size) return; fingers.clear(); pinch = undefined; live = false; say({ at, kind: 'gone', device: 'touch' }); };
   const short = () => Math.min(el.clientWidth, el.clientHeight) || 1;
   const off: (() => void)[] = [], on = <K extends keyof HTMLElementEventMap>(t: HTMLElement | Window | Document, k: K | string, f: (e: never) => void, opt?: AddEventListenerOptions) => { t.addEventListener(k, f as EventListener, opt); off.push(() => t.removeEventListener(k, f as EventListener, opt)); };
 
   on(el, 'contextmenu', (e: MouseEvent) => e.preventDefault());
   on(el, 'pointerdown', (e: PointerEvent) => {
     if (e.pointerType !== 'touch') { x = e.clientX; y = e.clientY; if (!locked()) point(e.timeStamp, x, y); buttons(e.timeStamp, e.buttons); return; }
-    const r = el.getBoundingClientRect(), thumb = !!o.thumb?.() && e.clientX - r.left < r.width * 0.4 && e.clientY - r.top > r.height * 0.4 && ![...fingers.values()].some(f => f.thumb);
-    if (!fingers.size) { most = way = 0; since = e.timeStamp; }
+    const r = el.getBoundingClientRect(), thumb = ![...fingers.values()].some(f => f.thumb) && !!o.thumb?.() && e.clientX - r.left < r.width * 0.4 && e.clientY - r.top > r.height * 0.4;
+    if (!fingers.size) { most = way = 0; since = e.timeStamp; live = false; }
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, thumb }); most = Math.max(most, fingers.size);
-    if (free().length === 2) pinch = spread();
+    if (free().length === 2) { pinch = spread(); live = false; }
   });
   on(window, 'pointermove', (e: PointerEvent) => {
     if (e.pointerType !== 'touch') {
@@ -53,6 +57,12 @@ export function listenPointer(el: HTMLElement, say: (e: Event) => void, o: Pick<
     const f = fingers.get(e.pointerId); if (!f) return;
     const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; way += Math.abs(dx) + Math.abs(dy);
     if (f.thumb) { const s = 0.16 * short(), l = Math.max(1, Math.hypot(f.x - f.x0, f.y - f.y0) / s); say({ at: e.timeStamp, kind: 'stick', input: 'touch:thumb', x: (f.x - f.x0) / s / l, y: (f.y - f.y0) / s / l }); return; }
+    // A finger that only rests or taps trembles by a few points: that moves nothing.
+    if (!live) {
+      const p = free().length >= 2 && pinch ? spread() : undefined;
+      if (p ? Math.max(Math.abs(p.d - pinch!.d), Math.hypot(p.x - pinch!.x, p.y - pinch!.y)) < SLOP : Math.hypot(f.x - f.x0, f.y - f.y0) < SLOP) return;
+      live = true; if (p) pinch = p; return;
+    }
     if (free().length >= 2 && pinch) {
       const p = spread(), k = Math.log(p.d / pinch.d) / 0.00145; point(e.timeStamp, p.x, p.y);
       if (k) say({ at: e.timeStamp, kind: 'step', input: k > 0 ? 'touch:out' : 'touch:in', x: Math.abs(k) });
@@ -64,7 +74,7 @@ export function listenPointer(el: HTMLElement, say: (e: Event) => void, o: Pick<
     if (e.pointerType !== 'touch') { buttons(e.timeStamp, cancel ? 0 : e.buttons & down); return; }
     const f = fingers.get(e.pointerId); if (!f) return;
     fingers.delete(e.pointerId); if (f.thumb) say({ at: e.timeStamp, kind: 'stick', input: 'touch:thumb', x: 0, y: 0 });
-    pinch = free().length >= 2 ? spread() : undefined;
+    pinch = free().length >= 2 ? spread() : undefined; live = false; for (const g of free()) { g.x0 = g.x; g.y0 = g.y; }
     if (fingers.size || cancel || way > 10 * most || e.timeStamp - since > 350) return;
     point(e.timeStamp, f.x, f.y);
     if (most > 1) { say({ at: e.timeStamp, kind: 'tap', input: most === 2 ? 'touch:tap2' : 'touch:tap3' }); return; }
@@ -72,6 +82,11 @@ export function listenPointer(el: HTMLElement, say: (e: Event) => void, o: Pick<
     say({ at: e.timeStamp, kind: 'tap', input: again ? 'touch:double' : 'touch:tap' });
   };
   on(window, 'pointerup', (e: PointerEvent) => lift(e, false)); on(window, 'pointercancel', (e: PointerEvent) => lift(e, true));
+  // Some systems take a finger away without a word (a call, a swipe from the edge, a window that comes over this one). The count of touches tells.
+  for (const k of ['touchstart', 'touchend', 'touchcancel'] as const) on(window, k, (e: TouchEvent) => { if (e.touches.length < fingers.size) queueMicrotask(() => { if (e.touches.length < fingers.size) forget(e.timeStamp); }); }, { passive: true });
+  on(window, 'blur', () => forget(performance.now())); on(document, 'visibilitychange', () => { if (document.hidden) forget(performance.now()); });
+  // Safari enlarges the whole page by its own gesture.
+  on(document, 'gesturestart', (e: globalThis.Event) => e.preventDefault(), { passive: false });
   on(document, 'pointerlockchange', () => { if (locked()) skip = 2; });
   on(el, 'wheel', (e: WheelEvent) => {
     e.preventDefault(); point(e.timeStamp, e.clientX, e.clientY);

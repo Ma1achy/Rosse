@@ -3,13 +3,14 @@
  * fingers, the Tab key and screen readers. It draws when something changed and does nothing otherwise.
  */
 import { Dots } from './screen';
-import { paint, type Laid, type Zone } from './paint';
+import { ROW, paint, type Laid, type Zone } from './paint';
+import type { Inset } from './inset';
 import { MODES, type Digicam, type Dir } from './digicam';
 import type { ActionId } from '../controls/actions';
 import { pair, type Said } from '../controls/hands';
-import { listenKeys, listenPointer } from '../controls/browser';
+import { SLOP, listenKeys, listenPointer } from '../controls/browser';
 import { Learn, Pads, identify } from '../controls/pads';
-import type { FlyInputState } from '../core/camera';
+import { Pilot, moves, type Move } from '../controls/pilot';
 
 /** Screen pixels a dot is wide: 2 points on a window of 1440 by 900, whole on every screen. */
 export function dotSize(width: number, height: number, ratio: number, size = 0): number {
@@ -34,6 +35,7 @@ export class Glass {
   private asked = 0;
   private timer = 0;
   private pads: Pads;
+  /** Measures the edges the system keeps. */ private readonly edges = document.createElement('div');
   /** ms spent on the last drawing, for the tests. */
   spent = 0;
   count = 0;
@@ -41,12 +43,13 @@ export class Glass {
   constructor(readonly root: HTMLElement, readonly scene: HTMLCanvasElement, readonly m: Digicam) {
     this.canvas.id = 'interface'; this.canvas.setAttribute('aria-hidden', 'true');
     this.layer.id = 'hands'; this.ground.id = 'catch'; this.voice.className = 'voice'; this.voice.setAttribute('role', 'status'); this.voice.ariaLive = 'polite';
-    root.append(this.canvas, this.ground, this.layer, this.voice);
+    this.edges.id = 'edges'; root.append(this.edges, this.canvas, this.ground, this.layer, this.voice);
     this.pads = new Pads(e => m.hands.say(e), () => m.profile.pads);
     this.pads.onChange = (what, p) => {
       const last = this.pads.latest; m.family = last ? identify(last.id).family : 'plain';
       m.tell(what === 'came' ? p.name : 'Controller gone', what === 'came' ? 'white' : 'amber'); this.ask();
     };
+    m.out.shake = (strength, ms) => { this.pads.shake(strength, ms); };
     m.out.learnPad = () => { m.learn = new Learn(); m.touch(); };
     // The engine's loop sleeps when nothing moves; then whatever changes here asks for its own drawing.
     m.onTouch = () => { if (performance.now() - this.led > 100) this.ask(); };
@@ -90,11 +93,28 @@ export class Glass {
     if (this.sizeKey !== m.settings.size) this.resize();
     this.drawn = m.rev;
     m.syncView();
+    m.inset = this.kept();
     this.laid = paint(this.dots, m);
+    // A gesture that is waited for may be made anywhere.
+    if (m.listen?.device === 'touch') this.laid = { ...this.laid, zones: [], areas: [], bars: [], list: null };
     this.show(this.dots.span());
     this.place();
     if (this.voice.textContent !== this.laid.said) this.voice.textContent = this.laid.said;
     this.spent = performance.now() - start; this.count++;
+  }
+  private kept(): Inset { const c = getComputedStyle(this.edges), dots = (v: string) => Math.ceil((parseFloat(v) || 0) / this.each); return { l: dots(c.paddingLeft), t: dots(c.paddingTop), r: dots(c.paddingRight), b: dots(c.paddingBottom) }; }
+  /** A finger on a list pushes its lines, and then it presses none. */
+  private push: { id: number; y: number; top: number; went: number; on: boolean } | null = null; private pushed = false;
+  private takes(e: PointerEvent) {
+    this.pushed = false; const l = this.laid.list, p = this.m.page, x = e.clientX / this.each, y = e.clientY / this.each;
+    this.push = e.pointerType === 'touch' && p && l && x >= l.x && x < l.x + l.w && y >= l.y - 40 && y < l.y + l.h ? { id: e.pointerId, y: e.clientY, top: p.top, went: 0, on: false } : null;
+  }
+  private pushes(e: PointerEvent): boolean {
+    const f = this.push, p = this.m.page; if (!f || !p || e.pointerId !== f.id) return false; const dy = f.y - e.clientY;
+    if (!f.on && Math.abs(dy) < SLOP) return false; if (!f.on) { f.on = this.pushed = true; f.y = e.clientY; return true; }
+    const { fits, count } = this.laid, n = Math.round(dy / this.each / ROW);
+    if (fits !== undefined) { p.top = Math.min(Math.max(0, count! - fits), Math.max(0, f.top + n)); p.loose = true; } else for (; f.went !== n; f.went += Math.sign(n - f.went)) this.m.scroll(Math.sign(n - f.went));
+    this.m.stirred(); this.m.touch(); this.ask(); return true;
   }
   private show(span: [number, number] | null) {
     const { w, h, data, insets } = this.dots, was = this.before, a = Math.min(span?.[0] ?? h, was?.[0] ?? h), b = Math.max(span?.[1] ?? 0, was?.[1] ?? 0);
@@ -153,7 +173,8 @@ export class Glass {
     const e = document.createElement('div');
     e.onmousedown = x => x.preventDefault();
     e.oncontextmenu = x => x.preventDefault();
-    e.onpointerdown = x => { e.setPointerCapture(x.pointerId); this.m.hands.use(x.pointerType === 'touch' ? 'touch' : 'mouse'); this.m.stirred(); this.ask(); };
+    e.onpointerdown = x => { e.setPointerCapture(x.pointerId); this.m.hands.use(x.pointerType === 'touch' ? 'touch' : 'mouse'); this.takes(x); this.m.stirred(); this.ask(); };
+    e.onpointermove = x => { this.pushes(x); };
     return e;
   }
   private zone(id: string) { return this.laid.zones.find(z => z.id === id); }
@@ -161,14 +182,14 @@ export class Glass {
     const b = document.createElement('button'), id = z.id;
     b.type = 'button'; b.dataset.id = id;
     let last = 0, again = 0, from: DOMRect | null = null;
-    const slide = (e: PointerEvent, more: boolean) => { const r = from!; this.zone(id)?.slide?.(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), more); this.ask(); };
+    const slide = (e: PointerEvent, more: boolean) => { const r = from!, z = this.zone(id), at = (v: number) => z?.loose ? v : Math.min(1, Math.max(0, v)); z?.slide?.(at((e.clientX - r.left) / r.width), at((e.clientY - r.top) / r.height), more); this.ask(); };
     const stop = () => { clearTimeout(again); again = 0; from = null; };
     // Only the Tab key gives it the focus.
     b.onmousedown = e => e.preventDefault();
     b.onpointerdown = e => {
       if (e.button) return;
       this.m.hands.use(e.pointerType === 'touch' ? 'touch' : 'mouse'); this.m.stirred(); this.m.out.sound('down');
-      const now = this.zone(id);
+      const now = this.zone(id); this.takes(e);
       if (now?.slide) { from = b.getBoundingClientRect(); b.setPointerCapture(e.pointerId); slide(e, false); return; }
       if (id.startsWith('pad-') && id !== 'pad-set') {
         const dir = id.slice(4) as Dir; last = performance.now();
@@ -176,10 +197,11 @@ export class Glass {
         this.zone(id)?.act(); this.ask(); again = window.setTimeout(more, 420);
       }
     };
-    b.onpointermove = e => { if (from) slide(e, true); };
+    const share = (e: MouseEvent): [number, number] => { const r = b.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+    b.onpointermove = e => { if (from) slide(e, true); else if (this.pushes(e)) { clearTimeout(again); again = 0; } else if (e.pointerType !== 'touch') { const over = this.zone(id)?.over; if (over) { over(...share(e)); this.ask(); } } };
     b.onpointerup = () => { stop(); this.m.out.sound('up'); };
-    b.onpointercancel = b.onlostpointercapture = b.onpointerleave = () => { if (!from) stop(); };
-    b.onclick = e => { if (this.zone(id)?.slide) return; if (e.detail && performance.now() - last < 1e4 && last) { last = 0; return; } this.zone(id)?.act(); this.ask(); };
+    b.onpointercancel = b.onlostpointercapture = b.onpointerleave = () => { if (!from) stop(); const over = this.zone(id)?.over; if (over) { over(null); this.ask(); } };
+    b.onclick = e => { if (this.zone(id)?.slide) return; if (e.detail && this.pushed) { this.pushed = false; return; } const at = this.zone(id)?.at; if (at && e.detail) { at(...share(e), this.m.hands.device === 'touch'); this.ask(); return; } if (e.detail && performance.now() - last < 1e4 && last) { last = 0; return; } this.zone(id)?.act(); this.ask(); };
     return b;
   }
   private field(z: Zone): HTMLElement {
@@ -205,7 +227,7 @@ export class Glass {
       this.shift = e.shiftKey;
       if (e.key === 'Tab') m.wake();
       else if (e.target instanceof HTMLInputElement) this.inField(e);
-      else if (/^(Digit|Numpad)\d$/.test(e.code) && !e.metaKey && !e.ctrlKey && !e.altKey && !h.grab) m.digit(e.code.slice(-1));
+      else if (/^(Digit|Numpad)\d$/.test(e.code) && !e.metaKey && !e.ctrlKey && !e.altKey && !h.grab && !(m.profile.set && h.uses(e.code, m.context()))) m.digit(e.code.slice(-1));
       else if (/^[-.,]$/.test(e.key) && m.page && !e.metaKey && !e.ctrlKey && !h.grab) m.digit(e.key);
       if (!e.repeat && !/^(Shift|Control|Alt|Meta)/.test(e.key)) m.out.sound('down');
       m.stirred(); this.ask();
@@ -261,25 +283,33 @@ export class Glass {
   };
 
   /** When the engine last asked. */ private led = -1e9;
-  private level = { move: [0, 0] as [number, number], rise: 0, roll: 0, fast: false };
-  private turned = [0, 0]; private slid = [0, 0]; private aim: number | null = null;
+  private aim: number | null = null; private asWas = false;
   private lastArrow = { id: '' as string, step: -99 };
-  /** What the hands have asked for since the last picture, handed to the interface and kept for the eye. */
-  pump(now: number) {
-    this.m.hands.frame(now, s => this.said(s));
+  private pilot = new Pilot({
+    step: (v, dt, trial) => { const e = this.m.engine!; if (trial || e.again) e.step(v, dt, trial); else e.flown(v, dt); },
+    own: () => this.m.engine!.beside(), fresh: () => this.m.engine!.session.markDirty(),
+  }, () => this.m.engine!.session.camera);
+  /** What the hands have asked for since the last picture, handed to the interface and to the eye. `drawn`: also the part of a step up to now. */
+  pump(now: number, drawn = false) {
+    const m = this.m, e = m.engine;
+    if (!e || m.running || m.opening || m.outside) { m.hands.frame(now, s => this.said(s)); return; }
+    const a = e.again;
+    // While a flight is flown again the hands only end it.
+    if (a) { m.hands.frame(now, s => { this.said(s); if (moves(this.move(s))) e.halt(); }); if (e.again === a) { this.pilot.frame(a, now, drawn); if (a.done) { e.halt(); m.touch(); } } return; }
+    this.pilot.frame({ frame: (t, each) => { m.hands.frame(t, s => { this.said(s); if (!e.again && !m.opening) each(this.move(s)); }); }, ahead: () => { const { said, dt } = m.hands.ahead(); return { move: this.move(said), dt }; } }, now, drawn);
+  }
+  /** After the picture: the view is on its step again. */
+  settle() { this.pilot.settle(); }
+  private move(s: Said): Move {
+    const m = this.m, sign = m.context() === 'orbit' ? -1 : 1, [x, y] = pair(s, 'move'), [tx, ty] = pair(s, 'turn'), [px, py] = pair(s, 'pan');
+    return { forward: m.cruise ? 1 : 0 - y, right: x, up: s.axes.rise ?? 0, roll: s.axes.roll ?? 0, fast: s.held.includes('fast'), glance: s.held.includes('glance'), turn: [tx / DRAG * sign, ty / DRAG * sign], pan: [0 - px, 0 - py], near: s.axes.nearer ?? 0, zoom: s.axes.zoom ?? 0, ...s.at ? { at: s.at } : {} };
   }
   private said(s: Said) {
-    if (this.m.opening) { this.level = { move: [0, 0], rise: 0, roll: 0, fast: false }; return; }
-    const m = this.m, e = m.engine, at = s.at ? [...s.at] as [number, number] : null, sign = m.context() === 'orbit' ? -1 : 1;
-    this.level = { move: [...pair(s, 'move')], rise: s.axes.rise ?? 0, roll: s.axes.roll ?? 0, fast: s.held.includes('fast') };
-    if (this.level.move[0] || this.level.move[1]) m.cruise = false;
-    const [tx, ty] = pair(s, 'turn'), [px, py] = pair(s, 'pan');
-    this.turned[0]! += tx / DRAG * sign; this.turned[1]! += ty / DRAG * sign; this.slid[0]! -= px; this.slid[1]! -= py;
-    if (e && !m.running) {
-      if (s.axes.nearer) { e.approach(s.axes.nearer, at ?? undefined); if (m.awake) m.touch(); }
-      if (s.axes.zoom) e.zoom(s.axes.zoom);
-      if (s.axes.wave) e.sweep(s.axes.wave);
-    }
+    if (this.m.opening) return;
+    const m = this.m, e = m.engine, at = s.at ? [...s.at] as [number, number] : null, p = s.pairs;
+    if (p.move) m.cruise = false;
+    const before = s.held.includes('before'); if (before !== this.asWas) { this.asWas = before; m.before(before); }
+    if (e && !m.running) { if (s.axes.wave) e.sweep(s.axes.wave); if (m.awake && (p.turn || p.pan || s.axes.nearer)) m.touch(); }
     const [rx, ry] = pair(s, 'ring');
     if (Math.hypot(rx, ry) > .5) { const n = (Math.round(Math.atan2(rx, -ry) / (Math.PI / 4)) + MODES.findIndex(x => x[0] === m.mode) + 16) % 8; if (n !== this.aim) { this.aim = n; m.wake(); m.tell(MODES[n]![1]); } }
     else if (this.aim !== null) { const to = MODES[this.aim]![0]; this.aim = null; m.turn(to); }
@@ -298,12 +328,6 @@ export class Glass {
     }
     this.ask();
   }
-  /** What moves the eye in this picture. The engine asks once for each. */
-  read(now: number): FlyInputState & { fast: boolean } {
-    this.led = now; this.pump(now);
-    const e = this.m.engine!, l = this.level;
-    if (!this.m.running) { const [x, y] = this.turned, [u, v] = this.slid; if (x || y) e.look(x!, y!); if (u || v) e.look(u!, v!, true); if ((x || y || u || v) && this.m.awake) this.m.touch(); }
-    this.turned = [0, 0]; this.slid = [0, 0];
-    return { forward: this.m.cruise ? 1 : -l.move[1] + 0, right: l.move[0], up: l.rise, roll: l.roll, yawDeltaRad: 0, pitchDeltaRad: 0, fast: l.fast };
-  }
+  /** Moves the eye for this picture. The engine asks once for each. */
+  read(now: number): void { this.led = now; this.pump(now, true); }
 }
