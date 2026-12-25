@@ -1,9 +1,10 @@
 // Runs gaslight.wgsl on the installed browser's software WebGPU and compares with sheets.py. node wgsl_check.mjs (after wgsl_case.py)
 import fs from 'node:fs'; import http from 'node:http'; import { createRequire } from 'node:module';
+import { softBrowser } from '../../soft-browser.mjs';
 const { chromium } = createRequire('/')('playwright');
 const c = JSON.parse(fs.readFileSync('out/case.json')); const code = fs.readFileSync('gaslight.wgsl', 'utf8');
 const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end('<!doctype html>'); }).listen(0); const url = `http://localhost:${srv.address().port}/`;
-const b = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader', '--use-vulkan=swiftshader'] });
+const b = await softBrowser(chromium);
 const p = await b.newPage(); await p.goto(url); p.on('console', (m) => console.log(m.text()));
 const out = await p.evaluate(async ({ c, code }) => {
   const a = await navigator.gpu.requestAdapter(); const d = await a.requestDevice(); const err = []; d.onuncapturederror = (e) => err.push(e.error.message);
