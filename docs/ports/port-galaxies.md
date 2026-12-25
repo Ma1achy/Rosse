@@ -69,7 +69,9 @@ Nothing is lost. The test compared two ways to emit a galaxy. In a scene its glo
 - Uneven discs replace one copy of the gas maps and add one read to the making of the star map, each in a pipeline of its own.
 - No new binding: bricks lie in the texture of small 3d tiles, which grows only for such a scene.
 
-MEASURED: `tools/rows/bytes.mjs` runs the engine's writers against `foundation-next` acbc5ddc: every buffer holds the same bytes but the key of a carried galaxy. A page with the plain spiral asked for the same 34 shaders and 117 pipelines as before.
+MEASURED against `foundation-next` c0338065 with the plain spiral at 256 x 256: the settled picture is the same file, byte for byte, and a page asks for the same 34 shaders, 117 pipelines, 101 kinds of buffer and 41 of texture. `tools/rows/bytes.mjs` against acbc5ddc: every buffer the engine writes holds the same bytes but the key of a carried galaxy.
+
+MEASURED: 2,892 unit tests pass. Two fail here, and fail without this port too: `ism-continuity` (barred association median .622, asked .65) and `soft-browser` (this server's browser folder). The whole run was before the last merge; after it the type check, the shader check and the tests of this port were run again.
 
 ## Counts at 3024 x 1890
 
