@@ -71,6 +71,10 @@ import dustVolumeSpatialWgsl from '../shaders/photometric/dust-volume-spatial.wg
 import dustClosureWgsl from '../shaders/photometric/dust-closure.wgsl?raw';
 import dustClosureMarchWgsl from '../shaders/photometric/dust-closure-march.wgsl?raw';
 import dustClosureReadWgsl from '../shaders/photometric/dust-closure-read.wgsl?raw';
+import { behindCode, galaxyBehind } from './lens/galaxy-behind';
+import { COPIES, withSecond } from './lens/second-images';
+import type { SkyReader } from './body/hole/layer';
+import type { FarSky } from './volume/far-sky';
 import farSkyWgsl from '../shaders/photometric/far-sky.wgsl?raw';
 import farSkyLightWgsl from '../shaders/photometric/far-sky-light.wgsl?raw';
 import farSkyReadWgsl from '../shaders/photometric/far-sky-read.wgsl?raw';
@@ -1935,6 +1939,7 @@ export class RenderResources {
         this.device.queue.writeBuffer(this.lodWeightsBuf!, activeSlots * 4, this.lodWeightsCpu.buffer,
           activeSlots * 4, n * 4);
         activeSlots += n;
+        activeSlots += this.secondImages(n, activeSlots, effCamera, params);
       }
       f32[71] = 1 - this.stellarField.residual;
     }
@@ -1975,6 +1980,7 @@ export class RenderResources {
       this.camOpticsF32[8] === 0 && this.camOpticsF32[9] === 0);
     f32[67] = Math.min(2, Math.hypot(.5, guiding));
     const flight = flightFrames(scale, this.body.scene ? systemFrames(this.body.scene) : undefined), bands = { channels: channelBands(obs), z: bandRedshift(obs) };
+    this.bendGalaxy();
     this.body.write(effCamera, flight, nearClip, grid.solidAngleArcsec2, bands, this.frameSeconds);
     if (this.items.write(effCamera, flight, bands, grid.solidAngleArcsec2 * (Math.PI / 648000) ** 2, this.frameSeconds)) this.invalidateBindGroups();
     this.bendStars(params);
@@ -2484,6 +2490,16 @@ export class RenderResources {
     this.dustVolume.markInputsChanged();
   }
   private cullBends = false;
+  private behind: { of: FarSky; reader: SkyReader } | null = null;
+  private behindWgsl = '';
+  /** Behind a hole the galaxy's light and dust are read in the direction from which each bent ray comes. The store for that is kept only while there is a hole. */
+  private bendGalaxy(): void {
+    this.dustVolume.bentRays = !!this.body.scene?.spheres.some(s => s.hole);
+    const sky = this.dustVolume.bentSky;
+    if (!sky) this.behind = null;
+    else if (this.behind?.of !== sky) this.behind = { of: sky, reader: galaxyBehind(sky, this.behindWgsl ||= behindCode(resolveShaderImports(farSkyLightWgsl))) };
+    this.body.sky = this.behind?.reader ?? null;
+  }
   private starBendBuf: GPUBuffer | null = null;
   private starsSought = 0;
   /** Behind a hole a star is put where it is seen (lens/stars.wgsl). The pass for that is made in the background when the first hole comes, and until then the stars stand where they are. */
@@ -2508,6 +2524,20 @@ export class RenderResources {
     this.takeCull(true);
   }
   private starBendRows: Float32Array | null = null;
+  /** Copies of the stars that are seen a second time, inside the ring of a hole, at the end of the list. Returns how many. The hole is that of the picture before: at rest the same. */
+  private secondImages(count: number, to: number, camera: CameraState, params: ProceduralGalaxyParams): number {
+    const bend = this.body.starBend;
+    if (!bend || !this.cullBends) return 0;
+    const units = PC_PER_KM / 1e3 / galaxyScale(params), hole = bend.holeKm.map(x => x * units), s = this.stellarField.list, stride = RADIATIVE_SPLAT_3D_FLOATS, eye = cameraEye(camera), r = cameraRotationMatrix(camera);
+    const at = (i: number) => { const o = i * stride + Word.pos, p = [0, 1, 2].map(k => s[o + k]! - eye[k]!); return [0, 1, 2].map(k => r[3 * k]! * p[0]! + r[3 * k + 1]! * p[1]! + r[3 * k + 2]! * p[2]!); };
+    const list = withSecond(count, at, hole, bend.rays);
+    if (!list.length) return 0;
+    const copy = new Float32Array(list.length * stride);
+    list.forEach((i, k) => copy.set(s.subarray(i * stride, (i + 1) * stride), k * stride));
+    this.lodWeightsCpu.fill(-1, to, to + list.length);
+    this.device!.queue.writeBuffer(this.splatsBuf!, to * stride * 4, copy); this.device!.queue.writeBuffer(this.lodWeightsBuf!, to * 4, this.lodWeightsCpu.buffer, to * 4, list.length * 4);
+    return list.length;
+  }
   /** The camera with a near plane that does not cut the stored flow in front of it. */
   private nearFlows(camera: CameraState): CameraState {
     if (!this.flowSpecs.length) return camera;
@@ -2588,7 +2618,7 @@ export class RenderResources {
     this.nearGroups = new NearGroups(own ? data.structureCtx : undefined, data.splats, data.count);
     this.clusters = new ClusterFrame(data.splats, data.structureCtx, own);
     const totalSlots = macroAndLodSlots + baseCount + this.currentDynamicCap + this.clusters.members.capacity;
-    this.ensureSplatBuffers(totalSlots + (USE_GAS_FIELD ? FIELD_CAP + NEAR_CAP : 0) + this.flowSlots);
+    this.ensureSplatBuffers(totalSlots + (USE_GAS_FIELD ? FIELD_CAP + NEAR_CAP + COPIES : 0) + this.flowSlots);
 
     // Bound the temporary copy made by writeBuffer for a large catalogue.
     sanitiseSplats(data.splats, data.count, this.owner.notice);
