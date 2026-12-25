@@ -49,3 +49,28 @@ The grid textures are made as render targets: a browser clears a texture before 
 ## Tools
 
 `node tools/birth/march.mjs OUT.f32 '{"kind":"heavy"}'` draws one disc with the engine's layer in software; `tools/birth/compare.py`, `compare-2.py`, `compare-boiled.py`, `compare-belts.py` set it beside the old programs; `reference.py`, `reference-2.py` made the numbers of the test; `pack-flows.py`, `pack-jet.py` made the files in `flow/`. `tools/systems/capture.mjs` takes `disc` in a job: the whole engine.
+
+## Picture jobs
+
+Every one is an entry of the scene list (`src/ui/places.ts`, `DISC_PLACES`), which sets eye and opening; 1600 x 1000 (belts 1600 x 900), wait for `partsWaited` to be false. "from pole, round, far, wide": degrees, degrees, au, au across. Bands in um where they are not the eye's.
+
+| Scene | Camera | Bands | Old picture |
+|---|---|---|---|
+| `disc-heavy` | 22, 20, 20000, 420 | eye | planet-discs-3-images `kind-heavy.png` |
+| `disc-young` | 68, 30, 40000, 5000 | 4.44 / 3.0 / 2.0 | `young-5000-ir.png`; eye: `young-5000.png` |
+| `disc-boiled` | eye (-600, -9000, 2300), at (-420, 0, -60), 15.5 degrees across | eye | `proplyd.png` |
+| `disc-giants` | 24, 20, 20000, 420 | 1250; eye | `kind-giants-mm.png`; `kind-giants.png` |
+| `disc-edge-on` | 87.5, 20, 20000, 480 | eye | `visible-87.5.png` |
+| `disc-main` | 35, 20, 20000, 420 | eye | `kind-main.png` |
+| `disc-vortex` | 20, 20, 20000, 440 | eye | `kind-vortex.png` |
+| `disc-snow` | 12, 20, 20000, 330 | eye | `kind-snow.png` |
+| `disc-companion` | 28, 20, 20000, 440 | eye | `kind-companion.png` |
+| `disc-infall` | 32, 20, 20000, 620 | eye | `kind-infall.png` |
+| `disc-broken` | 18, 20, 20000, 460 | eye | `kind-broken.png` |
+| `disc-broken-2` | 18, 0, 20000, 520 | eye | planet-discs-2-images `broken-0.png` |
+| `disc-main-2` | 8, 20, 20000, 480 | 2.2 / 1.65 / 1.22 | `nir-8.png` |
+| `disc-millimetres` | 50, 20, 20000, 480 | 1250 | `mm-50.png` |
+| `disc-needle`, `-off-centre`, `-clumps`, `-zodiacal` | 6000 au, 89.2; 6000, 65; 5000, 35; at 1 au | eye | discs-systems-images `debris-discs.jpg`, its four parts |
+| `disc-age-10`, `-age-100`, `-age-5000` | 55, 20, 839, 8.5 degrees across | eye; 1250 | `one-system-five-ages.jpg`, rows 3 to 5 |
+
+The scenes open in the bands one is in: those of the infrared and the millimetres must be set.
