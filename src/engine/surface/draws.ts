@@ -33,7 +33,7 @@ function parts(s: Seen, whole: boolean): Part[] {
   if (!item.groups) return [{ ...s, first: 0, count: item.pieces?.length ?? 1, mesh: 0 }];
   let first = 0;
   const range = s.entry.kind.rangeM?.(item.data);
-  for (const g of item.groups) {
+  for (const g of (whole ? undefined : s.entry.kind.groupsOf?.(item)) ?? item.groups) {
     const mesh = g.mesh ?? 0, last = out[out.length - 1];
     if (whole && last?.mesh === mesh) last.count += g.count;
     else if (whole) out.push({ ...s, first, count: g.count, mesh });
