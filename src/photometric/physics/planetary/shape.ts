@@ -7,18 +7,16 @@
  * (g = 1 - a (1 - e^(-2b cos^2)) / (1 - e^(-2b)), radius ~ g^(-1/5)) and pairs of lobes. Every direction spends the
  * star's photons on the gas it meets, so the order of the layers is an outcome, not an input.
  */
+import { cellMix, stirSky } from '../../../core/stirs';
 type V3 = readonly [number, number, number];
 const { exp, sin, cos, sqrt, abs, floor, min, max, PI } = Math;
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const mad = (a: V3, b: V3, s: number): V3 => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
-const unit = (a: V3): V3 => { const l = 1 / max(sqrt(dot(a, a)), 1e-30); return [a[0] * l, a[1] * l, a[2] * l]; };
+export const unit = (a: V3): V3 => { const l = 1 / max(sqrt(dot(a, a)), 1e-30); return [a[0] * l, a[1] * l, a[2] * l]; };
 const sstep = (a: number, b: number, x: number) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export function mix(h: number): number {
-  h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b);
-  return (h ^ (h >>> 16)) >>> 0;
-}
+export const mix = (h: number): number => stirSky(h) >>> 0;
 export const rnd = (seed: number, k: number) => (mix(mix((seed + 0x9e3779b9) >>> 0) ^ Math.imul(k, 0x85ebca6b)) + 0.5) / 4294967296;
 const GX = [1, -1, 1, -1, 1, -1, 1, -1, 0, 0, 0, 0, 1, 0, -1, 0], GY = [1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 1, -1];
 const GZ = [0, 0, 0, 0, 1, 1, -1, -1, 1, 1, -1, -1, 0, 1, 0, -1];
@@ -30,12 +28,12 @@ export function noise(px: number, py: number, pz: number, s: number): number {
   let t = 0;
   for (let c = 0; c < 8; c++) {
     const a = c & 1, b = c >> 1 & 1, d = c >> 2;
-    const h = mix(Math.imul(fx + a, 0x8da6b343) ^ Math.imul(fy + b, 0xd8163841) ^ Math.imul(fz + d, 0xcb1ab31f) ^ sh) & 15;
+    const h = mix(cellMix(fx + a, fy + b, fz + d) ^ sh) & 15;
     t += (a ? u : 1 - u) * (b ? v : 1 - v) * (d ? w : 1 - w) * (GX[h]! * (x - a) + GY[h]! * (y - b) + GZ[h]! * (z - d));
   }
   return t;
 }
-function fbm(x: number, y: number, z: number, s: number, oct: number, gain = 0.5) {
+export function fbm(x: number, y: number, z: number, s: number, oct: number, gain = 0.5) {
   let a = 1, t = 0;
   for (let o = 0; o < oct; o++) { t += a * noise(x, y, z, s + 101 * o); x = x * 2.03 + 17.1; y = y * 2.03 + 9.2; z = z * 2.03 + 5.7; a *= gain; }
   return t;
@@ -65,11 +63,11 @@ export interface Nebula {
   rOut: number; edge: number;
 }
 function randDir(s: number, k: number): V3 { const z = 2 * rnd(s, k) - 1, f = 2 * PI * rnd(s, k + 1), r = sqrt(max(0, 1 - z * z)); return [r * cos(f), r * sin(f), z]; }
-function rotate(p: V3, k: V3, t: number): V3 { const c = cos(t), s = sin(t), q = cross(k, p), d = dot(k, p) * (1 - c); return [p[0] * c + q[0] * s + k[0] * d, p[1] * c + q[1] * s + k[1] * d, p[2] * c + q[2] * s + k[2] * d]; }
+export function rotate(p: V3, k: V3, t: number): V3 { const c = cos(t), s = sin(t), q = cross(k, p), d = dot(k, p) * (1 - c); return [p[0] * c + q[0] * s + k[0] * d, p[1] * c + q[1] * s + k[1] * d, p[2] * c + q[2] * s + k[2] * d]; }
 const p8 = (x: number) => { x *= x; x *= x; return x * x; };
 
 function windLaw(s: Shell, c: number) { return 1 - s.a * (1 - exp(-2 * s.b * c * c)) / (1 - exp(-2 * s.b)); }
-function surface(s: Shell, n: V3) {
+export function surface(s: Shell, n: V3) {
   const r = s.core * windLaw(s, dot(n, s.axis)) ** -0.2;
   if (!s.lobes.length) return s.scale * r;
   let sum = p8(r);

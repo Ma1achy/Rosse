@@ -1,6 +1,7 @@
 // Colours of the bands: any number of bands in one picture, each with a colour of its own. A palette becomes the mix of bands of each of the
 // picture's three channels, which the engine has always had for a few surveys (SurveyPreset.channelMix), so tables, dust, filters'
 // own point spreads and film of the march stay one code path. An interface calls session.applyBandPalette with what is made here.
+import { formPerHertz } from '../../core/black-body';
 import { REGISTERED_BANDS, SURVEY_PRESETS as RAW, type SurveyPresetId } from '../generated/config';
 
 export type Colour = readonly [number, number, number];
@@ -61,7 +62,7 @@ export function channelMixFor(o: { bandPalette?: readonly BandColour[]; surveyPr
   return made.mix;
 }
 /** Light per frequency of a black body, any unit. */
-const planck = (um: number, kelvin: number) => { const x = 14387.77 / (um * kelvin); return um ** -3 / Math.expm1(x); };
+const planck = formPerHertz;
 /** Black body that is white in a palette's picture: that of the ideal camera's bands (spectra.ts VISIBLE_WEIGHTS). */
 const WHITE_KELVIN = 5900;
 /**

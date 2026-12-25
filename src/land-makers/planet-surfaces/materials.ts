@@ -42,7 +42,7 @@ export function sample(t: readonly number[], um: number): number {
 }
 
 /** Planck radiance, W m-2 sr-1 um-1. */
-export const planck = (um: number, T: number) => (T < 2 ? 0 : 1.191043e8 / (um ** 5 * Math.expm1(14387.77 / (um * T))));
+export { radiancePerUm as planck } from '../../core/black-body.ts';
 export const SIGMA = 5.670374e-8;
 
 // Eye response: the multi-lobe fits of Wyman, Sloan and Shirley 2013 (PRIOR), and linear sRGB from XYZ.
