@@ -83,14 +83,17 @@ MEASURED: `tools/rows/bytes.mjs` runs the engine's writers against `foundation-n
 | Steps | at most two cells where strands meet, else to the sheet | as before |
 | Once a scene | 1 to 5 s on the processor, in the worker | about 60 ms, one short pass a galaxy |
 
-MEASURED in the engine, one frame at 384 x 320 (30,720 rays; samples a ray grow with the size of the picture until the steps are the cell's):
+MEASURED in the engine, one frame at 288 x 256 (18,432 rays):
 
 | Scene | Samples a ray | Longest walk, nodes |
 |---|---|---|
-| Antennae before, 288 x 256 | 166 | 16 |
-| Antennae | 304 | 39 |
-| Cartwheel | 101 | 17 |
-| Jellyfish | 167 | 10 |
+| Antennae before | 166 | 16 |
+| Antennae | 287 | 39 |
+| Cartwheel | 94 | 12 |
+| Jellyfish | 141 | 10 |
+| Polar ring | 200 | 18 |
+
+Before, the last three had no samples: they had no gas. At 3024 x 1890 there are 78 times the rays; samples a ray grow there too, up to the steps of the table above. That size was not run.
 
 COUNTED with `tools/galaxies/shapes.ts`:
 
@@ -125,7 +128,8 @@ Kernels that do not compile leave the discs at rest and say so once. A field tha
 
 ## Faults still seen
 
-- All pictures are one frame of the march's mean of 16, 384 x 320, from software. No settled picture of a merger was made: one frame takes minutes there.
+- Pictures are 288 x 256, from software: one frame of the march's mean of 16 for carried galaxies, four for the others. No settled picture of a merger was made: one frame takes minutes there.
+- `uneven` 1 is a slight change in the finished picture of a grand spiral: one arm stronger than the other, other pitch and gaps. The gas shows it (`tools/galaxies/uneven.ts`), but the light of old stars covers most of it.
 - Glowing regions of a carried galaxy have no fronts; they are soft blobs.
 - The tide's resolved young stars stand where the disc at rest bore them, also in a ring; only groups follow the gas.
 - Over half the gas of a torn merger is loose: it has the engine's noise and no arms or lanes of its own. The dust of the Antennae's middle is therefore softer than in photographs.
