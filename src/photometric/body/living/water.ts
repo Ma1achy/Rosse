@@ -120,9 +120,18 @@ export const TURNS = 64;
 export const WATER_ROWS = 4 + TURNS / 4 + 2 * SOURCES * DEPTHS * UPS + 2 * SOURCES * DEPTHS;
 /** The deepest layer: where a hundredth of a hundredth is left of the clearest colour, at most 400 m. */
 export const deepestOf = (k: readonly number[]): number => Math.min(400, Math.max(20, 9 / Math.min(...k)));
-/** The whole table for one water in three bands; `band(c, f)`: the mean of f over band c. Two milliseconds a step. */
-export function* waterSteps(w: Water, band: (c: number, f: (um: number) => number) => number, floor: readonly number[]): Generator<void, Float32Array<ArrayBuffer>> {
-  const out = new Float32Array(4 * WATER_ROWS), o = [0, 1, 2].map(c => ({ takes: Math.min(band(c, um => optics(w, um).takes), 1e4), molecules: band(c, um => optics(w, um).molecules), grains: band(c, um => optics(w, um).grains) }));
+/** `band(c, f)`: the mean of f over band c. */
+export type Band = (c: number, f: (um: number) => number) => number;
+/** The one water of a sea in three bands, seen from above and from inside. What is taken is the mean of what passes some metres: a band with one clear wavelength is not dark. */
+export const seaIn = (w: Water, band: Band) => [0, 1, 2].map(c => ({ takes: Math.min(-Math.log(Math.max(band(c, um => Math.exp(-Math.min(4 * optics(w, um).takes, 60))), 1e-26)) / 4, 1e4), molecules: band(c, um => optics(w, um).molecules), grains: band(c, um => optics(w, um).grains) }));
+/** Of the light that comes in through the surface, the share that deep water sends back up inside it, as a dull face would: the solved light, the sun some way up. */
+export function sentUp(o: { takes: number; molecules: number; grains: number }): number {
+  const sun = 0.85, k = o.takes + o.molecules + o.grains * (1 - KEPT);
+  return k > 50 ? 0 : Math.PI * solve(o, sun, () => 0, Math.min(400, 9 / k), 0, INDEX).along[UPS - 1]! / sun;
+}
+/** The whole table for one water in three bands. Two milliseconds a step. */
+export function* waterSteps(w: Water, band: Band, floor: readonly number[]): Generator<void, Float32Array<ArrayBuffer>> {
+  const out = new Float32Array(4 * WATER_ROWS), o = seaIn(w, band);
   const deepest = deepestOf(o.map(x => x.takes + x.molecules + x.grains * (1 - KEPT))), base = 4 * (4 + TURNS / 4), size = 4 * DEPTHS * UPS;
   o.forEach((x, c) => { out[c] = x.takes; out[4 + c] = x.molecules; out[8 + c] = x.grains; });
   out[3] = 1; out[7] = deepest; out[11] = KEPT;
