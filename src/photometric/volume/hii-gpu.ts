@@ -37,8 +37,8 @@ const CELLS = Math.ceil((1.5 * MAX_N + 4) / 32) * 32 * (MAX_N + 8) * 2;
 export const HiiJobRows = new Table('HB_JOB', {
   star: ['x', 'y', 'z', 'pc'], cloud: ['x', 'y', 'z', 'sigma'], front: ['q49', 'age', 'rMax', 'd2g'], gas: ['peak', 'tau', 'openX', 'level:u32'],
   grid: ['n:u32', 'system:u32', 'rowWords:u32', 'giantPeak'], giant: ['x', 'y', 'z', 'sigma'],
-  /** Radius where the giant cloud ends; first row of the crafted gas (0: none); how far its light spreads. */
-  more: ['wide', 'craft', 'spread'],
+  /** Radius where the giant cloud ends; first row of the crafted gas (0: none); how far its light spreads; 1 for the solver of the accepted pictures. */
+  more: ['wide', 'craft', 'spread', 'plain'],
   /** Gathered clouds, two rows each: birthplace and pull; reach. */
   gathers: 16,
   light: 4, blast: 4, past: ['on', 'push', 'outside', 'blasts'],
@@ -390,7 +390,7 @@ export class VtHii {
       HiiJobRows.writeSome({
         star: { ...xyz(c.centre), pc }, cloud: { ...xyz(cloud.at), sigma: cloud.sigma }, front: { q49, age: past?.ageMyr ?? Math.max(c.ageMyr, 0.02), rMax: r.rMax, d2g },
         gas: { peak: cloud.peak * tau, tau, openX: (1 - 3 * V) / -4 / V, level: l }, grid: { n, system: r.system, rowWords: width, giantPeak: cloud.giantPeak * tau },
-        giant: { ...xyz(cloud.giantAt), sigma: c.cloudPc }, more: { wide: cloud.wide, craft: at, spread: r.spread } }, F, o);
+        giant: { ...xyz(cloud.giantAt), sigma: c.cloudPc }, more: { wide: cloud.wide, craft: at, spread: r.spread, plain: +!!c.plain } }, F, o);
       (c.gathers ?? []).forEach((g, i) => run('gathers', [...g.at, g.pull / pc, g.reach / pc], 8 * i));
       if (past) {
         const [push, outside] = holdBack(before!.outside!);

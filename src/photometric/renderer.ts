@@ -173,6 +173,7 @@ import {
   resolveBandWavelengthsUm,
   bandRedshift,
   channelBands,
+  channelWidths,
 } from './spectra';
 import {
   CameraStarfieldRefiner, HELD_CELLS, starInputs,
@@ -1974,7 +1975,7 @@ export class RenderResources {
     f32[75] = Number(allowTiles && virtual && obs.presentMode === 1 && !dbgMode &&
       this.camOpticsF32[8] === 0 && this.camOpticsF32[9] === 0);
     f32[67] = Math.min(2, Math.hypot(.5, guiding));
-    const flight = flightFrames(scale, this.body.scene ? systemFrames(this.body.scene) : undefined), bands = { channels: channelBands(obs), z: bandRedshift(obs) };
+    const flight = flightFrames(scale, this.body.scene ? systemFrames(this.body.scene) : undefined), widths = channelWidths(obs), bands = { channels: channelBands(obs), z: bandRedshift(obs), ...(widths ? { widths } : {}) };
     this.body.write(effCamera, flight, nearClip, grid.solidAngleArcsec2, bands, this.frameSeconds);
     if (this.items.write(effCamera, flight, bands, grid.solidAngleArcsec2 * (Math.PI / 648000) ** 2, this.frameSeconds)) this.invalidateBindGroups();
     this.bendStars(params);
@@ -2907,7 +2908,8 @@ export class RenderResources {
       camera = filmCamera(camera,film,obs.filmCrop,obs.filmPresentation);
       obs = {...obs, presentMode:1, autoExposure:false, preferHdrDisplay:false,
         cameraPreset:'ideal_space',exposureProgram:undefined,apertureDiameterM:undefined,
-        exposureTimeSec:obs.filmSeconds ?? 1/60,
+        // Stars stand out by the time the shutter is open. On automatic that is what the meter came to, once it has.
+        exposureTimeSec:(obs.filmAutomatic ?? true) && this.film?.seconds || (obs.filmSeconds ?? 1/60),
         motionBlurStrength:0, artefactMode:'none', viewSurveyMode:'mode_a'};
     } else if (this.film) {
       this.film.destroy();
@@ -3108,6 +3110,7 @@ export class RenderResources {
       if (!this.film || this.film.width !== w || this.film.height !== h || this.film.format !== format) {
         this.film?.destroy();
         this.film = this.lease!.scope('Film camera', () => new FilmPass(dev,w,h,format,this.lease,() => this.telescope!,() => this.fgEmissionBuf!));
+        this.film.onSeconds = () => this.owner.onOpticsReady?.();
       }
       if (ctx.tsOn) tsMask |= 1 << 14;
       const drawFilm = () => this.film!.encode(enc,ctx.telescope!.scene,targetView,{

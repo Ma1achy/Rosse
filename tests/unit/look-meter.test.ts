@@ -6,7 +6,7 @@ import { AUTO_EXPOSURE_MIN_LOG2 } from '../../src/photometric/camera-optics';
 import { defaultSessionState } from '../../src/session/renderer-session';
 import { installIdeal, installLook } from '../../src/graph/observe';
 import { meterWeights } from '../../src/photometric/observe/tone';
-import { EYE_BANDS, EYE_HA_BANDS } from '../../src/photometric/physics/cones';
+import { EYE_BANDS, eyeBands } from '../../src/photometric/physics/cones';
 import { bandMean, lineFilterWeight } from '../../src/photometric/physics/gas/lines';
 
 // Stops taken off white for a frame of blocks, given in log2 surface brightness.
@@ -51,12 +51,12 @@ describe('meter of a developed look', () => {
     installLook(obs, 'eye'); expect(meterWeights(obs)).toEqual(plain);
     installLook(obs, 'signature');
     const w = meterWeights(obs), line = (ids: readonly string[], um: number) => ids.map(id => lineFilterWeight(id, um));
-    expect(dot(w, line(EYE_HA_BANDS, .6563))).toBeCloseTo(dot(plain, line(EYE_BANDS, .6563)), 6);
+    expect(dot(w, line(eyeBands(5), .6563))).toBeCloseTo(dot(plain, line(EYE_BANDS, .6563)), 6);
     for (const k of [3500, 5000, 10000, 30000]) {
       const star = EYE_BANDS.map(id => bandMean(id, um => 1/(um**3*Math.expm1(14387.769/(um*k)))));
       expect(Math.abs(dot(w, star)/dot(plain, star)-1)).toBeLessThan(.03);
     }
     // H-beta and [O III] stay positive and close.
-    for (const um of [.4861, .5007]) expect(Math.abs(dot(w, line(EYE_HA_BANDS, um))/dot(plain, line(EYE_BANDS, um))-1)).toBeLessThan(.45);
+    for (const um of [.4861, .5007]) expect(Math.abs(dot(w, line(eyeBands(5), um))/dot(plain, line(EYE_BANDS, um))-1)).toBeLessThan(.45);
   });
 });

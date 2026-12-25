@@ -660,6 +660,12 @@ export function displayStretch(obs: ObsState) {
   };
 }
 
+/** The widths a custom observation gives its channels, for the bodies (body/frame.ts Bands); undefined where it gives none, as on film. */
+export function channelWidths(obs: ObsState): readonly (number | null)[] | undefined {
+  const film = obs.presentMode === 1 && obs.filmDevice && obs.filmDevice !== 'telescope';
+  return obs.surveyPreset === 'custom_lambda' && !film && obs.bandWidths?.some(w => w != null) ? [...obs.bandWidths] : undefined;
+}
+
 /** What each channel of the picture adds up, as compileBandLut does: observed wavelength (um) and weight of every continuum band. */
 export function channelBands(obs: ObsState): [um: number, weight: number][][] {
   const display = obs.presentMode === 1, plain = resolveBandWavelengthsUm({ ...obs, presentMode: 2 });
