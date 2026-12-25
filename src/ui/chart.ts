@@ -1,7 +1,8 @@
 /** The map: the world's net of degrees, the orbits, the things in it, and you. It is drawn once the engine is there, and comes with it. */
 import type { Digicam } from './digicam';
 import type { Engine } from './engine';
-import { brackets, dotted, toDots, type Frame } from './paint';
+import { brackets, dotted, toDots } from './over';
+import { type Frame } from './paint';
 import * as say from './say';
 import { FAINT, GREEN, GREY, WHITE, measure, type Box, type Dots } from './screen';
 import type { V3 } from './travel';
@@ -34,6 +35,8 @@ export function chart(d: Dots, m: Digicam, e: Engine, f: Frame) {
   const loop = (p: (a: number) => V3, c: number) => { const way = Array.from({ length: 97 }, (_, i) => at(p(i / 96 * 2 * Math.PI))); if (fitsMap(way, d.w)) dotted(d, way, c); };
   if (shown) {
     const you = e.you(), mark = you && at(you);
+    // The way one came, up to where one stands. What lies in another scene, or in a frame that is gone, breaks it.
+    if (you && e.came.length > 1) dotted(d, [...e.came.map(p => { const q = e.whereWas(p); return q && at(q); }), mark], WHITE, 3);
     if (mark) { d.ring(mark[0], mark[1], 4, WHITE); name('You', ...mark); }
     for (const [label, r] of e.rings()) { loop(a => r(a), GREY); // An orbit is named by its world.
       const s = e.systemMap() ? null : at(r(.6)); if (s) name(label, ...s, GREY); }

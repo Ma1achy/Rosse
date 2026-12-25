@@ -28,6 +28,10 @@ export const SUBSTANCES = {
   'lava rock': { rock: true, sent: [0.035, 0.038, 0.041, 0.044, 0.047, 0.049, 0.051, 0.053, 0.055, 0.060, 0.066, 0.068, 0.05] },
   'gravel': { rock: true, sent: [0.120, 0.150, 0.175, 0.205, 0.230, 0.242, 0.250, 0.262, 0.272, 0.285, 0.300, 0.280, 0.06] },
   'sulphur ash': { rock: false, sent: [0.090, 0.150, 0.235, 0.330, 0.370, 0.385, 0.395, 0.400, 0.405, 0.410, 0.415, 0.410, 0.05] },
+  // As the first version of planet-surfaces had them (cloud/planet-surfaces, materials.ts): redder dust and paler stains.
+  'first grey-red rock': { rock: true, sent: [0.040, 0.052, 0.066, 0.092, 0.125, 0.140, 0.150, 0.145, 0.138, 0.145, 0.150, 0.145, 0.05] },
+  'first dust': { rock: false, sent: [0.045, 0.062, 0.088, 0.155, 0.275, 0.325, 0.350, 0.355, 0.370, 0.385, 0.395, 0.390, 0.03] },
+  'first ice stain': { rock: true, sent: [0.120, 0.180, 0.240, 0.330, 0.420, 0.460, 0.480, 0.480, 0.420, 0.340, 0.180, 0.150, 0.03] },
   'shade': { rock: false, sent: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
 } as const;
 export type Substance = keyof typeof SUBSTANCES;
@@ -39,6 +43,15 @@ export function reflectance(name: Substance, um: number): number {
   let i = 0;
   while (um > UM[i + 1]!) i++;
   return t[i]! + (t[i + 1]! - t[i]!) * Math.log(um / UM[i]!) / Math.log(UM[i + 1]! / UM[i]!);
+}
+const OWN: ReadonlySet<Substance> = new Set(['leaves', 'snow']);
+/** The same where a world's ground is given a colour (living/record.ts, `ground`): that colour, a darker soil still darker by the root of what parts them. From 0.7 um on it goes over to the soil's own light, which it has from 1.6 um. */
+export function groundSent(name: Substance, um: number, ground?: readonly [number, number, number]): number {
+  const own = reflectance(name, um);
+  if (!ground || OWN.has(name)) return own;
+  const [r, g, b] = ground, between = (x: number, a: number, z: number, p: number, q: number) => p + (q - p) * Math.min(1, Math.max(0, (x - a) / (z - a)));
+  const colour = um < 0.55 ? between(um, 0.465, 0.55, b, g) : between(um, 0.55, 0.61, g, r), like = Math.min(0.95, colour * Math.sqrt(reflectance(name, 0.55) / 0.1));
+  return between(um, 0.7, 1.6, like, own);
 }
 /** The share of all of a black body's light that is sent back. */
 export function sentBack(name: Substance, temperatureK: number): number {
