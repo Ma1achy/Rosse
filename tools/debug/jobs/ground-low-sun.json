@@ -1,0 +1,1 @@
+[{ "id": "ground", "pose": "ground", "width": 640, "height": 400, "look": { "check": true, "pack": ["body_trace"], "packs": 8, "most": 1000 } }]
