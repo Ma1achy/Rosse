@@ -17,11 +17,18 @@
 struct Step { weight: vec4f } // glare, contrast of this level against the next, glare of the next
 @group(0) @binding(8) var<uniform> step_: Step;
 
+// What a pixel gives: all that a half float holds, or less where the picture is a map; its colour stays.
+fn given(c: vec3f) -> vec3f {
+  if (look.q2.w <= 0.) { return min(c,vec3f(6e4)); }
+  return c*min(1.,look.q2.w/max(max(c.r,max(c.g,c.b)),1e-30));
+}
+
 fn light(p: vec2i, size: vec2i, unit: f32) -> vec3f {
   let q = clamp(p,vec2i(0),size-1);
   let i = u32(q.y*size.x+q.x);
-  if (packs_light(obs)) { return min(unpack_light(bitcast<u32>(flux[i>>2u][i&3u]))*unit,vec3f(6e4)); }
-  return min(max(flux[i].xyz,vec3f(0))*unit,vec3f(6e4));
+  let even = unit*look_even(vec2f(q)+.5,vec2f(size),obs.flux_cfg.x,look);
+  if (packs_light(obs)) { return given(unpack_light(bitcast<u32>(flux[i>>2u][i&3u]))*even); }
+  return given(max(flux[i].xyz,vec3f(0))*even);
 }
 
 @compute @workgroup_size(8,8)
