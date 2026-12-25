@@ -334,7 +334,7 @@ const SHELL_P_TAB = (() => {
 })();
 
 /** Continuous C1 turning-point apocentre radius r_apo(m, t_shell) with ZERO Math.round quantization! */
-function solveContinuousShellApocentre(mRung: number, shellTimeCont: number): number {
+export function solveContinuousShellApocentre(mRung: number, shellTimeCont: number): number {
   const targetP = Math.min(Math.max(shellTimeCont, 16.0), 170.0) / Math.max(mRung, 1);
   if (targetP <= SHELL_P_TAB[0]!) return SHELL_A_MIN;
   if (targetP >= SHELL_P_TAB[SHELL_P_TAB_N - 1]!) return SHELL_A_MAX;
