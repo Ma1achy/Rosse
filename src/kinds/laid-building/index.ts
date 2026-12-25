@@ -98,7 +98,7 @@ export const laidBuilding = kind({
     wall: { ...h.brick, sub: [h.brick.sub[0], h.mortar.sub[0], NONE, NONE] as const, share: [1 - JOINTS, JOINTS, 0, 0] as const },
   }),
   jobs: { faces: { estimateMs: 5, run: (h: House) => build(h, false) }, laid: { estimateMs: 250, run: (h: House) => build(h, true) } },
-  gpu: { wgsl },
+  gpu: { gloss: true, wgsl },
 });
 
 const of = (id: string, rough: number): MaterialRow => materialRow({ sub: [substance(id), NONE, NONE, NONE], rough });
