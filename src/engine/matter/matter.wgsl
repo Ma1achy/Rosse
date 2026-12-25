@@ -151,5 +151,8 @@ struct TissueLight {
   front: f32,       // mirrored straight on by its clear surface; 0: by its substances' index
   plain: vec3f,     // the slope it then leaves by, on the item's axes
   strand: vec3f,    // a hair: the way it runs, on the item's axes
+  // A hair whose light is worked out from what is in it (matter-light.wgsl, `fur_light`): what its cortex takes on the way of one radius, of each of three colours; spread along and round it, share of
+  // its width that is pith, how that scatters; lean of its scales, water on it, how far across it one looks, 1 if this is one; and what the three colours are in the bands.
+  takes: vec3f, spread: vec4f, film: vec4f, colours: mat3x3f,
 }
 var<private> tissue: TissueLight;
