@@ -13,16 +13,32 @@ import { inFrame, standing } from '../../../src/engine/stand';
 import { Things } from '../../../src/engine/things';
 import { newFields } from '../../../src/engine/fields/stubs';
 import { greyBall, template } from '../../../src/kinds/template/index';
+import { AIR_BYTES } from '../../../src/photometric/body/air';
+import { freeRetired } from '../../../src/photometric/gpu/retired';
 import { device, host, later, stage } from './stage';
 
-/** The sun view's few bytes and its one texel, which the ground's shaders bind. */
-const SUN = ['sun view', 'sun square', 'sun square', 'sun square', 'sun depth'];
+/** The sun view's few bytes and its one texel, and one for the shade of the land, which the shaders of things bind. */
+const SUN = ['no sun sheets', 'no views from the suns', 'sun view', 'sun square', 'sun square', 'sun square', 'sun depth'];
 
 describe('without a thing', () => {
   it('nothing is made, nothing runs, and the layer is the spheres\' own', () => {
     const t = host(stage(20)); expect(t.write()).toBe(false); expect([t.h.on, t.made, t.crews(), t.h.ready]).toEqual([false, SUN, 0, true]); expect(t.h.layer).toBe(t.body); expect(t.h.layer.light).toBe(t.body.light);
   });
   it('things without a star system near say why they are not drawn', () => { const s = stage(20), t = host(s); t.things.put(s.cell, template, [s.ball(0)]); t.body.scene = null; expect(t.write()).toBe(false); expect(t.h.state.why).toContain('star system'); expect(t.made).toEqual(SUN); });
+});
+
+describe('the gas grid of an old place (photometric/body/cloud.ts)', () => {
+  /** Every buffer of the air that the host makes, and which of them are gone. */
+  const watched = (t: ReturnType<typeof host>) => { const airs: { size: number; gone: boolean }[] = [], make = t.dev.createBuffer.bind(t.dev); t.dev.createBuffer = (d => { const b = make(d); if (d.label !== 'items, air') return b; const a = { size: d.size, gone: false }; airs.push(a); return { ...b, destroy() { a.gone = true; } } as unknown as GPUBuffer; }) as typeof t.dev.createBuffer; return airs; };
+  const drawn = async () => { const s = stage(4), t = host(s), airs = watched(t); t.things.put(s.cell, template, [s.ball(0)]); t.write(); await later(); t.write(); return { t, airs }; };
+  const gas = (version: number, bytes: number) => ({ version, words: new Uint32Array(bytes / 4) });
+  it('costs a scene without gas sixteen bytes and nothing else', async () => { const { t, airs } = await drawn(); expect(airs).toEqual([{ size: AIR_BYTES + 16, gone: false }]); t.write(); await later(); t.write(); expect(airs).toHaveLength(1); });
+  it('comes with the first gas, and the air is written anew behind its tables', async () => {
+    const { t, airs } = await drawn(); t.body.gas = gas(1, 4096); t.wrote.delete('items, air'); t.write(); freeRetired(t.dev);
+    expect(airs).toEqual([{ size: AIR_BYTES + 16, gone: true }, { size: AIR_BYTES + 16 + 4096, gone: false }]); expect(t.wrote.has('items, air')).toBe(true);
+    t.write(); expect(airs).toHaveLength(2); t.body.gas = gas(2, 8192); t.write(); freeRetired(t.dev); expect(airs.map(a => a.gone)).toEqual([true, true, false]); expect(airs[2]!.size).toBe(AIR_BYTES + 16 + 8192);
+  });
+  it('is given back when the gas goes', async () => { const { t, airs } = await drawn(); t.body.gas = gas(1, 4096); t.write(); t.body.gas = null; t.write(); freeRetired(t.dev); expect(airs.map(a => [a.size - AIR_BYTES, a.gone])).toEqual([[16, true], [16 + 4096, true], [16, false]]); });
 });
 
 describe('a ball', () => {

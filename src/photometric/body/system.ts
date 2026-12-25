@@ -10,9 +10,8 @@ import { acos, Chance } from '../../universe/systems/chance';
 import { thinAir, type Air } from './air';
 import type { Land } from './land/relief';
 import { airOf as livingAir, fromBody, landOf as livingLand, wet, type Planet } from './living/record';
-import { AU_M, holeSphere, sentAt, type BodyScene, type Sphere } from './scene';
-import { DISC_RG } from '../../universe/systems/hole';
-import { thinDisc } from './hole/index';
+import { AU_M, holeSphere, isDisc, sentAt, youngDisc, type BodyScene, type Sphere } from './scene';
+import { discOf } from './hole/index';
 
 /** Bodies drawn at once: the one setting that bounds what a star system costs a picture. */
 export const MOST = 16, MOST_EVER = 32;
@@ -53,8 +52,8 @@ const bond = (t: Table) => { const w = [[.35, .1], [.45, .18], [.55, .18], [.65,
 
 /** Under this pressure no wind moves dust: soil beaten to flour by small hits, as on the Moon. Over it sand and dust drift, and mud once dried and cracked, as on Mars. */
 const AIRLESS_PA = 50;
-/** Whether every dry world has the old ground close by (land/strewn.ts). Off until a landing on it was drawn beside the old pictures and its cost on a graphics card is known. */
-const STREWN_LANDINGS: boolean = false;
+/** Whether every dry world has the old ground close by (land/strewn.ts). On by the owner's word of 25 December 2026; no landing on it was drawn beside the old pictures yet, and its cost on a graphics card is not known. */
+const STREWN_LANDINGS: boolean = true;
 /** Kept for as long as the body's record is: the pages of a ground go by the land's own object. */
 const lands = new WeakMap<Body, Land>(), airs = new WeakMap<Body, Air>();
 function landOf(s: StarSystem, b: Body): Land {
@@ -86,9 +85,12 @@ function lives(s: StarSystem, b: Body): { planet: Planet; land?: Land; air?: Air
 
 /** The frame of a system that stands at a place of the scene (its units), on the scene's axes. */
 export function systemFrame(s: StarSystem, scene: Frame, offset: V3, id = `system-${s.spec.seed}`): Frame {
-  return childFrame(scene, { id, kind: 'system', unitPc: PC_PER_KM / 1e3, offset, radius: Math.max(200 * AU_M, ...[...s.bodies, ...s.pairs].map(b => 3 * (b.orbit?.a ?? 0)), ...s.bodies.map(b => b.fed ? 200 * b.radius : 0)) });
+  return childFrame(scene, { id, kind: 'system', unitPc: PC_PER_KM / 1e3, offset, radius: Math.max(200 * AU_M, ...[...s.bodies, ...s.pairs].map(b => 3 * (b.orbit?.a ?? 0)), ...s.bodies.map(b => b.fed ? 200 * b.radius : b.birth ? 1e5 * AU_M : 0)) });
 }
 
+/** One record for as long as the body's own is: the picture's tables go by it. */
+const discs = new WeakMap<Body, ReturnType<typeof youngDisc>>();
+function youngOf(b: Body) { let d = discs.get(b); if (!d && isDisc(b.birth)) discs.set(b, d = youngDisc(b.birth)); return d!; }
 const len = (v: readonly number[]) => Math.sqrt(v[0]! * v[0]! + v[1]! * v[1]! + v[2]! * v[2]!);
 /** What is in the picture at `time` for an eye at `eye` (m on the system's axes; none: by their own light alone). */
 export function placed(s: StarSystem, frame: Frame, time: Moment, eye: V3 | null, most = MOST, kept?: string): BodyScene {
@@ -104,7 +106,9 @@ export function placed(s: StarSystem, frame: Frame, time: Moment, eye: V3 | null
   const at = near.find(x => rest.includes(x)), life = at && at.d < LAND_RADII * at.b.radius ? lives(s, at.b) : null;
   const spheres: Sphere[] = suns.map(b => {
     const [x, y, z] = turnOf(s, b, time).map(flip) as [V3, V3, V3];
-    if (b.fed) return holeSphere(b.id, pos(b.id), thinDisc(b.mass / SUN_KG, b.fed.eddington, DISC_RG, s.spec.seed % 65536), [...x, -y[0], -y[1], -y[2], ...z]);
+    if (b.fed) return holeSphere(b.id, pos(b.id), discOf(b.fed.disc ?? 'thin', b.mass / SUN_KG, b.fed.eddington, s.spec.seed % 65536), [...x, -y[0], -y[1], -y[2], ...z]);
+    // A disc keeps its axes: they do not turn with the star. Right-handed as one sees them, as in birthScene: the scene's own are left-handed.
+    if (b.birth && isDisc(b.birth)) return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature, birth: { disc: youngOf(b), axes: [...flip([1, 0, 0]), ...flip([0, 1, 0]), ...flip([0, 0, 1])], since: s.spec.since ? BigInt(s.spec.since) : 0n } };
     return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature,
       star: { seed: (s.spec.seed ^ Math.imul(b.id.charCodeAt(0), 0x9e3779b1)) >>> 0, gravity: gravity(b), day: Math.abs(b.day), axes: [...x, -y[0], -y[1], -y[2], ...z] } };
   });

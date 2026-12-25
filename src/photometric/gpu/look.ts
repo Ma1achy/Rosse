@@ -1,21 +1,44 @@
 import { computePipeline } from './pipelines';
-import { lookLevels, lookMatrix, lookWeights, type Look, type whiteFor } from '../../graph/looks';
+import { FILM, GREY, filmK, type FilmUse } from '../../graph/film-curve';
+import { filmMatrix } from '../observe/scene-exposure';
+import { filmOf, lookLevels, lookMatrix, lookWeights, type Look, type OldFilm, type whiteFor } from '../../graph/looks';
 
 /** Floats of LookUniform (look-common.wgsl). */
-export const LOOK_FLOATS = 32;
+export const LOOK_FLOATS = 80;
 type White = ReturnType<typeof whiteFor>;
 
-export function lookUniform(look: Look | undefined, height: number, peak: number, white?: White): Float32Array<ArrayBuffer> {
+function setFilm(out: Float32Array, film: OldFilm) {
+  film.mix.forEach((row, i) => out.set(row, 32 + 4*i));
+  if (film.curve) { const { a, b, c, d, e, gain, wide, gamma } = film.curve; out.set([a, b, c, d, e, gain, wide ? 1 : gamma ? 6 : 0, 1], 44); }
+  else if (film.print) out.set([...film.print.numbers, 0, 1, { print: 2, clear: 3, cine: 4, photo: 5, giant: 7, dark: 8 }[film.print.kind], 1], 44);
+  else out[12] = film.power;
+}
+/** The film of a world with its own colours; `how`: 1 by the share the meter follows, 2 whole. */
+function setWorld(out: Float32Array, world: Look, film: OldFilm, how: 1 | 2) {
+  setFilm(out, film); filmMatrix(world).forEach((row, i) => out.set(row, 52 + 4*i));
+  out[55] = how; out[59] = world.even ? 1.5 - (film.corners ?? 0) : 0; out[63] = film.night ?? 0;
+}
+/** `world`: what a world is seen in while the frame's light is a sun's, beside a look for galaxies. `lit`: the film curve for what a sun or a lamp lights (body/develop.ts). */
+export function lookUniform(look: Look | undefined, height: number, peak: number, white?: White, world?: Look, lit?: FilmUse & { metered?: boolean }): Float32Array<ArrayBuffer> {
   const out = new Float32Array(LOOK_FLOATS);
   if (white) { white.matrix.forEach((row, i) => out.set(row, 20 + 4*i)); out[23] = white.auto ? 2 : 1; }
   if (!look) return out;
   const m = lookMatrix(look.white);
   m.forEach((row, i) => out.set(row, 4*i));
+  const film = filmOf(look), beside = world && filmOf(world);
+  if (look.even) out[35] = 1;
+  if (film) { out[3] = 3; out[7] = peak; if (film.curve || film.print) setWorld(out, look, film, 2); else setFilm(out, film); return out; }
+  if (world && beside) setWorld(out, world, beside, 1);
   out[3] = 1 + look.rolloff;
   out[7] = peak;
   out[11] = look.glare;
   out.set([look.contrast, look.shoulder, look.chroma, look.chromaLimit,
     look.detail, look.edge, look.whiten, lookWeights(look, height)[0]![1]], 12);
+  if (lit && lit.share > 0) {
+    lookMatrix(FILM.white).forEach((row, i) => out.set([...row, [lit.share, FILM.contrast, filmK(FILM)][i]!], 64 + 4*i));
+    // The last is 0 where the film is exposed by the look's own white and not by the meter of the lit subject.
+    out.set([GREY*2**FILM.latitude, FILM.toe, FILM.glare, lit.metered === false ? 0 : GREY*2**lit.zone], 76);
+  }
   return out;
 }
 
@@ -34,10 +57,10 @@ export class LookPass {
   private last = '';
 
   constructor(private readonly device: GPUDevice, private readonly code: () => string) {
-    this.uniform = device.createBuffer({ size: 4*LOOK_FLOATS, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    this.steps = device.createBuffer({ size: 256*16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.uniform = device.createBuffer({ label: 'look', size: 4*LOOK_FLOATS, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.steps = device.createBuffer({ label: 'look steps', size: 256*16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'nearest' });
-    this.blank = device.createTexture({ size: [1, 1], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING });
+    this.blank = device.createTexture({ label: 'look, none', size: [1, 1], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING });
   }
 
   /** Allocate for a look, or release the textures without one. True when the display must bind again. */
@@ -108,8 +131,8 @@ export class LookPass {
       { binding: 26, resource: this.sampler }];
   }
 
-  write(look: Look | undefined, height: number, peak: number, white?: White) {
-    const data = lookUniform(look, height, peak, white), key = data.join();
+  write(look: Look | undefined, height: number, peak: number, white?: White, world?: Look, lit?: FilmUse & { metered?: boolean }) {
+    const data = lookUniform(look, height, peak, white, world, lit), key = data.join();
     if (key !== this.last) this.device.queue.writeBuffer(this.uniform, 0, data);
     this.last = key;
   }

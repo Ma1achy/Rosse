@@ -1,5 +1,5 @@
 import type { ObsState } from '../photometric/types';
-import { CONE_XYZ } from '../photometric/physics/cones';
+import { CONE_XYZ, type Hydrogen } from '../photometric/physics/cones';
 import { hardware } from './hardware';
 
 // Developed looks: one display stage, driven only by these numbers. The
@@ -10,11 +10,11 @@ export interface Look {
   name: string;
   /** Colour temperature (K) that renders neutral. 5772 is sunlight, as film and cameras are balanced for the daytime sun; the chroma gain
    *  turns what lies either side of it into colour. 5000 is the press habit of balancing on a whole spiral galaxy, which makes sunlight blue. */
-  white: number;
+  white: White;
   /** Colour the scene's galaxies as if at rest with the viewer (ObsState.showAtRest). */
   atRest: boolean;
-  /** Show H-alpha and [N II] stronger than the eye sees them (cones.ts HALPHA_GAIN), as published pictures do. */
-  hydrogen: boolean;
+  /** Show H-alpha and [N II] stronger than the eye sees them (cones.ts HYDROGEN), as published pictures do; 1: as the eye. */
+  hydrogen: Hydrogen;
   /** Fraction of all light scattered by the lens or eye, and its weight per octave of radius. */
   glare: number;
   reach: number;
@@ -37,21 +37,34 @@ export interface Look {
   chromaLimit: number;
   rolloff: number;
   whiten: number;
+  /** Its light goes through this film in place of all the above but `white`. */
+  film?: OldFilm | OldFilmId;
+  /** Shows brightness, so a flat picture does not darken toward its corners; without it, light is counted a pixel, as a camera does. */
+  even?: true;
 }
 
 export const LOOKS = {
-  signature: {name:'Signature', white:5772, atRest:true, hydrogen:true, glare:.15, reach:.7, black:.9, margin:2.2, key:.072, stretch:[2.5,45],
+  signature: {name:'Signature', white:5772, atRest:true, hydrogen:5, glare:.15, reach:.7, black:.9, margin:2.2, key:.072, stretch:[2.5,45],
     contrast:1.6, shoulder:2.5, detail:1, edge:.4, size:3.4, span:1.8, chroma:2.8, chromaLimit:.25, rolloff:.85, whiten:5},
-  eye: {name:'Eye without limits', white:5600, atRest:true, hydrogen:false, glare:.14, reach:.85, black:.8, margin:2.5, key:.09, stretch:[2.5,55],
+  eye: {name:'Eye without limits', white:5600, atRest:true, hydrogen:1, glare:.14, reach:.85, black:.8, margin:2.5, key:.09, stretch:[2.5,55],
     contrast:1.35, shoulder:2.2, detail:.3, edge:.5, size:3, span:1.8, chroma:1.7, chromaLimit:.17, rolloff:.7, whiten:4},
-  gallery: {name:'Hubble gallery', white:5000, atRest:true, hydrogen:true, glare:.1, reach:.75, black:.9, margin:2, key:.085, stretch:[2.5,48],
+  gallery: {name:'Hubble gallery', white:5000, atRest:true, hydrogen:5, glare:.1, reach:.75, black:.9, margin:2, key:.085, stretch:[2.5,48],
     contrast:1.5, shoulder:3, detail:.7, edge:.35, size:2.6, span:1.6, chroma:2.4, chromaLimit:.2, rolloff:.75, whiten:5},
-  night: {name:'Night', white:5600, atRest:true, hydrogen:true, glare:.2, reach:.85, black:1, margin:2.5, key:.045, stretch:[2.5,36],
+  night: {name:'Night', white:5600, atRest:true, hydrogen:5, glare:.2, reach:.85, black:1, margin:2.5, key:.045, stretch:[2.5,36],
     contrast:1.9, shoulder:2.2, detail:.8, edge:.4, size:3.4, span:1.8, chroma:2, chromaLimit:.17, rolloff:.85, whiten:3.5},
+  // As the instrument hands it over: straight light, its own colours, nothing scattered or sharpened. The pictures of the small world (docs/ports/port-inner-zoom.md) are finished
+  // ones, and the looks for galaxies would lift their black and grey their colours. The same bands as the gallery's, so that going over to it makes nothing anew.
+  bench: {name:'Laboratory bench', white:5772, atRest:true, hydrogen:5, glare:.001, reach:.85, black:.01, margin:1.02, key:.4, stretch:[.05,.3],
+    contrast:1, shoulder:9, detail:0, edge:1, size:3, span:1.8, chroma:1, chromaLimit:1.6, rolloff:.05, whiten:24},
+  // How the old programs showed their worlds, and what a world gets when nobody has chosen a look (observe/scene-exposure.ts). The film does all of it, with the light of the world's own sun as white; the other numbers are not used.
+  world: {name:'World', white:5772, atRest:true, hydrogen:5, glare:0, reach:.75, black:0, margin:1, key:.18, stretch:[1,1],
+    contrast:1, shoulder:3, detail:0, edge:.35, size:2.6, span:1.6, chroma:1, chromaLimit:.2, rolloff:.75, whiten:5, film:'planet-surfaces', even:true},
 } as const satisfies Record<string, Look>;
 export type LookId = keyof typeof LOOKS;
+/** The film of a look, by its numbers. */
+export const filmOf = (l: Look): OldFilm | undefined => typeof l.film === 'string' ? OLD_FILMS[l.film] : l.film;
 
-/** The look a fresh session opens with. The Ideal camera stays a choice. */
+/** The look a fresh session opens with, for galaxies, nebulae and holes; worlds are seen in `world` until a look is chosen (ObsState.lookChosen). The Ideal camera stays a choice. */
 export const DEFAULT_LOOK: LookId = 'gallery';
 
 /** The look in force. A film body or a tone curve chosen by hand replaces it. */
@@ -82,12 +95,82 @@ export function planckXyz(kelvin: number) {
   return [x/y, 1, (1-x-y)/y];
 }
 
-/** Cone bands to display primaries with a black body at `kelvin` as white, and flat f_nu at unit luminance. */
-export function lookMatrix(kelvin: number): number[][] {
-  const from = apply(BRADFORD, planckXyz(kelvin)), to = apply(BRADFORD, apply(RGB_XYZ, [1, 1, 1]));
+/**
+ * How an old program developed its pictures, as numbers from its own file: linear light in the screen's colours, the light of a white card in full sun being `card` at EV 0; a mix of the three layers;
+ * then on each layer 1 - exp(-x^power). A scene from such a picture names it (body/scene.ts `film`). No glare: without the old one the old pictures come out within 0.8 of 255 in the mean.
+ */
+export interface OldFilm { mix: readonly (readonly [number, number, number])[]; card: number;
+  /** The exponent, or 0 with `curve`: x is multiplied by `gain`, then x(ax+b)/(x(cx+d)+e). `wide`: the layers are the primaries of BT.2020. */
+  power: number; curve?: { gain: number; a: number; b: number; c: number; d: number; e: number; wide?: true; /** Shown by a power of 1 / 2.2 in place of the screen's own curve. */ gamma?: true };
+  /** Another curve in its place, by its four numbers (sky-and-lensing/films.wgsl). */ print?: { kind: 'print' | 'clear' | 'cine' | 'photo' | 'giant' | 'dark'; numbers: readonly [number, number, number, number] };
+  /** What it shows as white, against the light of a sun of 5772 K above the air as the old program had it: a gain on each of the screen's colours. */ tint?: readonly [number, number, number];
+  /** How a flat picture darkens toward its corners: the power of (1 + r^2), 0 not at all. */ corners?: number;
+  /** It is exposed for a card at the place, or for the picture against it. */ here?: HereMeter; /** Moonlight as eyes report it, 0 to 1 (living-places/film.py `night`). */ night?: number;
+  /** Its exposure is read from the picture: the light below which `share` of the pixels lie becomes `key`. Only those with light count, or `all` of them. */
+  meter?: { key: number; share: number; all?: true } }
+/**
+ * A meter at the place. `card`: a grey card in the sun and sky there, the sun's height not counted under `floor`, and the whole sun `sun` times. `log`: the mean stop of the picture, the more the nearer to (.5, `y`) within
+ * `wide` and `high` of the picture, what is brighter than the `top` share counting `over`. `lit`: of all within three stops under the 98th hundredth. `whole`: of all, or the 98.5th hundredth at `white` where that is darker. It becomes `grey`.
+ */
+export type HereMeter = { floor: number; sun: number; grey: number; stops: number; by: 'card' } | { floor: number; sun: number; grey: number; stops: number; by: 'log'; y: number; wide: number; high: number; top: number; over: number; /** How far it goes by the picture; the rest by the card. Absent: all the way. */ share?: number }
+  | { floor: number; sun: number; grey: number; stops: number; by: 'lit' } | { floor: number; sun: number; grey: number; stops: number; by: 'whole'; white: number };
+const PLAIN = [[1, 0, 0], [0, 1, 0], [0, 0, 1]] as const, ACES = { a: 2.51, b: .03, c: 2.43, d: .59, e: .14 } as const;
+/** Light of 5772 K over that of 3000 K at the three wavelengths, the middle one 1. */
+const ROCK_WHITE = (() => { const g = [.62, .55, .465].map(um => Math.expm1(14387.8 / um / 3000) / Math.expm1(14387.8 / um / 5772)); return [g[0]! / g[1]!, 1, g[2]! / g[1]!] as const; })();
+export const OLD_FILMS = {
+  // photoreal/tools/objects/planet-clouds/develop.py: mix and key in line 18, curve in lines 14 to 16. Its star gives 133,289 lux (the sum of its air table), so a card has a pi-th of that, cd/m2.
+  'planet-clouds': { mix: [[.90, .08, .02], [.04, .92, .04], [.02, .08, .90]], power: 1.38, card: 133289/Math.PI*1.30/28000 },
+  // cloud/planet-surfaces, planet-surfaces/draw.ts: curve in `tone`, exposure in the line of `s.pct`; planet-land-2 has the same. A white card has a pi-th of the star's light, which is 1 (render.ts, mats and `one`).
+  'planet-surfaces': { mix: PLAIN, power: 0, curve: { ...ACES, gain: .72 }, card: 1/Math.PI, meter: { key: .6, share: .95 } },
+  // cloud/landforms-dry, landforms/camera.ts `tone` and landforms/draw.ts, the line of `s.pct`. Its glare, 4.5 %, is left out.
+  'landforms': { mix: PLAIN, power: 0, curve: { ...ACES, gain: .72 }, card: 1/Math.PI, meter: { key: .74, share: .95, all: true } },
+  // cloud/landforms-water, landforms-water/draw.ts `develop`: the curve is the same at .52. Exposed for a grey card at the place; the scenes say how much that is. Without its glare, 4.6 %, and its quarter step toward the card's colour.
+  'landforms-water': { mix: PLAIN, power: 0, curve: { ...ACES, gain: .52 }, card: 1 },
+  // cloud/planet-lava, planet-lava/develop.ts `develop`: each layer sees 3.5 % of the others. The scenes name the light that becomes middle grey. Without its glare, 6 %.
+  'planet-lava': { mix: [[.93, .035, .035], [.035, .93, .035], [.014, .035, .951]], power: 0, curve: { ...ACES, gain: .82, wide: true }, card: 1 },
+  // cloud/planet-geology, planet-geology/src/optics.rs `film`. A white card that faces the star is 1 (view.rs line 122).
+  'planet-geology': { mix: PLAIN, power: 0, curve: { gain: 1.05, a: 1.506, b: .06, c: 1.458, d: .59, e: .1 }, card: 1 },
+  // cloud/port-living-planet, tests/living/alone.ts lines 72 to 84: brightness over that of a white wall in the sun.
+  'living-planet': { mix: PLAIN, power: 0, curve: { gain: 1, a: 1/6, b: 1, c: 0, d: .72, e: 1, gamma: true }, card: 1, meter: { key: .95, share: .97 } },
+  // cloud/living-ground, living-ground/develop.py `film`, as its first pictures had it; its sun is [20, 19.6, 18.4] (draw/src/main.rs, `star`). A card's light over 1.5 becomes 1 at .45 of a stop over. Without its glare, 3.5 %.
+  'living-ground-1': { mix: PLAIN, power: 0, print: { kind: 'print', numbers: [1.06, .012, .3, 0] }, tint: [20/19.6, 1, 18.4/19.6], card: 1, here: { by: 'card', floor: .5, sun: 1, grey: 1, stops: .45 } },
+  // The same file in cloud/alien-lands, wild-worlds, alien-beasts and living-places: a shorter toe. Its shadow setting `local`, .2 to .22, is left out.
+  'living-ground': { mix: PLAIN, power: 0, print: { kind: 'print', numbers: [1.03, .004, .3, 0] }, tint: [20/19.6, 1, 18.4/19.6], card: 1, here: { by: 'card', floor: .5, sun: 1, grey: 1, stops: .45 } },
+  // Of wild-worlds, whose air and suns are its own: a sun of 5800 K is white, and its height counts from .35 (draw/src/main.rs, `sky.e`), all of it .643 times (the header's `sun.2` is that of the default sun).
+  'wild-worlds': { mix: PLAIN, power: 0, print: { kind: 'print', numbers: [1.03, .004, .3, 0] }, card: 1, here: { by: 'card', floor: .35, sun: .643, grey: 1, stops: .45 } },
+  // cloud/ground-close, develop.py and stops.txt.
+  'ground-close': { mix: PLAIN, power: 0, print: { kind: 'print', numbers: [1.06, .012, .3, 0] }, tint: [20/19.6, 1, 18.4/19.6], card: 1, here: { by: 'card', floor: .5, sun: 1, grey: 1, stops: 0 } },
+  // cloud/studio-life, other-life/develop.py: three wavelengths as they are, .61, .55 and .465 um, by the light of a sun of 5772 K there. Without its glare, 3 %.
+  'other-life': { mix: PLAIN, power: 0, print: { kind: 'clear', numbers: [0, 0, 0, 0] }, tint: [.9363, 1, 1.0049], card: 1, here: { by: 'log', floor: .5, sun: 1, grey: .13, stops: 0, y: .55, wide: .45, high: .4, top: .92, over: .4 } },
+  // cloud/cinematic-light, develop.py: contrast 1.4, white 5.5 stops over grey, foot .0012; its daylight white [1.04, .999, .89]. Without glare 1.2 %, red halation .3 % and grain. It never lifted shadows.
+  'cinematic-light': { mix: PLAIN, power: 0, print: { kind: 'cine', numbers: [1.4, 5.5, .0012, 1] }, tint: [20/19.6/1.0402, 1/.9992, 18.4/19.6/.8901], card: 1, here: { by: 'lit', floor: .5, sun: 1, grey: .18, stops: 0 } },
+  // The same step for light of photo-real, whose sun is white: its own daylight white [1.055, .990, .935].
+  // The same with the white of space: develop.py WHITE, `space` and `orbit`.
+  'cinematic-space': { mix: PLAIN, power: 0, print: { kind: 'cine', numbers: [1.4, 5.5, .0012, 1] }, tint: [1, 1, 1], card: 1, here: { by: 'lit', floor: .5, sun: 1, grey: .18, stops: 0 } },
+  'cinematic-photo': { mix: PLAIN, power: 0, print: { kind: 'cine', numbers: [1.4, 5.5, .0012, 1] }, tint: [1/1.0552, 1/.9902, 1/.9352], card: 1, here: { by: 'lit', floor: .5, sun: 1, grey: .18, stops: 0 } },
+  // The same step after studio-worlds, whose suns are measured against one of 5800 K.
+  'studio-worlds': { mix: PLAIN, power: 0, print: { kind: 'cine', numbers: [1.4, 5.5, .0012, 1] }, tint: [1/1.0402, 1/.9992, 1/.8901], card: 1, here: { by: 'lit', floor: .35, sun: .643, grey: .18, stops: 0 } },
+  // cloud/planet-giants, planet-giants/light.py `film`, and cloud/ringed-giants, which uses it: knee .45, colour 1. A scene's `exposed` is log2 of its `ev`, the exposure of a white face in the sun; without one, kinds of giants had .62
+  // over the 85th hundredth (beyond.py). Without its glare, 1 to 3.5 %.
+  'planet-giants': { mix: PLAIN, power: 0, print: { kind: 'giant', numbers: [.45, 1, 0, 0] }, card: 1, meter: { key: .62, share: .85 } },
+  // cloud/rock-world, film/develop.py `eye`, for the light of melt: three wavelengths, .62, .55 and .465 um, over those of 6500 K, with a black body of 3000 K as white. The 75th hundredth becomes .18. Without its glare, 7 %.
+  'rock-world': { mix: [[.86, .14, 0], [.02, .93, .05], [0, .07, .93]], power: 0, print: { kind: 'dark', numbers: [.35, .3, 1.15, .10] }, tint: ROCK_WHITE, card: 1, meter: { key: .18, share: .75 } },
+  // cloud/photo-real, camera.py: its curve, .32 of it on each layer and .68 on brightness; three quarters of the light's own colour taken out; half a lens's fall-off. Without glare 1.8 % and noise.
+  'photo-real': { mix: PLAIN, power: 0, print: { kind: 'photo', numbers: [1.7, 5.5, .82, .0045] }, corners: .8, card: 1, here: { by: 'whole', floor: 0, sun: 1, grey: .21, stops: 0, white: .95 } },
+} as const satisfies Record<string, OldFilm>;
+export type OldFilmId = keyof typeof OLD_FILMS;
+/** What a look shows as white: a black body, K, to which the eye has got used; or the light `card` (its three channels), by a gain on each of the screen's colours that leaves its brightness alone. */
+export type White = number | 'screen' | { card: readonly [number, number, number] };
+/** Cone bands to display primaries with `white` as white, and flat f_nu at unit luminance. */
+export function lookMatrix(white: White): number[][] {
+  const screen = apply(RGB_XYZ, [1, 1, 1]), from = apply(BRADFORD, typeof white === 'number' ? planckXyz(white) : screen), to = apply(BRADFORD, screen);
   const gain = [0, 1, 2].map(i => [0, 1, 2].map(j => i === j ? to[i]!/from[i]! : 0));
   const xyz = times(inverse(BRADFORD), times(gain, times(BRADFORD, CONE_XYZ)));
   const m = times(inverse(RGB_XYZ), xyz);
+  if (typeof white === 'object') {
+    const own = m.map(r => r.reduce((t, v, c) => t + v*white.card[c]!, 0)), light = own.reduce((t, v, i) => t + v*LUMA[i]!, 0);
+    m.forEach((r, i) => r.forEach((v, c) => { r[c] = v*light/own[i]!; }));
+  }
   const y = m.reduce((s, r, i) => s + LUMA[i]!*r.reduce((a, b) => a+b, 0), 0);
   return m.map(r => r.map(v => v/y));
 }
@@ -98,6 +181,9 @@ export const SUNLIGHT = 5772, STARLIGHT = 4400;
 /** The white of the ideal camera's own filters (spectra.ts VISIBLE_WEIGHTS). */
 const CAMERA_WHITE = 5900;
 
+/** The white a visitor has set, K; undefined where it is left to the picture. */
+export const whiteAsked = (o: ObsState): number | undefined => ({ sunlight: SUNLIGHT, starlight: STARLIGHT, kelvin: Math.min(25000, Math.max(1700, o.whiteKelvin ?? SUNLIGHT)), auto: undefined })[o.whiteBalance ?? 'auto'];
+
 /** The white asked for, what takes the picture's linear colours to it, and whether the meter says how far (auto-exposure-hist.wgsl starlit).
  *  Only the ideal camera and its looks have one: films, instruments, published pictures and the dark matter view keep theirs, and so do bands no eye sees. */
 export function whiteFor(o: ObsState): { to: number; auto: boolean; matrix: number[][] } | undefined {
@@ -105,7 +191,7 @@ export function whiteFor(o: ObsState): { to: number; auto: boolean; matrix: numb
   if (o.darkMatter) return undefined;
   if (!look && !(o.presentMode === 1 && o.cameraPreset === 'ideal_space' && !o.pressProcessing && !o.bandPalette?.length && (!o.filmDevice || o.filmDevice === 'telescope')
     && o.bandIds.join() === hardware.human_eye.join())) return undefined;
-  const from = look?.white ?? CAMERA_WHITE, set = o.whiteBalance ?? 'auto', auto = set === 'auto';
+  const from = typeof look?.white === 'number' ? look.white : CAMERA_WHITE, set = o.whiteBalance ?? 'auto', auto = set === 'auto';
   // A look was accepted with its own white, which keeps hydrogen pink; left to itself it stays there.
   if (look && auto) return undefined;
   const to = set === 'sunlight' ? SUNLIGHT : auto || set === 'starlight' ? STARLIGHT : Math.min(25000, Math.max(1700, o.whiteKelvin ?? SUNLIGHT));

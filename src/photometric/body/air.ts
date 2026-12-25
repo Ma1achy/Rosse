@@ -144,6 +144,14 @@ export function airOver({ black, gain }: AirParts, ground: V3): Float32Array<Arr
   for (let i = LATERS; i < AIR_FLOATS; i++) if (i % 4 < 3) out[i]! += ground[i % 4]! * gain[i - LATERS]!;
   return out;
 }
+/** What air.wgsl `air_sun` and `air_sky` read from these tables: the share of a sun's light that comes through to a height, and what a white card gets back of the whole sky, both against the sun's above the air. km; the sine of its height. */
+export function lightAt(t: Float32Array, radiusKm: number, h: number, mu: number): { sun: V3; sky: V3 } {
+  const HEAD = AirRows.float('head'), top = t[HEAD + 1]!, scale = t[HEAD + 2]!, under = t[HEAD + 3]!, low = radiusKm + under, r = Math.max(radiusKm + h, low), e = -Math.sqrt(Math.max(1 - (low / r) ** 2, 0));
+  const read = (o: number, [n, m]: readonly [number, number], y: number, x: number) => { const i = Math.min(Math.floor(y), n - 2), j = Math.min(Math.floor(x), m - 2), a = y - i, b = x - j, p = o + 4 * (i * m + j), q = p + 4 * m; return [0, 1, 2].map(c => (t[p + c]! * (1 - b) + t[p + 4 + c]! * b) * (1 - a) + (t[q + c]! * (1 - b) + t[q + 4 + c]! * b) * a) as V3; };
+  const over = mu >= -Math.sqrt(Math.max(1 - (radiusKm / Math.max(r, radiusKm)) ** 2, 0)) - .005;
+  const depth = read(DEPTHS, DEPTH, Math.sqrt(clamp((r - low) / (top - under), 0, 1)) * (DEPTH[0] - 1), Math.sqrt(clamp((mu - e) / (1 - e), 0, 1)) * (DEPTH[1] - 1)), sky = read(SKIES, SKY, clamp(h / (3 * scale), 0, 1) * (SKY[0] - 1), clamp((mu + .3) / 1.3, 0, 1) * (SKY[1] - 1));
+  return { sun: depth.map(x => over ? Math.exp(-x) : 0) as V3, sky };
+}
 /** The buffer of body/air.wgsl; `longest`: um up to which gas and grains scatter, for air whose own glow is known (living/gas.ts). Its first word, the sphere's row, is left out. Lengths in km. */
 export const airTables = (a: Air, radiusM: number, gravity: number, bands: Bands, ground: V3, longest?: number) => airOver(atOnce(airSteps(a, radiusM, gravity, bands, longest)), ground);
 export function* airSteps(a: Air, radiusM: number, gravity: number, bands: Bands, longest?: number): Generator<void, AirParts> {

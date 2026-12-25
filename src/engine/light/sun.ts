@@ -5,6 +5,7 @@ import { retire } from '../../photometric/gpu/retired';
 import type { FramesNow, Seen } from '../items';
 import type { V3 } from '../matter/types';
 import { groundOf } from '../surface/frame';
+import { SHEET_BYTES, SUN_SHEETS, SUN_VIEWS } from '../../photometric/body/sunsheets';
 import { CARRIED_BYTES } from './carried';
 import { SQUARES, SUN_STEP, TEXELS, VIEW_BYTES, dot, middle, noView, sunAxes, viewWords, type SunAxes } from './view';
 
@@ -33,6 +34,8 @@ export function inLight(s: Seen, sun: SunNow, square: number): V3 {
   return [sun.axes.x, sun.axes.y, sun.axes.z].map((a, i) => dot(v, a) + dot(sun.eyeM, a) - m[i]!) as unknown as V3;
 }
 
+/** Of the views from the suns: where the sheets lie, and what they hold. */
+export interface LandShade { sheets: GPUBuffer; map: GPUTexture }
 /** `stamp`: another number whenever its rows or its level are others. */
 export interface Caster { stamp: number }
 
@@ -42,10 +45,20 @@ export class SunView {
   depth: GPUTexture;
   readonly squares: GPUBuffer[];
   private drawn: string[] = ['', '', ''];
+  /** What the shaders get of it now, without what the ground carries (view.ts `viewWords`). */
+  words = noView();
   /** Squares to be drawn in this picture. A square counts as drawn when it is recorded, not before (`took`). */
   stale: { square: number; key: string }[] = [];
 
+  /** What the land itself hides: the views from the suns (photometric/body/sunview.ts), the one map that haze, ground and things ask. Set by the body pass for each picture; without them nothing is hidden. */
+  get land(): LandShade { return this.shade ?? this.none; }
+  set land(v: LandShade | null) { this.shade = v; }
+  private shade: LandShade | null = null; private readonly none: LandShade;
+  /** Its bindings, where a shader has body/sunview.wgsl. */
+  landEntries(): GPUBindGroupEntry[] { const { sheets, map } = this.land; return [{ binding: 26, resource: { buffer: sheets } }, { binding: 27, resource: map.createView({ dimension: '2d-array' }) }]; }
+
   constructor(private readonly device: GPUDevice) {
+    this.none = { sheets: device.createBuffer({ label: 'no sun sheets', size: SHEET_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }), map: device.createTexture({ label: 'no views from the suns', format: 'rgba32float', size: [1, 1, SUN_VIEWS * SUN_SHEETS], usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }) };
     this.uniform = device.createBuffer({ label: 'sun view', size: VIEW_BYTES + CARRIED_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.squares = SQUARES.map((_, i) => { const b = device.createBuffer({ label: 'sun square', size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); device.queue.writeBuffer(b, 0, new Uint32Array([i, 0, 0, 0])); return b; });
     this.sampler = device.createSampler({ label: 'sun view', compare: 'greater-equal', magFilter: 'linear', minFilter: 'linear' });
@@ -56,7 +69,7 @@ export class SunView {
     return this.device.createTexture({ label: 'sun depth', format: 'depth32float', size: [size, size, SQUARES.length], usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
   }
   /** Nothing casts a shadow. */
-  off(): void { if (this.stale.length || this.on !== false) { this.on = false; this.stale = []; this.device.queue.writeBuffer(this.uniform, 0, noView()); } }
+  off(): void { if (this.stale.length || this.on !== false) { this.on = false; this.stale = []; this.words = noView(); this.device.queue.writeBuffer(this.uniform, 0, this.words); } }
   private on?: boolean;
 
   /** `casters`: for each square what goes into it. `moving`: something among the casters changes with time. `bare`: the join darkens the ground (join.wgsl). */
@@ -65,7 +78,7 @@ export class SunView {
     if (this.depth.width !== TEXELS) { retire(this.device, this.depth); this.depth = this.make(TEXELS); this.drawn = ['', '', '']; }
     this.on = true;
     const on = (v: V3): V3 => [dot(sun.onView[0]!, v), dot(sun.onView[1]!, v), dot(sun.onView[2]!, v)];
-    this.device.queue.writeBuffer(this.uniform, 0, viewWords(0, sun.wide, sun.axes, sun.middles, sun.eyeM, on, sun.world, bare));
+    this.words = viewWords(0, sun.wide, sun.axes, sun.middles, sun.eyeM, on, sun.world, bare); this.device.queue.writeBuffer(this.uniform, 0, this.words);
     this.stale = SQUARES.flatMap((_, square) => {
       let stamp = casters[square]!.length;
       for (const c of casters[square]!) stamp = Math.imul(stamp ^ c.stamp, 16777619) >>> 0;
@@ -83,5 +96,5 @@ export class SunView {
   took(s: { square: number; key: string }): void { this.drawn[s.square] = s.key; }
   /** What was drawn is gone or was refused. */
   forget(): void { this.drawn = ['', '', '']; }
-  destroy(): void { this.uniform.destroy(); this.depth.destroy(); for (const b of this.squares) b.destroy(); }
+  destroy(): void { this.none.sheets.destroy(); this.none.map.destroy(); this.uniform.destroy(); this.depth.destroy(); for (const b of this.squares) b.destroy(); }
 }

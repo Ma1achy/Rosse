@@ -47,6 +47,7 @@ export class Glass {
       const last = this.pads.latest; m.family = last ? identify(last.id).family : 'plain';
       m.tell(what === 'came' ? p.name : 'Controller gone', what === 'came' ? 'white' : 'amber'); this.ask();
     };
+    m.out.shake = (strength, ms) => { this.pads.shake(strength, ms); };
     m.out.learnPad = () => { m.learn = new Learn(); m.touch(); };
     // The engine's loop sleeps when nothing moves; then whatever changes here asks for its own drawing.
     m.onTouch = () => { if (performance.now() - this.led > 100) this.ask(); };
@@ -161,7 +162,7 @@ export class Glass {
     const b = document.createElement('button'), id = z.id;
     b.type = 'button'; b.dataset.id = id;
     let last = 0, again = 0, from: DOMRect | null = null;
-    const slide = (e: PointerEvent, more: boolean) => { const r = from!; this.zone(id)?.slide?.(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), more); this.ask(); };
+    const slide = (e: PointerEvent, more: boolean) => { const r = from!, z = this.zone(id), at = (v: number) => z?.loose ? v : Math.min(1, Math.max(0, v)); z?.slide?.(at((e.clientX - r.left) / r.width), at((e.clientY - r.top) / r.height), more); this.ask(); };
     const stop = () => { clearTimeout(again); again = 0; from = null; };
     // Only the Tab key gives it the focus.
     b.onmousedown = e => e.preventDefault();
@@ -205,7 +206,7 @@ export class Glass {
       this.shift = e.shiftKey;
       if (e.key === 'Tab') m.wake();
       else if (e.target instanceof HTMLInputElement) this.inField(e);
-      else if (/^(Digit|Numpad)\d$/.test(e.code) && !e.metaKey && !e.ctrlKey && !e.altKey && !h.grab) m.digit(e.code.slice(-1));
+      else if (/^(Digit|Numpad)\d$/.test(e.code) && !e.metaKey && !e.ctrlKey && !e.altKey && !h.grab && !(m.profile.set && h.uses(e.code, m.context()))) m.digit(e.code.slice(-1));
       else if (/^[-.,]$/.test(e.key) && m.page && !e.metaKey && !e.ctrlKey && !h.grab) m.digit(e.key);
       if (!e.repeat && !/^(Shift|Control|Alt|Meta)/.test(e.key)) m.out.sound('down');
       m.stirred(); this.ask();
