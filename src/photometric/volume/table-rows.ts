@@ -14,4 +14,6 @@ export const eyeRow = (i: number) => EYE + VT_EYE_ROWS * i;
 export const gasRow = (i: number) => GAS + VT_GAS_BLOCK_ROWS * i;
 /** For all galaxies together. */
 export const HII_ROW = HII, SHELL_ROW = SHELL, PN_ROW = PN;
-export const TABLE_ROWS = PN + PN_TABLE_ROWS;
+/** After all others: the finer lists of the nodes' prims (prim-cells.ts), four numbers a row. A node that finds no room is tried whole. */
+export const CELL_ROW = PN + PN_TABLE_ROWS, CELL_ROWS = 32768;
+export const TABLE_ROWS = CELL_ROW + CELL_ROWS;

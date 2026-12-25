@@ -11,6 +11,7 @@ import { MILKY_WAY } from '../milky-way';
 import { CLOUD_ROWS } from '../physics/dust/gas-maps';
 import { VT_PRIM_FLOATS, VtNodeWord, VtPrimKind } from './layout';
 import { vtCellSize, vtVoxel } from './lattice';
+import { LEAST, NO_CELLS } from './prim-cells';
 import { packPrim, type VtTree } from './tree';
 
 type V3 = [number, number, number];
@@ -150,15 +151,18 @@ export function attachPrims(tree: VtTree, system: number, prims: VtPrimSource[],
   };
   const all = sorted.map((_, i) => i);
   for (let i = 0; i < dims[0] * dims[1] * dims[2]; i++) visit(first + i, all);
-  const total = lists.reduce((s, l) => s + (l?.length ?? 0), 0);
+  const total = lists.reduce((s, l) => s + (l?.length ?? 0) + ((l?.length ?? 0) >= LEAST ? 1 : 0), 0);
   if (base + total > 0x100000) throw new RangeError('vt prim offset exceeds 20 bits');
   const out = new Float32Array(Math.max(1, total) * VT_PRIM_FLOATS);
   let at = 0;
   for (let n = 0; n < tree.count; n++) {
     const l = lists[n]; if (!l) continue;
-    if (l.length > 0xfff) throw new RangeError('vt prims: more than 4095 on one node');
-    tree.setWord(n, VtNodeWord.prims, l.length ? (((at + base) & 0xfffff) | (l.length << 20)) >>> 0 : 0);
+    // One more after the last, for where its finer lists are (scene-upload.ts cellRows).
+    const more = l.length >= LEAST ? 1 : 0, count = l.length + more;
+    if (count > 0xfff) throw new RangeError('vt prims: more than 4095 on one node');
+    tree.setWord(n, VtNodeWord.prims, count ? (((at + base) & 0xfffff) | (count << 20)) >>> 0 : 0);
     for (const i of l) { const p = i < 0 ? sums[-1 - i]! : sorted[i]!; packPrim(out, at++, p); }
+    if (more) packPrim(out, at++, { centre: [0, 0, 0], kind: NO_CELLS });
   }
   return out;
 }
