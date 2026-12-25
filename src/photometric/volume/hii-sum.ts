@@ -221,7 +221,7 @@ export class VtSum {
     const d = this.device, jobs = new Uint32Array(4 * batch.length), list: number[] = [];
     batch.forEach(([n, b], i) => { jobs.set([n, b.slot, list.length, b.regions.length], 4 * i); list.push(...b.regions.map(r => r.row)); });
     const U = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST;
-    const jb = d.createBuffer({ size: jobs.byteLength, usage: U }), lb = d.createBuffer({ size: 4 * list.length, usage: U });
+    const jb = d.createBuffer({ label: 'hii sum jobs', size: jobs.byteLength, usage: U }), lb = d.createBuffer({ label: 'hii sum list', size: 4 * list.length, usage: U });
     d.queue.writeBuffer(jb, 0, jobs); d.queue.writeBuffer(lb, 0, new Uint32Array(list));
     const p = enc.beginComputePass({ label: 'hii sum' });
     p.setPipeline(this.pipe);

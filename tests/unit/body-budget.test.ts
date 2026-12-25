@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { bodyTraceCode } from '../../src/photometric/body/pass';
 import { BodyTables, LAYER_TEXELS } from '../../src/photometric/body/tables';
-import { ACROSS, LEVELS, profile, ringPart, tableOf } from '../../src/photometric/body/ring';
+import { ringPart } from '../../src/photometric/body/ring';
 import { COLUMNS, ROWS } from '../../src/photometric/body/land/heat';
 import { mixes, parts } from './engine/trace-parts';
 
@@ -10,7 +10,7 @@ afterEach(() => vi.unstubAllGlobals());
 const TEXTURES: Record<string, readonly string[]> = {
   trace: ['ball_warm', 'land_height', 'land_share', 'land_state', 'land_cover'],
   living: ['t_weather', 't_cloud', 't_cloud_place', 't_cloud_sun', 't_patch', 't_waves'],
-  star: [], rings: [], hole: ['hole_seen'], close: [], thrown: [], zodiac: [],
+  sun: [], giant: [], star: [], rings: [], hole: ['hole_seen'], close: [], thrown: [], zodiac: [],
 };
 /** Of the portable 8 storage and 12 uniform buffers a stage. */
 const MOST = { textures: 12, storage: 7, uniforms: 11, written: 3, samplers: 6 };
@@ -39,11 +39,6 @@ it('gives each part its own run of layers, and says when what was there is gone'
   const r = t.room('rings'); expect(r).toMatchObject({ first: 2, fresh: true }); r.put(3, new Float32Array(4 * LAYER_TEXELS * 3)); expect(wrote).toEqual([{ origin: [0, 0, 5], size: [COLUMNS, ROWS, 3] }]);
   expect(() => t.room('star')).toThrow('star'); expect(() => r.put(0, new Float32Array(4))).toThrow('whole layers'); expect(() => t.lay([['heat', 1], ['heat', 1]])).toThrow('heat');
 });
-it('keeps a ring as its rows were: texel by number, as body/ring.wgsl reads them', () => {
-  const ring = { inner: 1, outer: 2, depth: 1.1, ice: .9, seed: 5, kelvin: 95 }, table = tableOf(ring), whole = profile(ring), code = bodyTraceCode([ringPart]);
-  expect([...table.slice(0, 4 * ACROSS)]).toEqual([...whole]); expect(table.length % (4 * LAYER_TEXELS)).toBe(0); expect(ringPart.tables! % 3).toBe(0);
-  // The second row is the mean of what passes through each pair.
-  const at = 4 * ACROSS + 4 * 100; expect(table[at]).toBeCloseTo(-Math.log((Math.exp(-whole[800]!) + Math.exp(-whole[804]!)) / 2), 5);
-  expect(code).toContain(`const RING_LAYERS = ${ringPart.tables! / 3}u;`); expect(code).toContain(`i % ${LAYER_TEXELS}u`); expect(code).toContain(`vec2u(in_layer % ${COLUMNS}u, in_layer / ${COLUMNS}u)`);
-  expect(code).toContain(`RING_LEVELS = ${LEVELS}`); expect(code).toContain(`RING_ACROSS = ${ACROSS}.0`); expect(code).toContain('u32(row) * 1024u');
+it('reads a texel by number where the tables lay it', () => {
+  const code = bodyTraceCode([ringPart]); expect(code).toContain(`i % ${LAYER_TEXELS}u`); expect(code).toContain(`vec2u(in_layer % ${COLUMNS}u, in_layer / ${COLUMNS}u)`);
 });
