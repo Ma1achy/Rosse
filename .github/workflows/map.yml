@@ -1,0 +1,22 @@
+name: Map
+on:
+  push:
+    branches: ['suite/uranus-map']
+permissions:
+  contents: read
+jobs:
+  uranus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: |
+          node_modules/.bin/esbuild tools/planetary/giant-maps.ts --bundle --platform=node --format=esm --outfile=giant-maps.mjs
+          mkdir out && node giant-maps.mjs out 1024 uranus && rm out/*.f32 && ls -l out
+        env: { NODE_OPTIONS: '--max-old-space-size=12000' }
+      - uses: actions/upload-artifact@v4
+        with: { name: uranus, path: out/uranus.map }

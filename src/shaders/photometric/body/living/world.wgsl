@@ -6,11 +6,11 @@ struct Living {
   soak: vec4f, murk: vec4f,     // of its sea: light taken and sent back, per m; w: refractive index; warmth at which it freezes, K
   veil: vec4f, spent: vec4f,    // of cloud, by band: depth over that at 0.55 um; share of its light a deep cloud keeps. w: height the tables end, km; gravity over the Earth's
   wind: vec4f, seconds: vec4f,  // m/s: strong wind of the seas; -; mean warmth; - . seconds of its weather, of its waves (each within a day)
-  band: vec4f,                  // giant: seed, -, -, radians that its fastest wind has gone round
-  pale: vec4f, dark: vec4f, red: vec4f,   // giant: light sent back by zones, belts and red storms; w of the first: warmth of its tops, K
+  band: vec4f, pale: vec4f, dark: vec4f, red: vec4f,   // of a ball of gas (giant.wgsl)
   gusts: vec4f, eye: vec4f,     // wind of the waves below the eye, m/s: steady, gusty; its way on their plane. The eye over the mean sea, m; 1: near it or under
   east: vec4f, north: vec4f,    // of the plane the waves are worked out in (view axes); w: the eye's place on it, m
   sand: vec4f,                  // what quartz sand sends back over the dry world's red sandstone, whose row it has
+  gas: vec4f,                   // of a ball of gas too
   // Three rows, 64 wide: 0 light taken by gas a km, by root of the height; 1 log of a black body's light at that height; 2 the same by warmth, 100 to 420 K. Here and not in a buffer of their own: the trace has few to give (tests/unit/body-budget.test.ts).
   tabs: array<vec4f, 192>,
 }
@@ -470,7 +470,8 @@ fn life(b: Ball, id: vec2u, d: vec3f, cos_t: f32, half2: f32, inside: f32, r_px:
   if (living.eye.y > 0.0 && deep_eye(normalize(eye))) { return deep_look(b, eye, d, id, half2, r_px, cos_t); }
   var fars = vec2f(1e30);
   if (living.kind == 1u) {
-    if (c > 0.0) { let at = normalize(eye + d * select(b.dist * cos_t, round, half2 > 0.0)); parts[0] = vec4f(giant_light(b, at, d, pixel * b.dist / b.radius), c); fars.x = select(b.dist * cos_t, round, half2 > 0.0); }
+    let g = giant_meet(b, id, d, pixel);
+    if (g.cover > 0.0) { parts[0] = vec4f(giant_light(b, g, d, pixel * g.far / b.radius), g.cover); fars.x = g.far; }
   } else {
     var land = LandHit();
     if (b.land > 0.5) {
