@@ -10,6 +10,7 @@
  * fills and the starlight on the dust (starlight.ts). Everything is encoded before
  * the march that reads it, so a content miss is a bug (gate 0).
  */
+import { hasLanes } from './fill-tables';
 import { heard } from '../../core/spawn';
 import { retire } from '../gpu/retired';
 import { VT_COMP_ROWS, VT_FRAME_BYTES, VT_NEB_FRAME_BYTES, VT_NEB_ROWS, VT_STATS_BYTES, VtStatsWord } from './bindings';
@@ -76,7 +77,11 @@ export class VtHost {
   private tableRows = new Float32Array(4 * VT_FRAME_ROWS);
   /** Exact footprint-banded GAMER LUT upper bounds [all4, 1band, 2bands, 3bands] in vt_tables[0]. Fail closed until LUT arrives. */
   private gamerBounds: [number, number, number, number] = [1e30, 1e30, 1e30, 1e30];
-  setGamerBounds(b: readonly [number, number, number, number]) { this.gamerBounds = [b[0], b[1], b[2], b[3]]; }
+  private laneBounds: [number, number, number, number] = [1e30, 1e30, 1e30, 1e30];
+  /** Of the engine's own noise, and of cloud/galaxy-real's. */
+  setGamerBounds(b: readonly [number, number, number, number], lanes: readonly [number, number, number, number]) { this.gamerBounds = [...b]; this.laneBounds = [...lanes]; }
+  /** A scene with that noise in one of its galaxies takes the higher ones. */
+  private get bounds(): [number, number, number, number] { const { gamerBounds: b, laneBounds: l } = this; return this.scene?.ctxs.some(hasLanes) ? [Math.max(b[0], l[0]), Math.max(b[1], l[1]), Math.max(b[2], l[2]), Math.max(b[3], l[3])] : b; }
   /** CPU-side misses: content a view wanted that could not get a brick (with the GPU counter: contentMiss). */
   get missed(): number { return this.scene?.res.missed ?? 0; }
   readonly ready: Promise<void>;
@@ -245,7 +250,7 @@ export class VtHost {
    * `light` holds the multiple-scattering factor and boost.
    */
   writeFrame(galaxies: readonly GalaxyBands[], dustOn: number, light: { fMs: number; boost: number }, stepK = 0) {
-    writeFrameRows(this.device.queue, this.tables, this.tableRows, this.gamerBounds, this.scene, galaxies, dustOn, light, stepK);
+    writeFrameRows(this.device.queue, this.tables, this.tableRows, this.bounds, this.scene, galaxies, dustOn, light, stepK);
   }
 
   /** The dust IR rows of each galaxy: of the display's band table (block 0) and of each supplementary filter's. */

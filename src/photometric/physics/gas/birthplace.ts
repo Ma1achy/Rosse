@@ -28,7 +28,7 @@ export interface SceneDust extends DustFieldParams { turn: ShearFn; plane(x: num
 export function sceneDust(ctx: GalaxyStructureContext): SceneDust {
   const f = vtDustField(ctx, ctx.params, true, ctx.gas ? layerRows(ctx.gas) : undefined);
   return { topPeriod: f[0]!, ratio: f[1]!, shear: f[2]!, vertical: f[3]!, strength: f[4]!, core: f[5]!, regime: 1, drive: [f[6]!, f[7]!],
-    phase: [f[8]!, f[9]!, f[10]!], flat: f[11] === 1, turn: sceneShear(ctx)!, plane: (x, y) => evalYoungMidplaneZ(ctx, Math.hypot(x, y), Math.atan2(y, x), x, y) };
+    phase: [f[8]!, f[9]!, f[10]!], flat: f[11] === 1, rise: Math.max(0, -f[11]!), lanes: f[31]! > 0, turn: sceneShear(ctx)!, plane: (x, y) => evalYoungMidplaneZ(ctx, Math.hypot(x, y), Math.atan2(y, x), x, y) };
 }
 
 /** The molecular layer's height where fill-tables.ts eddyDrive reads it in the gas map's parameters (gas-maps.ts prepareGasMaps). */
@@ -42,12 +42,12 @@ function layerRows(gas: AnalyticDiscGas) {
 /** The dust pattern at a point of the galaxy, as the march reads it. */
 export const sceneField = (dust: SceneDust) => (p: V3, width: number, drawn?: Drawn) => {
   const plane = dust.flat ? 0 : dust.plane(p[0], p[1]);
-  return dustField(dust, null, dustPoint(p, p[2] - plane), width, dust.turn, undefined, drawn && { ...drawn, at: dustPoint(drawn.at, drawn.at[2] - plane) });
+  return dustField(dust, null, dustPoint(p, p[2] - plane, dust.rise), width, dust.turn, undefined, drawn && { ...drawn, at: dustPoint(drawn.at, drawn.at[2] - plane, dust.rise) });
 };
 
 /** Draw a dense place near `from`. The candidates already follow the mean gas; the field's own mean is one. Points are (x, y, height above the midplane). */
 export function clump(dust: SceneDust, seed: number, id: number, from: V3, pc: number, levels: readonly Level[],
-  density: (p: V3, width: number) => number = (p, width) => dustField(dust, null, p, width, dust.turn)): V3 {
+  density: (p: V3, width: number) => number = (p, width) => dustField(dust, null, dustPoint(p, p[2], dust.rise), width, dust.turn)): V3 {
   let p = from, lane = 100;
   for (const { n, scatter, width, height = scatter } of levels) {
     const o = p;

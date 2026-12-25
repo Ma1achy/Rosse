@@ -3,31 +3,34 @@
 import { isAccepted } from '../../generator';
 import { acceptedGasPasses } from '../../generator/accepted/gas-compute';
 import { computePipeline, perDevice } from '../../gpu/pipelines';
-import source from '../../../shaders/photometric/gas-maps.wgsl?raw';
+import maps from '../../../shaders/photometric/gas-maps.wgsl?raw';
+import structure from '../../../shaders/photometric/disc-structure.wgsl?raw';
 import { params as p } from '../data/params';
 import { ARM_SHARE, armPatterns, barCalm, barFront, barSense, coldNormalisation, ringParameters, type AnalyticDiscGas } from '../gas/gas-field';
-import { logSigma } from '../gas/disc-structure';
+import { discStructure, logSigma } from '../gas/disc-structure';
 import { leroyPressure } from '../gas/pressure';
 import { MYR_PER_KPC_PER_KMS } from '../units';
 import { evalYoungMidplaneZ, LOCAL_DISC_KPC, smoothstep01, type GalaxyStructureContext } from '../../subsystems/galaxy-field';
 import { buildGasMaps, DIG_GRID, DIG_REACH_KPC, GAS_MAP_R, prepareGasMaps } from './gas-maps';
 
 const turn = Math.PI * 2;
+/** The rasteriser with the shared structure in place of its import. */
+export const source = maps.replace('// #import ./disc-structure.wgsl', structure);
 
 function descriptors(gas: AnalyticDiscGas, ctx: GalaxyStructureContext, n: number) {
   const { rows, ...header } = prepareGasMaps(gas, ctx, n, n, true);
   const { bar, profiles: g } = gas.tables, model = gas.model;
-  const patterns = armPatterns(ctx), spread = logSigma(ctx);
+  const patterns = armPatterns(ctx), spread = logSigma(discStructure(ctx));
   const data: number[] = [], list: number[] = [];
   if (bar) for (const d of bar.density) list.push(d);
   const waves = list.length;
   list.push(...ctx.corrugation.waves);
   for (const pattern of patterns) for (const row of rows) {
     const { r, offset } = row, c = pattern.ctx;
-    const { sceneR, arms, sin, response, drift, activity, ring, oval, barGate, local, centres,
+    const { sceneR, arms, sin, response, drift, activity, ring, oval, barGate, local, centres, states,
       compression, capture, direction, structure, lane, wander, cell, holes, feathers } = ringParameters(c, model, g, r, n, bar);
     const profile = list.length;
-    list.push(...response.profile, ...centres);
+    list.push(...response.profile, ...centres, ...states.map((s) => s.gain), ...states.map((s) => s.width));
     const fleece = list.length;
     if ((c.wFlocc || activity) && sceneR >= .14 && sceneR <= 3.85) {
       for (const w of local.flocWavelets)
@@ -64,7 +67,7 @@ function descriptors(gas: AnalyticDiscGas, ctx: GalaxyStructureContext, n: numbe
       sin, compression, activity * barGate, smoothstep01(.25, 1, r / g.rd),
       capture, lane, sigma, Math.min(n / 2, Math.ceil(4 * sigma)),
       fleece, spurs, p.floccWeight * c.wFlocc, 3 * Math.max(0, Math.min(1, c.params.flocc)),
-      spurEnd, barCalm(c, sceneR), 0, drift,
+      spurEnd, barCalm(c, sceneR), row.ripple, drift,
       smoothstep01(p.nuclearInner, 2 * p.nuclearInner, sceneR) * (1 - smoothstep01(.8 * p.nuclearOuter, p.nuclearOuter, sceneR)),
       Math.max(p.nuclearArms, arms) / 2, c.barAngleRad + c.winding * Math.log(sceneR / p.nuclearInner) / p.nuclearTangent, p.nuclearWidth,
       ring, oval, 2 * Math.max(0, c.params.ring), c.barAngleRad,

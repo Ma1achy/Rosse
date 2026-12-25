@@ -41,7 +41,7 @@ describe('stars under 1 Gyr stand in the gas they were born from', () => {
         const u = Math.min(62.999, Math.max(0, (a + .5) / n * 64 - .5)), q = Math.floor(u);
         const turn = m.params[16 + 8 * q + 3]! * (1 - u + q) + m.params[16 + 8 * (q + 1) + 3]! * (u - q);
         const phi = turn + (j + .5) / n * 2 * Math.PI;
-        const z = starLayers(ctx, 1, () => [r * Math.cos(phi), r * Math.sin(phi)])[0]!;
+        const z = starLayers(ctx, 1, () => [r * Math.cos(phi), r * Math.sin(phi)], 2 * Math.PI * r * k / n)[0]!;
         worst = Math.max(worst, Math.abs(z - m.aux[4 * (a * n + j)]!) * k * 1000);
       }
       expect(worst).toBeLessThan(3);   // pc

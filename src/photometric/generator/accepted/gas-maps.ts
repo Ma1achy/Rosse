@@ -71,7 +71,7 @@ export function prepareGasMaps(gas: AnalyticDiscGas, ctx: GalaxyStructureContext
     sfrTotal += area * sfr;
     return { r, offset, atomic: kd * (1 - ep) * hi, diffuse: p.diffuseH2 * molecular,
       clumped: (1 - p.diffuseH2) * molecular, lifted: pair.dg ? KAPPA_D * h2 * lift * ep * t.dustMass : 0,
-      young: sfr, digNorm: 0 };
+      young: sfr, digNorm: 0, ripple: 0 };
   });
   for (const c of clouds) {
     const width = Math.max(.3, 3 * c.sigma[0] * k);

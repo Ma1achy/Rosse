@@ -23,7 +23,7 @@ import { unevenAt } from './physics/gas/uneven';
 import { impliedPhotons } from './physics/gas/ionisation';
 import { smoothstep01 } from './subsystems/galaxy-field';
 import { stellarLight, sfActivityOf } from './scene/populations';
-import { youngGroups } from './physics/young-stars';
+import { BIRTH_LIFE, youngGroups, type Birth } from './physics/young-stars';
 import { bolometricUvNirPerLr } from './spectra';
 import { emitDiffuseStellarSubsystem } from './subsystems/diffuse-stellar';
 import { isAccepted } from './generator';
@@ -164,6 +164,16 @@ export interface GalaxyEmitOverrides {
 function withLight(ctx: GalaxyStructureContext): GalaxyStructureContext {
   ctx.lightAges ??= lightByAge(ctx);
   return ctx;
+}
+
+/**
+ * The youngest groups light their own gas (cloud/galaxy-real): each complex that has a region takes the place and age of a group
+ * of the same rank, so regions sit in the same nests, on the downstream side of the same lanes.
+ */
+function bornInNests(donors: readonly ObRootDonor[], births: readonly Birth[]): ObRootDonor[] {
+  const rank = [...births].sort((a, b) => b.mass - a.mass), at = new Map<ObRootDonor, Birth>();
+  [...donors].filter(d => d.ageMyr < BIRTH_LIFE).sort((a, b) => b.birthMsun - a.birthMsun).forEach((d, i) => { if (rank[i]) at.set(d, rank[i]!); });
+  return donors.map(d => { const b = at.get(d); return b ? { ...d, positionHr: [b.x, b.y, b.z] as const, movedHr: [0, 0, 0] as const, ageMyr: b.ageMyr, logAgeYr: 6 + Math.log10(Math.max(1, b.ageMyr)) } : d; });
 }
 
 /** The disc of places last used, and the young clusters drawn there (gas/place-disc.ts): an edit of thickness or warp carries them and draws none anew. */
@@ -596,9 +606,11 @@ export function generateGalaxySplats(
     if (old) accepted.emitStarClustersSubsystem(compact, ctx, budget, capture);
     else emitStarClustersSubsystem(compact, ctx, budget, capture);
     const young = old ? undefined : youngGroups(ctx);
-    ctx.young = young?.rows;
+    ctx.young = young?.parts;
+    ctx.youngWhole = young?.rows;
     ctx.youngStars = young?.stars;
     ctx.youngStand = young?.stand;
+    if (young && capture) capture.records.splice(0, Infinity, ...bornInNests(capture.records, young.births));
   }
   withLight(ctx);
   options?.onShare?.(.28);

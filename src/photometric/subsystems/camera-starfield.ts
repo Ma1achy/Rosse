@@ -1,4 +1,4 @@
-import { BAR_Q, barPoint, barShape } from '../physics/stellar-bar';
+import { BAR_Q, barPoint, barRelative } from '../physics/stellar-bar';
 import { faintCeiling, sampleLocalStar } from '../scene/star-counts';
 import { encodeCellKey53, hashCellKey } from '../volume/lattice';
 import { EditCache } from '../scene/edit-cache';
@@ -295,7 +295,7 @@ export function evalLocalGalaxyDensity3D(
       const barEnv =
         p.bar *
         0.95 *
-        barShape(lx / bLen, ly / bLen, p.barWidth ?? BAR_Q) *
+        barRelative(lx / bLen, ly / bLen, p.barWidth ?? BAR_Q) *
         Math.exp(-Math.abs(dz) / (hz * 1.25));
       discD += barEnv * (1.0 - p.bulge);
 

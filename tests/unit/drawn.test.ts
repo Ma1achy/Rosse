@@ -40,7 +40,18 @@ describe('marks hang from the scene', () => {
     expect(change / ink).toBeLessThan(.09); // share of the dots' ink that comes or goes in one degree
   });
   it('only adds marks as the light grows', () => { const v = eye(.3), few = draw(v, picture(v, .5)).placed, many = new Set(draw(v, picture(v, .5).map(x => Math.min(1, 1.3 * x))).placed.map(p => p.index)); expect(few.length).toBeGreaterThan(300); expect(few.filter(p => !many.has(p.index)).length).toBe(0); });
-  it('puts down the tone the light asks for', () => { for (const own of [0, .35, 1]) { const v = eye(1.1), L = picture(v), page = new InkPage(W, H), r = drawPoints(page, v, 14, scene, L, D, { ...ask, own }); expect(toneError(page, r.cover)).toBeLessThan(.065); } });
+  it('puts down the tone the light asks for', () => {
+    // One galaxy says little: over twelve of them and four views the error lies between .044 and .069, each galaxy keeping to its own part of
+    // that. So four are drawn, and their mean has the closer limit.
+    const own = scene, all: number[] = [];
+    try {
+      for (const seed of [11, 1, 2, 3]) {
+        scene = seed === 11 ? own : drawnScene(generateProceduralSplats(defaultParams({ seed })), 60000, dots.count, stars.count);
+        for (const share of [0, .35, 1]) { const v = eye(1.1), L = picture(v), page = new InkPage(W, H), r = drawPoints(page, v, 14, scene, L, D, { ...ask, own: share }); all.push(toneError(page, r.cover)); }
+      }
+    } finally { scene = own; }
+    expect(Math.max(...all)).toBeLessThan(.073); expect(all.reduce((a, b) => a + b) / all.length).toBeLessThan(.06);
+  }, 120000);
   it('never puts an original near itself, up to 16 in a square', () => { const n = 1600, x = Float32Array.from({ length: n }, (_, i) => unit(i, 1) * 10), y = Float32Array.from({ length: n }, (_, i) => unit(i, 2) * 10), r = Float32Array.from({ length: n }, (_, i) => unit(i, 3)), f = faces(x, y, r, .5, 256, 4); let near = 0; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (f[i] === f[j] && Math.hypot(x[i]! - x[j]!, y[i]! - y[j]!) < 1.2) near++; expect(near).toBe(0); });
   it('spaces dots as evenly as the owner does (1.5 to 2.0; chance gives 1.0)', () => { const n = 9000, x = Float32Array.from({ length: n }, (_, i) => 2 * unit(i, 1) - 1), y = Float32Array.from({ length: n }, (_, i) => 2 * unit(i, 2) - 1), r = evenOrder(x, y, new Float32Array(n).fill(2 / Math.sqrt(n)), 3); for (const share of [.02, .08]) { const a: number[] = [], b: number[] = []; for (let i = 0; i < n; i++) if (r[i]! < share) { a.push(x[i]! + 1); b.push(y[i]! + 1); } expect(evenness(a, b, 2, 2)).toBeGreaterThan(1.45); } });
   it('keeps a coarse level of ground seats inside every finer one', () => { const all = (d: number) => { const s = new Map<number, number>(); seats({ u: 0, v: 0, size: 1, id: 3 }, () => d, a => { if (a.born < d) s.set(a.u * 7 + a.v, a.born); }); return s; }, a = all(3), b = all(4.5); expect(a.size).toBeGreaterThan(40); for (const k of a.keys()) expect(b.has(k)).toBe(true); expect(b.size / a.size).toBeGreaterThan(6); expect(b.size / a.size).toBeLessThan(10); });

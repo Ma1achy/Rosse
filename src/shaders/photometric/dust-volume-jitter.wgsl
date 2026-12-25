@@ -32,6 +32,7 @@ fn dv_texel_jitter(frame: vec3<f32>, ranks: vec3<u32>) -> vec3<f32> {
 // This frame's jitter for one texel: (step offset, pixel offset x, pixel
 // offset y), each in [0, 1).
 fn dv_jitter(g: vec2<u32>) -> vec3<f32> {
+  if (u_acc.at.w > 0.0) { dust_ray = u_acc.at.w; }
   var r: vec3<u32>;
   for (var d = 0u; d < 3u; d++) {
     let k = dv_blue_index(g, d);

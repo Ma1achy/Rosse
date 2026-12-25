@@ -25,7 +25,7 @@
 
 import { randF32 } from '../../../core/rng';
 import { STREAM_PHOTO_DUST } from '../../../core/streams';
-import { dustFrame, type DustFieldParams, type ShearFn } from './field';
+import { dustFrame, eddyFrame, eddyShear, type DustFieldParams, type ShearFn } from './field';
 import baked from '../data/gamer-mean.json';
 
 // ---------------------------------------------------------------- octave table
@@ -84,11 +84,30 @@ export interface GamerParams {
   decay: number;
   /** Amplitude index, filament power and core floor of the first band (350 to 44 pc). */
   topNu: number; topAlpha: number; topFloor: number;
+  /** Absent: one sum a band, peaks on surfaces. Else the noise of cloud/galaxy-real: so many bands from the coarsest on surfaces, the others on lines (two sums). */
+  sheets?: number;
 }
 // Against Planck's dust column of Ophiuchus (GNILC, 140 pc), rms of ln column
 // at 1-2, 2-4 and 4-8 pc 0.09 0.11 0.14: one sum a band gives 0.06 0.09 0.12
 // through a 25 pc deep cloud.
 export const GAMER_DEFAULTS: GamerParams = { nu: 1, nuSmall: 1, fBreak: 1e9, alpha: 2, floor: 0.1, decay: 0.7, topNu: 1, topAlpha: 2, topFloor: .1 };
+/**
+ * The noise of cloud/galaxy-real, for galaxies whose dust is judged from outside: its coarsest band, 350 to 44 pc, peaks on surfaces, which seen from the
+ * side join into the long broken lanes of real discs; the finer ones peak on lines, run along the coarser and fray them. Each octave has the
+ * shear of its own turnover. Table: gamer-lut-lanes.r16f, as that branch baked it.
+ */
+export const GAMER_LANES: GamerParams = { nu: 1, nuSmall: 1, fBreak: 1e9, alpha: 8 / 3, floor: 0.1, decay: 0.75, topNu: .5, topAlpha: 2.5, topFloor: .15, sheets: 1 };
+/**
+ * Spread, variance over the mean squared, that each octave of GAMER_LANES gives to a column through a layer LANE_LAYER_PC high (rms): what a gamma law of columns
+ * needs so that the mean light through dust blurred to 12, 24, 48 and 96 pc is that through all of it. Measured on the barred spiral and the spiral at 3 to 9 kpc,
+ * face on, for layers .3, 1 and 3 deep with their stars mixed in; other heights go as height^-LANE_THICK (60 and 150 pc were measured as well).
+ */
+export const LANE_SPREAD: readonly (readonly number[])[] = [[.08, .11, .18, .11], [.01, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], LANE_LAYER_PC = 82, LANE_THICK = .8;
+/** Twin of dust_mean (dust-field.wgsl): share of its depth `tau` that a layer keeps for the light where `lost` of its spread is not drawn. */
+export function dustMean(lost: number, tau: number, heightPc: number): number {
+  const x = lost * tau * (LANE_LAYER_PC / Math.max(heightPc, 10)) ** LANE_THICK;
+  return x < 1e-6 ? 1 : Math.log1p(x) / x;
+}
 /** Filament power of band b. */
 export const gamerBandAlpha = (g: GamerParams, b: number) => b ? g.alpha * g.decay ** b : g.topAlpha;
 /** Core floor of band b. */
@@ -97,6 +116,10 @@ export const gamerBandFloor = (g: GamerParams, b: number) => b ? g.floor : g.top
 export const gamerBandOf = (g: GamerParams, b: number): GamerParams => ({ ...g, alpha: gamerBandAlpha(g, b), floor: gamerBandFloor(g, b) });
 /** The octaves of a band that make each of its sums: one sum of all four. */
 export const GAMER_PAIR: readonly (readonly number[])[] = [[0, 1, 2, 3]];
+/** The two sums of a band that peaks on lines. Both hold one of the two finest, so `gamerDrive` never empties one. */
+const LINES: readonly (readonly number[])[] = [[0, 3], [1, 2]];
+/** The octaves of band b that make each of its sums. */
+export const gamerSums = (g: Pick<GamerParams, 'sheets'>, b: number) => g.sheets === undefined || b < g.sheets ? GAMER_PAIR : LINES;
 /** Octaves per GAMER band; GAMER_K / GAMER_BAND bands multiply. */
 export const GAMER_BAND = 4;
 export const GAMER_BANDS = 4;
@@ -146,13 +169,13 @@ export function gamerFrequencies(ratio: number) {
 }
 
 /** Amplitudes (broken power law, continuous at the break) and the full-spectrum standard deviation of s. */
-export function gamerSpectrum(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu'>, ratio: number) {
+export function gamerSpectrum(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu' | 'sheets'>, ratio: number) {
   const f = gamerFrequencies(ratio);
   const a = f.map((v, k) => k < GAMER_BAND ? v ** -g.topNu : v <= g.fBreak ? v ** -g.nu : g.fBreak ** -g.nu * (v / g.fBreak) ** -g.nuSmall);
   const total = Math.sqrt(a.reduce((s, v) => s + v * v, 0)) * GAMER_OCTAVE_RMS;
   // Each sum is standardised by its own sigma; band[k] is a_k / sigma of octave k's sum.
   const band = a.map((v, k) => {
-    const b = k - k % GAMER_BAND, own = GAMER_PAIR.find(pair => (pair as readonly number[]).includes(k - b))!;
+    const b = k - k % GAMER_BAND, own = gamerSums(g, b / GAMER_BAND).find(sum => sum.includes(k - b))!;
     return v / (Math.hypot(...own.map(j => a[b + j]!)) * GAMER_OCTAVE_RMS);
   });
   return { f, a, total, band };
@@ -199,7 +222,8 @@ export interface GamerSample { zr: number; su: number }
  * a world point for a footprint (scene units). A partially resolved octave
  * contributes w a P to z_r and (1 - w^2) a^2 rms^2 to the unresolved variance.
  */
-export function gamerSum(p: DustFieldParams, g: GamerParams, world: readonly [number, number, number], footprint: number, shear?: ShearFn, drawn?: Drawn): GamerSample[] {
+export function gamerSum(p: DustFieldParams, g: GamerParams, world: readonly [number, number, number], footprint: number, shear?: ShearFn, drawn?: Drawn, warp = footprint): GamerSample[] {
+  if (g.sheets !== undefined) return laneSum(p, g, world, footprint, shear, warp);
   const { f, band } = keptFor(g, p.ratio).spectrum, { q, stretch } = dustFrame(p, world, shear);
   const here = drawn && drawn.inner > 0 ? drawn : undefined, now = here ? dustFrame(p, here.at, shear).q : q, radius = Math.hypot(world[0], world[1]);
   return Array.from({ length: GAMER_BANDS }, (_, b) => {
@@ -220,21 +244,57 @@ export function gamerSum(p: DustFieldParams, g: GamerParams, world: readonly [nu
   });
 }
 
+/** Shift of the finer bands along the coarser strands, periods, and what it squeezes (dust-field.wgsl GAMER_WARP, GAMER_SQUEEZE). */
+const GAMER_WARP = .03, GAMER_SQUEEZE = 1.2;
+/** The same for the noise of cloud/galaxy-real. What a cloud has drawn in is not told apart there. Twin: dust_lanes in dust-field.wgsl.
+ * `warp`: the footprint whose sums place the finer bands (dust_lanes shares the finer read's). */
+function laneSum(p: DustFieldParams, g: GamerParams, world: readonly [number, number, number], footprint: number, shear?: ShearFn, warp = footprint): GamerSample[] {
+  const { f, band } = keptFor(g, p.ratio).spectrum, twist = eddyShear(p, world, shear), radius = Math.hypot(world[0], world[1]), out: GamerSample[] = [];
+  // The coarser strands' shift, added in each octave's own frame.
+  let x = 0, y = 0, z = 0;
+  for (let b = 0; b < GAMER_BANDS; b++) {
+    let square = 0, share = 0;
+    const shift: number[] = [], sums = gamerSums(g, b);
+    for (const sum of sums) {
+      let resolved = 0, unresolved = 0, driven = 0, moved = 0;
+      for (const j of sum) {
+        const k = b * GAMER_BAND + j, { q, stretch } = eddyFrame(p, world, twist, f[k]!);
+        const span = Math.max(stretch, p.vertical) * (b ? GAMER_SQUEEZE : 1) / p.topPeriod * f[k]!, path = (1 + (p.depth ?? 0) / p.topPeriod * f[k]!) ** GAMER_PATH;
+        const w = gamerResolve(footprint * span) * path, m = warp === footprint ? w : gamerResolve(warp * span) * path;
+        const ak = band[k]! * gamerDrive(b, radius, p.drive ?? [0, 0], f[k]!);
+        driven += ak * ak;
+        unresolved += (1 - w * w) * ak * ak;
+        if (w <= 0 && m <= 0) continue;
+        const R = GAMER_ROTATIONS[k]!, o = GAMER_OFFSETS[k]!, a = (q[0] / p.topPeriod + x) * f[k]!, c = (q[1] / p.topPeriod + y) * f[k]!, d = (q[2] / p.topPeriod + z) * f[k]!;
+        const at = (i: number) => R[3 * i]! * a + R[3 * i + 1]! * c + R[3 * i + 2]! * d + 17 * o[i]! + 31 * p.phase[i]!;
+        const n = ak * gamerNoise(at(0), at(1), at(2));
+        resolved += w * n; moved += m * n;
+      }
+      square += resolved * resolved / driven;
+      share += unresolved / driven / sums.length;
+      shift.push(moved / Math.sqrt(driven) / GAMER_OCTAVE_RMS * GAMER_WARP / f[b * GAMER_BAND]!);
+    }
+    x += .36 * shift[0]! + .8 * (shift[1] ?? 0); y += .48 * shift[0]! - .6 * (shift[1] ?? 0); z += .8 * shift[0]!;
+    out.push({ zr: Math.sqrt(square) / GAMER_OCTAVE_RMS, su: Math.min(1, Math.sqrt(share)) });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- transform and LUT
 
 export const gamerT = (r: number, g: GamerParams) => (g.floor * g.floor + r * r) ** (-0.5 * g.alpha);
 
 /**
- * G(r, sigma_u) = E[T(|(r, 0) + e|)], e two independent N(0, sigma_u^2). T is a
+ * G(r, sigma_u) = E[T(|(r, 0) + e|)], e one independent N(0, sigma_u^2) for each of the band's `sums`. T is a
  * sum of Gaussians, T = int s^(alpha/2 - 1) exp(-s (floor^2 + r^2)) ds / Gamma(alpha/2),
  * and each blurs in closed form, which leaves one smooth integral over ln s.
  */
-export function gamerG(r: number, su: number, g: GamerParams) {
+export function gamerG(r: number, su: number, g: GamerParams, sums: number = GAMER_PAIR.length) {
   if (su < 1e-4) return gamerT(r, g);
   const a = g.alpha / 2, dt = .2; let sum = 0, unit = 0;
   for (let t = -20; t < Math.log(40) - 2 * Math.log(g.floor); t += dt) {
     const s = Math.exp(t), w = Math.exp(a * t - s * g.floor * g.floor), wide = 1 / (1 + 2 * s * su * su);
-    unit += w; sum += w * wide ** (GAMER_PAIR.length / 2) * Math.exp(-s * r * r * wide);
+    unit += w; sum += w * wide ** (sums / 2) * Math.exp(-s * r * r * wide);
   }
   // unit is Gamma(alpha/2) floor^-alpha, on the same nodes.
   return sum / unit * g.floor ** -g.alpha;
@@ -252,6 +312,8 @@ export function gamerG(r: number, su: number, g: GamerParams) {
 
 /** LUT: one slice per band, baked at that band's exact alpha (no alpha interpolation). */
 export const LUT_N = 64, LUT_NA = GAMER_BANDS, LUT_ZMAX = 8;
+/** Slices of the texture, a power of two so that their middles are exact: the bands' own, then from LUT_LANES the four of GAMER_LANES as lines, then its first on surfaces. */
+export const LUT_SLICES = 16, LUT_LANES = GAMER_BANDS;
 const ZG = 10, NG = 4001, DG = 2 * ZG / (NG - 1);
 /** The fine z grid (z_i = -ZG + i DG, i < NG) of gamerSumDensity. */
 export const GAMER_FINE_GRID = { ZG, NG, DG } as const;
@@ -261,12 +323,12 @@ export const NR = 601, RG = ZG / (NR - 1) ** 2;
 const rowSigma = (j: number, n = LUT_N) => j / (n - 1);
 
 /** ln G on the |z_r| grid for one LUT row: gamerG, with what does not depend on r worked out once. */
-export function gamerRow(g: GamerParams, su: number) {
+export function gamerRow(g: GamerParams, su: number, sums: number = GAMER_PAIR.length) {
   if (su < 1e-4) return Float64Array.from({ length: NR }, (_, i) => Math.log(gamerT(i * i * RG, g)));
   const amount: number[] = [], sharp: number[] = [], a = g.alpha / 2, dt = .2; let unit = 0;
   for (let t = -20; t < Math.log(40) - 2 * Math.log(g.floor); t += dt) {
     const s = Math.exp(t), w = Math.exp(a * t - s * g.floor * g.floor), wide = 1 / (1 + 2 * s * su * su);
-    unit += w; amount.push(w * wide ** (GAMER_PAIR.length / 2)); sharp.push(s * wide);
+    unit += w; amount.push(w * wide ** (sums / 2)); sharp.push(s * wide);
   }
   const top = g.floor ** -g.alpha, m = amount.length;
   return Float64Array.from({ length: NR }, (_, i) => {
@@ -388,16 +450,16 @@ export function gamerLengthMass(sums: number[][]) {
  * footprint whose sigma_u is that row's (bisection on the band's own
  * spectrum and lacunarities, unsheared frame: a stretch only rescales the footprint).
  */
-export function gamerWeights(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu'>, ratio: number, band: number, fp: number) {
+export function gamerWeights(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu' | 'sheets'>, ratio: number, band: number, fp: number) {
   const sp = gamerSpectrum(g, ratio); let unresolved = 0;
-  const sums = GAMER_PAIR.map(pair => pair.map(j => {
+  const parts = gamerSums(g, band), sums = parts.map(pair => pair.map(j => {
     const k = band * GAMER_BAND + j, w = gamerResolve(fp * sp.f[k]!), a = sp.band[k]! * GAMER_OCTAVE_RMS;
-    unresolved += (1 - w * w) * a * a / GAMER_PAIR.length;
+    unresolved += (1 - w * w) * a * a / parts.length;
     return w * sp.band[k]!;
   }));
   return { sums, su: Math.min(1, Math.sqrt(unresolved)) };
 }
-function gamerResolvedMass(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu'>, ratio: number, band: number, n = LUT_N) {
+function gamerResolvedMass(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu' | 'sheets'>, ratio: number, band: number, n = LUT_N) {
   return Array.from({ length: n }, (_, j) => {
     let lo = -9, hi = 4;
     for (let it = 0; it < 60; it++) { const mid = 0.5 * (lo + hi); if (gamerWeights(g, ratio, band, 10 ** mid).su < rowSigma(j, n)) lo = mid; else hi = mid; }
@@ -411,9 +473,9 @@ export class GamerTable {
   private rows: (Float64Array | undefined)[] = [];
   private means?: Float64Array;
   constructor(private g: GamerParams, private ratio: number, private band: number) {}
-  row(j: number) { return this.rows[j] ??= gamerRow(this.g, rowSigma(j)); }
+  row(j: number) { return this.rows[j] ??= gamerRow(this.g, rowSigma(j), gamerSums(this.g, this.band).length); }
   get mass() {
-    const { g, ratio, band } = this, key = `${g.nu}|${g.nuSmall}|${g.fBreak}|${g.topNu}|${ratio}|${band}`;
+    const { g, ratio, band } = this, key = `${g.nu}|${g.nuSmall}|${g.fBreak}|${g.topNu}|${ratio}|${band}|${gamerSums(g, band).length}`;
     let mass = massCache.get(key);
     if (!mass) massCache.set(key, mass = gamerResolvedMass(g, ratio, band, LUT_N));
     return mass;
@@ -421,14 +483,14 @@ export class GamerTable {
   /** M of every row, measured: 4 million reads of the noise. */
   measured() { return this.mass.map((mass, j) => this.row(j).reduce((s, v, i) => s + mass[i]! * Math.exp(v), 0)); }
   /** The calibrated parameters' own come with the page (gamer-mean.json, tools/gamer-lut.ts). */
-  get lnMean() { return this.means ??= Float64Array.from(gamerMeanKey(this.g, this.ratio) === baked.of[this.band] ? baked.mean[this.band]! : this.measured(), Math.log); }
+  get lnMean() { return this.means ??= Float64Array.from(this.g.sheets === undefined && gamerMeanKey(this.g, this.ratio) === baked.of[this.band] ? baked.mean[this.band]! : this.measured(), Math.log); }
 }
 export const gamerMeanKey = (g: GamerParams, ratio: number) => [g.nu, g.nuSmall, g.fBreak, g.topNu, g.alpha, g.floor, ratio].join('|');
 const massCache = new Map<string, Float64Array[]>();
 const tables = new Map<string, GamerTable>();
 /** g: one band's own transform (gamerBandOf). */
 export function gamerTable(g: GamerParams, ratio = 2, band = 0): GamerTable {
-  const key = `${gamerMeanKey(g, ratio)}|${band}`;
+  const key = `${gamerMeanKey(g, ratio)}|${band}|${gamerSums(g, band).length}`;
   let t = tables.get(key);
   if (!t) tables.set(key, t = new GamerTable(g, ratio, band));
   return t;
@@ -511,5 +573,5 @@ export function gamerLut(g: GamerParams, ratio = 2, n = LUT_N, na = LUT_NA) {
 
 /** Continuous LUT coordinates for a sample (same mapping as the shader, before clamping). */
 export function gamerLutCoord(s: GamerSample, band: number) {
-  return [Math.sqrt(Math.min(Math.abs(s.zr), LUT_ZMAX) / LUT_ZMAX), (s.su * (LUT_N - 1) + 0.5) / LUT_N, (band + 0.5) / LUT_NA] as const;
+  return [Math.sqrt(Math.min(Math.abs(s.zr), LUT_ZMAX) / LUT_ZMAX), (s.su * (LUT_N - 1) + 0.5) / LUT_N, (band + 0.5) / LUT_SLICES] as const;
 }

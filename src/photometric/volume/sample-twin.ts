@@ -13,7 +13,7 @@
  */
 import { CLIPMAP_CELL } from '../generated/config';
 import { dustPoint, type DustFieldParams, type ShearFn } from '../physics/dust/field';
-import { GAMER_DEFAULTS, gamerPhi, gamerSum, type GamerParams, type GamerSample } from '../physics/dust/gamer';
+import { GAMER_DEFAULTS, GAMER_LANES, gamerPhi, gamerSum, type GamerParams, type GamerSample } from '../physics/dust/gamer';
 import { VT_INTERIOR, VT_LEVEL_BIAS } from './lattice';
 import {
   VT_EMPTY, VT_FLAT, VT_NO_PARENT, VT_NO_SLOT, VT_NODE_WORDS, VT_PRIM_FLOATS, VT_RESIDENT, VT_SLOT_MASK,
@@ -234,8 +234,8 @@ export class VtTwin {
     this.sysRow = r;
     const [r0, r1, r2, r7] = [this.row(r + VtSysRow.fieldScale), this.row(r + VtSysRow.fieldShape), this.row(r + VtSysRow.fieldPhase), this.row(r + VtSysRow.fieldGamer)];
     this.field = { topPeriod: r0[0], ratio: r0[1], shear: r0[2], vertical: r0[3], strength: r1[0], core: r1[1],
-      regime: 1, phase: [r2[0], r2[1], r2[2]], drive: [r1[2], r1[3]], flat: r2[3] > .5 };
-    this.gamer = this.tree.gamer?.[s] ?? { ...GAMER_DEFAULTS, alpha: r7[0], decay: r7[2] };
+      regime: 1, phase: [r2[0], r2[1], r2[2]], drive: [r1[2], r1[3]], flat: r2[3] > .5, rise: Math.max(0, -r2[3]), lanes: r7[3] > 0 };
+    this.gamer = this.tree.gamer?.[s] ?? (r7[3] > 0 ? GAMER_LANES : { ...GAMER_DEFAULTS, alpha: r7[0], decay: r7[2] });
     const cfg = this.row(r + VtSysRow.misc);
     const node = (i: number) => this.row(r + VtSysRow.shear + (i >> 2))[i & 3]!;
     this.shear = (rad: number) => {
@@ -249,14 +249,14 @@ export class VtTwin {
     this.field!.depth = 1.2247449 * Math.hypot(...along) * (3 - 2 * each);
     let sum = 0;
     for (let i = -each; i <= each; i++) {
-      const p = pl.map((x, k) => x + i * 1.2247449 * along[k]!) as V3, pair = this.dustPair(dustPoint(p, p[2] - z), fp);
+      const p = pl.map((x, k) => x + i * 1.2247449 * along[k]!) as V3, pair = this.dustPair(dustPoint(p, p[2] - z, this.field!.rise), fp);
       sum += pair[0] / Math.max(pair[1], 1e-3);
     }
     return sum / (1 + 2 * each);
   }
   /** vt_cloud_detail: structure of a cloud's column over its smooth mean tau_V; none in the faintest, one read in the thin, three in the thick. */
   cloudDetail(pl: V3, along: V3, z: number, fp: [number, number], mean: number, threads = 0): number {
-    if (threads > .5) { const pair = this.dustPair(dustPoint(pl, pl[2]), fp); return pair[0] / Math.max(pair[1], 1e-3); }
+    if (threads > .5) { const pair = this.dustPair(dustPoint(pl, pl[2], this.field!.rise), fp); return pair[0] / Math.max(pair[1], 1e-3); }
     const faint = 5e-3, least = .03;  // VT_CLOUD_FAINT, VT_CLOUD_THICK
     if (mean <= faint) return 1;
     const step = (a: number, b: number) => { const t = clamp((mean - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -271,7 +271,7 @@ export class VtTwin {
   dustPair(pl: V3, fp: [number, number]): V4 {
     const p = this.field!;
     if (!(p.strength > 0)) return [1, 1, 1, 1];
-    const [a, b] = fp.map(x => gamerSum(p, this.gamer, pl, x, this.shear)) as [GamerSample[], GamerSample[]];
+    const [a, b] = fp.map(x => gamerSum(p, this.gamer, pl, x, this.shear, undefined, fp[0])) as [GamerSample[], GamerSample[]];
     return [gamerPhi(a, this.gamer, p.ratio), gamerPhi(b, this.gamer, p.ratio), gamerPhi(a[0]!, this.gamer, p.ratio), gamerPhi(b[0]!, this.gamer, p.ratio)];
   }
 
@@ -538,14 +538,14 @@ export class VtTwin {
         const cav = this.cavity(s.node[k]!, pl);
         let phi = [1, 1], detail = [1, 1];
         if ((mask & VT_GAMER) && (mask & VT_DUST)) {
-          const pair = this.dustPair(dustPoint(pl, this.field!.flat ? pl[2] : d), [fpl, Math.max(fpl, cav.wall)]);
+          const pair = this.dustPair(dustPoint(pl, this.field!.flat ? pl[2] : d, this.field!.rise), [fpl, Math.max(fpl, cav.wall)]);
           phi = [pair[0], pair[2]]; detail = [pair[0] / Math.max(1e-3, pair[1]), pair[2] / Math.max(1e-3, pair[3])];
         }
         if (k === 0) x.phi = [mix(phi[0]!, detail[0]!, cav.blend), phi[0]!];
         if (mask & VT_DUST) {
           const kap = [gd.a[0] * VtTwin.sech2(d, h[0]), gd.a[1] * VtTwin.sech2(d, h[1]), gd.a[2] * VtTwin.sech2(d, h[2]), gd.a[3] * VtTwin.expp(d, h[3])];
           const layer = cav.blend > 0 ? VtTwin.solarLayer(cav, pl[2], hs.h[3]) : [0, 0, 0, 0];
-          const calm = [0, 0, VT_CALM * Math.exp(-this.row(this.sysU(sys, VtSystemFloat.tables) + VtSysRow.dig)[1] * gd.young), 0];
+          const calm = [0, 0, this.field!.flat ? 0 : VT_CALM * Math.exp(-this.row(this.sysU(sys, VtSystemFloat.tables) + VtSysRow.dig)[1] * gd.young), 0];
           const of = (f: number[], i: number) => mix(f[0]!, f[1]!, calm[i]!);   // vt_phase_phi
           kap.forEach((v, i) => { x.kappa[i] = x.kappa[i]! + (v * of(phi, i) * (1 - cav.blend) + layer[i]! * of(detail, i)) * cav.f * lw; });
           x.kappaClumped += gd.clumped * VtTwin.sech2(d, h[0]) * phi[0]! * (1 - cav.blend) * cav.f * lw;

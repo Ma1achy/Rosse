@@ -80,7 +80,7 @@ fn m_sheet_step(sys: u32, pl: vec3f, dl: vec3f, fpl: f32) -> f32 {
 }
 
 // The noise of a point that has left its disc is that of the place, not of a height above a sheet.
-fn dust_point(rel: vec3f, mid: f32) -> vec3f { return vec3f(rel.xy, rel.z - select(dust_mid(mid), 0.0, cg_on)); }
+fn dust_point(rel: vec3f, mid: f32) -> vec3f { if (cg_on) { return rel; } return vec3f(rel.xy, dust_drawn_out(rel.z - dust_mid(mid))); }
 
 fn star_bound(i: u32) -> vec3f {
   if (!cg_has(i)) { return star_bound_disc(i); }
@@ -90,7 +90,7 @@ fn star_bound(i: u32) -> vec3f {
 // The disc's stars at a place in it (star_in_disc without bulge and halo): old ones and the bar, and the young.
 struct CgStars { old: Light, young: Light }
 fn cg_disc_stars(q: vec3f, fp: f32) -> CgStars {
-  let r = clips[stellar_sys].cfg.w;
+  let r = star_span() * clips[stellar_sys].cfg.w;
   let uv = (q.xy / r + 1.0) * 0.5;
   var surf = vec4f(0.0);
   var lay = vec4f(0.0, 0.0, 1.0, 1.0);
@@ -99,8 +99,8 @@ fn cg_disc_stars(q: vec3f, fp: f32) -> CgStars {
     let n = f32(textureDimensions(t_star).x);
     let level = log2(max(fp * n / (2.0 * r), 1.0));
     surf = textureSampleLevel(t_star, s_star, uv, i32(stellar_sys), level);
-    lay = textureSampleLevel(t_star_layers, s_star, uv, i32(stellar_sys), 0.0);
-    if (surf.y + surf.z > 0.0) { own = own_layer(surf.yz, textureSampleLevel(t_star, s_star, uv, i32(stellar_sys) + DV_SYSTEMS, level), lay); }
+    lay = textureSampleLevel(t_star_layers, s_star, (q.xy / clips[stellar_sys].cfg.w + 1.0) * 0.5, i32(stellar_sys), 0.0);
+    if (surf.y + surf.z > 0.0) { own = own_layer(surf.yz, textureSampleLevel(t_star, s_star, uv, i32(stellar_sys) + star_heights(), level), lay); }
   }
   let disc = disc_density(q, fp, surf, lay, own);
   return CgStars(spectrum(4u) * disc.thick + spectrum(3u) * disc.old + spectrum(6u) * disc.young.z + spectrum(2u) * bar_density(q, fp),

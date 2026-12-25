@@ -4,7 +4,7 @@ import { CALM } from '../../src/photometric/physics/dust/gas-maps';
 import { describe, expect, it } from 'vitest';
 import { PRESETS } from '../../src/photometric/generated/config';
 import { barFront } from '../../src/photometric/physics/gas/gas-field';
-import shader from '../../src/shaders/photometric/gas-maps.wgsl?raw';
+import { source as shader } from '../../src/photometric/physics/dust/gas-compute';
 import { findScenario } from '../../src/photometric/presets';
 import { buildGalaxyStructureContext } from '../../src/photometric/subsystems/galaxy-field';
 import {
