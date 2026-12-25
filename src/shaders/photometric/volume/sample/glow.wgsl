@@ -165,11 +165,17 @@ fn vt_hit_add(hits: ptr<function, VtMarchHits>, at: f32, col: f32, hydrogen: f32
   (*hits).hit[j] = VtMarchHit(at, col, hydrogen);
   (*hits).n += 1u;
 }
+// Share of these regions' light that the march draws. The rest belongs to regions narrower than a pixel of the picture, which the pass of
+// points draws as points (volume/regions-as-points.ts, pointShare). sizes: front radius in each quarter of the light; fp: two such pixels.
+fn vt_in_march(sizes: vec4f, fp: f32) -> f32 {
+  if (vt_tables[VT_FRAME_STEPS].z <= 0.0) { return 1.0; }
+  return dot(smoothstep(vec4f(0.5), vec4f(1.0), sizes * (2.0 * 0.4472136 / max(fp, 1e-30))), vec4f(0.25));
+}
 // An H II region: its cluster's stars, and from afar its complex's cloud and its lines, a Gaussian of a uniform ball's
 // rms width. Neither is narrower than the pixel.
 fn vt_hii_glow(hits: ptr<function, VtMarchHits>, s: VtSpan, sys: u32, q: VtPrim, at_prim: u32, oc: vec3f, dl: vec3f, ray: VtRay, lw: f32) {
   let seat = vt_hii_seat(q);
-  if (seat.row == 0u) { vt_sum_glow(hits, s, q.params2, q.rows[1].y, at_prim, oc, dl, ray, lw); return; }
+  if (seat.row == 0u) { vt_sum_glow(hits, s, q.params2, q.rows, at_prim, oc, dl, ray, lw); return; }
   let row = seat.row;
   let g = vt_tables[row];
   let vv = max(dot(dl, dl), 1e-30);
@@ -178,15 +184,16 @@ fn vt_hii_glow(hits: ptr<function, VtMarchHits>, s: VtSpan, sys: u32, q: VtPrim,
   let dd = dot(near, near);
   let fp = (ray.fp0 + ray.fp_rate * max(ts, 0.0)) * lw;
   let soft = 0.25 * fp * fp;
+  let rest = vt_in_march(vec4f(q.rows[1].z, q.rows[2]), fp);
   let core = VT_YOUNG_PC / q.params.y;
   let speed = sqrt(vv);
-  vt_glow_add(hits, s, ts, dd, core * core + soft, speed, vt_tables[row + HII_LIGHT].w * vt_tables[row + HII_MAP].w * lw * lw, VT_GLOW_YOUNG);
+  vt_glow_add(hits, s, ts, dd, core * core + soft, speed, vt_tables[row + HII_LIGHT].w * vt_tables[row + HII_MAP].w * lw * lw * rest, VT_GLOW_YOUNG);
   let rl = g.x / q.params.y;
   let cell = vt_tables[row + HII_MAP];
   let show = seat.share * select(0.0, 1.0, cell.z > 0.0) * smoothstep(3.0, 6.0, rl / max(fp, 1e-30));
   // What its map found gives way to its summed light as the region gives up its rows.
   let body = mix(vec2f(q.params2.x, q.params2.w), vec2f(0.2 * rl * rl, vt_tables[row + HII_LIGHT].z * g.y * g.z), seat.share);
-  vt_glow_add(hits, s, ts, dd, body.x + soft, speed, (1.0 - show) * body.y * lw * lw, VT_GLOW_HII + row);
+  vt_glow_add(hits, s, ts, dd, body.x + soft, speed, (1.0 - show) * body.y * lw * lw * rest, VT_GLOW_HII + row);
   let cloud = vt_tables[row + HII_GIANT_GAS];
   if (cloud.x <= 0.0 || show >= 1.0) { return; }
   let giant = vt_tables[row + HII_GIANT] / q.params.y;
@@ -199,20 +206,21 @@ fn vt_hii_glow(hits: ptr<function, VtMarchHits>, s: VtSpan, sys: u32, q: VtPrim,
   if (x > 8.0) { return; }
   // The field over the cloud, as up close, at a footprint that stands for its mean along the way through.
   let phi = vt_dust_field(vt_sys_row, dust_point(vt_dir_to_local(sys, ray.o) + tg * dl, q.params.w), max(fp, 0.1 * giant.w)).x;
-  vt_hit_add(hits, tg, (1.0 - show) * cloud.z * giant.w * giant.w / wide2 * exp(-x) * phi, 0.0);
+  vt_hit_add(hits, tg, (1.0 - show) * (1.0 - vt_tables[vt_systems[sys].tables.x + VT_SYS_AFAR].y) * cloud.z * giant.w * giant.w / wide2 * exp(-x) * phi, 0.0);
 }
 
 // Regions a node cannot tell apart: their stars and their lines, each a Gaussian as wide as they are spread.
 // sum: squared widths of lines and of stars, -, hydrogen light.
-fn vt_sum_glow(hits: ptr<function, VtMarchHits>, s: VtSpan, sum: vec4f, stars: f32, at: u32, oc: vec3f, dl: vec3f, ray: VtRay, lw: f32) {
+fn vt_sum_glow(hits: ptr<function, VtMarchHits>, s: VtSpan, sum: vec4f, rows: mat3x3f, at: u32, oc: vec3f, dl: vec3f, ray: VtRay, lw: f32) {
   let vv = max(dot(dl, dl), 1e-30);
   let ts = -dot(oc, dl) / vv;
   let near = oc + ts * dl;
   let dd = dot(near, near);
   let fp = (ray.fp0 + ray.fp_rate * max(ts, 0.0)) * lw;
   let soft = 0.25 * fp * fp;
-  vt_glow_add(hits, s, ts, dd, sum.y + soft, sqrt(vv), stars * lw * lw, VT_GLOW_YOUNG);
-  vt_glow_add(hits, s, ts, dd, sum.x + soft, sqrt(vv), sum.w * lw * lw, VT_GLOW_SUM + at);
+  let rest = vt_in_march(vec4f(rows[1].z, rows[2]), fp);
+  vt_glow_add(hits, s, ts, dd, sum.y + soft, sqrt(vv), rows[1].y * lw * lw * rest, VT_GLOW_YOUNG);
+  vt_glow_add(hits, s, ts, dd, sum.x + soft, sqrt(vv), sum.w * lw * lw * rest, VT_GLOW_SUM + at);
 }
 
 // A cluster under a texel would be hit by one ray and missed by the next: it is widened by half a footprint (its
@@ -231,6 +239,7 @@ fn vt_prims_march(s: VtSpan, ray: VtRay, hits: ptr<function, VtMarchHits>) {
   (*hits).n = 0u;
   (*hits).glows = 0u;
   (*hits).nebs = 0u;
+  // #place prims_begin
   for (var k = 0u; k < s.n; k++) {
     let pr = vt_prim_range(s.node[k]);
     if (pr.y == 0u) { continue; }
@@ -247,9 +256,10 @@ fn vt_prims_march(s: VtSpan, ray: VtRay, hits: ptr<function, VtMarchHits>) {
         continue;
       }
       if (kind == VT_PRIM_SUM) {
-        vt_sum_glow(hits, s, q.params, q.rows[1].y, pr.x + i, ol - q.centre, dl, ray, lw);
+        vt_sum_glow(hits, s, q.params, q.rows, pr.x + i, ol - q.centre, dl, ray, lw);
         continue;
       }
+      // #place prim_glow
       if (kind == VT_PRIM_PN) { pn_glow(hits, s, q, vt_from_centre(sys, ray.o, q), dl, ray, lw); continue; }
       if (kind == VT_PRIM_SHELL) { rm_shell(hits, s, q, vt_from_centre(sys, ray.o, q), dl, ray, lw); continue; }
       if (kind != VT_PRIM_CLOUD && kind != VT_PRIM_CLUSTER) { continue; }

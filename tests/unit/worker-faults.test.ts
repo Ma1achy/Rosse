@@ -75,7 +75,7 @@ it('a face that cannot be made leaves a plain ball, and nobody waits for it', ()
 
 it('asks for the light of the young stars again after a failure, three times at most', async () => {
   let reads = 0; const broken = [new Proxy(new Float32Array(5), { get: (o, k) => { if (k === 'length') { reads++; throw new Error('no light'); } return Reflect.get(o, k, o) as unknown; } })];
-  const ready = (DustVolume.prototype as never as { facesReady(): boolean }).facesReady, self = { young: broken, youngStand: [], starCount: 1, mapHalf: 4, faces: null, facesAsked: null as unknown, facesFailed: 0, converge: false, gone: false, markInputsChanged() {}, onReady: vi.fn() };
+  const ready = (DustVolume.prototype as never as { facesReady(): boolean }).facesReady, self = { young: broken, youngStand: [], starCount: 1, mapHalf: 4, starMap: { width: 1024 }, ownBoxes: false, pendingScene: null, armContext: undefined, faces: null, facesAsked: null as unknown, facesFailed: 0, converge: false, gone: false, markInputsChanged() {}, onReady: vi.fn() };
   for (let i = 0; i < 6; i++) { expect(ready.call(self)).toBe(false); await new Promise(r => setTimeout(r, 5)); }
   expect(self.facesFailed).toBe(3); expect(reads).toBeGreaterThan(0); expect(self.onReady).toHaveBeenCalledTimes(2); expect(workerFaults).toEqual([expect.stringContaining('no light')]);
 });

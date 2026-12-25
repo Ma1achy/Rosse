@@ -12,7 +12,9 @@ function light(points: number[][], dz = 0): Float32Array {
 var<private> clips: array<Clip,1> = array<Clip,1>(Clip(${vec(P.bulgeSize!, P.bulgeFlat!, 1, 1)}, ${vec(1, 0, P.barLen!, P.barLen! * .37)}, ${vec(0, 0, 0, P.thick!)}, ${vec(0, 0, 0, 0)}, ${vec(0, 0, 0, 0)}));
 var<private> stellar_sys: u32 = 0u;
 const SECH2: f32 = 1.4426950;
-${['sheet', 'bulge_scale', 'bulge_density', 'bar_density'].map(fn).join('\n')}
+const LENS_AREA: f32 = ${/const LENS_AREA: f32 = ([\d.]+);/.exec(source)![1]};
+fn al_bar(p: vec3f, dz: f32) -> f32 { return 0.; }
+${['accepted_look', 'al_placed', 'lens_axis', 'bar_part', 'sheet', 'bulge_scale', 'bulge_density', 'bar_density'].map(fn).join('\n')}
 @group(0) @binding(0) var<storage, read_write> at: array<vec4f>;
 @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) gid: vec3u) {
   let p = at[gid.x].xyz;

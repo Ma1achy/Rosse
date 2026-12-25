@@ -2,7 +2,7 @@
 // bulge and a narrow bar: a cusp that falls between the grid's samples lights the dust round it too little.
 import { expect, it } from 'vitest';
 import { WgslExec, WgslParser } from 'wgsl_reflect/wgsl_reflect.module.js';
-import { findScenario } from '../../src/photometric/presets';
+import { findScenario, withGenerator } from '../../src/photometric/presets';
 import { STELLAR_PATTERN_FLOATS, stellarPattern } from '../../src/photometric/stellar-volume';
 import { buildGalaxyStructureContext } from '../../src/photometric/subsystems/galaxy-field';
 import common from '../../src/shaders/photometric/dust-volume-common.wgsl?raw';
@@ -17,6 +17,10 @@ it('keeps the light of a compact bulge and of a bar on the grid the rays read', 
     @group(0) @binding(0) var<uniform> clips: array<DustClip,4>;
     @group(0) @binding(1) var<storage, read_write> data: array<vec4f>;
     ${field.match(/const SECH2[^\n]*\n/)?.[0] ?? ''}
+    ${field.match(/const LENS_AREA[^\n]*\n/)![0]}
+    ${field.match(/fn accepted_look\([^\n]*\n/)![0]}
+    ${field.match(/fn al_placed\([^\n]*\n/)![0]}
+    fn al_bar(p: vec3f, dz: f32) -> f32 { return 0.0; }  // the slender bar of the accepted Milky Way has tests of its own
     ${field.match(/fn sheet\([\s\S]*?\n}/)![0]}
     ${field.slice(field.indexOf('fn bulge_scale()'), field.indexOf('fn halo_density('))}
     ${numbers}
@@ -40,10 +44,10 @@ it('keeps the light of a compact bulge and of a bar on the grid the rays read', 
       data[g.x] = vec4f(l * v, 0.0, 0.0);
     }`);
   const stride = 28 + STELLAR_PATTERN_FLOATS;
-  for (const [id, half, bars] of [['spiral', 8, 0], ['barred', 8, 1], ['milky_way', 8, 1], ['real_m33', 16, 0]] as const) {
+  for (const [id, half, bars, laws] of [['spiral', 8, 0, 'measured'], ['barred', 8, 1, 'measured'], ['barred', 8, 1, 'accepted'], ['milky_way', 8, 1, 'measured'], ['real_m33', 16, 0, 'measured']] as const) {
     const clips = new Float32Array(4 * stride);
     clips.set([6, 1, 1, half], 24);
-    clips.set(stellarPattern(buildGalaxyStructureContext(findScenario(id)!.params)), 28);
+    clips.set(stellarPattern(buildGalaxyStructureContext(withGenerator(findScenario(id)!.params, laws))), 28);
     const share = (part: 0 | 1, angles: number, each: number) => {
       clips.set([angles, each], stride + 24);
       const n = angles * 32 * 128 / each, data = new Float32Array(4 * n);

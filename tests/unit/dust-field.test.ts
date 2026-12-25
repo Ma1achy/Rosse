@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { WgslExec, WgslParser } from 'wgsl_reflect/wgsl_reflect.module.js';
 import field from '../../src/shaders/photometric/dust-field.wgsl?raw';
 import { readFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { dustAnchor } from '../../src/photometric/physics/dust/anchor';
 import { anchorWgsl } from './anchor-wgsl';
 import { defaultDustFieldParams, dustField, dustFieldUniform, type DustFieldParams } from '../../src/photometric/physics/dust/field';
 import {
-  gamerMeanKey, gamerRow, gamerTable, GAMER_BANDS, GAMER_DEFAULTS, GAMER_LACUNARITY, GAMER_OCTAVE_RMS, GAMER_ROTATIONS, LUT_N, LUT_NA, LUT_ZMAX, gamerG, gamerLogPhi, gamerLutCoord, gamerMean,
+  gamerMeanKey, gamerRow, gamerTable, GAMER_BANDS, GAMER_DEFAULTS, GAMER_LANES, GAMER_LACUNARITY, GAMER_OCTAVE_RMS, GAMER_ROTATIONS, LUT_N, LUT_NA, LUT_ZMAX, gamerG, gamerLogPhi, gamerLutCoord, gamerMean,
   gamerNoise, gamerSum, gamerT, gamerBandOf, gamerLengthMass, gamerWeights, RG,
 } from '../../src/photometric/physics/dust/gamer';
 
@@ -17,6 +17,7 @@ const G = GAMER_DEFAULTS;
 // The LUT is a texture; the interpreter cannot sample one. This stub returns
 // the clamped coordinate, so gamer_ln_phi = u checks the mapping exactly.
 const STUB_WGSL = `fn dust_mid(mid: f32) -> f32 { return mid; }
+fn dust_rise() -> f32 { return 0.0; }
 fn dust_tile(u: vec3f, lod: f32) -> vec4f { return vec4f(u, 0.0); }`;
 
 function runWgsl(body: (i: number) => string, n: number) {
@@ -196,4 +197,18 @@ test('ships the means of the filter as they are measured, and makes a row as gam
     table.measured().forEach((m, j) => { expect(baked.mean[b]![j]! / m).toBeCloseTo(1, 9); expect(table.lnMean[j]).toBe(Math.log(baked.mean[b]![j]!)); });
     for (const su of [0, .1, .6, 1]) { const row = gamerRow(g, su); for (const i of [0, 9, 80, 300, 600]) expect(row[i]).toBeCloseTo(Math.log(gamerG(i * i * RG, su, g)), 10); }
   }
+}, 60_000);
+
+test('ships the means of the second noise too, so that no galaxy measures them', async () => {
+  const { lanes } = (await import('../../src/photometric/physics/data/gamer-mean.json')).default;
+  for (let b = 0; b < GAMER_BANDS; b++) {
+    const g = gamerBandOf(GAMER_LANES, b), table = gamerTable(g, 2, b), own = vi.spyOn(table, 'measured');
+    expect(lanes.of[b]).toBe(gamerMeanKey(g, 2));
+    lanes.mean[b]!.forEach((m, j) => expect(table.lnMean[j]).toBe(Math.log(m)));
+    expect(own).not.toHaveBeenCalled(); own.mockRestore();
+    table.measured().forEach((m, j) => expect(lanes.mean[b]![j]! / m).toBeCloseTo(1, 9));
+  }
+  // The first band summed as lines is another noise, whatever its other numbers are.
+  const other = gamerTable({ ...gamerBandOf(GAMER_LANES, 0), sheets: 0 }, 2, 0), asked = vi.spyOn(other, 'measured').mockReturnValue(lanes.mean[0]!);
+  void other.lnMean; expect(asked).toHaveBeenCalledOnce(); asked.mockRestore();
 }, 60_000);

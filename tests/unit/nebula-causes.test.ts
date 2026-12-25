@@ -122,6 +122,8 @@ describe('births', () => {
     expect(median(young.map(c => at(c.centre, c)))).toBeGreaterThan(10 * median(young.map(c => at([c.centre[0] + 40 * pc, c.centre[1], c.centre[2]], c))));
     // The finished galaxy holds the gas each cluster was placed in: no height, field or neighbour cloud changed afterwards.
     const placed = young.filter(c => c.bornIn && !c.others.length), off = placed.map(c => Math.abs(Math.log(finished(c) / c.bornIn![0])));
+    // A place draws from eight clouds at most; where more overlap, the one left out makes the difference.
+    for (const n of new Set(placed.map(c => c.gathers!.length))) { const a = off.filter((_, i) => placed[i]!.gathers!.length === n); console.log(`${generator}: ${n} clouds, ${a.length} clusters, ${a.filter(x => x < 0.01).length} within 1 %, most ${Math.max(...a).toFixed(3)}`); }
     expect(placed.length).toBeGreaterThan(50);
     expect(off.filter(x => x < 0.01).length / off.length).toBeGreaterThan(0.95);
     expect(Math.max(...off)).toBeLessThan(0.3);
