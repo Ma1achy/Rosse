@@ -10,14 +10,12 @@ export const ink = (hex: string, opacity = 1): number => {
   return ((Math.round(opacity * 255) << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0;
 };
 export const WHITE = ink('#ffffff'), GREEN = ink('#7dff6a'), AMBER = ink('#ffc94a'), GREY = ink('#c3cbc8'), DIM = ink('#8f9a98'), BLACK = ink('#0b1013');
-/** Round every lit dot, so that white reads on white. */
-const EDGE = ink('#0b1013', .72);
-/** And softer still round that. Drawn into the dots: a filter over the page would be worked out anew with every picture. */
-const GLOW = [ink('#0b1013', .4), ink('#0b1013', .18)] as const, REACH = 1 + GLOW.length;
+/** One dot to the right of every lit one and one below, so that white reads on white. Never all round: between letters that would close to a dark plate. */
+const EDGE = ink('#0b1013', .72), REACH = 1;
 /** Lines that must not catch the eye. */
 export const FAINT = ink('#c3cbc8', .55);
 /** On paper the same picture is put down in dark ink. */
-const ON_PAPER = new Map([[WHITE, ink('#14181a')], [BLACK, ink('#f6f0e2')], [GREY, ink('#3a4245')], [DIM, ink('#6a7173')], [GREEN, ink('#17701a')], [AMBER, ink('#94500a')], [EDGE, ink('#f6f0e2', .8)], [GLOW[0], ink('#f6f0e2', .4)], [GLOW[1], ink('#f6f0e2', .18)], [FAINT, ink('#3a4245', .5)]]);
+const ON_PAPER = new Map([[WHITE, ink('#14181a')], [BLACK, ink('#f6f0e2')], [GREY, ink('#3a4245')], [DIM, ink('#6a7173')], [GREEN, ink('#17701a')], [AMBER, ink('#94500a')], [EDGE, ink('#f6f0e2', .8)], [FAINT, ink('#3a4245', .5)]]);
 
 const PLAIN: Record<string, string> = {'’': "'", '‘': "'", '“': '"', '”': '"', '″': '"', '′': "'", '–': '-', '—': '-', '−': '−', 'ƒ': 'f', '…': '.', 'μ': 'µ', '•': '·', '⌥': '', '⌘': '', '↗': '', '₀': '0', '₁': '1', '₂': '2', '⊙': ''};
 /** Every sign a text is made of; what the face does not have is shown by its nearest relative. */
@@ -114,17 +112,18 @@ export class Dots {
     const n = Math.max(8, Math.ceil(7 * r));
     for (let i = 0; i < n; i++) this.dot(x + r * Math.cos(i / n * 2 * Math.PI), y + r * Math.sin(i / n * 2 * Math.PI), c);
   }
-  rows(s: string, x: number, y: number, c: number) {
-    art(s).forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') this.dot(x + i, y + j, c); });
+  /** `k`: so many dots wide is each of the drawing's own. */
+  rows(s: string, x: number, y: number, c: number, k = 1) {
+    art(s).forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') { if (k === 1) this.dot(x + i, y + j, c); else this.rect(x + i * k, y + j * k, k, k, c); } });
   }
   icon(name: Icon, x: number, y: number, c = WHITE) { this.rows(ICONS[name], x, y, c); }
   /** `y` is the top of the capitals. Returns where the next text may begin. */
-  text(text: string, x: number, y: number, c = WHITE): number {
+  text(text: string, x: number, y: number, c = WHITE, k = 1): number {
     for (const s of signs(text)) {
-      if (s === ' ') { x += 4; continue; }
+      if (s === ' ') { x += 4 * k; continue; }
       const g = GLYPHS[s]!;
-      this.rows(g, x, y, c);
-      x += widthOf(g) + 1;
+      this.rows(g, x, y, c, k);
+      x += (widthOf(g) + 1) * k;
     }
     return x;
   }
@@ -135,26 +134,16 @@ export class Dots {
     return at;
   }
   textMid(text: string, x: number, y: number, c = WHITE) { return this.text(text, Math.round(x - measure(text) / 2), y, c); }
-  /** The dark edge, last. Only rows with something in them cost anything. */
+  /** The dark edge, last. Only rows with something in them cost anything. From below upwards, so that an edge never has one of its own. */
   finish() {
     const { w, h, data } = this;
-    // Each ring lies round the one before: `inner` is that one's colour, none for the lit dots themselves.
-    [EDGE, ...GLOW].forEach((ring, k, all) => {
-      const inner = k ? all[k - 1]! : 0, past = k + 1;
-      const row = (y: number, near: number, a: number, b: number) => {
-        for (let x = a; x <= b; x++) {
-          if (data[y * w + x]) continue;
-          for (let i = Math.max(0, x - 1); i <= Math.min(w - 1, x + 1); i++) { const n = data[near * w + i]!; if (inner ? n === inner : n && n !== ring) { data[y * w + x] = ring; break; } }
-        }
-      };
-      for (let y = 0; y < h; y++) {
-        // Lit dots within reach say how far this row can be touched.
-        let a = w, b = -1; for (let j = Math.max(0, y - past); j <= Math.min(h - 1, y + past); j++) if (this.to[j]! >= 0) { a = Math.min(a, this.from[j]!); b = Math.max(b, this.to[j]!); }
-        if (b < 0) continue;
-        a = Math.max(0, a - past); b = Math.min(w - 1, b + past);
-        if (y) row(y, y - 1, a, b); row(y, y, a, b); if (y < h - 1) row(y, y + 1, a, b);
+    for (let y = h - 1; y >= 0; y--) {
+      const up = y ? this.to[y - 1]! : -1, a = Math.min(this.from[y]!, up < 0 ? w : this.from[y - 1]!), b = Math.min(w - 1, Math.max(this.to[y]!, up) + 1);
+      for (let x = b; x >= a; x--) {
+        const i = y * w + x; if (data[i]) continue;
+        if (x && data[i - 1] || y && (data[i - w] || x && data[i - w - 1])) data[i] = EDGE;
       }
-    });
+    }
     if (this.pale) { const s = this.span(); if (s) for (let i = s[0] * w; i < s[1] * w; i++) if (data[i]) data[i] = ON_PAPER.get(data[i]!) ?? data[i]!; }
   }
   /** Rows that hold anything, with their edge: [first, one past the last], or null. */
