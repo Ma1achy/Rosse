@@ -27,6 +27,9 @@ export class DrawnGround {
   private readonly head: Float32Array;
   /** Searches of the page table so far. */
   lookups = 0;
+  /** land.wgsl, land_uneven and land_wider. */
+  private get uneven() { return this.top > 0.1 * this.R; }
+  private wider(h: number) { return this.uneven ? Math.max(1 + h / this.R, 0.05) : 1; }
   constructor(private readonly store: LandStore, private readonly pages: ReadonlyMap<string, Page>, readonly R: number, readonly top: number,
     readonly pixel: number, readonly texel: number, readonly levels: number) { this.head = (store as unknown as { head: Float32Array }).head; }
 
@@ -73,7 +76,7 @@ export class DrawnGround {
   truth(eye: V3, d: V3, deep = 3, share = 0.7): Truth {
     const q = this.ray(eye, d), out: Truth = { at: Infinity, out: Infinity, gap: Infinity };
     for (let v = q.first; v <= q.last; v += Math.max(share * v * this.pixel, 2e-6)) {
-      const f = this.place(q.at(v)), px = Math.max(v * this.pixel, 1e-7), gap = (q.height(v) - this.landH(f, this.levelOf(this.texel * px, f.front))) / px;
+      const f = this.place(q.at(v)), px = Math.max(v * this.pixel, 1e-7), gap = (q.height(v) - this.landH(f, this.levelOf(this.texel * px / this.wider(q.height(v)), f.front))) / px;
       out.gap = Math.min(out.gap, gap);
       if (gap < -deep && out.at === Infinity) out.at = v;
       if (out.at < Infinity && gap > 0) { out.out = v; break; }
@@ -90,11 +93,13 @@ export class DrawnGround {
   hit(eye: V3, d: V3): Hit {
     const q = this.ray(eye, d), began = this.lookups;
     if (q.last <= 0) return { cover: 0, far: Infinity, steps: 0, lookups: 0 };
+    const enough = this.uneven ? 1.8 : 0.5; let level = 0;
     let v = q.first, pageLevel = 0, before: [number, number] = [v, 0], found = false, far = Infinity, close = 1e9, deep = 0, i = 0;
     const onto = (on: number) => { v = v < q.lowest && on > q.lowest ? q.lowest : on; };
     for (; i < LIMITS.steps && v <= q.last; i++) {
       const longer = 2 ** (Math.max(i - LIMITS.even, 0) / 16), a = q.height(v), f = this.place(q.at(v)), px = Math.max(v * this.pixel, 1e-7);
-      const level = this.levelOf(this.texel * px, f.front), s = this.spot(f, pageLevel);
+      const wider = this.wider(a), s0 = this.levelOf(this.texel * px / wider, f.front); if (!found) level = s0;
+      const s = this.spot(f, pageLevel);
       const high = this.head[16 * s.slot + 2]!, steep = this.head[16 * s.slot + 3]!, end = v + this.pageEnd(f, s, this.R + a, d) + 0.25 * px;
       if (a > high + px) {
         const down = q.cross(high + 0.99 * px, -1, 1e30);
@@ -103,29 +108,37 @@ export class DrawnGround {
         pageLevel = Math.max(pageLevel - 1, 0);
         continue;
       }
-      if (pageLevel < Math.min(Math.floor(level) + 1, this.levels)) { pageLevel++; continue; }
-      const h = this.landH(f, level), gap = a - h;
+      if (pageLevel < Math.min(Math.floor(s0) + 1, this.levels)) { pageLevel++; continue; }
+      const h = this.landH(f, s0), gap = a - h;
       if (!found && gap / px < close) { close = gap / px; far = v; }
       if (gap < 0) {
         if (!found) {
           found = true;
           let y = before[1] > 0 ? before[0] + (v - before[0]) * before[1] / (before[1] - gap) : v;
           const down = q.cross(this.landH(this.place(q.at(y)), level), -1, 1e30);
-          if (down > before[0] && down < v) y = down;
+          if (this.uneven) { const rest = q.height(y) - this.landH(this.place(q.at(y)), level); y = rest > 0 ? y + (v - y) * rest / (rest - gap) : before[0] + (y - before[0]) * before[1] / Math.max(before[1] - rest, 1e-30); }
+          else if (down > before[0] && down < v) y = down;
           far = y;
         }
         deep = Math.max(deep, -gap / px);
-        if (deep >= 0.5) break;
+        if (deep >= enough) break;
       }
       before = [v, gap];
       const falls = Math.max(-(v - q.lowest) / (this.R + a), 0);
-      onto(Math.min(v + Math.max(Math.abs(gap) / (steep + falls + 1e-6), (found ? 1 : 0.5) * longer * px), Math.max(end, v + 0.25 * longer * px)));
+      onto(Math.min(v + Math.max(Math.abs(gap) / (steep / wider + falls + 1e-6), (found ? 1 : 0.5) * longer * px), Math.max(end, v + 0.25 * longer * px)));
     }
     if (!found && i >= LIMITS.steps && v <= q.last) {
-      const px = Math.max(v * this.pixel, 1e-7), f = this.place(q.at(v)), h = this.landH(f, this.levelOf(this.texel * px, f.front)), down = q.cross(h, -1, 1e30);
-      found = true; deep = 0.5; far = Math.max(down < 1e30 ? down : q.lowest, v);
+      const px = Math.max(v * this.pixel, 1e-7), f = this.place(q.at(v)), h = this.landH(f, this.levelOf(this.texel * px / this.wider(q.height(v)), f.front)), down = q.cross(h, -1, 1e30);
+      found = true; deep = enough; far = Math.max(down < 1e30 ? down : q.lowest, v);
     }
+    if (this.uneven && deep < enough && (found || close < 4)) { const k = 1 / Math.hypot(1, this.slope(q.at(far), level)); close *= k; deep *= k; }
     return { cover: Math.min(Math.max(found ? 0.5 + deep : 0.5 - close, 0), 1), far, steps: i, lookups: this.lookups - began };
+  }
+  /** Tangent of the ground at a place of an uneven body. */
+  private slope(p: V3, level: number): number {
+    const l = Math.hypot(...p), u = p.map(x => x / l) as V3, a: V3 = Math.abs(u[2]) < 0.9 ? [-u[1], u[0], 0] : [0, -u[2], u[1]], n = Math.hypot(...a), e = a.map(x => x / n) as V3, f: V3 = [u[1] * e[2] - u[2] * e[1], u[2] * e[0] - u[0] * e[2], u[0] * e[1] - u[1] * e[0]], step = 1 / (32 * 2 ** level);
+    const rise = (w: V3) => (this.landH(this.place(u.map((x, i) => x + step * w[i]!) as V3), level) - this.landH(this.place(u.map((x, i) => x - step * w[i]!) as V3), level)) / (2 * step * l);
+    return Math.hypot(rise(e), rise(f));
   }
   private pageEnd(f: Place, s: Spot, r: number, d: V3): number {
     const a = f.face >> 1, way = f.face & 1 ? -1 : 1, du = d[(a + 1) % 3]!, dv = d[(a + 2) % 3]!, dw = way * d[a]!, wide = 2 / 2 ** s.level, k = f.front * r * wide;
