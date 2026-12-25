@@ -7,7 +7,9 @@ import { REACH, basins, exposure, gather, lostCraterSlope, secondaries, stamp, t
 import { add, clamp, cross, dot, fbm, hash4, len, lost, mix, noise, ridges, sat, scale, shown, smooth, unit } from './noise';
 import type { Substance } from './spectra';
 import { climateOf, lies, weathered, type Weathered } from './weathered';
+import { globeLevel } from '../../../alien/globe';
 import { broaden, lieOf, type Lie, type PlacedLand } from './placed';
+import { showsStrewn, strew, type Strewn } from './strewn';
 import type { V3 } from '../light';
 import { madeList, madeWorld, painted, type MadeKind, type MadeWorld } from './made';
 import { madeHeights } from './made-page';
@@ -15,7 +17,7 @@ import type { Planet } from '../living/record';
 import { LIVE, globeOf, livingMatter, livingSheet, type Living, type LivingSheet } from '../living/relief';
 
 /** What a sphere's land is made from; everything else follows. */
-export interface Land { seed: number; gravity: number; oldestGyr: number; /** Drawn with the grain of its soils close by (close.ts). Off when left out: then neither shader nor pages know of it. */ close?: boolean; /** Wet or under thick air: living/relief.ts makes the ground. */ planet?: Planet; /** A piece of land made by hand, somewhere on it. */ place?: PlacedLand; /** One of the old made worlds, by its own makers (made.ts): height, soils, light law. Its record says seed, gravity and age. */ made?: MadeKind }
+export interface Land { seed: number; gravity: number; oldestGyr: number; /** Drawn with the grain of its soils close by (close.ts). Off when left out: then neither shader nor pages know of it. */ close?: boolean; /** Wet or under thick air: living/relief.ts makes the ground. */ planet?: Planet; /** A piece of land made by hand, somewhere on it. */ place?: PlacedLand; /** One of the old made worlds, by its own makers (made.ts): height, soils, light law. Its record says seed, gravity and age. */ made?: MadeKind; /** The old ground close by, all over it: whose causes are this world's (strewn.ts). */ strewn?: Strewn; /** An imagined thing: a magnetic field, over the Earth's, that holds up pieces of ore-bearing land (src/ground/isles). Left out: none floats. */ floats?: number }
 export interface World extends Omit<Land, 'made'> { made?: MadeWorld; /** Where `place` lies, and its level, m. */ placed?: { lie: Lie; level: number }; radiusM: number; law: CraterLaw; low: V3; basins: Crater[]; weathered: Weathered; living?: Living }
 export function world(land: Land, radiusM: number): World {
   if (land.made) return { ...land, radiusM, made: madeWorld(land.made, radiusM, land.seed) } as unknown as World;
@@ -28,7 +30,7 @@ export function world(land: Land, radiusM: number): World {
 /** With the place made by hand, if there is one. */
 function settled(w: World): World {
   // The place stands as high as the land round its middle, taken over some hundred metres.
-  if (w.place) { const lie = lieOf(w.place, direction), { radiusM } = w; w.placed = { lie, level: groundHeight(w, Math.max(0, Math.round(Math.log2(texelM(radiusM, 0) / 100))))(lie.mid) }; }
+  if (w.place) { const lie = lieOf(w.place, direction), { radiusM } = w; w.placed = { lie, level: (w.place.alien && globeLevel(w.place.alien.id)) ?? groundHeight(w, Math.max(0, Math.round(Math.log2(texelM(radiusM, 0) / 100))))(lie.mid) }; }
   return w;
 }
 /** Bounds of the height, m: the shell in which a ray looks for the ground. */
@@ -117,6 +119,7 @@ const WAKE = 9, WAKES = 8000;
 const BLOCK = 9, COARSE = 8;
 export function sheet(w: World, face: number, level: number, x0: number, y0: number, nx: number, ny: number): Sheet {
   const s = wild(w, face, level, x0, y0, nx, ny);
+  if (w.strewn && showsStrewn(w.radiusM, level)) strew(w.strewn, w.seed, w.radiusM, nx * ny, i => direction(face, nodeAt(level, x0 + i % nx), nodeAt(level, y0 + Math.floor(i / nx))), s.h);
   if (w.placed) broaden(w.place!, w.placed.lie, w.placed.level, w.radiusM, nx * ny, i => direction(face, nodeAt(level, x0 + i % nx), nodeAt(level, y0 + Math.floor(i / nx))), s.h, (s as Partial<LivingSheet>).water);
   return s;
 }
