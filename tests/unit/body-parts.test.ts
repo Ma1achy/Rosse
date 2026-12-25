@@ -6,18 +6,23 @@ import { holePart } from '../../src/photometric/body/hole/layer';
 import { ringPart } from '../../src/photometric/body/ring';
 import { starPart } from '../../src/photometric/body/star';
 import { livingPart } from '../../src/photometric/body/living/compose';
+import { fumePart } from '../../src/photometric/body/fume';
 import { mixes, parts } from './engine/trace-parts';
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 describe('optional parts of the body trace', () => {
   it('leave no mark when there are none: the text is that of before there were places', () => {
     // It changes when the trace itself is edited, and then only.
-    expect(hash(bodyTraceCode())).toBe('1532c79f7494f5d4');
+    const now = bodyTraceCode(); expect(hash(now)).toBe('27ba6ae298ed8b61');
+    // What changed with the places for views from the suns and for lamps: two suns' lights may be dimmed there, and the head has a row for where their tables lie. With that put back it is the text from before, but for the sky under an eclipse and the shadows of lamps, which came after.
+    const was = now.replace(/  towns: u32, birth: u32, .*\n/, '')
+      .replace('var l = light_at(BodyPoint(b.id, normal, 0.0, 0.0), k);', 'let l = light_at(BodyPoint(b.id, normal, 0.0, 0.0), k);').replace('var l = light_at(BodyPoint(b.id, n, edge, h), k);', 'let l = light_at(BodyPoint(b.id, n, edge, h), k);');
+    expect(hash(was)).toBe('cb3fe99aadc7cf60');
     for (const code of Object.values(mixes())) expect(code).not.toContain('#place');
   });
   it('stand in one written order, however they are asked', () => {
     const a = bodyTraceCode([ringPart, starPart, holePart, livingPart]), b = bodyTraceCode([livingPart, starPart, ringPart, holePart]);
-    expect(a).toBe(b); expect(partsKey(parts)).toBe(ORDER.join('+'));
+    expect(a).toBe(b); expect(partsKey([...parts, fumePart])).toBe(ORDER.join('+'));
     const body = a.slice(a.indexOf('fn body_trace(')), at = (s: string) => { const i = body.indexOf(s); expect(i, s).toBeGreaterThan(0); return i; };
     const order = ['rings_meet(', 'rings_upto(ring_limit', 'hole_look(', 'let alive = life(', 'b.land > 0.5 && r_px', "The ramp's own width", 'rings_upto(1e37'].map(at);
     expect(order).toEqual([...order].sort((x, y) => x - y));
