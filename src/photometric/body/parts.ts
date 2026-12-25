@@ -40,6 +40,8 @@ export interface TracePart {
   id: string;
   /** Functions and bindings, behind the trace. Names begin with the part's own word. Bindings of group 0: rings 17 and 18, stars 19, holes 20 to 22, the ground close by 23, dust between the planets 24, the water's mirror of living worlds 25. Those have groups 2 and 3 too. */
   module: string;
+  /** Texts it needs that other parts may need too: each stands in the trace once. */
+  shares?: readonly string[];
   /** Layers it takes among the shared tables (tables.ts). A part has no sampled texture of its own for a table. */
   tables?: number;
   /** Its run is the last of them, which its shader finds by the number of layers: for a part with no buffer that could say where it begins. One part at most. */
@@ -71,7 +73,7 @@ export interface PartLayer {
   destroy(): void;
 }
 /** The one order of parts, whatever the order they are asked in. */
-export const ORDER = ['living', 'star', 'rings', 'hole', 'close', 'thrown', 'zodiac'] as const;
+export const ORDER = ['living', 'sun', 'giant', 'star', 'rings', 'hole', 'close', 'thrown', 'zodiac'] as const;
 const rank = (p: TracePart) => { const i = (ORDER as readonly string[]).indexOf(p.id); if (i < 0) throw new Error(`The body trace knows no part "${p.id}"`); return i; };
 /** The name of a set of parts. */
 export const partsKey = (parts: readonly TracePart[]) => [...parts].sort((a, b) => rank(a) - rank(b)).map(p => p.id).join('+');
@@ -106,6 +108,6 @@ export function withParts(marked: string, parts: readonly TracePart[] = []): str
     return (shaded = lines(place, '  ')) && '// #bare\n';
   }).replace(/\/\/ #bare\nfn light_at\(/, 'fn light_bare(');
   if (shaded && !out.includes('fn light_bare(')) throw new Error('The place "light_at" does not stand before that function');
-  const all = [...shaded ? [`fn light_at(p: BodyPoint, src: u32) -> Lit {\n  var l = light_bare(p, src);\n${shaded}  return l;\n}`] : [], ...sorted.some(p => p.tables) ? [tablesWgsl] : [], ...sorted.map(p => p.module)];
+  const all = [...shaded ? [`fn light_at(p: BodyPoint, src: u32) -> Lit {\n  var l = light_bare(p, src);\n${shaded}  return l;\n}`] : [], ...sorted.some(p => p.tables) ? [tablesWgsl] : [], ...[...new Set(sorted.flatMap(p => [...p.shares ?? [], p.module]))].map(text => text)];
   return all.length ? `${out}\n${all.join('\n')}` : out;
 }

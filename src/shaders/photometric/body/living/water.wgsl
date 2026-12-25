@@ -13,7 +13,7 @@ const W_STEEP = 0.66564; // cosine of a sun on the horizon, in the water
 fn deep_eye(up: vec3f) -> bool {
   if (air.water[0].w < 0.5) { return false; }
   var wave = 0.0;
-  if (living.waves != 0u && living.eye.x > -12.0) { wave = moved(vec2f(living.east.w, living.north.w), 0.05).x; }
+  if (living.waves == 1u && living.eye.x > -12.0) { wave = moved(vec2f(living.east.w, living.north.w), 0.05).x; }
   return living.eye.x < wave;
 }
 // Share mirrored; n: index beyond over index here.
@@ -88,7 +88,7 @@ fn deep_surface(b: Ball, l: DeepLight, eye: vec3f, up: vec3f, d: vec3f, t: f32, 
   let fp = max(t / view.focal, 0.002);
   var n = -up;
   var left = 0.003 + 0.00512 * blow;
-  if (living.waves != 0u) {
+  if (living.waves == 1u) {
     let flat_ = vec2f(dot(d, e_view), dot(d, n_view));
     let o = slopes(x, fp, min(fp / max(dot(d, up), 0.06), 14.0 * fp), normalize(select(flat_, vec2f(1.0, 0.0), dot(flat_, flat_) < 1e-10)), false);
     n = -normalize(up - e_view * o.s.x - n_view * o.s.y);
@@ -156,7 +156,7 @@ fn deep_look(b: Ball, eye: vec3f, d: vec3f, id: vec2u, half2: f32, r_px: f32, co
   if (rise > 0.001) {
     // Up to the wave that is there: twice from the last guess.
     var t = deep / rise;
-    if (living.waves != 0u && t < 2.0 * end) { for (var i = 0u; i < 3u; i++) { t = max((deep + moved(x + run * t, max(t / view.focal, 0.01)).x) / rise, 0.001); } }
+    if (living.waves == 1u && t < 2.0 * end) { for (var i = 0u; i < 3u; i++) { t = max((deep + moved(x + run * t, max(t / view.focal, 0.01)).x) / rise, 0.001); } }
     if (t < end) { end = t; at = 1u; }
   }
   var seen = vec3f(0.0);
