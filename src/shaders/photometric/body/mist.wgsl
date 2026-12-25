@@ -105,10 +105,19 @@ fn mist_fall(m: MistBody, q: vec3f, fine: u32) -> f32 {
   let drop = 0.009 * (1.0 - mist) * (1.0 - mist) + 0.0011;
   return e * min(3.0 * water / drop, 14.0) * ((1.0 - mist) * clot * (1.0 + 0.8 * open) + mist * lace * lace);
 }
-fn mist_loss(m: MistBody, q: vec3f, fine: u32) -> f32 { if (m.sort == 1u) { return mist_fall(m, q, fine); } if (m.sort == 2u) { return mist_layer(m, q, fine); } if (m.sort == 3u) { return m.loss; } return mist_puff(m, q, fine); }
+// Low fog between two heights over its level, times what a metre of the way climbs: full below, e times less for each m.size metres above.
+fn mist_low(m: MistBody, a: f32, b: f32) -> f32 { return max(min(b, 0.0) - min(a, 0.0), 0.0) + m.size * (exp(-max(a, 0.0) / m.size) - exp(-max(b, 0.0) / m.size)); }
+// Its mean loss for each metre along a piece of a ray, exact; its round edge is as at the middle of the piece.
+fn mist_low_mean(m: MistBody, q: vec3f, w: vec3f, dt: f32) -> f32 {
+  let r = length(q.xy) / m.half.x;
+  let climb = abs(w.z * dt);
+  let mean = select(mist_low(m, q.z - 0.5 * climb, q.z + 0.5 * climb) / max(climb, 1e-9), exp(-max(q.z, 0.0) / m.size), climb < 1e-3 * m.size);
+  return m.loss * mean * (1.0 - smoothstep(0.7, 1.0, r));
+}
+fn mist_loss(m: MistBody, q: vec3f, fine: u32) -> f32 { if (m.sort == 1u) { return mist_fall(m, q, fine); } if (m.sort == 2u) { return mist_layer(m, q, fine); } if (m.sort == 3u) { return m.loss; } if (m.sort == 5u) { return mist_low_mean(m, q, vec3f(0.0), 0.0); } return mist_puff(m, q, fine); }
 // From and to where a ray is in the body, m. o: the eye from its origin, on its axes.
 fn mist_span(m: MistBody, o: vec3f, d: vec3f) -> vec2f {
-  if (m.sort == 1u || m.sort == 2u) {
+  if (m.sort == 1u || m.sort == 2u || m.sort == 5u) {
     let low = select(-m.half, vec3f(-m.half.y, -m.half.y, -m.half.z), m.sort == 1u);
     let high = select(m.half, vec3f(m.half.y, m.half.y, 0.5), m.sort == 1u);
     let i = 1.0 / select(d, vec3f(1e-9), abs(d) < vec3f(1e-9));
@@ -148,6 +157,7 @@ fn mist_depth(p: vec3f, way: vec3f, steps: u32) -> f32 {
   var depth = 0.0;
   for (var i = 0u; i < mist_count() && depth < 8.0; i++) {
     let m = mist_body(i);
+    if (m.sort == 5u) { continue; }
     let to = mist_mid(m) - p;
     let along = dot(to, way);
     if (along < -m.reach || dot(to, to) - along * along > m.reach * m.reach) { continue; }
@@ -187,7 +197,8 @@ fn mist_walk(b: Ball, m: MistBody, eye: vec3f, d: vec3f, from_: f32, to: f32, ow
   let steps = select(MIST_PUFF_STEPS, MIST_FALL_STEPS, m.sort == 1u);
   let dt = (to - from_) / f32(steps);
   // Detail down to two pixels.
-  let even = m.sort == 3u;
+  let low = m.sort == 5u;
+  let even = m.sort == 3u || low;
   let lump = select(select(m.size, 1.0, even), 0.55 + 0.025 * m.half.z, m.sort == 1u);
   let fine = u32(clamp(log2(lump / max(2.0 * (from_ + length(eye)) / view.focal, 1e-3)) + 2.0, 2.0, 5.0));
   var got = MistHit(vec3f(0.0), 1.0, 0.0);
@@ -202,24 +213,30 @@ fn mist_walk(b: Ball, m: MistBody, eye: vec3f, d: vec3f, from_: f32, to: f32, ow
   var ways: array<vec3f, 4>;
   var turns: array<f32, 4>;
   var sky = vec3f(0.0);
+  var above = vec3f(0.0);
   let suns = min(view.sources, 4u);
   for (var k = 0u; k < suns; k++) {
     let l = light_at(here, k);
     let rise = dot(up, l.dir);
     beams[k] = l.light * air_beam(h, rise, b.radius) * dim[k];
     // From the sky, and from the ground below.
-    sky += l.whole * air_sky(h, rise) + b.albedo * beams[k] * max(rise, 0.0);
+    let from_sky = l.whole * air_sky(h, rise);
+    above += from_sky;
+    sky += from_sky + b.albedo * beams[k] * max(rise, 0.0);
     ways[k] = mist_own(m, l.dir);
     turns[k] = dot(d, l.dir);
   }
   for (var i = 0u; i < steps && got.left > 0.005; i++) {
     let t = from_ + (f32(i) + own) * dt;
     let q = o + w * t;
-    let loss = mist_loss(m, q, fine) * m.there;
+    var loss = 0.0;
+    if (low) { loss = mist_low_mean(m, o + w * (from_ + (f32(i) + 0.5) * dt), w, dt) * m.there; } else { loss = mist_loss(m, q, fine) * m.there; }
     if (loss <= 0.0) { continue; }
     var light = 0.5 * sky / 3.14159265 * select(0.35 + 0.65 * exp(-0.3 * loss * lump), 1.0, even);
+    if (low) { light = 0.85 * above / 3.14159265; }
     for (var k = 0u; k < suns; k++) {
       if (all(beams[k] <= vec3f(0.0))) { continue; }
+      if (low) { light += beams[k] * 0.45 * 0.0795775 * (0.7 * 0.64 / pow(1.36 - 1.2 * turns[k], 1.5) + 0.3); continue; }   // the same maker's `fogged`
       if (even) {
         // Three quarters thrown ahead, one all ways (the plant maker's own light, draw/main.rs `beam`).
         let g = m.size;

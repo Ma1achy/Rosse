@@ -49,6 +49,7 @@ export function paint(d: Dots, m: Digicam): Laid {
     }
     if (m.page?.id === 'find' && !e.mapped) m.search!.mark(d, e, f);
     if (m.awake && e.riden && !m.page) m.journey!.riding(d, e, f);
+    if (m.awake) m.observe!.draw(d, f, laid);
     if (m.looking) m.facts!.draw(d, e, f, laid);
     if (m.beginning) firstKeys(d, m, f);
   }
@@ -62,7 +63,8 @@ export function paint(d: Dots, m: Digicam): Laid {
     // The sign that the place is inside.
     if (m.placeInside && m.page.id !== 'when') { d.frame(25, 23, 13, 13, GREEN); d.rect(30, 25, 3, 1, GREEN); d.rect(29, 26, 5, 3, GREEN); d.rect(31, 27, 1, 1, BLACK); d.rect(30, 29, 3, 2, GREEN); d.rect(31, 31, 1, 2, GREEN); }
   }
-  if (m.page && m.page.id !== 'strip' && !e?.mapped && !m.camera?.open) {
+  if (m.page?.id === 'leaf') m.guide!.draw(d, f, laid);
+  else if (m.page && m.page.id !== 'strip' && !e?.mapped && !m.camera?.open) {
     list(d, m, f, laid);
     // From the title to the last line, as wide as the lines may get.
     const own = laid.zones.slice(listed), { x, w } = laid.list!, end = Math.max(f.top + 12, ...own.map(z => z.y + z.h));
@@ -103,7 +105,7 @@ function wheel(d: Dots, m: Digicam, f: Frame, laid: Laid) {
   const { cx, cy } = f, at = Math.max(0, MODES.findIndex(x => x[0] === m.mode)), z = laid.zones;
   if (!m.awake) { d.icon('orbit', cx - 7, cy - 7); z.push({ id: 'wake', label: 'Open the interface', x: cx - 18, y: cy - 18, w: 36, h: 36, act: () => m.wake() }); return; }
   // Over an opened picture, in the map and in Find only the present mode stays.
-  const opened = !m.ring && (['picture', 'share', 'when', 'strip', 'find', 'edit', 'body', 'settings', 'devices', 'parts', 'gear', 'places', 'colours', 'keys', 'date'].includes(m.page?.id ?? '') || !!m.measure || m.looking || !!m.photos?.alone || m.beginning && !m.quiet && f.W >= 330 && f.H >= 330 || !!m.engine?.mapped && !m.page), lit = m.ring || !m.quiet && !opened, e = m.engine;
+  const opened = !m.ring && (['picture', 'share', 'when', 'strip', 'find', 'edit', 'body', 'settings', 'devices', 'parts', 'gear', 'places', 'leaf', 'colours', 'keys', 'date'].includes(m.page?.id ?? '') || !!m.measure || m.looking || !!m.photos?.alone || m.beginning && !m.quiet && f.W >= 330 && f.H >= 330 || !!m.engine?.mapped && !m.page), lit = m.ring || !m.quiet && !opened, e = m.engine;
   MODES.forEach(([id, name], i) => {
     const k = (i - at + 8) % 8, a = (k / 8) * 2 * Math.PI, x = Math.round(cx + RING * Math.sin(a)), y = Math.round(cy - RING * Math.cos(a)), on = !k;
     const off = !e && id !== 'settings' || id === 'walk' && !!e && !e.system || id === 'time' && !!e && e.time().kind === 'none';
@@ -511,7 +513,9 @@ function fault(d: Dots, m: Digicam, f: Frame, laid: Laid) {
   if (m.fault!.retry) button('retry', m.fault!.label ?? 'Try again', () => m.fault?.retry?.());
   // What came of it stands on the key itself: nothing else is told while a fault is up.
   if (m.out.report) button('copy-report', m.told && /^(Report|Not) copied$/.test(m.told.text) ? m.told.text : 'Copy report', () => m.copyReport());
-  laid.said = m.fault!.said ?? m.fault!.text;
+  laid.said = m.fault!.said ?? m.fault!.text; const s = m.stills; if (!s) return;
+  d.text(fit('Picture: ' + s.name, f.W - 20), 10, f.H - (f.narrow ? 46 + lines.length * 12 : 23), WHITE); d.textEnd(`${s.at + 1} / ${s.of}`, x, 12, WHITE);
+  laid.zones.push({ id: 'next-still', label: `Next picture, ${s.name}, ${s.at + 1} of ${s.of}`, x: 0, y: 24, w: f.W, h: y - 34, act: () => s.step(1) });
 }
 /** The first screen: the mark and the bar, nothing else. A file that fails has a word and a button under them. */
 function opens(d: Dots, m: Digicam, laid: Laid) {

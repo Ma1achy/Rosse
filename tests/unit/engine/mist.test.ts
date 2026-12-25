@@ -68,3 +68,15 @@ it('a world without mist pays comparisons only: every use of the list stands beh
   // The mirror in water and the sky of the picture both ask for theirs.
   expect(t.match(/life_mist\(b, eye/g)!.length).toBe(2);
 });
+it('low fog takes from a ray what the old plant maker took: full below its level, thinning over it', () => {
+  // draw/main.rs `fogged`, its `col`: from height z0 over the level, climbing dz a metre, l metres.
+  const old = (h: number, z0: number, dz: number, l: number) => { if (Math.abs(dz) < 1e-4) return l * Math.exp(-Math.max(z0, 0) / h); const z1 = z0 + dz * l, a = Math.min(z0, z1), b = Math.max(z0, z1); return (Math.max(Math.min(b, 0) - Math.min(a, 0), 0) + h * (Math.exp(-Math.max(a, 0) / h) - Math.exp(-Math.max(b, 0) / h))) / Math.abs(dz); };
+  const rays = [[1, 0, 900], [1, -0.05, 60], [1, 0.2, 400], [-0.5, 0.03, 300], [0.2, -0.001, 1500], [-1, 0, 50]];
+  for (const [loss, falls] of [[0.004, 1], [0.022, 9], [0.0022, 40]] as const) {
+    const m: Mist = { is: 'low', at: [0, 0, 0], half: [4000, 4000, Math.max(12, 6 * falls)], loss, falls };
+    const o = run(m, rays, 'let m = mist_body(0u); let r = at[id.x].xyz; let w = vec3f(sqrt(1.0 - r.y * r.y), 0.0, r.y); let dt = r.z / 16.0; var s = 0.0; for (var i = 0u; i < 16u; i++) { s += dt * mist_low_mean(m, vec3f(0.0, 0.0, r.x) + w * ((f32(i) + 0.5) * dt), w, dt); } out[id.x] = vec4f(s, mist_span(m, vec3f(0.0, 0.0, r.x), w), 0.0);');
+    rays.forEach(([z0, dz, l], i) => { const want = loss * old(falls, z0!, dz!, l!); expect(Math.abs(o[4 * i]! - want), `${falls} ${i}`).toBeLessThan(0.004 * want + 1e-5); expect(o[4 * i + 1]).toBe(0); });
+  }
+  // The round edge is soft, and what is left above its box is next to nothing.
+  const m: Mist = { is: 'low', at: [0, 0, 0], half: [4000, 4000, 12], loss: 0.004, falls: 1 }, [mid, edge, top] = loss(m, [[0, 0, -1], [3999, 0, -1], [0, 0, 12]]); expect(mid).toBeCloseTo(0.004, 6); expect(edge).toBeLessThan(1e-6); expect(top).toBeLessThan(1e-7);
+});

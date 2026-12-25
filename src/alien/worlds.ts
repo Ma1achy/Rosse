@@ -11,7 +11,7 @@ import { livingSphere } from '../photometric/body/living/scenes';
 import type { Planet } from '../photometric/body/living/record';
 import { AU_M, SUN_RADIUS_M, systemFrames, type BodyScene, type Sphere } from '../photometric/body/scene';
 import { flightFrames, sceneFrame } from '../photometric/scene/frames';
-import { broadAt } from '../ground/makers';
+import levels from './levels.json';
 import { inFrame, standing } from '../engine/stand';
 import { type AlienId, type AlienView, type LifeId, type StudioId, LIFE_RADIUS_M, isLife, isStudio, oldView, stageOf, isWild, homeWorld, sameWorld } from './places';
 import { readPlace } from './old/studio-life/place.ts';
@@ -79,11 +79,17 @@ export function planetOf(id: AlienId): Planet {
 }
 const cross = (a: readonly number[], b: readonly number[]): V3 => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!], unit = (v: readonly number[]): V3 => { const l = Math.hypot(...v); return v.map(x => x / l) as V3; };
 
-export function alienWorld(view: AlienView): BodyScene {
-  const { id } = view, radius = isStudio(id) ? stageOf(id).R : isLife(id) ? LIFE_RADIUS_M : (isWild(id) ? WILD[id]! : WORLDS[homeWorld(id)]!).radius, site = siteOf(id), pc = 5.1, dir = galacticDirection(118, 24), k = pc / (1e3 * MILKY_WAY_KPC_PER_UNIT), at: V3 = [AU_M, 0, 0];
-  const world: Sphere = livingSphere(planetOf(id), 'world', at, radius);
-  if (world.land) world.land = { ...world.land, close: true, place: { maker: id, ...site, alien: view } };
-  const frame = childFrame(sceneFrame(MILKY_WAY_KPC_PER_UNIT), { id: `alien-${id}`, kind: 'system', unitPc: PC_PER_KM / 1e3, offset: SUN_POSITION.map((x, i) => x + dir[i]! * k) as V3, radius: 40 * AU_M }), scene: BodyScene = { frame, detailed: 1, time: 0n, spheres: [world] };
+/** Its globe with the place on it, without anything else of the picture. */
+export function alienBall(view: AlienView, at: V3 = [AU_M, 0, 0]): Sphere {
+  const { id } = view, radius = isStudio(id) ? stageOf(id).R : isLife(id) ? LIFE_RADIUS_M : (isWild(id) ? WILD[id]! : WORLDS[homeWorld(id)]!).radius, world = livingSphere(planetOf(id), 'world', at, radius);
+  if (world.land) world.land = { ...world.land, close: true, place: { maker: id, ...siteOf(id), alien: view } };
+  return world;
+}
+/** `time`: the moment for which its sky is laid out. */
+export function alienWorld(view: AlienView, time: BodyScene['time'] = 0n): BodyScene {
+  const { id } = view, site = siteOf(id), pc = 5.1, dir = galacticDirection(118, 24), k = pc / (1e3 * MILKY_WAY_KPC_PER_UNIT), at: V3 = [AU_M, 0, 0];
+  const world = alienBall(view, at), radius = world.radiusM;
+  const frame = childFrame(sceneFrame(MILKY_WAY_KPC_PER_UNIT), { id: `alien-${id}`, kind: 'system', unitPc: PC_PER_KM / 1e3, offset: SUN_POSITION.map((x, i) => x + dir[i]! * k) as V3, radius: 40 * AU_M }), scene: BodyScene = { frame, detailed: 1, time, spheres: [world] };
   // Everything in its sky is put where it stands over the place at this moment.
   const ground = systemFrames(scene).solid[0]!.ground, up = direction(...site.at), turn = standing(up, site.heading), foot = unit(convertVector([...up] as V3, ground, frame));
   const way = (az: number, el: number): V3 => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return unit(convertVector(inFrame(turn, [Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), Math.sin(e)]) as V3, ground, frame)); };
@@ -109,11 +115,13 @@ export function alienWorld(view: AlienView): BodyScene {
   }
 }
 interface Hung { of: string; c: V3; c2: V3; in?: number; out?: number; seed?: number; az?: number; el?: number; half?: number }
+/** Of the land that a place was put on, m over its globe (tests/unit/alien-levels.test.ts writes the list). */
+export function levelOf(id: AlienId): number { const l = (levels as Readonly<Record<string, number>>)[id]; if (l === undefined) throw new Error(`No level of '${id}' is kept: see tests/unit/alien-levels.test.ts`); return l; }
 /** The camera of the old picture, in a scene of `alienWorld`; `kpcPerUnit`: of the galaxy round it. */
 export function alienCamera(scene: BodyScene, view: AlienView, kpcPerUnit = MILKY_WAY_KPC_PER_UNIT): Partial<CameraState> {
   const old = oldView(view), known = systemFrames(scene), frames = flightFrames(kpcPerUnit, known), g = known.solid.find(s => s.ground.id.endsWith('/world/ground'))!, ball = scene.spheres.find(s => s.id === 'world')!, place = ball.land?.place, { at: mid, heading } = place ?? siteOf(view.id), up = direction(...mid), turn = standing(up, heading);
-  // Heights of the place count from its level.
-  const foot = ball.radiusM + (g.height?.(up) ?? 0) - (place ? broadAt(place.maker, [0, 0])[0]! : 0), put = (v: readonly number[]): V3 => inFrame(turn, v as V3).map((x, i) => x + up[i]! * foot) as V3;
+  // Heights of the place count from its level, which is kept: on the page nobody can say it before the ground has come.
+  const foot = ball.radiusM + (place ? levelOf(view.id) : 0), put = (v: readonly number[]): V3 => inFrame(turn, v as V3).map((x, i) => x + up[i]! * foot) as V3;
   const eye = put(old.eye), back = unit(convertVector(eye.map((x, i) => x - put(old.look)[i]!) as V3, g.ground, frames.scene)), upS = unit(convertVector([...up] as V3, g.ground, frames.scene)), right = unit(cross(back, upS)), at = { frame: g.ground, cell: [0, 0, 0] as V3, offset: eye }, flyPos = [...convert(at, frames.scene).offset] as V3;
   return { mode: 'fly', flyPos, place: { at, flyPos: [...flyPos] }, flyQuat: mat3ToQuat([...right, ...cross(back, right), ...back]), fovYDeg: 360 / Math.PI * Math.atan(Math.tan(old.fov * Math.PI / 360) * old.size[1] / old.size[0]), flyBankRad: 0, flyVel: [0, 0, 0], aim: undefined };
 }

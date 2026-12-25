@@ -64,7 +64,7 @@ export class LivingStore {
     this.suns = device.createBuffer({ label: 'living suns', size: SUN_BYTES, usage: U });
     this.weather = device.createTexture({ label: 'weather map', size: [MAP[0], MAP[1], 2], format: 'rgba8unorm', usage: T | D });
     this.wrap = device.createSampler({ addressModeU: 'repeat', magFilter: 'linear', minFilter: 'linear' });
-    this.blank = { cloud: device.createTexture({ size: [1, 1], format: 'rgba16float', usage: T }), place: device.createTexture({ size: [1, 1], format: 'r32uint', usage: T }), sun: device.createTexture({ size: [1, 1, 1], dimension: '3d', format: 'rgba8unorm', usage: T }) };
+    this.blank = { cloud: device.createTexture({ label: 'clouds, none', size: [1, 1], format: 'rgba16float', usage: T }), place: device.createTexture({ label: 'cloud place, none', size: [1, 1], format: 'r32uint', usage: T }), sun: device.createTexture({ label: 'cloud sun, none', size: [1, 1, 1], dimension: '3d', format: 'rgba8unorm', usage: T }) };
   }
   /** Asks the worker. When that fails, all that was asked of it is refused, and the next question starts another. */
   ask<T>(job: Omit<LifeJob, 'id'>): Promise<T> {

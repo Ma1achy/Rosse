@@ -35,7 +35,7 @@ export class LivingWaves {
   private readonly table: GPUBuffer; private readonly blank: { buffer: GPUBuffer; one: GPUTexture; tile: GPUSampler };
   constructor(private readonly device: GPUDevice, private readonly again: () => void) {
     this.table = device.createBuffer({ label: 'sea by wind', size: WIND_ROWS * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    this.blank = { buffer: device.createBuffer({ size: 1024, usage: GPUBufferUsage.UNIFORM }), one: device.createTexture({ size: [1, 1, 2], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING }),
+    this.blank = { buffer: device.createBuffer({ label: 'sea, none', size: 1024, usage: GPUBufferUsage.UNIFORM }), one: device.createTexture({ label: 'sea tile, none', size: [1, 1, 2], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING }),
       tile: device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat', maxAnisotropy: 8 }) };
   }
   get bytes() { return this.render?.bytes ?? 0; }
