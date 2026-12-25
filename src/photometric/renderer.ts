@@ -3401,7 +3401,7 @@ export class RenderResources {
     this.deferOptics = false;
     // What is laid over the finished picture goes under a drawing by hand, which draws from it, unless the camera's graph has it behind (graph/chain.ts).
     const over = (id: 'DarkMatter' | 'Numbers') => { if (byHand) { const o = obs.overlays ?? []; return o.includes('Drawing') && o.indexOf(id) > o.indexOf('Drawing'); } return false; };
-    const hand = () => { if (byHand && !this.lack.none) { const guard = this.frameCtx.guard, draw = () => byHand.encode(enc, canvas(), camera, obs.drawn!, { balls: this.body.frame?.balls, between: this.frameCtx.between }); if (guard) guard.run('drawn', draw); else draw(); } };
+    const hand = () => { if (byHand && !this.lack.none) { const guard = this.frameCtx.guard, draw = () => byHand.encode(enc, canvas(), camera, { ...obs.drawn!, crossing: obs.artefactMode === 'none' ? undefined : obs.artefactMode, field: Math.min(1, obs.deepFieldDensity ?? .35) }, { balls: this.body.frame?.balls, between: this.frameCtx.between }); if (guard) guard.run('drawn', draw); else draw(); } };
     const handFirst = (dark && over('DarkMatter')) || (!dark && over('Numbers'));
     if (handFirst) hand();
     if (dark && !this.holding && !this.lack.none) {
