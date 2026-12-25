@@ -22,8 +22,8 @@ There is one new thing in the engine, a **studied nebula** (`src/photometric/stu
 | Lit edge of a cloud | `cloud/molecules`: `scene.py`, `chem.py`, `sheets.py` | gas and light by line to `edge-gas.ts`, in workers; the exact solvers' tables as data (`edge.json`); the sum along the ray `edge.wgsl` | program: every light in 12 places within .005 (test), a 400 x 225 picture within .0001 for the four lights looked at. Shader, 8 planes: .0003 to .010 | 800 x 32 planes in the engine, 1600 wide in the old picture; seen from the side its planes show; the r band is left out, since its lines are in the narrow bands. Making it takes about 10 s a plane and thread here | 13, 14 |
 | Remnants 5, 22, 50; bubbles 13, 25, 48 | `cloud/variety-2` | the old records (`shells.json`) in the engine's shells | light within .025 of the records' | **not the old pictures**: the same objects by record, but the engine's build is later (`docs/objects/live-variety.md`: skins of bubbles gone, sharper strands) and the dust field they grow in is another. Mirrored left to right. Remnant 62 of `cloud/variety` is of a still older build: not moved | 15 to 20 |
 | Census of a galaxy's nebulae | `cloud/nebula-census-2`: `chain.ts`, `bunch.ts`, `census.ts` | whole; births ask the engine's own dust field | flocculent spiral: complexes, explosions and Wolf-Rayet stars equal, regions within .01 (18,020 against 18,019), light and rates to 1e-7 (test) | **not joined**: the galaxies' own generator is somebody else's now. `galaxyCensus(ctx, gas, activity)` gives the list; the join is `procedural.ts`, where `hiiClusters` and `remnants` take their donors. That branch's changes to those two were not moved | - |
-| Crafted gas (pillars) | `cloud/pillars` | was in the engine; texts compared: equal but for the engine's own names | its test | off, as before (`craftedGas`); no scene of its own | 21 |
-| The 32 shapes of regions | `cloud/nebula-shapes` | was in the engine as the regions' fronts (`front.ts`, `hii-*.wgsl`), which have changed since | not compared here | a scene at one region, and a comparison with `full-64.png` | 22 |
+| Crafted gas (pillars) | `cloud/pillars` | was in the engine; texts compared: equal but for the engine's own names | its test | off in every other scene, as before (`craftedGas`); its region is the engine's brightest fitting one, not regions 0 to 3 of the old sheet | 21 |
+| The 32 shapes of regions | `cloud/nebula-shapes` | was in the engine as the regions' fronts (`front.ts`, `hii-*.wgsl`), which have changed since | not compared here | a comparison with `full-64.png` | 22 |
 
 **Hydrogen.** Every scene names the strength at which its close-up was judged, 2.5 (`hydrogen` in `study/scenes.ts`). Nothing reads it yet: whoever gives the looks a value of their own hands it over in `enterNebula` (`src/ui/engine.ts`). `cones.ts` and `looks.ts` were not touched.
 
@@ -69,5 +69,5 @@ Camera: the scene's own. Old pictures are on the branches `cloud/NAME-images`.
 | 18 | `wind-bubble` | variety-2: `close/bubble-13.png` |
 | 19 | `wind-bubble-clumped` | variety-2: `close/bubble-25.png` |
 | 20 | `bow-shock` | variety-2: `close/bubble-48.png` |
-| 21 | a young region with `craftedGas` on | pillars: `02-regions-00-03.png` |
-| 22 | a region close by | nebula-shapes: `full-64.png` |
+| 21 | `young-region-pillars` | pillars: `02-regions-00-03.png` |
+| 22 | `young-region` | nebula-shapes: `full-64.png` |

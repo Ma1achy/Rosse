@@ -55,9 +55,11 @@ import type { Control, Value } from './schema';
 import { readLink, type ViewerHistory } from './history';
 import * as say from './say';
 import { JETS, PLACES, type Place } from './places';
-import { NEBULAE, type NebulaScene } from '../photometric/study/scenes';
+import { NEBULAE, REGIONS, sceneRegion, type NebulaScene, type RegionScene } from '../photometric/study/scenes';
 import { isStudy, studyBuild } from '../photometric/study/index';
 import { shellLook } from '../photometric/study/shells';
+import { hasCrafted } from '../photometric/physics/nebular/crafted';
+import { stromgrenPc } from '../photometric/physics/gas/ionisation';
 import { studyPlace, STUDY_FOV_DEG } from '../photometric/study/place';
 import { seededJets } from '../photometric/volume/flow';
 import { SYSTEMS, systemOf } from '../photometric/body/living/scenes';
@@ -109,9 +111,10 @@ export class Engine {
 
   readonly film = film;
   readonly scenes = ALL_SCENARIOS;
-  readonly places: readonly { id: string; name: string; kind: string }[] = [...PLACES, ...NEBULAE, JETS];
+  readonly places: readonly { id: string; name: string; kind: string }[] = [...PLACES, ...NEBULAE, ...REGIONS, JETS];
   /** Set out as soon as the galaxy's young clusters are known. */
   private toJet = false;
+  private toRegion: RegionScene | null = null;
   /** Star systems that can be opened by name. */
   readonly systems = SYSTEMS;
   readonly nameOf = sceneName;
@@ -342,10 +345,10 @@ export class Engine {
 
   /** Somebody chose a place: what was left out of the picture there after losses (gpu/losses.ts) comes back. */
   private wants() { this.session.renderer.askFor?.('living planet', 'black hole'); }
-  private leaveAll() { this.toJet = false; this.landing = null; this.glide = this.yaw = this.pitch = 0; this.trip = null; this.walking = false; this.about = null; this.playing = false; this.mapped = false; this.home = null; }
+  private leaveAll() { this.toJet = false; this.toRegion = null; this.landing = null; this.glide = this.yaw = this.pitch = 0; this.trip = null; this.walking = false; this.about = null; this.playing = false; this.mapped = false; this.home = null; }
   loadScene(id: string) {
     this.wants();
-    const own = /^system:(\d{1,15})$/.exec(id), place = PLACES.find(p => p.id === id), nebula = NEBULAE.find(n => n.id === id), now = id === JETS.id ? JETS.galaxy : systemOf(id) || own || place || nebula ? MILKY_WAY_SCENARIO_ID : id;
+    const own = /^system:(\d{1,15})$/.exec(id), place = PLACES.find(p => p.id === id), nebula = NEBULAE.find(n => n.id === id), region = REGIONS.find(n => n.id === id), now = id === JETS.id ? JETS.galaxy : systemOf(id) || own || place || nebula || region ? MILKY_WAY_SCENARIO_ID : id;
     this.history.edit(() => {
       this.leaveAll();
       this.noSystem();
@@ -354,6 +357,7 @@ export class Engine {
       if (systemOf(id)) this.enterSystem(id);
       if (place) this.enterPlace(place);
       if (nebula) this.enterNebula(nebula);
+      if (region) { this.session.setParams({ craftedGas: region.crafted }); this.toRegion = region; }
       if (id === JETS.id) { this.session.setParams({ jets: JETS.count }); this.toJet = true; }
       if (own) this.enterSystem({ seed: Number(own[1]), mass: 1, age: 4.6, metals: 0, at: this.besideSun() });
     });
@@ -381,6 +385,15 @@ export class Engine {
     if (this.session.camera.mode !== 'fly') this.session.setCameraMode('fly');
     this.put({ at: p.eye, rows: facing(p.ahead, p.up) }, this.frames.scene);
     Object.assign(this.session.camera, { fovYDeg: STUDY_FOV_DEG, focalLength_mm: undefined });
+  }
+  /** Three of its radii from a young region, once the galaxy that holds it is made. */
+  private besideRegion(s: RegionScene) {
+    const seed = this.session.params.seed >>> 0, r = sceneRegion(this.session.renderer.getRegions(), s.crafted ? c => hasCrafted(seed, c.key, c.ageMyr) : undefined);
+    if (!r) return;
+    this.toRegion = null;
+    const far = 3 * stromgrenPc(r.q, 30) * M_PER_PC / this.unitM, dir = unit([.35, -.55, .75]), at = [...r.centre] as V3;
+    this.put({ at: add(at, dir, far), rows: facing([-dir[0], -dir[1], -dir[2]], [0, 0, 1]) }, this.frames.scene);
+    this.changed();
   }
   private besideJet() {
     const p = this.session.params, jet = seededJets(this.session.renderer.getStructureAnchors(), p.seed, p.jets ?? 0)[0];
@@ -719,6 +732,7 @@ export class Engine {
   /** One frame of moving. `keys`: what is held, -1 to 1. */
   tick(dt: number, keys: FlyInputState, fast = false): FlyInputState {
     if (this.toJet) this.besideJet();
+    if (this.toRegion) this.besideRegion(this.toRegion);
     if (this.landing && !this.trip && !this.solid((this.near()?.s ?? this.sphere(this.world))?.id ?? '')?.waits) this.land(...this.landing);
     const c = this.session.camera, held = Math.abs(keys.forward) + Math.abs(keys.right) + Math.abs(keys.up) + Math.abs(keys.roll) > 1e-4;
     if (this.trip) {

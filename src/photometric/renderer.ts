@@ -978,6 +978,9 @@ export class RenderResources {
     return this.currentData?.structureCtx.anchors ?? [];
   }
 
+  /** The galaxy's star-forming regions that have maps of their own. */
+  getRegions(): readonly import('./volume/hii-clusters').HiiCluster[] { return this.currentData?.structureCtx.hii?.clusters ?? []; }
+
   private invalidateBindGroups(): void {
     this.opticalFrame = null;
     this.dustVolume.invalidate();

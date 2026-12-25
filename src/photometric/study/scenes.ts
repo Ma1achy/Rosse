@@ -16,6 +16,16 @@ const XRAY: NebulaScene['channels'] = [{ um: 1.31e-3, width: 1.12 }, { um: 7.5e-
 const INFRARED: NebulaScene['channels'] = [{ um: 21, width: .3 }, { um: 34.81, width: .08 }, { um: 34.81, width: .05 }];
 const NARROW: readonly BandColour[] = [{ band: 'hst.wfc3.f657n', colour: [1, .35, .1] }, { band: 'hst.acs.f555w', colour: [.05, .45, 1] }];
 const NEAR: readonly BandColour[] = [{ band: 'jwst.nircam.f335m', colour: [1, 0, 0] }, { band: 'jwst.nircam.f212n', colour: [0, 1, 0] }, { band: 'jwst.nircam.f187n', colour: [0, 0, 1] }];
+/** Beside a young star-forming region of the galaxy itself: its light and gas are the engine's own, `crafted` adds pillars and globules (physics/nebular/crafted.ts). */
+export interface RegionScene { id: string; name: string; kind: 'Nebula'; crafted: boolean; hydrogen: number }
+export const REGIONS: readonly RegionScene[] = [
+  { id: 'young-region', name: 'Star-forming region', kind: 'Nebula', crafted: false, hydrogen: NEBULA_HYDROGEN }, { id: 'young-region-pillars', name: 'Star-forming region with pillars', kind: 'Nebula', crafted: true, hydrogen: NEBULA_HYDROGEN },
+];
+interface Seen { centre: readonly number[]; q: number; ageMyr: number; key: number }
+/** The brightest region of 1 to 4 Myr, whose stars still stand in their gas; with pillars, the brightest that gets some. */
+export function sceneRegion<R extends Seen>(regions: readonly R[], has: (r: R) => boolean = () => true): R | null {
+  return regions.filter(r => r.ageMyr > 1 && r.ageMyr < 4 && has(r)).reduce<R | null>((a, r) => a && a.q >= r.q ? a : r, null);
+}
 const scene = (id: string, name: string, study: StudyId | ShellStudyId, light: Pick<NebulaScene, 'channels' | 'palette'> = {}): NebulaScene => ({ id, name, kind: 'Nebula', study, hydrogen: NEBULA_HYDROGEN, ...light });
 
 export const NEBULAE: readonly NebulaScene[] = [

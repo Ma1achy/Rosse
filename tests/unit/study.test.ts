@@ -9,7 +9,7 @@ import measured from '../../src/photometric/study/planetary.json';
 import { studyPlace } from '../../src/photometric/study/place';
 import { isShellStudy, shellLook, shellStudy } from '../../src/photometric/study/shells';
 import { StudyRows, STUDY_CHANNELS, STUDY_OWN_ROWS } from '../../src/photometric/study/rows';
-import { NEBULAE } from '../../src/photometric/study/scenes';
+import { NEBULAE, REGIONS, sceneRegion } from '../../src/photometric/study/scenes';
 import { studyPower, studyUniform } from '../../src/photometric/study/uniform';
 import { paletteProblems } from '../../src/photometric/observe/band-colours';
 import { studies } from './engine/shaders';
@@ -53,6 +53,11 @@ describe('a studied nebula', () => {
       expect(p.ahead[2] * shells[0]!.at[2]).toBeGreaterThan(0);
       for (const { shell } of shells) expect([shell.radiusPc, shell.ha, shell.o3, shell.n2, shell.s2, shell.n].every(Number.isFinite), shell.id).toBe(true);
     }
+  });
+  it('or a region of the galaxy itself: the brightest young one', () => {
+    const r = (q: number, ageMyr: number, key: number) => ({ centre: [0, 0, 0], q, ageMyr, key }), all = [r(5, .5, 1), r(3, 2, 2), r(4, 3, 3), r(9, 6, 4)];
+    expect(sceneRegion(all)?.key).toBe(3); expect(sceneRegion(all, x => x.key < 3)?.key).toBe(2); expect(sceneRegion([])).toBeNull();
+    expect(new Set([...REGIONS, ...NEBULAE].map(n => n.id)).size).toBe(REGIONS.length + NEBULAE.length);
   });
   it('has kernels of its own, and leaves the plain march without a word of it', () => {
     for (const [name, code] of Object.entries(studies())) if (!name.endsWith('build')) expect(code, name).toContain('st_glow(s, q, vt_from_centre');
