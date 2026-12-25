@@ -71,7 +71,8 @@ export function stellarLight(p: ProceduralGalaxyParams, ctx: GalaxyStructureCont
   // Live associations retain their birth clock.
   const ob = clusters ? sites * recent * parts[1]!.light / all : 0;
   const hii = p.enableHiiNebulae === false || p.scaffoldOnly ? 0 : sites * recent * parts[0]!.light / all;
-  const gc = clusters ? disc * .0068 * Math.min(1.2, Math.max(0, p.gcSwarm ?? 0)) : 0;
+  // Clusters go with a galaxy's whole light, not its disc's: ellipticals have the most (specific frequency, Harris & van den Bergh 1981).
+  const gc = clusters ? .0068 * Math.min(1.2, Math.max(0, p.gcSwarm ?? 0)) : 0;
   const agn = clusters ? disc * .052 * Math.min(1, Math.max(0, p.agnStrength ?? 0)) : 0;
   // The rest of them, drifted into the thin disc.
   const dispersed = Math.max(0, recent - ob - hii);

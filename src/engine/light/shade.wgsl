@@ -11,6 +11,7 @@
   it.made = drawn.y;
   it.mesh = drawn.z;
   let c = K_pose(it, piece, v);
+  // #film
   let p = it.at + it.x * c.p.x + it.y * c.p.y + it.z * c.p.z;
   let s = sun_view.squares[square.x];
   let at = vec3f(dot(p, sun_view.x), dot(p, sun_view.y), dot(p, sun_view.z)) - s.xyz;

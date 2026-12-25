@@ -35,7 +35,7 @@ const VT_FRAME_PLACES: u32 = 5u;  // 8 rows
 const VT_FRAME_SHELLS: u32 = 13u;  // least
 // end of the rows of VT_FRAME
 // rows of VT_SYS: written by tools/rows/write.mjs, do not edit
-const VT_SYS_ROWS: u32 = 226u;
+const VT_SYS_ROWS: u32 = 247u;
 const VT_SYS_FIELD_SCALE: u32 = 0u;  // 1 row
 const VT_SYS_FIELD_SHAPE: u32 = 1u;  // 1 row
 const VT_SYS_FIELD_PHASE: u32 = 2u;  // 1 row
@@ -52,9 +52,10 @@ const VT_SYS_COMP: u32 = 145u;  // 24 rows
 const VT_SYS_BANDS: u32 = 169u;  // 5 rows
 const VT_SYS_COLOUR: u32 = 174u;  // 4 rows
 const VT_SYS_HII: u32 = 178u;  // near, reach, light
-const VT_SYS_ANCHOR: u32 = 179u;  // 45 rows
-const VT_SYS_CELL: u32 = 224u;  // x, y, z
-const VT_SYS_CELL_REST: u32 = 225u;  // x, y, z
+const VT_SYS_ANCHOR: u32 = 179u;  // 65 rows
+const VT_SYS_CELL: u32 = 244u;  // x, y, z
+const VT_SYS_CELL_REST: u32 = 245u;  // x, y, z
+const VT_SYS_AFAR: u32 = 246u;  // back, gone
 // end of the rows of VT_SYS
 // rows of VT_PART: written by tools/rows/write.mjs, do not edit
 const VT_PART_ROWS: u32 = 6u;
@@ -121,7 +122,7 @@ struct VtSystem {
   root: vec4u,               // x first root node, yzw root grid dims
   root_lo: vec4i,            // lattice index of the root grid corner, w = root level
   tables: vec4u,             // x system table row, y first row of the eye's table (starlight-view.wgsl), z prim offset, w flags (x: content max level in bits 0..7)
-  key: vec4u,                // layout.ts VtKey: its number; of its carried gas: whether the stars stay, reach (a float's bits), level + VT_LEVEL_BIAS (0: none)
+  key: vec4u,                // layout.ts VtKey, of its carried gas: whether its young need no weight, one over all of it (a float's bits, negative where the stars stay), reach (a float's bits), level + VT_LEVEL_BIAS (0: none)
 }
 struct VtNode {
   cell: vec4i,      // ix, iy, iz; w = (parent << 8) | (level + VT_LEVEL_BIAS)
