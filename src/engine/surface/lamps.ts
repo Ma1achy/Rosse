@@ -10,9 +10,16 @@ import type { V3 } from '../matter/types';
 import type { Seen } from '../items';
 
 /** On the thing's own axes, m: place, width, and the light it sends each way as W sr-1 at 610, 550 and 465 nm on the old makers' scale, where the Sun over the Earth is 19.6 on a face turned to it. */
-export interface Lamp { p: V3; r: number; i: V3 }
-interface Group { at: [number, number, number]; r2: number; i: [number, number, number]; w: number }
+export interface Lamp { p: V3; r: number; i: V3; /** Where it points, and the half angles of its bright middle and of its edge, rad; left out: it shines all round. */ cone?: { to: V3; hot: number; edge: number } }
+interface Group { at: [number, number, number]; r2: number; i: [number, number, number]; w: number; cone?: number }
 const OLD_SUN = 19.6, OLD_SUN_OMEGA = 6.794e-5 * 0.959;
+/** Steps of a cone's edge, rad, 15 at most: a number with all of them would be none. */
+const EDGE = 0.09, bits = new Float32Array(1), word = new Uint32Array(bits.buffer);
+/** Where a lamp points on the view's axes and how wide it shines, in one number that is not 0 (mist.wgsl `lamp_aims`). */
+export function coneOf(to: V3, hot: number, edge: number): number {
+  const n = Math.abs(to[0]) + Math.abs(to[1]) + Math.abs(to[2]), [x, y] = [to[0] / n, to[1] / n], q = to[2] < 0 ? [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)] : [x, y], [a, b] = q.map(v => Math.round((v + 1) * 1023.5)) as [number, number];
+  const e = Math.min(14, Math.max(1, Math.round(edge / EDGE))); word[0] = a | b << 11 | Math.min(31, Math.max(1, Math.round(31 * hot / (e * EDGE)))) << 22 | e << 27; return bits[0]!;
+}
 /** Lamps in one box a seventh as wide as it is far off count as one. */
 const TOGETHER = 7;
 /** Rows of the list from the eye on the view's axes, those that give most light first; `at`: where lights of three colours go in the bands. */
@@ -23,6 +30,7 @@ export function lampsOf(all: Iterable<Seen>, most = MOST_LAMPS): Group[] {
     // Boxes lie still on the thing's axes, and do not swim with the view.
     const key = `${entry.key}|${wide}|${l.p.map(x => Math.floor(x / wide)).join()}`, g = boxes.get(key);
     if (w <= 0) continue;
+    if (l.cone) { const c = l.cone; boxes.set(`${key}|${boxes.size}`, { at: p, r2: l.r * l.r, i: [...l.i], w, cone: coneOf([0, 1, 2].map(k => c.to[0] * axes[0][k]! + c.to[1] * axes[1][k]! + c.to[2] * axes[2][k]!) as unknown as V3, c.hot, c.edge) }); continue; }
     if (!g) { boxes.set(key, { at: p, r2: l.r * l.r, i: [...l.i], w }); continue; }
     const s = w / (g.w + w), off = Math.hypot(p[0] - g.at[0], p[1] - g.at[1], p[2] - g.at[2]);
     g.r2 = g.r2 * (1 - s) + l.r * l.r * s + s * (1 - s) * off * off; g.w += w;
@@ -45,5 +53,5 @@ function coloursIn(bands: Bands): number[][] {
 export function lampRows(f: Float32Array, list: readonly Group[], bands: Bands): void {
   const c = coloursIn(bands);
   f[2] = list.length;
-  list.forEach((g, n) => f.set([...g.at, Math.sqrt(g.r2), ...[0, 1, 2].map(k => g.i[0] * c[0]![k]! + g.i[1] * c[1]![k]! + g.i[2] * c[2]![k]!), 0], LAMPS + 8 * n));
+  list.forEach((g, n) => f.set([...g.at, Math.sqrt(g.r2), ...[0, 1, 2].map(k => g.i[0] * c[0]![k]! + g.i[1] * c[1]![k]! + g.i[2] * c[2]![k]!), g.cone ?? 0], LAMPS + 8 * n));
 }

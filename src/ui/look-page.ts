@@ -1,26 +1,30 @@
 /** What is known of the thing in view, and of what a click chose. It comes with the engine. */
 import type { Digicam } from './digicam';
 import type { Engine } from './engine';
-import { brackets, dotted, room, toDots, type Frame, type Laid, type Zone } from './paint';
+import { brackets, dotted, toDots } from './over';
+import { room, type Frame, type Laid, type Zone } from './paint';
 import * as say from './say';
 import { GREEN, GREY, WHITE, fit, measure, type Dots } from './screen';
 
+/** Dots from one fact to the next. */
+export const LINE = 10;
 export class LookPage {
   constructor(private readonly m: Digicam) {}
   draw(d: Dots, e: Engine, f: Frame, laid: Laid) {
     const m = this.m;
-    const place = m.typing?.id === 'place' ? m.typing.text : null, own = [e.name(), ...e.facts(), ...(m.further ? e.further() : [])], lines = own.map(t => fit(t, f.edge - 10)), x = Math.max(6, Math.min(f.edge - Math.max(...lines.map(t => measure(t))), f.W - 165)), at = e.placeText();
+    const place = m.typing?.id === 'place' ? m.typing.text : null, own = [e.name(), ...e.facts(), ...(m.further ? e.further() : [])], lines = own.map(t => fit(t, f.edge - 10)), x = Math.max(6, Math.min(f.edge - Math.max(...lines.map(t => measure(t))), f.W - 165)), at = e.placeText(), top = f.top - 8;
     own.forEach((t, i) => {
-      const y = f.top + i * 12;
+      const y = top + i * LINE;
       if (place === null || t !== at) { if (place === null || i < own.indexOf(at)) d.text(lines[i]!, x, y, i ? WHITE : GREEN); return; }
       // The place becomes a line to type over; the height is in it.
-      const end = d.text(place, x, y), w = Math.max(90, end - x + 8); d.rect(x - 1, y + 10, w, 1, GREEN); d.rect(end + 1, y - 1, 4, 9, GREEN);
+      const end = d.text(place, x, y), w = Math.max(90, end - x + 8); d.rect(x - 1, y + 10, w, 1, WHITE); d.rect(end + 1, y - 1, 4, 9, GREEN);
       laid.zones.push({ id: 'type-place', label: 'Place', x: x - 3, y: y - 4, w: w + 6, h: 17, act: () => {}, field: { text: place, hint: '' } });
     });
   }
   /** The ball chosen by a click: its brackets, name, distance, and Go. */
   chosen(d: Dots, e: Engine, laid: Laid) {
     const m = this.m;
+    if (m.observe!.on) return;
     const star = m.starred(), p = star && e.project(star.at), known = p && e.starInfo(star!), t = known ? { id: '', name: known.name, at: p, distance: 0 } : m.aimed(); if (!t) return;
     const lines = known ? [known.kind, known.planets ? known.planets + (known.planets > 1 ? ' planets' : ' planet') : 'No planets'] : [(t as { kind?: string }).kind ?? '', say.length(t.distance)].filter(Boolean);
     const [x, y] = toDots(d, e, t.at!), s = known ? 11 : Math.min(d.h * .4, Math.max(11, e.size(t.id) * d.h + 5)), w = Math.max(measure(t.name), ...lines.map(l => measure(l))) + 4, down = 11 * lines.length;
