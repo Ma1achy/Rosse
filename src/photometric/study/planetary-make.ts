@@ -7,7 +7,11 @@ import { gridKnots, type WholeNebula } from './planetary';
 /** Directions (n x n) and radii: the old pictures' own, and what a card with less room takes. n: a multiple of 128, for the rows of a copy. */
 export const PLANETARY_GRIDS = [[512, 256], [384, 192], [256, 128]] as const;
 /** Most bytes at once: density, the star's light twice, the finished grid. */
-export const planetaryBytes = (n: number, m: number) => 2 * 2 * n * n * m + 4 * (n + 2) ** 2 * (2 * m + 1);
+/** The finished grid alone. A browser clears a new texture of this format through one buffer, so more than a buffer may hold loses the device. */
+export const gridBytes = (n: number, m: number) => 4 * (n + 2) ** 2 * (2 * m + 1);
+/** The finest grid that fits: `room` bytes in all, `buffer` the device's largest buffer. */
+export const planetaryGrid = (room: number, buffer: number): readonly [n: number, m: number] => PLANETARY_GRIDS.find(([n, m]) => planetaryBytes(n, m) <= room && gridBytes(n, m) <= buffer) ?? PLANETARY_GRIDS.at(-1)!;
+export const planetaryBytes = (n: number, m: number) => 2 * 2 * n * n * m + gridBytes(n, m);
 const ENTRIES = ['gas', 'stamp', 'use_up', 'pack', 'spend', 'blur', 'last'] as const;
 export const PLANETARY_BUILD_WGSL = `${hostSrc}\n${gasSrc}\n${buildSrc}`;
 

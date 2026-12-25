@@ -1,7 +1,9 @@
 // Studied nebulae (photometric/study/): objects of the old branches as the engine draws them. Their light against the old programs is held by
 // tools/study/lab.mjs, which needs a browser (docs/ports/port-nebulae.md has its numbers); here are the parts that run without one.
 import { describe, expect, it } from 'vitest';
-import { e5, edgeTexels } from '../../src/photometric/study/edge';
+import { gridBytes, planetaryGrid } from '../../src/photometric/study/planetary-make';
+import { edgeShape } from '../../src/photometric/study/edge-gas';
+import { e5, EDGE_GRID, edgeTexels } from '../../src/photometric/study/edge';
 import { hash } from '../../src/photometric/study/debris';
 import { STUDIES, studyBuild, type StudyId } from '../../src/photometric/study/index';
 import { drawWhole, gridKnots, knotList, nebulaRows } from '../../src/photometric/study/planetary';
@@ -105,6 +107,14 @@ describe('the old programs\' draws', () => {
       expect(f[4 * (first! + 2 * i) + 3]).toBeCloseTo(k.size, 6);
     });
   });
+});
+
+it('no map is larger than the buffer a browser clears it through', () => {
+  // The renderer asks for buffers of 256 MB (gpu/context.ts). A map over that lost the device.
+  const most = 256 * 2 ** 20;
+  for (const room of [1e8, 1e9, 1e10]) expect(gridBytes(...planetaryGrid(room, most))).toBeLessThanOrEqual(most);
+  expect(planetaryGrid(1e10, most)).toEqual([384, 192]); expect(planetaryGrid(1e10, 2 ** 30)).toEqual([512, 256]);
+  const { W, H } = edgeShape(EDGE_GRID.W); expect(4 * W * H * 6 * (EDGE_GRID.planes + 2)).toBeLessThanOrEqual(most);
 });
 
 it('three lights share an exponent and keep a 512th of the greatest', () => {

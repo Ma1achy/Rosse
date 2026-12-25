@@ -4,8 +4,8 @@ import data from './edge.json';
 import { DEPTH_PC, EDGE_LINES, EDGE_RADIO, edgeShape, WIDTH_PC } from './edge-gas';
 import type { ChannelSpec, StudyBuild } from './types';
 
-/** Width of the stack in cells and its planes; the old picture had 1600 pixels. */
-export const EDGE_GRID = { W: 800, planes: 32 } as const;
+/** Width of the stack in cells and its planes; the old picture had 1600 pixels. More would not go through one buffer of 256 MB, by which a browser clears a texture of this format. */
+export const EDGE_GRID = { W: 752, planes: 32 } as const;
 /** erg/s/Hz means of the filters, as energy: width of each over its wavelength. */
 const WIDTHS = [.008, .007, .008, .18, 0, .27, .0128, .0129, .103, .29, .001];
 /** How bright each is in the old pictures (sheets_img.py): narrow bands beside H-alpha, the others each at its own level. */

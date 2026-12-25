@@ -7,7 +7,7 @@ import { studyBuild, type StudyId } from './index';
 import { makeEdge } from './edge';
 import { makeNet } from './net';
 import { knotList, LIST_ROWS } from './planetary';
-import { makePlanetary, planetaryBytes, PLANETARY_GRIDS } from './planetary-make';
+import { makePlanetary, planetaryGrid } from './planetary-make';
 import { studyPlace } from './place';
 import { StudyRows } from './rows';
 import type { StudyBuild, V3 } from './types';
@@ -64,7 +64,7 @@ export class VtStudy {
     if (s.net) return { texture: await makeNet(this.device, s.net) };
     if (s.edge) { const texture = await makeEdge(this.device, gone); return texture && { texture }; }
     // The old pictures' own grid where it takes no more than a third of what the card may be given, else a coarser one.
-    const room = deviceMemoryBudget().budgetBytes / 3, [n, m] = PLANETARY_GRIDS.find(([n, m]) => planetaryBytes(n, m) <= room) ?? PLANETARY_GRIDS.at(-1)!;
+    const room = deviceMemoryBudget().budgetBytes / 3, [n, m] = planetaryGrid(room, this.device.limits.maxBufferSize);
     const texture = await makePlanetary(this.device, s.nebula!, this.uniforms, n, m, gone);
     return texture && { texture, list: this.device.createTexture({ label: 'globules', size: [1024, LIST_ROWS, 1], dimension: '3d', format: 'rgba32uint', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }) };
   }
