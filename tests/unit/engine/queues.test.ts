@@ -107,6 +107,10 @@ describe('workers', () => {
     expect(w.map(x => x.sent.map(m => m.data))).toEqual([[0, 2], [1, 3]]); w[0]!.onerror!({ message: 'broken' }); await later(); expect(out).toEqual(['0 broken']); expect(w[0]!.gone).toBe(true); expect(w[2]!.sent.map(m => m.data)).toEqual([2]);
     for (const x of [w[1]!, w[2]!]) for (const m of x.sent) x.onmessage!({ data: { id: m.id, made: { v: 10 } } }); await later(); expect(out.sort()).toEqual(['0 broken', '1 10', '2 10', '3 10']); crew.stop(); expect(w.every(x => x.gone)).toBe(true);
   });
+  it('send all work of a maker too large for more than one worker to the same one', () => {
+    const { crew, made: w } = crewWith(); for (let i = 0; i < 5; i++) void crew.run('s', 'j', i, 1, i % 2 ? undefined : 'large').catch(() => {});
+    const of = (n: number) => w.findIndex(x => x.sent.some(m => m.data === n)); expect(new Set([0, 2, 4].map(of)).size).toBe(1); expect(of(1)).not.toBe(of(0)); crew.stop();
+  });
 });
 
 describe('the queue of builds', () => {
@@ -128,6 +132,9 @@ describe('placing', () => {
       }
     }
     expect(cellsRound(ground([0, 0, 1], 5000), 200, 1500)).toEqual([]);
+  });
+  it('counts the eye\'s height from the ground under it, however high that lies', () => {
+    const low = ground([0, 0, 1], 1.6), high = { ...ground([0, 0, 1], 226.6), highM: 225 }; expect(cellsRound(low, 4, 9).length).toBeGreaterThan(4); expect(cellsRound(high, 4, 9).map(cellKey)).toEqual(cellsRound(low, 4, 9).map(cellKey)); expect(cellsRound({ ...high, highM: 0 }, 4, 9)).toEqual([]);
   });
   it('keeps what is placed in a cell inside it', () => { const c = cellsRound(ground([1, 1, 1]), 200, 500)[0]!, m = cellMiddle(c, R); for (let i = 0; i < 50; i++) expect(Math.hypot(...inCell(c, random(), random()).map((x, k) => (x - m.dir[k]!) * R))).toBeLessThanOrEqual(m.reachM * 1.000001); });
   const placer = (kinds: AnyKind[], reverse = false) => {
