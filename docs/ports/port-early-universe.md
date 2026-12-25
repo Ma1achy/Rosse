@@ -69,7 +69,7 @@ All of it is given back when the card runs short. Each piece of work goes to the
 
 Tests that fail, none by this port: four of `suite/kinds-slow.test.ts` run out of time on this machine, on the base as well; one of `soft-browser.test.ts` expects a machine without the browser that the cloud machines have. The suite ran in two parts, and some files were changed after their part had run: those tests were run again.
 
-`tools/compile-wgsl.mjs`: still running when this was written.
+`tools/compile-wgsl.mjs` gives **no verdict** here: ten cases pass, then the software browser loses its device at the living planet. The base stops at the same case with the same words. The cases after it have not been read on this machine.
 
 ## Picture jobs
 
