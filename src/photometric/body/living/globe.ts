@@ -11,6 +11,8 @@ import { direction } from '../land/cube';
 import { clamp, cross, dot, hash4, mix, noise, sat, scale, add, smooth, unit, slope } from '../land/noise';
 import type { V3 } from '../light';
 import { wet, type Planet } from './record';
+import { crustOf, smoothAt, ventsNear, volcano, type Crust } from './crust';
+import { balance, settle, type Basins, type Nodes } from './basins';
 
 /** Cells across a face for the water's ways, and for the air. */
 export const N = 192, A = 48;
@@ -31,6 +33,15 @@ const warped = (d: V3, f: number, a: number, s: number): V3 => {
 };
 const sum = (d: V3, f: number, n: number, H: number, s: number) => { let v = 0; for (let k = 0, a = 1; k < n; k++, a *= 2 ** -H, f *= 2.03) v += a * noise(d[0] * f, d[1] * f, d[2] * f, s + 13 * k); return v; };
 
+/** Degrees into a land of this outline, or out of it: less than nought. */
+function inland(o: NonNullable<Planet['outlines']>[number], lat: number, lon: number): number {
+  let near = Infinity, inside = false; const wide = Math.max(0.05, Math.cos(lat * Math.PI / 180));
+  for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
+    const [a, b] = o[i]!, [c, d] = o[j]!, x = (b - lon) * wide, y = a - lat, u = (d - b) * wide, v = c - a, k = clamp(-(x * u + y * v) / (u * u + v * v || 1), 0, 1); near = Math.min(near, Math.hypot(x + k * u, y + k * v));
+    if (a > lat !== c > lat && lon < (d - b) * (lat - a) / (c - a) + b) inside = !inside;
+  }
+  return inside ? near : -near;
+}
 /** Unscaled: how far a place is from being sea, in rms; where ranges stand; how rough the ground is. The shore is taken where the wanted share lies below. */
 export interface Large { land: number; range: number; rough: number }
 export function large(p: Planet, d: V3): Large {
@@ -38,6 +49,11 @@ export function large(p: Planet, d: V3): Large {
   // Plates: ranges run where two slow fields change sign, as belts and not as spots.
   const belt = Math.abs(sum(w, 1.5, 3, 0.9, s + 200)), young = smooth(0.42, 0.02, belt) * smooth(-0.9, 0.5, noise(d[0] * 2.3, d[1] * 2.3, d[2] * 2.3, s + 230)), old = smooth(0.25, 0, Math.abs(sum(w, 2.6, 2, 0.9, s + 260))) * 0.35;
   const range = Math.max(young, old);
+  if (p.outlines) {
+    // Known lands: the shore frays as much as dinosaurs/impact.py had it (a step 1.05 degrees soft, and a tenth of a rough field), and the land rises and the sea falls away from it.
+    const lat = Math.asin(clamp(d[2], -1, 1)) * 180 / Math.PI, lon = Math.atan2(d[1], d[0]) * 180 / Math.PI, deg = Math.max(...p.outlines.map(o => inland(o, lat, lon)));
+    return { land: 0.95 * Math.tanh(0.4 * deg) + 0.16 * sum(d, 1.9, 7, 0.72, s + 100) + 0.1 * range * smooth(0, 2, deg), range: range * smooth(-1, 3, deg), rough: sat(0.25 + 0.9 * range) };
+  }
   // Old wide plates first, then their ragged edges; ranges add a little land and island arcs, and do not make it.
   return { land: 1.0 * sum(w, 0.85, 1, 1, s + 90) + 0.62 * sum(w, 1.9, 7, 0.85, s + 100) + 0.22 * range, range, rough: sat(0.25 + 0.9 * range + 0.18 * noise(d[0] * 9, d[1] * 9, d[2] * 9, s + 270)) };
 }
@@ -47,6 +63,14 @@ export function broad(l: Large, shore: number, p: Planet): number {
   if (x > 0) return up * (900 * x ** 1.35 + 1700 * l.range ** 1.6 * smooth(0, 0.35, x));
   const deep = -x;
   return -(150 * smooth(0, 0.16, deep) + 3900 * smooth(0.12, 0.6, deep) + 1300 * smooth(0.6, 1.8, deep)) * Math.min(up, 1.6) + 900 * l.range * smooth(0.2, 0.5, deep);
+}
+
+/** Height, m, where ranges stand, and how rough the ground is, on a world with a crust: what globe() works with, and the pages before their hills. Waves between the size of the crust's own cells and that of the ranges' come in here. */
+export function shape(c: Crust, p: Planet, d: V3): { h: number; range: number; rough: number } {
+  const h = smoothAt(c.h, c.n, d, readAt), range = sat(smoothAt(c.range, c.n, d, readAt)), land = smooth(-1500, -100, h);
+  // The same waves as the crust's own floor and plains have (geology/core, Struct::base): height by the .8 power of their length.
+  let wave = 0; for (const [l, k] of [[150, 0], [71, 1], [34, 2]] as const) wave += (l / 220) ** .8 * noise(d[0] * 6371 / l, d[1] * 6371 / l, d[2] * 6371 / l, p.seed + 640 + k);
+  return { h: h + wave * (210 - 148 * land + 300 * range * land), range, rough: sat(.22 + .9 * range + .18 * noise(d[0] * 9, d[1] * 9, d[2] * 9, p.seed + 270)) };
 }
 
 /** One reach of a river: from node to node; ends in the grid's places, unit vectors; levels, m; m3 a second. */
@@ -63,6 +87,7 @@ export interface Globe {
   lakes: Float32Array;
   /** Rivers and lakes by the cell of a grid of B across a face: where each cell's list starts, and the lists; lakes count from the end of the rivers. */
   start: Uint32Array; list: Uint32Array;
+  /** Of a world whose large shapes come from the history of its crust. */ crust?: Crust; basins?: Basins;
   ms: number;
 }
 export const B = 64;
@@ -87,16 +112,25 @@ export function meanWind(p: Planet, d: V3): [number, number] {
 export const eastOf = (d: V3): V3 => { const l = Math.hypot(d[0], d[1]); return l > 1e-6 ? [-d[1] / l, d[0] / l, 0] : [0, 1, 0]; };
 
 export function globe(p: Planet, radiusM: number): Globe {
+  if (p.crust) return crusted(p, radiusM);
   const t0 = performance.now(), n1 = NODES(N), h = new Float32Array(n1), dirs = new Float32Array(3 * n1), all = new Float32Array(n1), parts: Large[] = new Array(n1);
   for (let i = 0; i < n1; i++) { const d = place(N, i), l = large(p, d); parts[i] = l; all[i] = l.land; dirs.set(d, 3 * i); }
   // The wanted share of the surface lies below the shore. The nodes crowd at the corners by at most 5: each counts by its own area.
   const by = [...all.keys()].filter(i => i % 7 === 0).sort((a, b) => all[a]! - all[b]!), area = (i: number) => { const m = Math.max(Math.abs(dirs[3 * i]!), Math.abs(dirs[3 * i + 1]!), Math.abs(dirs[3 * i + 2]!)); return m * m * m; };
   const whole = by.reduce((a, i) => a + area(i), 0);
-  let shore = all[by[0]!]! - 1, run = 0;
-  for (const i of by) { run += area(i); if (run > p.water * whole) break; shore = all[i]!; }
+  let shore = p.outlines ? 0 : all[by[0]!]! - 1, run = 0;
+  if (!p.outlines) for (const i of by) { run += area(i); if (run > p.water * whole) break; shore = all[i]!; }
   for (let i = 0; i < n1; i++) h[i] = broad(parts[i]!, shore, p);
   const air = climate(p, h), water = wet(p) && p.rivers !== false ? rivers(p, radiusM, h, dirs, air.rain, air.warmth) : { rivers: new Float32Array(0), lakes: new Float32Array(0) };
   return { shore, ...air, ...water, ...sorted(water.rivers, water.lakes, radiusM), ms: performance.now() - t0 };
+}
+
+/** The same map where the large shapes come from the history of the crust: its climate, rivers and lakes follow from them by the same laws. */
+function crusted(p: Planet, radiusM: number): Globe {
+  const t0 = performance.now(), crust = crustOf(p, radiusM), n1 = NODES(N), h = new Float32Array(n1), dirs = new Float32Array(3 * n1), deep = new Float32Array(n1), cell = radiusM * Math.PI / 2 / N;
+  for (let i = 0; i < n1; i++) { const d = place(N, i); dirs.set(d, 3 * i); h[i] = shape(crust, p, d).h; for (const v of ventsNear(crust, [d], cell)) h[i] = volcano(crust, v, d, radiusM, h[i]!, cell); deep[i] = readAt(crust.thickKm, crust.n, d); }
+  const around = nodes(dirs), basins = settle(h, deep, around), air = climate(p, h.map((x, i) => basins.shut[i] ? Math.max(x, 2) : x)), water = wet(p) && p.rivers !== false ? rivers(p, radiusM, h, dirs, air.rain, air.warmth, basins, around) : { rivers: new Float32Array(0), lakes: new Float32Array(0) };
+  return { shore: 0, ...air, ...water, ...sorted(water.rivers, water.lakes, radiusM), crust, basins, ms: performance.now() - t0 };
 }
 
 /** How much warmer or colder than its latitude the sea is for the currents of its basin, K. Winds turn the water of a basin round: what runs away from the
@@ -158,9 +192,9 @@ function climate(p: Planet, h: Float32Array) {
 }
 const d2 = (d: V3) => Math.asin(clamp(d[2], -1, 1));
 
-/** Every land node finds its way out by a flood from the sea inward (Barnes and others 2014); its rain runs down that way. */
-function rivers(p: Planet, radiusM: number, h: Float32Array, dirs: Float32Array, rain: Float32Array, warmth: Float32Array): { rivers: Float32Array; lakes: Float32Array } {
-  const w = N + 1, n = h.length, same = new Int32Array(n), to = new Int32Array(n).fill(-1), fill = new Float32Array(n), seen = new Uint8Array(n), order: number[] = [];
+/** The nodes of the water's grid: each by its way, those that stand for others on the edges of the faces, and those round each. */
+function nodes(dirs: Float32Array): Nodes & { dir(i: number): V3 } {
+  const w = N + 1, n = dirs.length / 3, same = new Int32Array(n);
   const nodeOf = (d: V3): number => { const x = Math.abs(d[0]), y = Math.abs(d[1]), z = Math.abs(d[2]), a = x >= y && x >= z ? 0 : y >= z ? 1 : 2, m = Math.abs(d[a]!), f = 2 * a + Number(d[a]! < 0); return (f * w + Math.round((d[(a + 2) % 3]! / m + 1) * N / 2)) * w + Math.round((d[(a + 1) % 3]! / m + 1) * N / 2); };
   const dir = (i: number): V3 => [dirs[3 * i]!, dirs[3 * i + 1]!, dirs[3 * i + 2]!];
   // Nodes on an edge are held by two or three faces: the first that finds the place has it.
@@ -173,17 +207,25 @@ function rivers(p: Planet, radiusM: number, h: Float32Array, dirs: Float32Array,
     }
     return out;
   };
+  return { same, near, dir };
+}
+/** Every land node finds its way out by a flood from the sea inward (Barnes and others 2014); its rain runs down that way. */
+function rivers(p: Planet, radiusM: number, h: Float32Array, dirs: Float32Array, rain: Float32Array, warmth: Float32Array, basins?: Basins, around = nodes(dirs)): { rivers: Float32Array; lakes: Float32Array } {
+  const n = h.length, { same, near, dir } = around, sea = (i: number) => h[i]! <= 0 && !basins?.shut[i], to = new Int32Array(n).fill(-1), fill = new Float32Array(n), seen = new Uint8Array(n), order: number[] = [];
   const heap: number[] = [], less = (a: number, b: number) => fill[a]! < fill[b]! || fill[a] === fill[b] && a < b;
   const push = (i: number) => { let k = heap.push(i) - 1; while (k) { const u = k - 1 >> 1; if (!less(i, heap[u]!)) break; heap[k] = heap[u]!; k = u; } heap[k] = i; };
   const pop = (): number => { const top = heap[0]!, last = heap.pop()!; if (heap.length) { let k = 0; for (;;) { let c = 2 * k + 1; if (c >= heap.length) break; if (c + 1 < heap.length && less(heap[c + 1]!, heap[c]!)) c++; if (!less(heap[c]!, last)) break; heap[k] = heap[c]!; k = c; } heap[k] = last; } return top; };
   // Smaller hills than the nodes show steer the water as well.
   const ground = (i: number) => { const d = dir(i); return h[i]! + (h[i]! > 0 ? 160 * noise(d[0] * 40, d[1] * 40, d[2] * 40, p.seed + 500) : 0); };
-  for (let i = 0; i < n; i++) if (same[i] === i && h[i]! <= 0) { seen[i] = 1; fill[i] = 0; if (near(i).some(j => h[j]! > 0)) push(i); }
+  // Over ground that is level or filled up to its way out a river rises by a little at each node. Even steps would send every one straight there, side by side; the ground of a plain is harder here and
+  // softer there, so they find the same soft ways and join (worlds with a crust; the old lands keep their rivers).
+  const step = basins ? (i: number) => 0.05 * Math.exp(4.6 * hash4(i, 5, 0, p.seed) / 2 ** 32) : () => 0.4;
+  for (let i = 0; i < n; i++) if (same[i] === i && sea(i)) { seen[i] = 1; fill[i] = 0; if (near(i).some(j => !sea(j))) push(i); }
   while (heap.length) {
-    const i = pop(); if (h[i]! > 0) order.push(i);
-    for (const j of near(i)) if (!seen[j]) { seen[j] = 1; to[j] = i; fill[j] = Math.max(ground(j), fill[i]! + 0.4); push(j); }
+    const i = pop(); if (!sea(i)) order.push(i);
+    for (const j of near(i)) if (!seen[j]) { seen[j] = 1; to[j] = i; fill[j] = Math.max(ground(j), fill[i]! + step(j)); push(j); }
   }
-  const flow = new Float64Array(n), cell = radiusM * Math.PI / 2 / N, out: number[] = [], lakes: number[] = [], jit = (i: number): V3 => {
+  const flow = new Float64Array(n), runs = new Float64Array(n), keeps = new Float64Array(n), lacks = new Float64Array(n), cell = radiusM * Math.PI / 2 / N, out: number[] = [], lakes: number[] = [], jit = (i: number): V3 => {
     // Off the nodes, so that no way runs along the grid.
     const d = dir(i), E = eastOf(d), M = cross(d, E), a = 2 * Math.PI * hash4(i, 1, 0, p.seed) / 2 ** 32, r = 0.36 * cell / radiusM * Math.sqrt(hash4(i, 2, 0, p.seed) / 2 ** 32);
     return unit(add(d, add(scale(E, r * Math.cos(a)), scale(M, r * Math.sin(a)))));
@@ -192,18 +234,18 @@ function rivers(p: Planet, radiusM: number, h: Float32Array, dirs: Float32Array,
     const i = order[k]!, d = dir(i), T = readAt(warmth, A, d) - lapse(p) * h[i]!, R = readAt(rain, A, d), take = 1.0 * Math.exp(0.07 * clamp(T - 288, -60, 25)), m = Math.max(Math.abs(d[0]), Math.abs(d[1]), Math.abs(d[2]));
     // What the air does not take back runs off (Budyko's curve, Turc's form), and a river through a desert loses water.
     const off = R - R / Math.sqrt(0.9 + (R / take) ** 2), loss = 0.02 * Math.max(take - R, 0);
-    flow[i]! += Math.max(off, 0) * cell * cell * 1.62 * m * m * m / 3.156e7;
+    flow[i]! += runs[i] = Math.max(off, 0) * cell * cell * 1.62 * m * m * m / 3.156e7; keeps[i] = 1 - loss; lacks[i] = Math.max(take - R, 0) * cell * cell * 1.62 * m * m * m / 3.156e7;
     if (to[i]! >= 0) flow[to[i]!]! += flow[i]! * (1 - loss);
   }
-  const LEAST = 60;
+  const LEAST = 60, under = basins && balance(basins, around, { h, ground, fill, to, flow, order, needs: i => lacks[i]!, runs, keeps, sea, step });
   // The steepest course of a river into or out of each node. A lake is level and its river is not: on a steep course only a small one can lie, or it would end in a wall.
   const course = new Float32Array(n); for (const i of order) { const j = to[i]!; if (flow[i]! < LEAST || j < 0) continue; const fall = Math.max(fill[i]! - Math.max(fill[j]!, 0), 0) / cell; course[i] = Math.max(course[i]!, fall); course[j] = Math.max(course[j]!, fall); }
   for (const i of order) {
-    const j = to[i]!; if (flow[i]! < LEAST) continue;
-    out.push(...jit(i), ...jit(j), fill[i]!, h[j]! > 0 ? fill[j]! : 0, flow[i]!, Math.max(flow[j]!, flow[i]!));
+    const j = to[i]!; if (flow[i]! < LEAST || j < 0 || under?.[i] === 1) continue;
+    out.push(...jit(i), ...jit(j), fill[i]!, !sea(j) ? fill[j]! : 0, flow[i]!, Math.max(flow[j]!, flow[i]!));
     // A lake where the land dips below its way out, and now and then where ice or a fault dug one.
     const dip = fill[i]! - h[i]!, luck = hash4(i, 3, 0, p.seed) / 2 ** 32, cool = readAt(warmth, A, dir(i)) - lapse(p) * h[i]!;
-    if (h[i]! > 0 && fill[i]! > 6 && (dip > 260 || luck < (cool < 280 ? 0.16 : 0.05))) lakes.push(...jit(i), Math.min(cell * (0.07 + 0.2 * (hash4(i, 4, 0, p.seed) / 2 ** 32) ** 2), 25 / Math.max(course[i]!, 1e-6)), fill[i]!, 25 + 0.25 * Math.min(Math.max(dip, 0), 800));
+    if (h[i]! > 0 && !basins?.at[i] && fill[i]! > 6 && (dip > 260 || luck < (cool < 280 ? 0.16 : 0.05))) lakes.push(...jit(i), Math.min(cell * (0.07 + 0.2 * (hash4(i, 4, 0, p.seed) / 2 ** 32) ** 2), 25 / Math.max(course[i]!, 1e-6)), fill[i]!, 25 + 0.25 * Math.min(Math.max(dip, 0), 800));
   }
   return { rivers: Float32Array.from(out), lakes: Float32Array.from(lakes) };
 }
