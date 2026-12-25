@@ -6,6 +6,7 @@ import { alienThings } from './alien-things/index';
 import { fern } from './fern/index';
 import { floatingIsle } from './floating-isle/index';
 import { groundPieces } from './ground-pieces/index';
+import { hangingRock } from './hanging-rock/index';
 import { herb } from './herb/index';
 import { laidBuilding } from './laid-building/index';
 import { looseStones } from './loose-stones/index';
@@ -15,4 +16,4 @@ import { spaceStation } from './space-station/index';
 import { tree } from './tree/index';
 import { template } from './template/index';
 
-export const KINDS: readonly AnyKind[] = [template, looseStones, groundPieces, laidBuilding, tree, farWood, fern, spaceStation, spaceShip, herb, rockWall, floatingIsle, alienThings, alienAnimal];
+export const KINDS: readonly AnyKind[] = [template, looseStones, groundPieces, laidBuilding, tree, farWood, fern, spaceStation, spaceShip, herb, rockWall, floatingIsle, alienThings, alienAnimal, hangingRock];
