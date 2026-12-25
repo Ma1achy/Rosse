@@ -21,7 +21,7 @@ export const spaceStation = kind({
   fixed: (s: Station) => ({ ...MATTER, lit: s.crew ? ROOM_K : 0 }),
   piece: { row: PIECE_ROW, values: pieceValues },
   jobs: jobsOf(MESHES, OFF, 100, build),
-  gpu: { wgsl: `${STUFF_WORDS}\n${craftWgsl}\n${stuffCode('space_station')}\n${wgsl}` },
+  gpu: { gloss: true, wgsl: `${STUFF_WORDS}\n${craftWgsl}\n${stuffCode('space_station')}\n${wgsl}` },
 });
 
 /** Station number `seed` at a place: sunlight there, W/m2, and the share of each turn spent in shadow. Seven people and what they use are the makers' numbers; others differ about them. */
