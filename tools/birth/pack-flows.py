@@ -4,7 +4,7 @@ A file: 64-bit numbers nr, nf, rows and columns of the heat map, edge, cavity (0
 Edge and cavity are those of the entry in flow.LIBRARY (planet-discs-2/flow.py, planet-discs-3/flows.py)."""
 import pathlib, sys
 import numpy as np
-OF = dict(trio={}, chain={}, arms=dict(edge=1.6), cavity=dict(cavity=.75), heavy=dict(edge=1.9), fed=dict(edge=1.8), pair=dict(cavity=.8), late={}, giants=dict(cavity=.85), companion=dict(edge=1.25), vortex=dict(cavity=.8))
+OF = dict(trio={}, cavity=dict(cavity=.75), heavy=dict(edge=1.9), fed=dict(edge=1.8), giants=dict(cavity=.85), companion=dict(edge=1.25), vortex=dict(cavity=.8))
 out = pathlib.Path(__file__).resolve().parents[2] / 'src/photometric/body/birth/flow'; out.mkdir(exist_ok=True)
 for n, e in OF.items():
     z = np.load(pathlib.Path(sys.argv[1]) / f'flow-{n}.npz'); s, t, p = z['S'], z['T'], z['planets']

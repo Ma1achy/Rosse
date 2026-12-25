@@ -1,7 +1,7 @@
 import { describe, expect, it, test } from 'vitest';
 import { convert } from '../../src/core/frames';
 import { cameraPlace } from '../../src/core/camera';
-import { AU_M, isDisc, starOf, starRadius, youngDisc } from '../../src/photometric/body/scene';
+import { AU_M, birthScene, isDisc, starOf, starRadius, youngDisc } from '../../src/photometric/body/scene';
 import { birthAt, waves, white } from '../../src/photometric/body/birth/layer';
 import { cellsOf, birthOf } from '../../src/photometric/body/birth/record';
 import { keptOf } from '../../src/photometric/body/birth/made';
@@ -18,6 +18,9 @@ describe('ready scenes of discs', () => {
     const r = rig(); r.engine.loadScene(p.id); const s = r.engine.system!.spheres[0]!, eye = convert(cameraPlace(r.session.camera, r.session.flightFrames()), r.engine.system!.frame).offset as V3, a = s.birth!.axes;
     // The eye on the disc's own axes is that of the old picture.
     p.view!.eye.forEach((x, i) => expect(Math.abs((eye[0] * a[3 * i]! + eye[1] * a[3 * i + 1]! + eye[2] * a[3 * i + 2]!) / AU_M - x)).toBeLessThan(1e-5 * len(p.view!.eye)));
+    // Not in a mirror: the axes have the hand of those the pictures were compared with (tools/birth/page.ts).
+    const hand = (m: readonly number[]) => m[0]! * (m[4]! * m[8]! - m[5]! * m[7]!) - m[1]! * (m[3]! * m[8]! - m[5]! * m[6]!) + m[2]! * (m[3]! * m[7]! - m[4]! * m[6]!);
+    expect(hand(a)).toBeCloseTo(hand(birthScene('heavy').spheres[0]!.birth!.axes), 9);
     expect(s.radiusM / starRadius(...(({ lum, teff }) => [lum, teff] as const)(starOf(s.birth!.disc)))).toBeCloseTo(1, 9);
     expect(r.engine.name()).toBe(DISCS[p.system.disc!]![0]); expect(r.engine.kind()).toBe(p.kind === 'Debris' ? 'Star with debris' : 'Young star');
     // A link keeps it, with the moment its record holds for.
