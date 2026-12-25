@@ -16,7 +16,7 @@ import { NO_FLY_INPUT, type RendererSession } from '../session/renderer-session'
 import { readSystem, type HeldStar, type SavedSystem } from '../session/star-system';
 import { bodyOf, luminosity, periodOf, stars, SUN_KG, type Body, type StarSystem } from '../universe/systems/record';
 import { values, type Value as BodyValue } from '../universe/systems/edit';
-import { fromUnixMs, moment, seconds, steps, toUnixMs, ZERO_UNIX_MS } from '../universe/clock';
+import { fromUnixMs, moment, seconds, steps, toUnixMs, written, ZERO_UNIX_MS } from '../universe/clock';
 import { missingLight } from '../session/missing-light';
 import { showStatus } from '../status-banner';
 import { USUAL_UNIVERSE, isUniverse, seedOf, universeOf } from '../names/universe';
@@ -74,7 +74,8 @@ export interface Time { kind: 'none' | 'system' | 'merger'; text: string; playin
 
 const NAMES: Record<string, string> = { 'sun a': 'Sun A', 'sun b': 'Sun B', world: 'World', moon: 'Moon' };
 const KINDS: Record<string, string> = { rock: 'Rocky world', cloud: 'Cloudy world', sea: 'World with a sea', ice: 'Icy world', neptune: 'Ice giant', giant: 'Gas giant', soot: 'Dark world' };
-const kindOf = (s: Sphere, own?: StarSystem | null) => { const b = own && bodyOf(own, s.id); return b ? b.fed ? 'Black hole' : b.kind === 'star' ? starWords(b) : b.kind === 'comet' ? 'Comet' : b.kind === 'moon' ? 'Moon' : KINDS[b.make]! : plainKind(s); };
+const discKind = (d: string) => /^(age|needle|off|clumps|zodiacal)/.test(d) ? 'Star with debris' : 'Young star';
+const kindOf = (s: Sphere, own?: StarSystem | null) => { const b = own && bodyOf(own, s.id); return b ? b.fed ? 'Black hole' : b.disc ? discKind(b.disc) : b.kind === 'star' ? starWords(b) : b.kind === 'comet' ? 'Comet' : b.kind === 'moon' ? 'Moon' : KINDS[b.make]! : plainKind(s); };
 const airOf = (pa: number) => pa > 0 ? 'Air ' + (pa >= 100 ? say.value(pa / 1e5) + ' bar' : say.value(pa) + ' Pa') : 'No air';
 const suns = (kg: number) => { const m = kg / SUN_KG; return m >= 1e9 ? say.value(m / 1e9) + ' billion suns' : m >= 1e6 ? say.value(m / 1e6) + ' million suns' : say.value(m) + (m === 1 ? ' sun' : ' suns'); };
 /** A star by its surface and size (search/find.ts), in one or two words. */
@@ -138,13 +139,13 @@ export class Engine {
   get record(): StarSystem | null { return this.host?.system ?? null; }
   /** Radius of all there is to see of a body, m: a hole's disc is wider than the hole. */
   private wide(b: Sphere) { return this.record && bodyOf(this.record, b.id)?.fed ? b.radiusM * DISC_RG / SHADOW_RG : b.radiusM; }
-  private called(id: string): string { const r = this.record; return !r ? NAMES[id] ?? id : r.spec.fed || `${id}.name` in this.edits ? bodyOf(r, id)?.name ?? id : this.names(r).get(id) ?? bodyOf(r, id)?.name ?? id; }
+  private called(id: string): string { const r = this.record; return !r ? NAMES[id] ?? id : r.spec.fed || r.spec.disc || `${id}.name` in this.edits ? bodyOf(r, id)?.name ?? id : this.names(r).get(id) ?? bodyOf(r, id)?.name ?? id; }
   private named: { of: StarSystem | null; seed: number; names: Map<string, string> } = { of: null, seed: -1, names: new Map() };
   /** The words for every body of the system (names/name.ts), made once. */
   private names(r: StarSystem) { if (this.named.of !== r || this.named.seed !== this.universe) this.named = { of: r, seed: this.universe, names: new Namer(null, this.universe).bodyNames(this.galaxy(), r.spec, r) }; return this.named.names; }
   /** The galaxy one is in: its address in the catalogue, or the scene. */
   private galaxy(): GalaxyAt { const { obs, params, activeScenario } = this.session; return obs.universeSky && obs.universeAt ? addressOf(obs.universeAt) : { scene: activeScenario.id, seed: params.seed }; }
-  private sysName() { const r = this.record; return r ? r.spec.fed ? 'Black hole' : this.called(r.bodies[0]!.id).replace(/ A$/, '') + "'s system" : 'Two suns'; }
+  private sysName() { const r = this.record; return r ? r.spec.fed ? 'Black hole' : r.spec.disc ? this.called(r.bodies[0]!.id) : this.called(r.bodies[0]!.id).replace(/ A$/, '') + "'s system" : 'Two suns'; }
   /** The sun that gives a place most light. */
   private sunOf(at: V3): Sphere { const all = this.system!.spheres.filter(s => s.albedo === undefined), light = (s: Sphere) => { const d = add(s.position, at, -1); return s.radiusM ** 2 * s.temperatureK ** 4 / (dot(d, d) || 1); }; return this.sphere('sun a') ?? all.reduce((a, b) => light(b) > light(a) ? b : a); }
   /** The world to go to when none is named: one with a sea, else ground to stand on, else the first. */
@@ -374,8 +375,15 @@ export class Engine {
     this.changed();
   }
   private enterPlace(p: Place) {
-    this.openSystem(p.system);
+    // A disc's record holds for the moment one comes to it.
+    this.openSystem(p.view ? { ...p.system, since: written(this.session.clock.now) } : p.system);
     this.session.camera.freeZeroGFly = true;
+    if (p.view) {
+      const { eye, look, up, fov } = p.view, b = this.sphere(this.record!.bodies[0]!.id)!, a = b.birth!.axes, on = (v: V3) => [0, 1, 2].map(k => v[0] * a[k]! + v[1] * a[3 + k]! + v[2] * a[6 + k]!) as V3;
+      this.put({ at: add(b.position, on(eye), 149597870700), rows: facing(on(add(look, eye, -1)), on(up)) });
+      Object.assign(this.session.camera, { fovYDeg: 2 * Math.atan(Math.tan(fov * Math.PI / 360) / 1.6) * 180 / Math.PI, focalLength_mm: undefined }); this.about = { id: b.id };
+      return;
+    }
     const id = this.record!.bodies[0]!.id, star = () => this.sphere(id)!, look = star().star;
     let side: V3 | null = null;
     if (p.flare && look) {

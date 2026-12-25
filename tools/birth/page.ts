@@ -7,12 +7,12 @@ import { BIRTH_JOBS, tell } from '../../src/photometric/body/birth/jobs';
 import { BirthLayer, BirthRows } from '../../src/photometric/body/birth/layer';
 import { BirthTables, PACKETS } from '../../src/photometric/body/birth/made';
 import { CELLS, OWN_SHAPE, type BirthKind, type Cells } from '../../src/photometric/body/birth/record';
-import { AU_M, birthScene, systemFrames } from '../../src/photometric/body/scene';
+import { AU_M, birthScene, systemFrames, type DiscKind } from '../../src/photometric/body/scene';
 import type { V3 } from '../../src/photometric/body/light';
 import { flightFrames } from '../../src/photometric/scene/frames';
 import { place } from '../../tests/body/poses';
 
-export interface Ask { /** Of an eye that does not look at the star, au on the disc's axes, and its opening across, degrees. */ eye?: V3; look?: V3; fov?: number; kind: BirthKind | 'boiled'; shape: Cells['shape']; octaves: number; by: Cells['by']; packets: number; um: number[]; far: number; above: number; az: number; width: number; w: number; h: number; passes: number }
+export interface Ask { /** Of an eye that does not look at the star, au on the disc's axes, and its opening across, degrees. */ eye?: V3; look?: V3; fov?: number; kind: DiscKind; shape: Cells['shape']; octaves: number; by: Cells['by']; packets: number; um: number[]; far: number; above: number; az: number; width: number; w: number; h: number; passes: number }
 const half = (h: number) => { const s = h & 0x8000 ? -1 : 1, e = h >> 10 & 31, m = h & 1023; return s * (e ? 2 ** (e - 15) * (1 + m / 1024) : m * 2 ** -24); };
 async function draw(a: Ask) {
   await CORE.soon(); const gpu = (await navigator.gpu.requestAdapter())!, device = await gpu.requestDevice(), faults: string[] = []; device.addEventListener('uncapturederror', e => faults.push((e as GPUUncapturedErrorEvent).error.message));
@@ -25,7 +25,7 @@ async function draw(a: Ask) {
   const bands: Bands = { channels: a.um.map(u => [[u, 1]]), z: 0 }, f = bodyFrame(s, camera, flightFrames(K, systemFrames(s)), bands); let layer: BirthLayer; const heads: Float32Array[] = [], write = device.queue.writeBuffer.bind(device.queue);
   device.queue.writeBuffer = ((b: GPUBuffer, at: number, v: Float32Array<ArrayBuffer>) => { if (b.label === 'birth') heads[0] = v; write(b, at, v); }) as typeof write;
   layer = new BirthLayer(device, () => {}, b => new BirthTables(device, b, () => {}, crew)); let n = 0; const t0 = performance.now(); let t1 = 0;
-  for (let k = 0; k < 20000 && n < a.passes; k++) {
+  for (let k = 0; k < 20000 && n < a.passes && (n === 0 || layer.waits); k++) {
     // The engine's encoder goes on after what was recorded has been sent.
     let enc = device.createCommandEncoder(), drawn = false; const going = { beginComputePass: (d: GPUComputePassDescriptor) => enc.beginComputePass(d) } as GPUCommandEncoder;
     layer.write(f, bands, s); layer.encode(going, () => { drawn = true; device.queue.submit([enc.finish()]); enc = device.createCommandEncoder(); });

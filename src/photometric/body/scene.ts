@@ -13,7 +13,8 @@ import type { V3 } from './light';
 import type { StarLook } from './star';
 import { DISC_RG, FEEDING } from '../../universe/systems/hole';
 import { gravityM, SHADOW_RG, thinDisc, type HoleDisc } from './hole/index';
-import { birthOf, type Birth, type BirthKind } from './birth/record';
+import { BELTS, type BeltKind } from './birth/belts';
+import { BIRTH_KINDS, birthOf, type Birth, type BirthKind } from './birth/record';
 import type { SystemDust } from './zodiac';
 import type { Ring } from '../../universe/systems/record';
 import { finestLevel } from './land/cube';
@@ -35,7 +36,7 @@ export interface Sphere {
   /** Of a black hole with a disc of gas (hole/layer.ts). `axes`: the disc's own, right-handed as one sees them, as rows on the scene's axes; its pole last, and its gas turns from the first to the second. */
   hole?: { disc: HoleDisc; axes: number[] };
   /** Of a young star: the disc in which its planets form (birth/layer.ts). `axes`: as of a hole. `since`: the moment its record holds for. */
-  birth?: { disc: Birth | 'boiled'; axes: number[]; since: Moment };
+  birth?: { disc: Birth | 'boiled' | BeltKind; axes: number[]; since: Moment };
   /** Share of light a lit sphere sends back, the same in all directions and bands. A sphere without it is a star. */
   albedo?: number;
   /** Thermal inertia of a lit sphere without ground, J m-2 K-1 s-1/2; as the Moon's soil when absent. */
@@ -94,9 +95,15 @@ export function fedHole(massSun = 4.5e10, eddington = FEEDING, seed = 1): BodySc
 
 /** Radius of a star of so many suns of light and this heat, m. */
 export const starRadius = (lum: number, kelvin: number) => Math.sqrt(lum) * (5772 / kelvin) ** 2 * SUN_RADIUS_M;
+/** A disc by its name: a record of its own, or a name whose record its march holds. */
+export type DiscKind = BirthKind | 'boiled' | BeltKind;
+export const isDisc = (x: unknown): x is DiscKind => x === 'boiled' || (BIRTH_KINDS as readonly unknown[]).includes(x) || typeof x === 'string' && Object.hasOwn(BELTS, x);
+export const youngDisc = (kind: DiscKind, params: Readonly<Record<string, number>> = {}) => (BIRTH_KINDS as readonly string[]).includes(kind) ? birthOf(kind as BirthKind, params) : kind as 'boiled' | BeltKind;
+/** Light (suns) and heat of its star. That of the boiled one is not known: its light in the picture is a point of its own (birth/boiled.ts). */
+export const starOf = (d: ReturnType<typeof youngDisc>): { lum: number; teff: number } => d === 'boiled' ? { lum: 1, teff: 4000 } : typeof d === 'string' ? BELTS[d] : d;
 /** One young star with its disc, near the Sun, the disc's pole toward the galaxy's north. */
-export function birthScene(kind: BirthKind | 'boiled', params: Readonly<Record<string, number>> = {}): BodyScene {
-  const disc = kind === 'boiled' ? kind : birthOf(kind, params), star = disc === 'boiled' ? { lum: 1, teff: 4000 } : disc, k = 1 / (1e3 * MILKY_WAY_KPC_PER_UNIT), frame = childFrame(sceneFrame(MILKY_WAY_KPC_PER_UNIT), { id: 'young-disc', kind: 'system', unitPc: PC_PER_KM / 1e3, offset: [SUN_POSITION[0] + k, SUN_POSITION[1], SUN_POSITION[2] + k], radius: 2e5 * AU_M });
+export function birthScene(kind: BirthKind | 'boiled' | BeltKind, params: Readonly<Record<string, number>> = {}): BodyScene {
+  const disc = youngDisc(kind, params), star = starOf(disc), k = 1 / (1e3 * MILKY_WAY_KPC_PER_UNIT), frame = childFrame(sceneFrame(MILKY_WAY_KPC_PER_UNIT), { id: 'young-disc', kind: 'system', unitPc: PC_PER_KM / 1e3, offset: [SUN_POSITION[0] + k, SUN_POSITION[1], SUN_POSITION[2] + k], radius: 2e5 * AU_M });
   return { frame, time: 0n, detailed: 2, spheres: [{ id: 'star', position: [0, 0, 0], radiusM: starRadius(star.lum, star.teff), temperatureK: star.teff, birth: { disc, axes: [1, 0, 0, 0, -1, 0, 0, 0, 1], since: 0n } }] };
 }
 
