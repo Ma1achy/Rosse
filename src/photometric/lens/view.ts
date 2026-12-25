@@ -109,7 +109,7 @@ export class BentLayer implements PartLayer {
   private readonly pipes = new Map<string, GPUComputePipeline | null>(); private making = 0;
   private readonly held = new Map<string, { key: string; buffer: GPUBuffer }>();
   private strips: GPUBuffer[] = []; private shown = ''; private asking = false; private bandsOf = '';
-  private job: { pipe: GPUComputePipeline; bound: Record<number, Bound>; view: Float32Array<ArrayBuffer>; width: number; height: number } | null = null;
+  private job: { key: string; pipe: GPUComputePipeline; bound: Record<number, Bound>; view: Float32Array<ArrayBuffer>; width: number; height: number } | null = null;
   private fall: { key: string; path: Fall } | null = null; private readonly map: SpaceMap;
   constructor(private readonly device: GPUDevice, private readonly ready: () => void) {
     this.head = device.createBuffer({ label: 'bent space', size: 16 * BentLookRows.rows, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); this.eye = device.createBuffer({ label: 'moving eye', size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -143,7 +143,7 @@ export class BentLayer implements PartLayer {
     const bandKey = JSON.stringify(bands), grown = this.seen.width !== f.width || this.seen.height !== f.height; if (grown) { retire(this.device, this.seen); this.seen = this.layer(f.width, f.height); this.shown = ''; }
     const sun = f.order.reduce((a, s) => s.albedo === undefined && !s.hole ? Math.max(a, s.temperatureK) : a, 0) || 5800, um = [0, 1, 2].map(c => { const l = bands.channels[c]!, all = l.reduce((a, [, w]) => a + w, 0) || 1; return l.reduce((a, [x, w]) => a + x * w, 0) / all / (1 + bands.z); });
     const s = b.kind === 'flight' ? { ...ALL, ...b.on } : ALL; if (b.kind === 'flight') q.writeBuffer(this.eye, 0, Float32Array.from(observerRows(up(f.view(b.beta)), s, b.left)));
-    const hide = b.kind === 'path' ? f.order.reduce((a, x, i) => b.balls.includes(x.id) || b.holes.some(h => h.ball === x.id) ? a | 1 << i : a, 0) : 0, pipe = this.pipe(b.kind), have = pipe && (b.kind === 'cluster' || this.stars) ? this.rays(b, f, scene, bandKey) : null;
+    const hide = b.kind === 'cluster' || b.kind === 'fall' || b.kind === 'space' ? 0xffffffff : b.kind === 'path' ? f.order.reduce((a, x, i) => b.balls.includes(x.id) || b.holes.some(h => h.ball === x.id) ? a | 1 << i : a, 0) : 0, pipe = this.pipe(b.kind), have = pipe && (b.kind === 'cluster' || this.stars) ? this.rays(b, f, scene, bandKey) : null;
     const look = BentLookRows.patch({ head: { on: Number(!!have), hide: hide >>> 0, moves: Number(b.kind === 'flight'), kelvin: sun }, um: rgb(um) }).data; q.writeBuffer(this.head, 0, look);
     if (!pipe || !have) { if (this.asking && b.kind === 'cluster') { this.asking = false; this.sky?.ask('bent', [], 0); } return grown; }
     if (bandKey !== this.bandsOf) { this.bandsOf = bandKey; this.keep('heats', bandKey, () => planckRows(bands)); }
@@ -155,7 +155,8 @@ export class BentLayer implements PartLayer {
       eye: { ...xyz(have.eye), g: have.g }, white: { ...rgb(white), side: 2 } }).data;
     if (skyful) this.askFor(have.ways, f);
     const now = `${b.kind} ${view.join()} ${have.key} ${bandKey} ${skyful ? `${stars.key} ${this.sky!.stamp()}` : ''}`;
-    if (now !== this.shown) { this.shown = now; this.job = { pipe, bound, view, width: f.width, height: f.height }; }
+    // Drawn only counts once it has been sent: a picture may be written twice and sent once.
+    if (now !== this.shown) this.job = { key: now, pipe, bound, view, width: f.width, height: f.height };
     return grown;
   }
   /** Says which directions the picture will read, by the rays of a coarse net worked out here. */
@@ -202,7 +203,7 @@ export class BentLayer implements PartLayer {
   }
   encode(enc: GPUCommandEncoder, between?: () => void): void {
     const j = this.job; if (!j) return;
-    const d = this.device; this.job = null;
+    const d = this.device; this.job = null; this.shown = j.key;
     for (let y = 0, k = 0; y < j.height; y += ROWS_AT_ONCE, k++) {
       const strip = this.strips[k] ??= d.createBuffer({ label: 'bent strip', size: j.view.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }), v = j.view.slice(); v[BentViewRows.float('z', 'first')] = y; d.queue.writeBuffer(strip, 0, v);
       const c = enc.beginComputePass({ label: 'bent sky' }); c.setPipeline(j.pipe); c.setBindGroup(0, d.createBindGroup({ layout: j.pipe.getBindGroupLayout(0), entries: Object.entries({ ...j.bound, 0: strip }).map(([b, r]) => ({ binding: Number(b), resource: r instanceof GPUBuffer ? { buffer: r } : r })) }));

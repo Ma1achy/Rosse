@@ -3,10 +3,11 @@ import { FEEDING } from '../universe/systems/hole';
 import type { SavedSystem } from '../session/star-system';
 import { MILKY_WAY_KPC_PER_UNIT as K, SUN_POSITION } from '../photometric/milky-way';
 import type { V3 } from './travel';
+import { LENS_PLACES } from '../photometric/lens/places';
 
 export interface Place { id: string; name: string; kind: string; system: SavedSystem;
   /** Of the main body: degrees above the plane it turns in, and how many of its radii away; a hole's radius is that of its shadow. */ above: number; radii: number;
-  /** Wait for a flare on this side. */ flare?: true }
+  /** Wait for a flare on this side. */ flare?: true; /** Said with it: that it is made up, or made stronger than in nature. */ note?: string }
 const beside: V3 = [SUN_POSITION[0] + 4e-4, SUN_POSITION[1] - 3e-4, SUN_POSITION[2] + 1e-4];
 // So heavy a hole has no place beside the Sun: above the disc, with the whole galaxy behind it.
 const over: V3 = [8 / K, 0, 5 / K], hole = (id: string, name: string, above: number, far: number): Place => ({ id, name, kind: 'Black hole', above, radii: far / Math.sqrt(27), system: { seed: 1, mass: 4.5e10, age: 10, metals: 0, fed: FEEDING, at: over } });
@@ -16,4 +17,6 @@ export const PLACES: readonly Place[] = [
   { id: 'sun-like-star', name: 'Sun-like star', kind: 'Star', above: 10, radii: 3.2, system: { seed: 7, mass: 1, age: 4.6, metals: 0, stars: 1, at: beside } },
   { id: 'red-dwarf-flare', name: 'Red dwarf with a flare', kind: 'Star', above: 10, radii: 3.2, flare: true, system: { seed: 15, mass: .2, age: .02, metals: 0, stars: 1, at: beside } },
   hole('black-hole-low', 'Black hole, 5° above its disc', 5, 60), hole('black-hole', 'Black hole, 30° above its disc', 30, 75), hole('black-hole-high', 'Black hole, 80° above its disc', 80, 75),
+  // Bent light and fast flight: first seen from where the scene itself says (lens/places.ts).
+  ...LENS_PLACES.map((p): Place => ({ id: p.id, name: p.name, kind: p.kind, note: p.note, above: 0, radii: 3.2, system: { seed: 1, mass: 1, age: 4.6, metals: 0, stars: 1, ...p.system, at: p.at === 'sun' ? beside : p.at.map(x => x / K) as V3, bent: p.bent } })),
 ];

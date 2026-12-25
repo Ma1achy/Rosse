@@ -376,7 +376,9 @@ export class Engine {
   private enterPlace(p: Place) {
     this.openSystem(p.system);
     this.session.camera.freeZeroGFly = true;
-    const id = this.record!.bodies[0]!.id, star = () => this.sphere(id)!, look = star().star;
+    const id = this.record!.bodies[0]!.id, seen = this.system?.look;
+    if (p.system.bent && seen) { this.put({ at: seen.eye, rows: facing(seen.fwd, seen.up) }); Object.assign(this.session.camera, { fovYDeg: seen.fov, focalLength_mm: undefined }); this.about = { id }; return; }
+    const star = () => this.sphere(id)!, look = star().star;
     let side: V3 | null = null;
     if (p.flare && look) {
       const f = nextFlare(look, star().temperatureK, this.session.clock.now);

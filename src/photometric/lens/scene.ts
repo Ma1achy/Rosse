@@ -6,7 +6,7 @@ import type { Switches } from './flight';
 
 export type Bent =
   /** Holes with nothing of their own to see, and what stands behind them. `group`: closer together than this many times their mass they share one sphere (path/index.ts). `balls`: seen through the bent space, not straight. */
-  | { kind: 'path'; holes: { ball: string; suns: number; /** a / m along its axis, system axes. */ spin?: V3 }[]; group?: number; balls: string[]; off?: boolean }
+  | { kind: 'path'; holes: { ball: string; suns: number; /** a / m along its axis, system axes. */ spin?: V3 }[]; group?: number; /** How far apart two of them stand, GM/c^2 of both. */ apart?: number; balls: string[]; /** When what passes behind stood where it is first seen, on the clock. */ at?: string; /** Without bending, to compare. */ off?: boolean }
   /** A cluster or a galaxy far off as a lens; `mass`: times its own. The middle of the picture is its middle. */
   | { kind: 'cluster'; id: ClusterId; mass: number }
   /** An eye that moves so fast, of light's speed, on the system's axes. `left`: 1 - speed, where that is under a millionth. */
