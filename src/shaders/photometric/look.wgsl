@@ -14,14 +14,21 @@
 @group(0) @binding(5) var linear: sampler;
 @group(0) @binding(6) var target_: texture_storage_2d<rgba16float, write>;
 @group(0) @binding(7) var<uniform> look: LookUniform;
+// The most light a pixel gives to the glare, in units of white. The pyramid ends at blocks of 64 dots in 945: a sun ten thousand times
+// over white lit those blocks themselves, as a square round it. Up to this its glare fades to nothing, round, well inside them.
+const GLARE_MOST = 300.;
 struct Step { weight: vec4f } // glare, contrast of this level against the next, glare of the next
 @group(0) @binding(8) var<uniform> step_: Step;
+
+// Keeps its colour.
+fn held(c: vec3f) -> vec3f { return min(c*min(1.,GLARE_MOST/max(max(c.r,max(c.g,c.b)),1e-30)),vec3f(GLARE_MOST)); }
 
 fn light(p: vec2i, size: vec2i, unit: f32) -> vec3f {
   let q = clamp(p,vec2i(0),size-1);
   let i = u32(q.y*size.x+q.x);
-  if (packs_light(obs)) { return min(unpack_light(bitcast<u32>(flux[i>>2u][i&3u]))*unit,vec3f(6e4)); }
-  return min(max(flux[i].xyz,vec3f(0))*unit,vec3f(6e4));
+  let even = unit*look_even(vec2f(q)+.5,vec2f(size),obs.flux_cfg.x,look);
+  if (packs_light(obs)) { return held(unpack_light(bitcast<u32>(flux[i>>2u][i&3u]))*even); }
+  return held(max(flux[i].xyz,vec3f(0))*even);
 }
 
 @compute @workgroup_size(8,8)
