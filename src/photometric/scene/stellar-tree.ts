@@ -1,6 +1,7 @@
 // Gerome (2026), algorithms 1 and 2. Use the 15 clipmap levels in
 // the principal frame of each SSP. One .8 root spans +/-4 dispersions.
 // Box integrals factor along all three axes, including the vertical.
+import { stirSky } from '../../core/stirs';
 import { CLIPMAP_CELL, CLIPMAP_DEPTH } from '../generated/config';
 import { erf } from '../observe/psf';
 
@@ -21,11 +22,7 @@ const split = Float64Array.from(cdf, (_, i) => {
   return d && i < SIDE ? (cdf[i]! - cdf[i - d]!) / (cdf[i + d]! - cdf[i - d]!) : 0;
 });
 
-export function hash(x: number) {
-  x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
-  x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
-  return (x ^ (x >>> 16)) >>> 0;
-}
+export const hash = (x: number) => stirSky(x) >>> 0;
 const uniform = (key: number) => (hash(key) + 0.5) / 4294967296;
 
 export function binomial(n: number, p: number, key: number) {

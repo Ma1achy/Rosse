@@ -2,24 +2,24 @@
  * The land under the old clouds (cloud/planet-clouds-4), which read the first version of planet-surfaces (planet-surfaces-1): the maps of its land.ts, and the colours
  * of its own ground (src/render.rs, Scene::ground, kind 0) with the noise they need (src/noise.rs), line by line. Kilometres where that program had them.
  */
+import { cellMix, stirLand } from '../core/stirs.ts';
 import type { V3 } from './planet-surfaces/core.ts';
 import { FIELDS, WORLDS, macro, prepare } from './planet-surfaces-1/worlds.ts';
 
-/** Six numbers a place, by longitude and latitude, north row first: height m, relief, sea-level temperature K, rain m a year, sand, share of land. */
-export function cloudLand(wide: number): Float32Array<ArrayBuffer> {
-  const W = wide, H = W / 2, w = prepare(WORLDS.earth), o = new Float64Array(FIELDS), out = new Float32Array(W * H * 6);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+/** Six numbers a place, by longitude and latitude, north row first: height m, relief, sea-level temperature K, rain m a year, sand, share of land. `from`, `to`: rows of it. */
+export function cloudLand(wide: number, from = 0, to = wide / 2): Float32Array<ArrayBuffer> {
+  const W = wide, H = W / 2, w = prepare(WORLDS.earth), o = new Float64Array(FIELDS), out = new Float32Array(W * (to - from) * 6);
+  for (let y = from; y < to; y++) for (let x = 0; x < W; x++) {
     const la = Math.PI / 2 - Math.PI * (y + 0.5) / H, lo = 2 * Math.PI * (x + 0.5) / W - Math.PI;
     macro(w, [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)], o);
-    out.set([o[0]!, o[1]!, o[2]!, o[3]!, o[5]!, o[7]!], (y * W + x) * 6);
+    out.set([o[0]!, o[1]!, o[2]!, o[3]!, o[5]!, o[7]!], ((y - from) * W + x) * 6);
   }
   return out;
 }
 
 const f = Math.fround;
 function hash(x: number, y: number, z: number, s: number): number {
-  let h = Math.imul(x, 0x8da6b343) ^ Math.imul(y, 0xd8163841) ^ Math.imul(z, 0xcb1ab31f) ^ Math.imul(s, 0x9e3779b9);
-  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); return (h ^ (h >>> 15)) >>> 0;
+  return stirLand(cellMix(x, y, z) ^ Math.imul(s, 0x9e3779b9)) >>> 0;
 }
 const g = (h: number, x: number, y: number, z: number) => ((h & 1023) * (2 / 1023) - 1) * x + ((h >>> 10 & 1023) * (2 / 1023) - 1) * y + ((h >>> 20 & 1023) * (2 / 1023) - 1) * z;
 /** Gradient noise, mean 0, variance 0.45. */

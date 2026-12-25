@@ -1,7 +1,8 @@
 /** Bare rock and bare ground of the old alien worlds as colours for the ground's pages: the twins of `old_face`, `old_rock` and `old_earth` in dress.wgsl (living-ground/draw/src/more.rs, wild-worlds/draw/wild.rs). */
+import { cellMix, stirLand } from '../core/stirs';
 import type { V3 } from './old/living-ground/kit.ts';
-const hash = (x: number, y: number, z: number): number => { let h = Math.imul(x, 0x8da6b343) ^ Math.imul(y, 0xd8163841) ^ Math.imul(z, 0xcb1ab31f); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) & 0xffffff) / 8388608 - 1; };
-const h1 = (i: number, s: number): number => { let h = Math.imul(i, 0x8da6b343) ^ Math.imul(s, 0xd8163841); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) & 0xffffff) / 16777216; };
+const hash = (x: number, y: number, z: number): number => (stirLand(cellMix(x, y, z)) & 0xffffff) / 8388608 - 1;
+const h1 = (i: number, s: number): number => (stirLand(cellMix(i, s, 0)) & 0xffffff) / 16777216;
 /** The old tracer's value noise, -1 to 1 (draw/src/m.rs). */
 export function drawNoise(x: number, y: number, z: number): number {
   const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), q = (t: number) => t * t * t * (t * (t * 6 - 15) + 10), u = q(x - i), v = q(y - j), w = q(z - k), l = (a: number, b: number, t: number) => a + (b - a) * t;

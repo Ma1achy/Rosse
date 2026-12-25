@@ -20,10 +20,10 @@ export function uploadNodes(Q: GPUQueue, nodes: GPUBuffer, t: VtTree): void {
 }
 
 /** All prims of a scene, with the stored flows that lie in it, attached to its nodes. */
-export function packPrims(sc: VtScene, flows: readonly VtPrimSource[]): Float32Array {
+export function packPrims(sc: VtScene, flows: readonly VtPrimSource[], study: VtPrimSource | null = null): Float32Array {
   const t = sc.tree;
   let offset=0;
-  const chunks=sc.prims.map((ps,i)=>{const a=attachPrims(t,i,[...ps,...flows.filter(f=>flowSystem(sc, f)===i).map(f=>flowBox(t.systems[i]!,f))],offset);offset+=a.length/24;return a;});
+  const chunks=sc.prims.map((ps,i)=>{const a=attachPrims(t,i,[...ps,...flows.filter(f=>flowSystem(sc, f)===i).map(f=>flowBox(t.systems[i]!,f)),...(study&&!i?[study]:[])],offset);offset+=a.length/24;return a;});
   const pr=new Float32Array(offset*24);
   let at=0;
   for(const a of chunks){new Uint32Array(pr.buffer).set(new Uint32Array(a.buffer),at);at+=a.length;}

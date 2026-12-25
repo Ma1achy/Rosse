@@ -13,6 +13,9 @@ export function half(x: number): number {
   if (e >= 31) return s | 0x7bff; if (e <= 0) return e < -10 ? s : s | (m | 0x800000) >> (14 - e); return (s | e << 10 | m >> 13) + (m >> 12 & 1);
 }
 
+/** The number a half stands for. */
+export function whole(h: number): number { const e = h >> 10 & 31, m = h & 1023; return (h & 0x8000 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + m / 1024) : m * 2 ** -24); }
+
 export interface AirData { raw: Float32Array; radius: number; top: number; offsets: Uint32Array; sun: Uint16Array; mean: Uint16Array; phase: Uint16Array; look: Float32Array }
 /** Light is kept in 1/16 of cd/m2 and lux: sunlight, 133,000 lux, would not fit 16-bit floats. */
 export const LIGHT = 1 / 16;
@@ -86,7 +89,7 @@ export function skipMaps(pages: PageData[], R: number): void {
     p.span.push(o); l = l2; t = t2; } }
 }
 
-const hash = (x: number, y: number, z: number, s: number) => { let h = Math.imul(x, 0x8da6b343) ^ Math.imul(y, 0xd8163841) ^ Math.imul(z, 0xcb1ab31f) ^ Math.imul(s, 0x9e3779b9); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); return (h ^ h >>> 15) >>> 0; };
+const hash = (x: number, y: number, z: number, s: number) => stirLand(cellMix(x, y, z) ^ Math.imul(s, 0x9e3779b9)) >>> 0;
 export const BLOCK = 128;
 /** The repeating block of planet-clouds/noise.rs: rounded lumps and a smooth vector, 16 cells a side, signed 8 bits. 8 MB; about a second in a worker. */
 export function billowBlock(): Int8Array {
@@ -103,3 +106,4 @@ export function billowBlock(): Int8Array {
 }
 /** Stand-in for a body without air: the same tables, empty. */
 export function airless(radius: number): AirData { return { raw: new Float32Array(16), radius, top: 1e-3, offsets: new Uint32Array(20), sun: new Uint16Array(SUN[0] * SUN[1] * 4), mean: new Uint16Array(MEAN[0] * MEAN[1] * 4), phase: new Uint16Array(PHASE * 8), look: new Float32Array(16 + 256) }; }
+import { cellMix, stirLand } from '../../core/stirs';
