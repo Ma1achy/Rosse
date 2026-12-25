@@ -1,6 +1,6 @@
 // What each kind of error costs (docs/graphics-errors.md). Every test here failed when any error threw the device away.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ENGINE_EVENT, GOOD_MS, GpuContext, MemoryPressure, type EngineNews, type Lease } from '../../src/photometric/gpu/context';
+import { BACK_MS, ENGINE_EVENT, GpuContext, MemoryPressure, type EngineNews, type Lease } from '../../src/photometric/gpu/context';
 import { PassGraph, type TimedContext } from '../../src/photometric/gpu/pass-graph';
 import { displayGraph, filmSceneGraph, filterGraph, fixtureGraph, linearGraph } from '../../src/photometric/gpu/frame-graph';
 import { Faults } from '../../src/photometric/gpu/faults';
@@ -215,7 +215,8 @@ it('a true loss: new device, the last picture shown meanwhile, the scene untouch
   expect(devices).toHaveLength(2); expect(gpu.engine.state).toBe('running');
   expect([session.camera, session.params, session.obs]).toEqual(before);
   expect(gpu.telemetry.gpuTier).toBe(1); expect(gpu.safeArea).toBeGreaterThan(0);
-  for (let i = 0; i < GOOD_MS / 500 + 5; i++) { session.markDirty(); await frame(); await vi.advanceTimersByTimeAsync(500); }
+  for (let i = 0; i < BACK_MS / 500 + 5; i++) { session.markDirty(); await frame(); await vi.advanceTimersByTimeAsync(500); }
+  expect(gpu.telemetry.gpuTier).toBe(0);
   expect(gpu.safeArea).toBeNull(); expect(JSON.parse(localStorage.getItem('almagest.gpu.heldArea')!)).toEqual({});
 });
 
