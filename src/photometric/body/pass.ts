@@ -1,5 +1,8 @@
 /** The star system's layer on the graphics card: what the galaxy's passes read of it (docs/planet-architecture.md 2.11, 3.3). */
 import { Table } from '../../engine/table';
+import type { Jobs } from '../../engine/jobs';
+import type { Item } from '../../engine/kind';
+import type { Part, Tree } from '../../kinds/tree/index';
 import { noteFault } from '../../core/spawn';
 import { computePipeline } from '../gpu/pipelines';
 import { retire } from '../gpu/retired';
@@ -29,6 +32,7 @@ import { StarLayer } from './star';
 import { HoleLayer, type SkyReader } from './hole/layer';
 import { CloseGround } from './land/close';
 import { ZodiacLayer } from './zodiac';
+import { SmallLayer } from './small';
 import { ThrownLayer } from './thrown';
 
 /** Struct View of body/trace.wgsl. */
@@ -46,13 +50,14 @@ const MARGIN_PX = 8;
 /** How far into the infrared gas and grains scatter: all the way where the air's own glow is known, as on a living planet (living/gas.ts). */
 const reach = (s: Sphere) => s.planet ? 1e7 : undefined;
 const WATERS = new Kept<Float32Array<ArrayBuffer>>(4), AIRS = new Kept<AirParts>(6), airKey = (s: Sphere, bands: Bands) => JSON.stringify([s.air, s.radiusM, s.gravity, bands, ...s.planet ? [reach(s)] : []]), airWork = (s: Sphere, bands: Bands) => () => airSteps(s.air!, s.radiusM, s.gravity!, bands, reach(s));
-const PARTS: { id: string; wanted(scene: BodyScene): boolean; make(device: GPUDevice, ready: () => void): PartLayer }[] = [
+const PARTS: { id: string; wanted(scene: BodyScene): boolean; make(device: GPUDevice, ready: () => void, pass: BodyPass): PartLayer }[] = [
   { id: 'rings', wanted: s => s.spheres.some(x => x.ring), make: d => new RingLayer(d) },
   { id: 'star', wanted: StarLayer.wanted, make: d => new StarLayer(d) },
   { id: 'hole', wanted: HoleLayer.wanted, make: (d, ready) => new HoleLayer(d, ready) },
   { id: 'living', wanted: LivingPass.wanted, make: (d, ready) => new LivingPass(d, ready) },
   { id: 'close', wanted: CloseGround.wanted, make: d => new CloseGround(d) },
   { id: 'thrown', wanted: ThrownLayer.wanted, make: () => new ThrownLayer() },
+  { id: 'small', wanted: SmallLayer.wanted, make: (d, ready, pass) => new SmallLayer(d, ready, () => pass.jobs(), (ground, tree) => pass.plant?.(ground, tree)) },
   { id: 'zodiac', wanted: ZodiacLayer.wanted, make: d => new ZodiacLayer(d) },
 ];
 
@@ -90,6 +95,10 @@ export class BodyPass {
   private made?: GPUComputePipeline;
   /** Optional parts (parts.ts), each made with the first scene that has it; the trace with a set of them is made in the background, and until then the largest set that is ready is drawn. */
   private readonly layers: (PartLayer | undefined)[] = []; private readonly sets = new Map<string, GPUComputePipeline | null>(); private drawn: PartLayer[] = [];
+  /** Lent by the renderer: stands the tree of a small world's leaf on its ground. */
+  plant?: (ground: string, tree: Item<Tree, Part>) => void;
+  /** The engine's one queue of work, lent by the renderer. */
+  jobs: () => Jobs = () => { throw new Error('No queue of work was lent to the body pass'); };
   /** Parts that are left out (gpu/losses.ts): the trace is then what it is while their shader is still being made. */
   without: (id: string) => boolean = () => false;
   /** The parts in the trace now, with how large the costly ones are in the picture, in doublings: what a trace was timed for says nothing of one much larger. */
@@ -149,7 +158,7 @@ export class BodyPass {
 
   /** The parts this scene has, and the trace with them, asked for in the background. A shader that is refused is said once, and its parts stay away. */
   private ask(scene: BodyScene): { wanted: PartLayer[]; made: Promise<void> | undefined } {
-    const wanted = PARTS.flatMap((P, i) => P.wanted(scene) && !this.without(P.id) ? [this.layers[i] ??= P.make(this.device, this.onLand)] : []), parts = wanted.map(l => l.part), key = partsKey(parts), label = `body trace, ${key}`;
+    const wanted = PARTS.flatMap((P, i) => P.wanted(scene) && !this.without(P.id) ? [this.layers[i] ??= P.make(this.device, this.onLand, this)] : []), parts = wanted.map(l => l.part), key = partsKey(parts), label = `body trace, ${key}`;
     if (key && !this.sets.has(key)) {
       this.sets.set(key, null); this.waiting++;
       this.makings.set(key, computePipeline(this.device, label, { ...this.plan, label, compute: { module: this.device.createShaderModule({ code: bodyTraceCode(parts), label }), entryPoint: 'body_trace' } })
@@ -308,7 +317,7 @@ export class BodyPass {
     const p = s?.planet, need = !!p && wet(p) && this.life!.store.eyeHighM < 12, key = need ? JSON.stringify([p, bands]) : '';
     if (!need || key === this.waterOf) return;
     const work = () => waterSteps(waterOf(p), (c, f) => { let a = 0, all = 0; for (const [um, w] of bands.channels[c]!) { a += w * f(um / (1 + bands.z)); all += w; } return all ? a / all : 0; }, [0.1, 0.1, 0.1]), there = WATERS.peek(key);
-    if (!there) { void WATERS.soon(key, work).then(() => this.onLand()); return; }
+    if (!there) { WATERS.soon(key, work).then(() => this.onLand(), (e: unknown) => noteFault('The light in the water could not be worked out.', e instanceof Error ? e.stack ?? e.message : String(e))); return; }
     this.waterOf = key; this.device.queue.writeBuffer(this.air, 4 * WATER_AT, there);
   }
   private waterOf = '';

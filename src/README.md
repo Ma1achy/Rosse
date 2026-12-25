@@ -16,3 +16,4 @@ The engine. `main.ts` is the page, `headless.ts` the entry for tools that only w
 | [`measure`](measure) | time, memory and picture error, for tools |
 | [`bench`](bench) | the benchmark a visitor can run |
 | [`engine`](engine) | parts of the new module shape ([`docs/modules.md`](../docs/modules.md)) |
+| [`small`](small) | the small world: a leaf down to an atom, a drop down to the inside of a cell ([`docs/ports/port-inner-zoom.md`](../docs/ports/port-inner-zoom.md)) |

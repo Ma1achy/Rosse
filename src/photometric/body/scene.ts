@@ -4,6 +4,8 @@
  */
 import { phase, rate, type Moment } from '../../universe/clock';
 import { PC_PER_KM, childFrame, type Frame } from '../../core/frames';
+import { LADDERS } from '../../small/ladder';
+import { onSheet, smallFrame, wayTo, type SmallThing } from '../../small/thing';
 import type { FlightFrames } from '../../core/camera';
 import { galacticDirection, SUN_POSITION, MILKY_WAY_KPC_PER_UNIT } from '../milky-way';
 import { sceneFrame } from '../scene/frames';
@@ -63,6 +65,8 @@ export interface BodyScene {
   dust?: SystemDust[];
   /** From where it is first seen: m and directions on the system's axes, degrees from the picture's bottom to its top. Absent: beside its first world. */
   look?: { eye: V3; fwd: V3; up: V3; fov: number };
+  /** Things of the small world: a leaf or a drop whose picture goes on down to atoms (small.ts). */
+  small?: SmallThing[];
   /** Hours of the made weather at the scene's moment, where a scene fixes them. */
   hours?: number;
   /** Heat maps are made again only when a sun's light has changed by more than this share (warm.ts). Absent: at every watt. */
@@ -128,13 +132,17 @@ const heights = new WeakMap<Land, (d: V3) => number>();
 const heightOf = (land: Land, radiusM: number): (d: V3) => number => heights.get(land) ?? heights.set(land, inWorker(land) ? heldHeight(land, radiusM) : groundHeight(world(land, radiusM), finestLevel(radiusM))).get(land)!;
 
 /** Every frame a camera may enter in this system now, and its solid spheres. */
-export function systemFrames(scene: BodyScene): Required<Pick<FlightFrames, 'known' | 'solid'>> {
+export function systemFrames(scene: BodyScene): Required<Pick<FlightFrames, 'known' | 'solid'>> & Pick<FlightFrames, 'near'> {
   const solid = scene.spheres.filter(s => s.albedo !== undefined).map(s => {
     const frame = sphereFrame(scene, s);
     const waits = !!s.land && (waitsForMap(s.land, s.radiusM) || waitsForPlace(s.land) || inWorker(s.land) && !heldWhole(s.land, s.radiusM));
     return { frame, ground: groundFrame(scene, s, frame), radius: s.radiusM, ...waits ? { waits } : { height: s.land && heightOf(s.land, s.radiusM) } };
   });
-  return { known: [scene.frame, ...solid.flatMap(s => [s.frame, s.ground])], solid };
+  const sheets = (scene.small ?? []).flatMap(thing => {
+    const s = solid.find(s => s.frame.id === `${scene.frame.id}/${thing.on}`), l = Math.hypot(...thing.up), up = thing.up.map(x => x / l) as V3;
+    return s ? [{ thing, frame: smallFrame(s.ground, thing, s.radius + ('height' in s ? s.height?.(up) ?? 0 : 0)) }] : [];
+  });
+  return { known: [scene.frame, ...solid.flatMap(s => [s.frame, s.ground]), ...sheets.map(s => s.frame)], solid, ...sheets.length ? { near: sheets.map(({ thing, frame }) => ({ frame, way: (p: V3) => wayTo(thing.id, onSheet(p)), least: LADDERS[thing.id].least * 0.2 })) } : {} };
 }
 
 /**

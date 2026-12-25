@@ -77,6 +77,9 @@ import farSkyReadWgsl from '../shaders/photometric/far-sky-read.wgsl?raw';
 import layerFrontWgsl from '../shaders/photometric/body/front.wgsl?raw';
 import { BodyPass } from './body/pass';
 import { browserShelf } from '../engine/shelf';
+import type { Cell } from '../engine/kind';
+import { tree } from '../kinds/tree/index';
+import { branchCell } from '../small/branch';
 import { workerCrew } from '../engine/crew';
 import { Jobs } from '../engine/jobs';
 import { ItemHost } from '../engine/surface/host';
@@ -1055,6 +1058,8 @@ export class RenderResources {
     this.body = this.lease!.scope('Bodies', () => new BodyPass(device, this.renew));
     this.dustVolume.onReady = this.renew;
     this.body.landLayers = this.owner.landLayers;
+    this.body.jobs = () => this.jobs;
+    this.body.plant = (ground, item) => { if (this.planted?.item === item) return; this.uproot(); this.planted = { cell: branchCell(ground), item }; this.owner.things.put(this.planted.cell, tree, [item]); };
     this.items = new ItemHost(device, this.body, this.owner.things, {
       kinds: KINDS, jobs: () => this.jobs,
       onReady: this.renew, leftOut: pass => this.owner.faults.passesOut.includes(pass),
@@ -2629,6 +2634,9 @@ export class RenderResources {
     );
   }
 
+  /** Where the tree of a small world's leaf stands, while that scene is shown. */
+  private planted: { cell: Cell; item: object } | null = null;
+  private uproot(): void { if (this.planted) this.owner.things.drop(this.planted.cell, tree); this.planted = null; }
   private bodiesAsked?: Promise<void>;
   /** A first system shows once its shader and tables are made; until then the galaxy is drawn without it. */
   showBodies(scene: BodyScene | null): void {
@@ -2640,6 +2648,7 @@ export class RenderResources {
       }, (e: unknown) => console.error('The star system cannot be drawn.', e));
       return;
     }
+    if (scene !== this.body.scene && !scene?.small?.length) this.uproot();
     this.body.scene = scene;
     this.opticalFrame = null;
     this.filmSceneKey = undefined;

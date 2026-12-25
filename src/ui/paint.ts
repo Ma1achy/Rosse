@@ -50,7 +50,7 @@ export function paint(d: Dots, m: Digicam): Laid {
     if (m.page?.id === 'find' && !e.mapped) m.search!.mark(d, e, f);
     if (m.awake && e.riden && !m.page) m.journey!.riding(d, e, f);
     if (m.looking) m.facts!.draw(d, e, f, laid);
-    if (m.beginning) firstKeys(d, m, f);
+    if (m.beginning) firstKeys(d, m, f); else if (!m.page && !m.measure && !e.mapped) says(d, e, f);
   }
   if (e && m.awake) m.facts!.chosen(d, e, laid);
   const begun = laid.zones.length;
@@ -401,6 +401,12 @@ function gauge(d: Dots, m: Digicam, e: Engine, f: Frame, laid: Laid) {
 // ---------------------------------------------------------------- look and marks
 
 /** Name and the few facts, all beginning at one line. */
+/** Of a leaf or a drop near by: what carries the picture, what is seen, and a length to go by. No picture of the small world is without them. */
+function says(d: Dots, e: Engine, f: Frame) {
+  const s = e.says(); if (!s) return;
+  const x = 10, y = f.H - (f.narrow ? 150 : 48), most = f.narrow ? f.W - 20 : f.right - 130;
+  d.text(fit(s.eye, most), x, y); d.text(fit(s.what, most), x, y + 12, GREY); scaleBar(d, e, x, y + 26);
+}
 /** The five keys to begin with, lower left, until something is pressed. */
 function firstKeys(d: Dots, m: Digicam, f: Frame) {
   if (f.narrow || f.H < 330) return;
@@ -537,4 +543,14 @@ function running(d: Dots, m: Digicam, f: Frame, laid: Laid) {
   const s = measure('Stop'); d.text('Stop', f.W - 10 - s, y + 11);
   laid.zones.push({ id: 'stop', label: 'Stop', x: f.W - 16 - s, y: y + 5, w: s + 12, h: 18, act: r.stop });
   laid.said = r.text;
+}
+
+const NICE = [1, 2, 5];
+/** A round length no longer than `most` dots at the distance looked at. */
+export function scaleBar(d: Dots, e: Engine, x: number, y: number) {
+  const each = e.perPixel() * e.session.camera.height / d.h;
+  if (!(each > 0) || !Number.isFinite(each)) return;
+  const LY = 9.4607304725808e15, u = each * 80 > .5 * LY ? LY : each * 80 > 3e10 ? 149597870700 : each * 80 > 1000 ? 1000 : 1, most = each * 80 / u, ten = 10 ** Math.floor(Math.log10(most)), n = [...NICE].reverse().find(k => k * ten <= most)! * ten, w = Math.round(n * u / each);
+  d.rect(x, y + 4, w, 1, WHITE); d.rect(x, y, 1, 5, WHITE); d.rect(x + w, y, 1, 5, WHITE);
+  d.text(say.length(n * u), x + w + 6, y - 1);
 }
