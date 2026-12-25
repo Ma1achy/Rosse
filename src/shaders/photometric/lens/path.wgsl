@@ -41,13 +41,13 @@ fn kerr_through(l: PathMass, ray: ptr<function, PathRay>) -> bool {
   for (var i = 0; i < 600; i++) {
     var h = kerr_h(p, a, KERR_N); var o = kerr_step(p, a, h);
     if (o.u >= uh * 0.985) { break; }
-    let out = o.u <= uo && o.v < 0.0;
-    if (out) { h *= min(1.0, (p.u - uo) / max(p.u - o.u, 1e-20)); for (var j = 0; j < 3; j++) { o = kerr_step(p, a, h); h -= (o.u - uo) / o.v; } o = kerr_step(p, a, h); }
+    let leaves = o.u <= uo && o.v < 0.0;
+    if (leaves) { h *= min(1.0, (p.u - uo) / max(p.u - o.u, 1e-20)); for (var j = 0; j < 3; j++) { o = kerr_step(p, a, h); h -= (o.u - uo) / o.v; } o = kerr_step(p, a, h); }
     p = o;
-    if (path_count.y > 0u || out) {
+    if (path_count.y > 0u || leaves) {
       let e = kerr_place(p, a, uo * 0.5); let r = 1.0 / p.u; let now = l.at + M * (e.x * (iso_from_bl(r, a) / r * l.m)); let c = now - was; let long = length(c);
       if (long > 0.0 && path_meets(was, c / long, long)) { return false; }
-      was = now; if (out) { *ray = PathRay(now, normalize(M * e.d)); return true; }
+      was = now; if (leaves) { *ray = PathRay(now, normalize(M * e.d)); return true; }
     }
   }
   path_hit = PathEnd((*ray).x, (*ray).d, PATH_DARK, 0u, vec3f(0.0)); return false;

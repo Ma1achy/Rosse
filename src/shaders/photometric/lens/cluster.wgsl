@@ -17,30 +17,30 @@ fn cluster_bend(p: vec2f) -> vec2f {
 }
 fn cluster_colour(T: f32) -> vec3f { return pow(glow(T, 1.0) / (glow(T, 1.0).y + 1e-6), vec3f(0.8)); }
 fn cluster_source(p: vec2f, lay: i32) -> vec3f {
-  let seed = i32(cluster.count.w); let u = p / CLUSTER_CELL[lay]; let o = vec2i(floor(u)); var out = vec3f(0.0);
+  let seed = i32(cluster.count.w); let u = p / CLUSTER_CELL[lay]; let o = vec2i(floor(u)); var sum = vec3f(0.0);
   for (var k = 0; k < 9; k++) {
     let a = o.x + k / 3 - 1; let b = o.y + k % 3 - 1; if (old_h(a, b, lay, seed) > cluster.wide.x) { continue; }
     let c = vec2f(f32(a) + old_h(a, b, lay, seed + 1), f32(b) + old_h(a, b, lay, seed + 2)); let h3 = old_h(a, b, lay, seed + 3); let re = 0.040 + 0.13 * h3 * h3; let th = 6.2832 * old_h(a, b, lay, seed + 4); let ax = 0.35 + 0.6 * old_h(a, b, lay, seed + 5);
     let cs = cos(th); let s = sin(th); let d = u - c; let X = (cs * d.x + s * d.y) / re; let Y = (-s * d.x + cs * d.y) / (re * ax); let r = sqrt(X * X + Y * Y); if (r > 5.0) { continue; }
     let kind = old_h(a, b, lay, seed + 6); let red = kind < 0.22; let h7 = old_h(a, b, lay, seed + 7); let br = (0.30 + 0.9 * h7 * h7) * CLUSTER_DIM[lay]; let T = select(6800.0 + 7000.0 * old_h(a, b, lay, seed + 8), 4300.0, red) * CLUSTER_RED[lay]; var f = 0.0;
     if (red) { f = br * exp(-1.7 * r) * (1.0 + 2.5 * exp(-5.0 * r)); } else { f = 0.8 * br * exp(-1.25 * r) * exp(2.2 * old_fbm(vec3f(X, Y, kind * 90.0), 1.1, 0.0, seed, 3)) * (1.0 + 0.8 * exp(-5.0 * r)); }
-    out += f * min((5.0 - r) / 2.5, 1.0) * cluster_colour(T);
+    sum += f * min((5.0 - r) / 2.5, 1.0) * cluster_colour(T);
   }
-  return out;
+  return sum;
 }
 fn cluster_seen(p: vec2f) -> vec3f {
-  var out = vec3f(0.0);
+  var sum = vec3f(0.0);
   for (var i = 0u; i < cluster.count.y; i++) {
     let l = cluster_light[i]; let o = p - l.at; let x = dot(o, l.axis); let y = dot(o, vec2f(-l.axis.y, l.axis.x)) / l.q; let r = sqrt(x * x + y * y) / l.size;
-    if (r < 14.0) { out += cluster.wide.y * l.light * exp(-7.67 * (pow(r + 0.004, 0.25) - 1.0)) * 0.10 * max(1.0 - r / 14.0, 0.0) * glow(l.kelvin, 1.0) / glow(l.kelvin, 1.0).y; }
+    if (r < 14.0) { sum += cluster.wide.y * l.light * exp(-7.67 * (pow(r + 0.004, 0.25) - 1.0)) * 0.10 * max(1.0 - r / 14.0, 0.0) * glow(l.kelvin, 1.0) / glow(l.kelvin, 1.0).y; }
   }
   let bend = cluster.wide.z * cluster_bend(p);
   for (var lay = 0; lay < i32(cluster.count.z); lay++) {
-    let q = p - bend * cluster.layer[lay].x; out += cluster_source(q, lay);
+    let q = p - bend * cluster.layer[lay].x; sum += cluster_source(q, lay);
     if (cluster.wide.w > 0.0 && lay == i32(cluster.own.z)) {
       let d = (q - cluster.own.xy) / (cluster.own.w * vec2f(1.0, cluster.own2.z)); let r = length(d);
-      if (r < 6.0) { out += cluster.own2.y * min((6.0 - r) / 3.0, 1.0) * exp(-1.4 * r) * (1.0 + 3.0 * exp(-6.0 * r)) * exp(1.8 * old_fbm(vec3f(d, 3.3), 1.3, 0.0, i32(cluster.count.w), 4)) * pow(glow(cluster.own2.x, 1.0) / glow(cluster.own2.x, 1.0).y, vec3f(0.8)); }
+      if (r < 6.0) { sum += cluster.own2.y * min((6.0 - r) / 3.0, 1.0) * exp(-1.4 * r) * (1.0 + 3.0 * exp(-6.0 * r)) * exp(1.8 * old_fbm(vec3f(d, 3.3), 1.3, 0.0, i32(cluster.count.w), 4)) * pow(glow(cluster.own2.x, 1.0) / glow(cluster.own2.x, 1.0).y, vec3f(0.8)); }
     }
   }
-  return out;
+  return sum;
 }
