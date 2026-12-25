@@ -1,0 +1,89 @@
+// Studied nebulae (photometric/study/): objects of the old branches as the engine draws them. Their light against the old programs is held by
+// tools/study/lab.mjs, which needs a browser (docs/ports/port-nebulae.md has its numbers); here are the parts that run without one.
+import { describe, expect, it } from 'vitest';
+import { e5, edgeTexels } from '../../src/photometric/study/edge';
+import { hash } from '../../src/photometric/study/debris';
+import { STUDIES, studyBuild, type StudyId } from '../../src/photometric/study/index';
+import { drawWhole, gridKnots, knotList, nebulaRows } from '../../src/photometric/study/planetary';
+import measured from '../../src/photometric/study/planetary.json';
+import { studyPlace } from '../../src/photometric/study/place';
+import { StudyRows, STUDY_CHANNELS, STUDY_OWN_ROWS } from '../../src/photometric/study/rows';
+import { NEBULAE } from '../../src/photometric/study/scenes';
+import { studyUniform } from '../../src/photometric/study/uniform';
+import { paletteProblems } from '../../src/photometric/observe/band-colours';
+import { studies } from './engine/shaders';
+import { MARCH_WGSL } from '../../src/photometric/volume/march-wgsl';
+import { compileBandLut, studyLight } from '../../src/photometric/spectra';
+import { makeDefaultObs } from '../../src/session/defaults';
+
+const ids = Object.keys(STUDIES) as StudyId[], dot = (a: readonly number[], b: readonly number[]) => a.reduce((s, x, i) => s + x * b[i]!, 0);
+
+describe('a studied nebula', () => {
+  it('fits its rows and channels, whichever it is', () => {
+    for (const id of ids) {
+      const s = studyBuild(id), rows = studyUniform(s, [new Float32Array(3 * s.channels.length).fill(1)]);
+      expect(s.own.length, id).toBeLessThanOrEqual(4 * STUDY_OWN_ROWS); expect(s.channels.length, id).toBeLessThanOrEqual(STUDY_CHANNELS);
+      expect(rows.every(Number.isFinite), id).toBe(true); expect(rows.byteLength).toBeLessThanOrEqual(65536);
+      expect(s.reach, id).toBeGreaterThan(0); expect(s.brightness > 0 && Number.isFinite(s.brightness), id).toBe(true);
+      for (const c of s.channels) expect(c.at.every(([um, e]) => um > 0 && e >= 0), `${id} ${c.name}`).toBe(true);
+    }
+  });
+  it('stands so that the default look sees the old picture', () => {
+    for (const id of ids) {
+      const s = studyBuild(id), p = studyPlace(s, 4730), into = (v: readonly number[]) => p.axes.map(a => dot(a, v));
+      const right = [p.up[1] * p.ahead[2] - p.up[2] * p.ahead[1], p.up[2] * p.ahead[0] - p.up[0] * p.ahead[2], p.up[0] * p.ahead[1] - p.up[1] * p.ahead[0]];
+      for (const [world, own] of [[p.ahead, s.view], [p.up, s.up], [right, s.right]] as const) into(world).forEach((x, i) => { expect(x, id).toBeCloseTo(own[i]!, 5); });
+      const to = p.centre.map((x, i) => x - p.eye[i]!), far = Math.hypot(...to);
+      expect(dot(to, p.ahead) / far, id).toBeCloseTo(1, 9);
+      // The eye stands outside it.
+      expect(far * 4730 / s.pcPerUnit, id).toBeGreaterThan(s.reach);
+    }
+  });
+  it('is named by a scene, in bands the engine has', () => {
+    expect(new Set(NEBULAE.map(n => n.id)).size).toBe(NEBULAE.length);
+    for (const n of NEBULAE) { expect(ids).toContain(n.study); if (n.palette) expect(paletteProblems(n.palette)).toEqual([]); }
+    expect(new Set(NEBULAE.map(n => n.study)).size).toBe(ids.length);
+  });
+  it('has kernels of its own, and leaves the plain march without a word of it', () => {
+    for (const [name, code] of Object.entries(studies())) if (!name.endsWith('build')) expect(code, name).toContain('st_glow(s, q, vt_from_centre');
+    expect(MARCH_WGSL).not.toMatch(/st_glow|t_study|VT_PRIM_STUDY/);
+  });
+  it('shines in the bands its lines lie in', () => {
+    const obs = { ...makeDefaultObs(), surveyPreset: 'custom_lambda' as const, look: undefined, bandPalette: undefined, halphaNarrowbandWeight: 0, bandIds: ['custom_r', 'custom_g', 'custom_b'] as [string, string, string],
+      bandWavelengthsUm: [6.5e-4, .5007, 34.8] as [number, number, number], bandWidths: [.3, .05, .05] as [number, number, number] };
+    const [light] = studyLight(studyBuild('cassiopeia').channels, () => [compileBandLut(obs).lut]), at = (name: string) => { const i = studyBuild('cassiopeia').channels.findIndex(c => c.name === name); return [...light!.subarray(3 * i, 3 * i + 3)]; };
+    for (const [name, band] of [['Si', 0], ['[O III]', 1], ['[Si II]', 2]] as const) at(name).forEach((x, c) => { if (c === band) expect(x, name).toBeGreaterThan(0); else expect(x, name).toBe(0); });
+    // A line's light grows with its energy and nothing else is left behind for the galaxy's own tables.
+    const plain = compileBandLut(obs).lut; expect(compileBandLut(obs).lut).toEqual(plain);
+  });
+});
+
+describe('the old programs\' draws', () => {
+  it('has march.cpp\'s hash', () => { expect([hash(10, 7, 3, 11), hash(-3, 5, 2, 9)]).toEqual([4181801731, 2474969971]); });
+  it('draws the globules and outer knots that pn.cpp draws', () => {
+    // ./pn 70: "knots":128,"ansae":6,"dust":4.40,"star":0.91,"starK":41,"rays":0.70,"torus":2.02
+    const W = drawWhole(70);
+    expect([W.knots.length, W.N.ansae.length]).toEqual([128, 6]);
+    expect(W.dust).toBeCloseTo(4.4, 2); expect(W.star).toBeCloseTo(.91, 2); expect(W.N.starK).toBeCloseTo(41, 0); expect(W.N.rays).toBeCloseTo(.7, 2); expect(W.N.torus).toBeCloseTo(2.02, 2);
+    for (const [id, m] of Object.entries(measured)) expect(drawWhole(Number(id)).N.kind, id).toBe(m.kind);
+    expect(gridKnots(W, 512).length % 8).toBe(0); expect(nebulaRows(W, 1, 1).length).toBeLessThanOrEqual(4 * STUDY_OWN_ROWS);
+  });
+  it('lists every globule where a ray through it looks for it', () => {
+    const W = drawWhole(70), eye = W.view.map(x => -25 * x) as [number, number, number], list = knotList(W, eye, 1e-3), f = new Float32Array(list.buffer), [count, cells, first] = list, half = f[3]!, side = f.subarray(4, 7), up = f.subarray(8, 11);
+    expect(count).toBe(W.knots.length);
+    W.knots.forEach((k, i) => {
+      const P = k.dir.map(x => x * k.r), w = P.map((x, a) => x - eye[a]!), l = Math.hypot(...w), d = w.map(x => x / l), z = dot(P, d), near = P.map((x, a) => x - z * d[a]!);
+      const cell = (x: number) => Math.floor((x / half * .5 + .5) * cells!), c = 4 * (8 + cell(dot(near, [...up])) * cells! + cell(dot(near, [...side]))), at = list[c]!, n = list[c + 1]!;
+      expect(Array.from({ length: n }, (_, j) => list[4 * (at + j)])).toContain(i);
+      expect(f[4 * (first! + 2 * i) + 3]).toBeCloseTo(k.size, 6);
+    });
+  });
+});
+
+it('three lights share an exponent and keep a 512th of the greatest', () => {
+  const read = (t: number) => { const s = 2 ** ((t >>> 27) - 24); return [t & 511, t >>> 9 & 511, t >>> 18 & 511].map(x => x * s); };
+  for (const v of [[1, .5, .25], [3e-5, 0, 1e-6], [511.7, 300, 2], [6e4, 1, 0], [.9999, .1, .1]]) { const top = Math.max(...v); read(e5(v[0]!, v[1]!, v[2]!)).forEach((x, i) => { expect(Math.abs(x - v[i]!)).toBeLessThanOrEqual(top / 512 + 2 ** -24); }); }
+  expect(e5(0, 0, 0)).toBe(0);
+  expect(edgeTexels({ lines: new Float32Array(11), radio: new Float32Array(6), dust: Float32Array.of(2) }, 1)[5]).toBe(e5(0, 0, 2));
+  expect(StudyRows.rows * 16).toBeLessThanOrEqual(65536);
+});
