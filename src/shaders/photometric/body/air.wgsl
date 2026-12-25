@@ -104,5 +104,6 @@ fn air_on(b: Ball, eye: vec3f, d: vec3f, start: f32, end: f32) -> Haze {
     o.sharp *= exp(-(g + m * air.dust.rgb) * dt);
     if (mist_hits > 0u) { o = mist_met(o, last, t); }
   }
+  if (air.mist.z > 0.0 && air.body == b.id && start <= 0.0 && inside) { o.light += lamps_air((eye + b.dir * b.dist) * 1000.0, d, length(eye) - b.radius, end); }
   return o;
 }

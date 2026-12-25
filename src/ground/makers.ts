@@ -1,6 +1,7 @@
 /** All that can make a piece of land to be put into a world, behind the same few questions: the stony places of the wasm (core.ts), those where things grow (src/flora/sites), and the old alien places (src/alien). */
 import { alienGround, alienReach } from '../alien/ground';
 import { ALIENS, alienHere, type AlienId } from '../alien/places';
+import { ofTown, townHere } from '../flora/old/town';
 import { LIVING, LIVING_REACH, livingPlace, type LivingId } from '../flora/sites/all';
 import { GROUND, MAKERS as STONY, REACH, WIDE, aboutPlace, baseAt, groundAt, groundHere, type Maker as StonyId } from './core';
 
@@ -12,7 +13,7 @@ export const isLiving = (m: Maker): m is LivingId => (LIVING as readonly string[
 export const isStony = (m: Maker): m is StonyId => (STONY as readonly string[]).includes(m) || (WIDE as readonly string[]).includes(m);
 export const reachOf = (m: Maker): number => isLiving(m) ? LIVING_REACH : isAlien(m) ? alienReach(m) : REACH[m]!;
 /** Whether it can be asked now; if not it is sent for. */
-export const makerHere = (m: Maker, onHere?: () => void): boolean => isLiving(m) || (isAlien(m) ? alienHere(m, onHere) : groundHere(onHere, m));
+export const makerHere = (m: Maker, onHere?: () => void): boolean => isLiving(m) ? !ofTown(m) || townHere(onHere) : (isAlien(m) ? alienHere(m, onHere) : groundHere(onHere, m));
 export const viewOf = (m: Maker): { eye: readonly number[]; look: readonly number[]; fov: number } => isLiving(m) ? livingPlace(m).view : isAlien(m) ? alienGround(m).view : aboutPlace(m);
 /** Of the water over points x, y, m; null: the place has none anywhere. */
 export function deepAt(m: Maker, points: ArrayLike<number>): Float32Array | null {

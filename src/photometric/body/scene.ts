@@ -2,6 +2,7 @@
  * A star system: spheres that shine and spheres that are lit (docs/planet-architecture.md, step 1). Positions are metres in
  * the system's own frame, on scene axes, in double precision. Colours are not stored: every band's light comes from a temperature.
  */
+import type { Fell } from './fall';
 import { phase, rate, type Moment } from '../../universe/clock';
 import { PC_PER_KM, childFrame, type Frame } from '../../core/frames';
 import type { FlightFrames } from '../../core/camera';
@@ -47,8 +48,8 @@ export interface Sphere {
   planet?: Planet;
   /** Flat rings about its equator, with the temperature of their grains (ring.ts). */
   ring?: Ring & { kelvin: number };
-  /** What a world of planet-lava has thrown up: the plumes of its vents, or the disc of a giant impact (thrown.ts). */
-  thrown?: 'plumes' | 'disc';
+  /** What a world of planet-lava has thrown up: the plumes of its vents, or the disc of a giant impact (thrown.ts); or what a fallen stone threw up over a world with air (fall.ts). */
+  thrown?: 'plumes' | 'disc' | Fell;
   /** Turning about `pole` (system axes) once in `periodS`. */
   spin?: { pole: V3; periodS: number; /** Its own axes now, as rows on the system's: given where the clock alone does not say them (system.ts). */ axes?: number[]; /** Which way it turns about them: the sign of `Day.spin`. */ way?: 1 | -1 };
 }

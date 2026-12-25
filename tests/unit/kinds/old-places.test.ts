@@ -1,3 +1,4 @@
+import '../../../src/alien/ossar-code';
 import { expect, it } from 'vitest';
 import { SUBSTANCES } from '../../../src/engine/matter/substances';
 import { LIVING, livingPlace } from '../../../src/flora/sites/all';

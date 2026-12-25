@@ -42,6 +42,8 @@ function told(design: string, s: Stance): Pick<Being, 'pose' | 'stance'> {
   const pose = Object.keys(poses).find(n => poses[n]!.joints === joints); if (!pose) throw new Error(`A stance of ${design} that nobody named`);
   return { pose, stance };
 }
+/** Notes an animal that stands by itself at `m`. */
+export function note(sc: Scene, being: Being, m: Affine): void { const obj = sc.object([]), own = OBJECTS.get(sc) ?? new Map<number, Being>(); OBJECTS.set(sc, own); own.set(obj, being); sc.put(obj, m); }
 export interface Worn { obj: number; limbs: Limb[] }
 function dress(sc: Scene, P: Plan, L: Limb[], o: Wear): Worn {
   const of = OF.get(P), how = HOW.get(L); if (!of || !how) throw new Error('An animal whose plan or stance is not known');

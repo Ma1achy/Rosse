@@ -8,6 +8,7 @@ import type { V3 } from './kit';
 import type { Stance } from './stance';
 import { COATS } from './records/coats';
 import { IDEAS } from './records/ideas';
+import { STUDIES } from '../counts';
 import { POSES } from './records/poses';
 import { SIX } from './records/six';
 import { COATS as VESPER_COATS, GLOW } from './records/vesper/coats';
@@ -15,7 +16,9 @@ import { POSES as VESPER_POSES } from './records/vesper/poses';
 import { TEN } from './records/vesper/ten';
 
 export interface Design { plan: Plan; coat?: Coat; poses: Readonly<Record<string, Stance>>; world: 'lyre' | 'sel' | 'vesper'; /** Its living light, for each steradian, in units of the sunlight, of which there are 20. */ glow?: V3; /** What the dust on it is. */ soil?: V3 }
-const FIRST = Object.fromEntries(IDEAS.map(i => [`first ${i.name}`, { plan: i.plan, poses: { stand: {} }, world: i.world } satisfies Design]));
+/** The first ideas were grown for their outlines alone, 170 cells long. */
+const outline = (n: string): number => { const [lo, hi] = STUDIES[n] ?? [[0, 0, 0], [3.4, 0, 0]]; return Math.max(...hi.map((v, k) => v - lo[k]!)) / 170; };
+const FIRST = Object.fromEntries(IDEAS.map(i => [`first ${i.name}`, { plan: { ...i.plan, cell: outline(`first ${i.name}`) }, poses: { stand: {} }, world: i.world } satisfies Design]));
 const WORLD: Record<string, Design['world']> = { weir: 'lyre', moorling: 'lyre', threestep: 'sel', glazier: 'sel', lampfisher: 'vesper', twain: 'vesper' };
 /** By name: the drawn-out ones by their own, the first ideas as `first <name>`. */
 export const DESIGNS: Readonly<Record<string, Design>> = {
