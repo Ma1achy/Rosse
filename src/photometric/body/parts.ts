@@ -6,21 +6,24 @@ import type { TableRoom } from './tables';
 import type { BodyScene } from './scene';
 import type { SkyReader } from './hole/layer';
 import type { RayTable } from '../lens/table';
+import type { SkyStars } from '../lens/view';
 
 /**
  * Optional parts of the body trace (rings, star surfaces, living worlds, dust between planets). The trace and its light name fixed places, each a line `// #place NAME`; a part
  * says what stands there. Without parts those lines are taken out and the text is what it was before there were any. No part may replace other text of the trace.
  *
  * What is drawn first along a ray, from the eye outward, for each ball from the nearest on:
+ *   0. `begin`    the sheet of a small thing before the eye, a leaf or a drop
  *   1. `ball`     what lies in front of the ball and belongs to no ball's own outline: rings. Then a black hole with its disc, whole; it ends with `continue`
  *   2. `surface`  a ball drawn whole by a part, its air and clouds with it: a living world. It ends with `continue`
  *   3. `over`     what lies over a plain ball and past its edge, after the trace's own air: a corona
  *   4. `leaving`  light of a plain ball's surface: a star's
- * then `end`: what lies past the last ball, still rings, and last the light of dust between the planets, all along the ray. `begin` is once a ray, before the first ball.
+ * then `end`: what lies past the last ball, still rings, then the light of dust between the planets, all along the ray, and last the sky through bent space, behind it all. `begin` is once a ray, before the first ball.
  * Light of the suns: `light_at` changes a sun's light before anything reads it (the shade of rings); `beam` may dim the direct light on ground, and only that:
  * the sky's light is added apart. There view_share goes in (docs/ports/port-living-planet.md). A star's surface gives light off and takes neither.
  */
 export const PLACES = {
+  way: 'before the first ball: p, len, d, pixel and ahead, the ray of this pixel, may be changed (an eye that moves)',
   begin: 'd, p, len, pixel; light, through, dist may be changed',
   ball: 'as begin, and b, i, id; may continue',
   surface: 'as ball, and id, cos_t, sin_t, r_px, narrow, inside; may continue',
@@ -29,6 +32,11 @@ export const PLACES = {
   end: 'as begin',
   light_at: 'in light_at(p, src): l, the light so far, may be changed',
   beam: 'in land_light(hit, body, d), for source k: beam may be dimmed',
+  ground_more: 'in land_light(hit, body, d), after the suns: lit, the light on a dull face with normal n_view, may be added to',
+  ball_sun: 'in leaving(b, normal, mu), for source k: l, its light on a ball without ground, may be dimmed',
+  ball_more: 'in leaving, after the suns: sum, the light on the face, may be added to',
+  haze: 'in air_on(b, eye, d, start, end), before the first step: o.light may be added to; t1 is where the ray ends, inside: the eye is in the air',
+  haze_sun: 'in air_on, for a step at p, dt long, and source k: l, its light there, may be dimmed',
   lie: 'at the end of land_lie(off, level): o, what lies there, may be changed',
 } as const;
 export type Place = keyof typeof PLACES;
@@ -38,8 +46,10 @@ export type Place = keyof typeof PLACES;
 export interface StarBend { holeKm: readonly number[]; rays: RayTable; least: number; past: number }
 export interface TracePart {
   id: string;
-  /** Functions and bindings, behind the trace. Names begin with the part's own word. Bindings of group 0: rings 17 and 18, stars 19, holes 20 to 22, the ground close by 23, dust between the planets 24, the water's mirror of living worlds 25. Those have groups 2 and 3 too. */
+  /** Functions and bindings, behind the trace. Names begin with the part's own word. Bindings of group 0: rings 17 and 18, stars 19, holes 20 to 22, the ground close by 23, dust between the planets 24, the water's mirror of living worlds 25, views from the suns 26 and 27, the sky through bent space 28 and the holes' 21, the small world 29 and 30, discs in which planets form 31. Kept for the shadows of things (trees, pieces), a part still to come: 32 and 33. `sunview` is not that: it holds the shadows of land and clouds in the air. Those have groups 2 and 3 too. */
   module: string;
+  /** Texts it needs that other parts may need too: each stands in the trace once. */
+  shares?: readonly string[];
   /** Layers it takes among the shared tables (tables.ts). A part has no sampled texture of its own for a table. */
   tables?: number;
   /** Its run is the last of them, which its shader finds by the number of layers: for a part with no buffer that could say where it begins. One part at most. */
@@ -68,10 +78,14 @@ export interface PartLayer {
   readonly starBend?: StarBend | null;
   /** A sky to read by direction, for a part that bends rays. */
   sky?: SkyReader | null;
+  /** All stars round the eye and how light slides, for a part that bends rays. */
+  stars?: SkyStars | null;
+  /** It is given back as soon as no scene in the picture wants it, and made again for the next one that does. */
+  readonly brief?: true;
   destroy(): void;
 }
 /** The one order of parts, whatever the order they are asked in. */
-export const ORDER = ['living', 'star', 'rings', 'hole', 'close', 'thrown', 'zodiac'] as const;
+export const ORDER = ['small', 'birth', 'living', 'sun', 'giant', 'star', 'rings', 'hole', 'close', 'sunview', 'towns', 'thrown', 'zodiac', 'bent'] as const;
 const rank = (p: TracePart) => { const i = (ORDER as readonly string[]).indexOf(p.id); if (i < 0) throw new Error(`The body trace knows no part "${p.id}"`); return i; };
 /** The name of a set of parts. */
 export const partsKey = (parts: readonly TracePart[]) => [...parts].sort((a, b) => rank(a) - rank(b)).map(p => p.id).join('+');
@@ -106,6 +120,8 @@ export function withParts(marked: string, parts: readonly TracePart[] = []): str
     return (shaded = lines(place, '  ')) && '// #bare\n';
   }).replace(/\/\/ #bare\nfn light_at\(/, 'fn light_bare(');
   if (shaded && !out.includes('fn light_bare(')) throw new Error('The place "light_at" does not stand before that function');
-  const all = [...shaded ? [`fn light_at(p: BodyPoint, src: u32) -> Lit {\n  var l = light_bare(p, src);\n${shaded}  return l;\n}`] : [], ...sorted.some(p => p.tables) ? [tablesWgsl] : [], ...sorted.map(p => p.module)];
-  return all.length ? `${out}\n${all.join('\n')}` : out;
+  const all = [...shaded ? [`fn light_at(p: BodyPoint, src: u32) -> Lit {\n  var l = light_bare(p, src);\n${shaded}  return l;\n}`] : [], ...sorted.some(p => p.tables) ? [tablesWgsl] : [], ...new Set(sorted.flatMap(p => [...p.shares ?? [], p.module]))];
+  // Two parts that never stand in one scene may share a binding: they declare it by the same line, which is kept once.
+  const had = new Set<string>(), whole = all.join('\n').replace(/^@group\(0\) @binding\(\d+\) var[^;]*;\n/gm, l => had.has(l) ? '' : (had.add(l), l));
+  return all.length ? `${out}\n${whole}` : out;
 }

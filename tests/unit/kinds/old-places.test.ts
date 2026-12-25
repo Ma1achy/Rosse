@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { SUBSTANCES } from '../../../src/engine/matter/substances';
 import { LIVING, livingPlace } from '../../../src/flora/sites/all';
 import { TREES } from '../../../src/flora/trees/all';
-import { aboutPlace, castOf, groundAt, handLaid, MAKERS, PIECE } from '../../../src/ground/core';
+import { aboutPlace, castOf, groundAt, handLaid, MAKERS, PIECE, isRiver } from '../../../src/ground/core';
 import { matterOf } from '../../../src/kinds/tree/index';
 import { PLANT } from '../../../src/kinds/herb/plants';
 
@@ -17,7 +17,7 @@ it('has every place of living-ground, plant-kinds and living-places, with plants
   }
 }, 600000);
 it('has every stony place of ground-close that needs no file, with its bodies set by hand and its water', () => {
-  for (const m of MAKERS) if (m !== 'valley' && m !== 'beech wood') { const a = aboutPlace(m), [z, ...sent] = groundAt(m, [1, 1], 0.02).slice(0, 4); expect([z!, ...sent, ...a.eye].every(Number.isFinite), m).toBe(true); expect(a.eye[2], m).toBeGreaterThan(0.1); expect(handLaid(m).length / PIECE, m).toBe(a.hand); }
+  for (const m of MAKERS) if (m !== 'valley' && m !== 'beech wood') { const a = aboutPlace(m), [z, ...sent] = groundAt(m, [1, 1], 0.02).slice(0, 4); expect([z!, ...sent, ...a.eye].every(Number.isFinite), m).toBe(true); expect(a.eye[2] - (isRiver(m) ? groundAt(m, a.eye.slice(0, 2), 0.02)[0]! : 0), m).toBeGreaterThan(0.1); expect(handLaid(m).length / PIECE, m).toBe(a.hand); }
   expect(aboutPlace('columns').hand).toBe(993); expect(aboutPlace('honeycomb').hand).toBe(6); expect(aboutPlace('river-bed').water).toBeCloseTo(-0.17, 5); expect(aboutPlace('mars').water).toBeNull();
   const one = castOf('honeycomb', handLaid('honeycomb')[13]!, 40)!; expect(one.index.length).toBeGreaterThan(300); expect(Math.max(...one.index)).toBeLessThan(one.corners.length / 12);
 }, 600000);

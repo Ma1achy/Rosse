@@ -16,7 +16,7 @@ export function observer(nm: number): [number, number, number] {
     1.217*g(437, .0845, .0278) + .681*g(459, .0385, .0725)];
 }
 // Hunt-Pointer-Estevez: XYZ to long, middle and short cones. No response is negative.
-const CONES: Mat3 = [[.38971, .68898, -.07868], [-.22981, 1.1834, .04641], [0, 0, 1]];
+export const CONES: Mat3 = [[.38971, .68898, -.07868], [-.22981, 1.1834, .04641], [0, 0, 1]];
 const CONES_XYZ: Mat3 = [[1.9101968, -1.1121239, .2019080], [.3709501, .6290543, -.0000081], [0, 0, 1]];
 
 /**
@@ -66,6 +66,29 @@ function onGrid(c: Curve, grid: readonly number[]): [number, number][] {
     out.set(j, (out.get(j) ?? 0) + w*f);
   }
   return [...out].sort((a, b) => a[0]-b[0]);
+}
+
+/** Which cone a band is, or -1. */
+export const coneOf = (id: string) => Math.max(EYE_BANDS.indexOf(id), EYE_HA_BANDS.indexOf(id));
+
+/** Wavelengths a cone is worked out at. From five on, the colours of ground, plants, snow and sea under the Sun change by less than a twentieth of what one wavelength gets wrong. */
+export const CONE_PARTS = 5;
+
+/**
+ * A cone's curve as a few wavelengths with weights that add up to 1, for light that is worked out wavelength by wavelength. The curve is cut into parts of equal weight, and each stands
+ * at its own mean: light that is flat comes out as it was, and so does light that runs straight across the curve.
+ */
+export function coneSamples(cone: number, parts: number): [um: number, weight: number][] {
+  const { um, t, lnNorm } = cones[cone]!, out: [number, number][] = []; let have = 0, at = 0;
+  for (let i = 1; i < um.length; i++) {
+    const mid = .5*(um[i]!+um[i-1]!); let w = .5*(t[i]!+t[i-1]!)*Math.log(um[i]!/um[i-1]!)/lnNorm;
+    while (w > 0) {
+      const room = 1/parts-have, now = out.length === parts-1 ? w : Math.min(w, room); have += now; at += now*mid; w -= now;
+      if (out.length < parts-1 && have >= 1/parts-1e-12) { out.push([at/have, have]); have = at = 0; }
+    }
+  }
+  if (have > 0) out.push([at/have, have]);
+  return out;
 }
 
 /** Registry entries of the cone bands, on the caller's spectral grid. */

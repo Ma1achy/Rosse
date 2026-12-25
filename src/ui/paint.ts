@@ -12,7 +12,7 @@ import { add, cross, dot, len, unit, type V3 } from './travel';
 export interface Zone extends Box {
   id: string; label: string; act: () => void;
   /** Chosen, switched on. */ on?: boolean;
-  /** Dragged or clicked along its length: 0 to 1 across, 0 to 1 down. */ slide?: (x: number, y: number, again: boolean) => void;
+  /** Dragged or clicked along its length: 0 to 1 across, 0 to 1 down. */ slide?: (x: number, y: number, again: boolean) => void; /** A handle in the scene: the hand may go beyond it. */ loose?: true;
   /** A field to type in. */ field?: { text: string; hint: string };
   /** Turned by the wheel of a mouse. */ list?: boolean;
 }
@@ -35,22 +35,23 @@ export function paint(d: Dots, m: Digicam): Laid {
   if (m.opening && !m.fault) { opens(d, m, laid); d.finish(); return laid; }
   if (m.running) { running(d, m, f, laid); d.finish(); return laid; }
   if (m.fault) { fault(d, m, f, laid); d.finish(); return laid; }
-  if (m.hidden) { if (m.said) { const k = m.sign('hide'); cap(d, k, f.W - 34 - measure(k) + 5, f.H - 20); d.text('Show', f.W - 22, f.H - 18); } laid.zones.push({ id: 'show', label: 'Show the interface', x: f.W - 40, y: f.H - 28, w: 40, h: 28, act: () => m.act('hide') }); d.finish(); return laid; }
+  if (m.hidden) { const k = m.sign('hide'), end = f.narrow ? f.W - 8 : f.cx - 66, y = f.narrow ? f.cy - 74 : f.H - 31, w = measure('Show') + (k ? measure(k) + 10 : 0); if (m.said) { if (k) cap(d, k, end - w, y - 2); d.textEnd('Show', end, y); } laid.zones.push({ id: 'show', label: 'Show the interface', x: end - w - 6, y: y - 8, w: w + 12, h: 24, act: () => m.act('hide') }); d.finish(); return laid; }
   if (e) {
     if (e.mapped) e.chart(d, m, e, f);
-    else { if (m.settings.marks && (e.trip || m.mode === 'fly' || m.mode === 'walk' || m.mode === 'orbit' && e.system) && !m.page) marks(d, m, e, f); if (m.corners && !m.page) corners(d, e); }
+    else { if (m.settings.marks && (m.awake || !m.settings.hiding[4]) && (e.trip || m.mode === 'fly' || m.mode === 'walk' || m.mode === 'orbit' && e.system) && !m.page) marks(d, m, e, f); if (m.corners && !m.page) corners(d, e); }
     if (m.measure) m.rule!.draw(d, e, f, laid);
-    if (m.page?.id === 'body' || m.page?.id === 'edit' && e.record) m.changes!.draw(d, e);
-    if (m.awake && m.mode === 'camera' && (!m.page || m.page.beside) && !m.measure && !e.mapped) m.camera!.draw(d, f, laid);
+    if (m.page?.id === 'body' || m.page?.id === 'edit') m.changes!.draw(d, e, laid);
+    if (m.awake && m.mode === 'camera' && (!m.page || m.page.beside) && !m.measure && !m.fresh && !e.mapped) m.camera!.draw(d, f, laid);
     if (m.awake && m.mode === 'light' && !m.page && !m.measure && !e.mapped) gauge(d, m, e, f, laid);
-    if (m.awake && m.mode === 'time' && !m.page && !m.measure && !e.mapped && e.time().kind !== 'none') {
+    if (m.awake && m.mode === 'time' && !m.page && !m.measure && !e.mapped && e.time().kind !== 'none' && !m.observe!.on && !m.day!.draw(d, f, laid)) {
       const t = e.time(), w = measure(t.text); d.textEnd(t.text, f.edge, f.top, t.playing ? GREEN : WHITE);
       if (t.kind === 'system') { const z: Zone = { id: 'date', label: 'Date', x: f.edge - w - 4, y: f.top - 5, w: w + 8, h: 17, act: () => m.open('date') }; laid.zones.push(z); laid.areas.push(room(z)); }
     }
     if (m.page?.id === 'find' && !e.mapped) m.search!.mark(d, e, f);
     if (m.awake && e.riden && !m.page) m.journey!.riding(d, e, f);
+    if (m.awake) m.observe!.draw(d, f, laid);
     if (m.looking) m.facts!.draw(d, e, f, laid);
-    if (m.beginning) firstKeys(d, m, f);
+    if (m.beginning) firstKeys(d, m, f); else if (!m.page && !m.measure && !e.mapped) says(d, e, f);
   }
   if (e && m.awake) m.facts!.chosen(d, e, laid);
   const begun = laid.zones.length;
@@ -62,7 +63,8 @@ export function paint(d: Dots, m: Digicam): Laid {
     // The sign that the place is inside.
     if (m.placeInside && m.page.id !== 'when') { d.frame(25, 23, 13, 13, GREEN); d.rect(30, 25, 3, 1, GREEN); d.rect(29, 26, 5, 3, GREEN); d.rect(31, 27, 1, 1, BLACK); d.rect(30, 29, 3, 2, GREEN); d.rect(31, 31, 1, 2, GREEN); }
   }
-  if (m.page && m.page.id !== 'strip' && !e?.mapped && !m.camera?.open) {
+  if (m.page?.id === 'leaf') m.guide!.draw(d, f, laid);
+  else if (m.page && m.page.id !== 'strip' && !e?.mapped && !m.camera?.open) {
     list(d, m, f, laid);
     // From the title to the last line, as wide as the lines may get.
     const own = laid.zones.slice(listed), { x, w } = laid.list!, end = Math.max(f.top + 12, ...own.map(z => z.y + z.h));
@@ -101,9 +103,9 @@ function round(l: readonly Box[]): Box { const x = Math.min(...l.map(b => b.x)),
 export const room = (b: Box): Box => ({ x: b.x - 6, y: b.y - 6, w: b.w + 12, h: b.h + 12 });
 function wheel(d: Dots, m: Digicam, f: Frame, laid: Laid) {
   const { cx, cy } = f, at = Math.max(0, MODES.findIndex(x => x[0] === m.mode)), z = laid.zones;
-  if (!m.awake) { d.icon('orbit', cx - 7, cy - 7); z.push({ id: 'wake', label: 'Open the interface', x: cx - 18, y: cy - 18, w: 36, h: 36, act: () => m.wake() }); return; }
+  if (!m.awake) { if (!m.settings.hiding[3] && m.settings.hiding[0] !== 2) d.icon('orbit', cx - 7, cy - 7); z.push({ id: 'wake', label: 'Open the interface', x: cx - 18, y: cy - 18, w: 36, h: 36, act: () => m.wake() }); return; }
   // Over an opened picture, in the map and in Find only the present mode stays.
-  const opened = !m.ring && (['picture', 'share', 'when', 'strip', 'find', 'edit', 'body', 'settings', 'devices', 'parts', 'gear', 'places', 'colours', 'keys', 'date'].includes(m.page?.id ?? '') || !!m.measure || m.looking || !!m.photos?.alone || m.beginning && !m.quiet && f.W >= 330 && f.H >= 330 || !!m.engine?.mapped && !m.page), lit = m.ring || !m.quiet && !opened, e = m.engine;
+  const opened = !!m.fault || !m.ring && (['picture', 'share', 'when', 'strip', 'find', 'edit', 'body', 'settings', 'devices', 'parts', 'gear', 'places', 'leaf', 'colours', 'keys', 'date'].includes(m.page?.id ?? '') || !!m.measure || m.looking || !!m.photos?.alone || m.mode === 'camera' && !!m.fresh || m.beginning && !m.quiet && f.W >= 330 && f.H >= 330 || !!m.engine?.mapped && !m.page), lit = m.ring || !m.quiet && !opened, e = m.engine;
   MODES.forEach(([id, name], i) => {
     const k = (i - at + 8) % 8, a = (k / 8) * 2 * Math.PI, x = Math.round(cx + RING * Math.sin(a)), y = Math.round(cy - RING * Math.cos(a)), on = !k;
     const off = !e && id !== 'settings' || id === 'walk' && !!e && !e.system || id === 'time' && !!e && e.time().kind === 'none';
@@ -144,27 +146,31 @@ function bottom(d: Dots, m: Digicam, f: Frame, laid: Laid) {
     const name = sign ?? m.sign(id), touch = m.hand === 'touch' || !name, w = (touch ? 0 : measure(name) + 10) + measure(text);
     return { w, draw: x => { if (!touch) x += cap(d, name, x, y - 2) + 4; d.text(text, x, y); }, zone: { id: 'line-' + id + (sign ?? ''), label: text, act: () => sign ? void m.esc() : m.act(id) } };
   };
-  if (!m.awake) {
+  if (!m.awake && !m.fault) {
     if (m.told) { const t = m.told; d.textEnd(t.text, f.cx - 16, f.cy - 3, t.colour === 'green' ? GREEN : t.colour === 'amber' ? AMBER : WHITE); }
     else if (!e && m.starting && !m.wait.bar) d.textEnd(m.starting, f.cx - 16, f.cy - 3);
     return;
   }
-  if (m.question) bits.push(words(m.question, AMBER));
+  if (m.fault && !m.told) bits.push(words(m.fault.short ?? 'Graphics lost', AMBER));
+  else if (!m.told && m.page?.id === 'strip' && m.pictures[m.page.row]?.missing) bits.push(words('Picture missing', AMBER));
+  else if (m.question) bits.push(words(m.question, AMBER));
   else if (m.told) bits.push(words(m.told.text, m.told.colour === 'green' ? GREEN : m.told.colour === 'amber' ? AMBER : WHITE));
   else {
     const [a, b] = m.state();
     if (a) bits.push(words(a, GREEN));
     if (b) bits.push(words(b, e?.trip || e?.mapped ? WHITE : GREY));
   }
-  const alone = !!m.photos?.alone;
-  if (!m.quiet && !m.told && !(m.beginning && f.W >= 330 && f.H >= 330)) {
+  const alone = !!m.photos?.alone || m.mode === 'camera' && !!m.fresh && !m.page;
+  if (m.fault || !m.quiet && !m.told && !(m.beginning && f.W >= 330 && f.H >= 330)) {
     const duty = m.duty();
     // What was dropped has its Go beside it, and on the way there is only the moment one goes to.
-    if (!(alone && (m.photos!.dropped || m.photos!.going))) for (const dir of ['left', 'right', 'up', 'down', 'set'] as Dir[]) {
+    if (!(m.photos?.dropped || m.photos?.going)) for (const dir of ['left', 'right', 'up', 'down', 'set'] as Dir[]) {
       const [text, deed] = duty[dir];
-      if (text && deed) bits.push({ w: 8 + measure(text), draw: x => { d.icon(('tri-' + dir) as Icon, x, y + 1, m.lit === dir ? GREEN : WHITE); d.text(text, x + 8, y, m.lit === dir ? GREEN : WHITE); }, zone: { id: 'line-' + dir, label: text, act: () => m.press(dir) } });
+      if (text && deed) bits.push({ w: 10 + measure(text), draw: x => { d.icon(('tri-' + dir) as Icon, x, y + 1, m.lit === dir ? GREEN : WHITE); d.text(text, x + 10, y, m.lit === dir ? GREEN : WHITE); }, zone: { id: (m.fault ? { set: 'retry', down: m.fault.bare ? 'copy-link' : 'copy-report' } as Record<string, string> : {})[dir] ?? 'line-' + dir, label: text, act: () => m.press(dir) } });
     }
-    if (m.listen?.clash || m.typing || m.page && (!['find', 'strip', 'when', 'edit', 'body'].includes(m.page.id) || m.hand === 'touch') || m.photos?.dropped && m.hand === 'touch' || (m.measure || m.looking) && m.hand === 'touch') bits.push(key('stop', m.listen || m.typing ? 'Cancel' : 'Back', m.sign('back')));
+    if (!m.fault) {
+    if (m.typing?.id === 'place') { const w = 10 + measure('Copy'); bits.push({ w, draw: x => { d.icon('tri-grid', x, y + 1, WHITE); d.text('Copy', x + 10, y); }, zone: { id: 'line-copy', label: 'Copy', act: () => m.heard(m.out.copy(e!.placeText(true)).then(ok => m.tell(ok ? 'Place copied' : 'Not copied', ok ? 'green' : 'amber')), 'Not copied') } }); }
+    if (m.typing && (m.typing.id !== 'place' || m.hand === 'touch') || m.page && (!['find', 'strip', 'when', 'date', 'edit', 'body'].includes(m.page.id) || m.hand === 'touch') || m.photos?.dropped && m.hand === 'touch' || (m.measure || m.looking) && m.hand === 'touch') bits.push(key('stop', m.typing ? 'Cancel' : 'Back', m.sign('back')));
     if (m.page?.id === 'places' && m.page.tab === 0 && m.page.row >= 0 && m.pictures.length || m.page?.id === 'picture') { const c = m.page.chosen; bits.push(key('save', 'Save')); if (m.page.id === 'places') bits.push(key('several', !c ? 'Choose' : c.size < m.pictures.length ? 'All' : 'None')); }
     if (m.page?.id === 'when') bits.push(key('jump', 'Jump'));
     if (m.measure?.points.length) bits.push(key('erase', 'Undo')); else if ((m.page?.id === 'edit' || m.page?.id === 'body') && !m.typing && m.changes?.count()) bits.push(key('undo', 'Undo'));
@@ -172,6 +178,7 @@ function bottom(d: Dots, m: Digicam, f: Frame, laid: Laid) {
     else if (e && !alone && !m.page && !m.measure && (m.mode === 'fly' || m.mode === 'walk' || e.trip)) bits.push(key('marks', MARKS[m.settings.marks] === 'None' ? 'Marks' : MARKS[m.settings.marks]));
     if (e && !alone && m.looking && !m.page && !m.typing) bits.push(key('make', 'Edit')); else if (e && !alone && !m.page && !m.measure && !m.looking && !e.mapped && !f.narrow) bits.push(key('places', 'Places'), key('find', 'Find'));
     if (e && !alone && !m.page && !m.measure && !m.looking && !e.mapped && m.hand !== 'touch') bits.push(key('keys', 'Keys'));
+    }
   }
   const gap = 9, most = edge - 6;
   let total = bits.reduce((w, b) => w + b.w + gap, -gap);
@@ -190,10 +197,12 @@ function list(d: Dots, m: Digicam, f: Frame, laid: Laid) {
   // The settings, places and Find say what they are by themselves; a thing that is changed is named.
   if (!['settings', 'places', 'find', 'picture', 'share', 'date', 'when'].includes(p.id)) d.textEnd(fit(m.title(), most), f.right, f.top - (tabs.length ? 40 : 21));
   const subs = m.subs(), bars: Walked[] = laid.bars = [];
-  if (tabs.length) bars.push(tabRow(d, tabs, p.tab, p.row === (subs.length ? -2 : -1), f.top - 20, 'tab', f, most, z, (by, to) => m.tab(by, to), p.id === 'find' && !!p.q));
-  let top = f.top;
+  if (tabs.length) bars.push(tabRow(d, tabs, p.tab, p.row === (subs.length ? -2 : -1), f.top - 18, 'tab', f, most, z, (by, to) => m.tab(by, to), p.id === 'find' && !!p.q));
+  // The first line: under the tabs, or in their place where there are neither tabs nor a title.
+  let top = f.top + (tabs.length ? 1 : p.id === 'date' ? -17 : 0);
   if (subs.length) { bars.push(tabRow(d, subs, p.sub ?? 0, p.row === -1, top, 'sub', f, most, z, (by, to) => m.sub(by, to))); top += 20; }
-  if (p.id === 'find') { field(d, f, top, most, p.q ?? '', 'Name, place, seed or setting', z, 'find-field', () => {}); top += 24; }
+  if (p.id !== 'find' && (tabs.length || ['picture', 'when', 'share'].includes(p.id))) top += tabs.length ? 6 : 7;
+  if (p.id === 'find') { field(d, f, top + 4, most, p.q ?? '', 'Name, place, seed or setting', z, 'find-field', () => {}); top += 25; }
   const foot = f.bottom;
   laid.list = { x: left - 4, y: top - 6, w: most + 8, h: foot - top };
   if (!rows.length) { const say = { places: 'No pictures yet', find: 'Nothing found', edit: 'No changes' }[p.id as 'find']; if (say) d.textEnd(say, f.right, top, GREY); return; }
@@ -207,13 +216,16 @@ function list(d: Dots, m: Digicam, f: Frame, laid: Laid) {
   if (p.top + fits < n) d.icon('tri-down', f.right + 5, top + (fits - 1) * ROW + 2, GREY);
   // Values that stand alone begin at one line down the page. What is edited ends at its slider instead.
   const wide = (r: Row) => r.text && !r.head ? valueWidth(r) + (r.share !== undefined ? METER + 8 : 0) : 0, names = Math.max(0, ...rows.map(r => r.text ? measure(r.name) : 0));
-  const column = p.id === 'edit' || p.id === 'body' ? null : f.right - Math.min(Math.max(0, ...rows.map(wide)), Math.max(most - names - 10, Math.round(most * .4)));
+  // Small pictures of the places stand at the right end.
+  const views = rows.some(r => r.image) && p.id === 'date' ? 48 : 0;
+  const column = p.id === 'edit' || p.id === 'body' ? null : f.right - views - Math.min(Math.max(0, ...rows.map(wide)), Math.max(most - names - 10, Math.round(most * .4)));
   // What follows from the values stands a little apart from them, while there is room.
   const gaps = p.id === 'edit' || p.id === 'body' ? rows.filter((r, i) => i && r.apart).length : 0, gap = gaps && n + gaps / 2 <= fits ? 8 : 0; let down = 0;
   for (let i = p.top; i < Math.min(n, p.top + fits); i++) {
     const r = rows[i]!; if (i && r.apart) down += gap; const y = top + (i - p.top) * ROW + down;
     if (r.sign || r.spot) { m.search!.line(d, r, i, y, left, f, z); continue; }
-    row(d, m, r, i, y, r.chosen === undefined ? end : end - 15, left, f.right, z, column);
+    row(d, m, r, i, y, r.chosen === undefined ? end - views : end - 15, left, f.right - views, z, column);
+    if (views) { const X = f.right - 44, image = r.image?.(); if (image) d.insets.push({ image, x: X + 1, y: y - 3, w: 42, h: 13 }); d.frame(X, y - 4, 44, 15, i === p.row ? WHITE : GREY); }
     // A box to switch it.
     if (r.chosen !== undefined) { const c = r.chosen ? GREEN : WHITE, x = f.right - 9; d.frame(x, y - 1, 9, 9, c); if (r.chosen) { d.line(x + 2, y + 3, x + 3, y + 5, c); d.line(x + 4, y + 4, x + 6, y + 1, c); } z.push({ id: 'box-' + r.id, label: r.name + (r.chosen ? ', off' : ', on'), x: x - 3, y: y - 5, w: 15, h: ROW - 1, on: r.chosen, act: () => { m.choose(i); m.press('set'); } }); }
   }
@@ -271,6 +283,7 @@ function row(d: Dots, m: Digicam, r: Row, i: number, y: number, end: number, lef
   }
   const name = fit(r.name, x - left), w = measure(name);
   if (on) { d.rect(x - w - 3, y - 2, w + 6, 12, WHITE); d.text(name, x - w, y, BLACK); } else d.text(name, x - w, y, colour);
+  if (r.lead && x - w - 7 > left) d.textEnd(fit(r.lead, x - w - 7 - left), x - w - 7, y, GREY);
   z.push({ id: 'row-' + r.id, label: r.name + (r.text ? ', ' + r.text : ''), x: x - w - 4, y: y - 5, w: Math.max(stop, x) - x + w + 8, h: ROW - 1, on: r.lit, act: () => { const again = m.page!.row === i; m.choose(i); if (r.run && (!r.step || again)) m.press('set'); else if (again && r.type) m.press('set'); } });
   if (r.share !== undefined) {
     meter(d, right - METER, y, r.share, !!r.held, r.was?.share);
@@ -401,6 +414,12 @@ function gauge(d: Dots, m: Digicam, e: Engine, f: Frame, laid: Laid) {
 // ---------------------------------------------------------------- look and marks
 
 /** Name and the few facts, all beginning at one line. */
+/** Of a leaf or a drop near by: what carries the picture, what is seen, and a length to go by. No picture of the small world is without them. */
+function says(d: Dots, e: Engine, f: Frame) {
+  const s = e.says(); if (!s) return;
+  const x = 10, y = f.H - (f.narrow ? 150 : 48), most = f.narrow ? f.W - 20 : f.right - 130;
+  d.text(fit(s.eye, most), x, y); d.text(fit(s.what, most), x, y + 12, GREY); scaleBar(d, e, x, y + 26);
+}
 /** The five keys to begin with, lower left, until something is pressed. */
 function firstKeys(d: Dots, m: Digicam, f: Frame) {
   if (f.narrow || f.H < 330) return;
@@ -468,7 +487,7 @@ const BALLS = [['#1b2730', '#131c23', '#8fa3ad', '#6b5442', '#4c3b2e', '#c9b39d'
 function ball(d: Dots, m: Digicam, e: Engine, f: Frame, r: readonly V3[], v: V3) {
   const R = 21.6, C = 22, x0 = f.cx, y0 = f.cy - (f.narrow ? 112 : 85), up = e.up(), pole: V3 = [0, 0, 1], [sky, skyRim, skyLine, ground, groundRim, groundLine] = BALLS[m.settings.marks - 2]! as [number, number, number, number, number, number];
   // The words of Look come down to here in a low window.
-  if (y0 - 38 < (m.looking ? f.top + 12 * (e.facts().length + (m.further ? e.further().length : 0) + 1) + 4 : 2)) return;
+  if (y0 - 38 < (m.looking ? f.top + 10 * (e.facts().length + (m.further ? e.further().length : 0) + 1) + 4 : 2)) return;
   let north = add(pole, up, -dot(pole, up)); north = len(north) > 1e-3 ? unit(north) : unit(cross(up, [1, 0, 0]));
   const east = cross(north, up), deg = 180 / Math.PI, near = (a: number, step: number, within: number) => Math.abs(((a % step) + step * 1.5) % step - step / 2) < within;
   for (let j = -C; j <= C; j++) for (let i = -C; i <= C; i++) {
@@ -501,17 +520,13 @@ export function dotted(d: Dots, way: readonly ([number, number] | null)[], c: nu
 
 // ---------------------------------------------------------------- faults and long runs
 
+/** What went wrong stands in the bottom line, with what can be done; more words than fit there stand over it. */
 function fault(d: Dots, m: Digicam, f: Frame, laid: Laid) {
-  const x = f.W - 10, words = m.fault!.text.split(' '), lines: string[] = [''];
-  for (const w of words) { const t = (lines.at(-1) + ' ' + w).trim(); if (measure(t) > Math.min(230, f.W - 20) && lines.length < 6) lines.push(w); else lines[lines.length - 1] = t; }
-  const y = f.H - 34 - lines.length * 12;
-  lines.forEach((t, i) => d.textEnd(fit(t, f.W - 20), x, y + i * 12, AMBER));
-  let to = x;
-  const button = (id: string, text: string, act: () => void) => { const w = measure(text); d.rect(to - w - 4, f.H - 26, w + 8, 13, WHITE); d.text(text, to - w, f.H - 23, BLACK); laid.zones.push({ id, label: text, x: to - w - 6, y: f.H - 30, w: w + 12, h: 20, act }); to -= w + 20; };
-  if (m.fault!.retry) button('retry', m.fault!.label ?? 'Try again', () => m.fault?.retry?.());
-  // What came of it stands on the key itself: nothing else is told while a fault is up.
-  if (m.out.report) button('copy-report', m.told && /^(Report|Not) copied$/.test(m.told.text) ? m.told.text : 'Copy report', () => m.copyReport());
-  laid.said = m.fault!.said ?? m.fault!.text;
+  const o = m.fault!, s = m.stills, edge = f.narrow ? f.W - 8 : f.cx - 66, foot = f.narrow ? f.cy - 74 : f.H - 31;
+  if (m.engine) wheel(d, m, f, laid); bottom(d, m, f, laid); laid.said = o.said ?? o.text;
+  const lines: string[] = [''], most = Math.min(230, edge - 8);
+  if (!o.bare) { for (const w of o.text.split(' ')) { const t = (lines.at(-1) + ' ' + w).trim(); if (measure(t) > most && lines.length < 6) lines.push(w); else lines[lines.length - 1] = t; } lines.forEach((t, i) => d.textEnd(fit(t, most), edge, foot - 8 - (lines.length - i) * 12, AMBER)); }
+  if (s) { d.text(fit('Picture: ' + s.name, edge - 8), 10, foot - (o.bare ? 18 : 14 + lines.length * 12), WHITE); laid.zones.push({ id: 'next-still', label: `Next picture, ${s.name}, ${s.at + 1} of ${s.of}`, x: 0, y: 0, w: f.W, h: foot - 30 - lines.length * 12, act: () => s.step(1) }); }
 }
 /** The first screen: the mark and the bar, nothing else. A file that fails has a word and a button under them. */
 function opens(d: Dots, m: Digicam, laid: Laid) {
@@ -537,4 +552,14 @@ function running(d: Dots, m: Digicam, f: Frame, laid: Laid) {
   const s = measure('Stop'); d.text('Stop', f.W - 10 - s, y + 11);
   laid.zones.push({ id: 'stop', label: 'Stop', x: f.W - 16 - s, y: y + 5, w: s + 12, h: 18, act: r.stop });
   laid.said = r.text;
+}
+
+const NICE = [1, 2, 5];
+/** A round length no longer than `most` dots at the distance looked at. */
+export function scaleBar(d: Dots, e: Engine, x: number, y: number) {
+  const each = e.perPixel() * e.session.camera.height / d.h;
+  if (!(each > 0) || !Number.isFinite(each)) return;
+  const LY = 9.4607304725808e15, u = each * 80 > .5 * LY ? LY : each * 80 > 3e10 ? 149597870700 : each * 80 > 1000 ? 1000 : 1, most = each * 80 / u, ten = 10 ** Math.floor(Math.log10(most)), n = [...NICE].reverse().find(k => k * ten <= most)! * ten, w = Math.round(n * u / each);
+  d.rect(x, y + 4, w, 1, WHITE); d.rect(x, y, 1, 5, WHITE); d.rect(x + w, y, 1, 5, WHITE);
+  d.text(say.length(n * u), x + w + 6, y - 1);
 }

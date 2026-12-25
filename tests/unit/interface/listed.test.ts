@@ -1,0 +1,44 @@
+/** The one list of what can be opened: every record with a maker is in it or named here with its reason; every id opens; names are for visitors. */
+import { readdirSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { ALIENS } from '../../../src/alien/places';
+import { LIVING } from '../../../src/flora/sites/all';
+import { MAKERS as STONY } from '../../../src/ground/core';
+import { LAND_VIEWS } from '../../../src/photometric/body/land/views';
+import { SYSTEMS, systemOf } from '../../../src/photometric/body/living/scenes';
+import { ALL_SCENARIOS } from '../../../src/photometric/presets';
+import accepted from '../../../src/ui/accepted.json';
+import { LIST, listed } from '../../../src/ui/listed';
+import { NAMED, namedPlace } from '../../../src/ui/by-name';
+import { JETS, PLACES } from '../../../src/ui/places';
+import { NEBULAE, REGIONS } from '../../../src/photometric/study/scenes';
+import { GALAXY_TO_ATOM, SMALL_SCENES } from '../../../src/small/scenes';
+
+/** Nebulae, and things of the small world with the flight to them. */
+const MORE = [...NEBULAE, ...REGIONS, ...SMALL_SCENES, { id: GALAXY_TO_ATOM }].map(x => x.id);
+
+/** Kinds of things (src/kinds) that have no scene of their own to open: which places show them, or why none does. A kind that is new must be put here or get a place. */
+const KINDS: Readonly<Record<string, string>> = {
+  'alien-animal': 'places alien-…', 'alien-things': 'places alien-…', 'beech-wood': 'ground-beech-wood', 'far-wood': 'living places', 'floating-isle': 'alien-belt-…', 'ground-pieces': 'ground-…', 'hanging-rock': 'kind-…, rock-…, fault-…, crag-…', 'laid-things': 'crag-lake, crag-valley', 'thrown-melt': 'lava-lake-…, lava-fissure-dusk, lava-ash-…', herb: 'living places', 'loose-stones': 'dry worlds', 'rock-wall': 'ground-valley',
+  'standing-mist': 'living places with mist', tree: 'living places',
+  fern: 'NOT TO BE OPENED YET: the first fern, only in tests', 'laid-building': 'NOT TO BE OPENED YET: no place has it', 'red-deer': 'NOT TO BE OPENED YET: parked with the birds', 'space-ship': 'NOT TO BE OPENED YET: no place has it', 'space-station': 'NOT TO BE OPENED YET: no place has it', template: 'a grey ball to copy',
+};
+it('holds every scene, system, landform and place there is a record of', () => {
+  const ids = LIST.map(x => x.id); expect(new Set(ids).size).toBe(ids.length);
+  const all = [...ALL_SCENARIOS, ...SYSTEMS, ...PLACES, JETS, ...LAND_VIEWS, ...NAMED].map(x => x.id).concat(MORE); for (const id of all) expect(listed(id), id).toBeDefined(); expect(new Set(all).size).toBe(ids.length);
+  // Each maker, asked by its own name and not by the list of what opens.
+  for (const m of LIVING) expect(listed('place-' + m.replaceAll(' ', '-')), m).toBeDefined(); for (const m of STONY) expect(listed('ground-' + m.replaceAll(' ', '-')), m).toBeDefined();
+  for (const m of ALIENS) expect(ids.some(id => id === `alien-${m}` || id.startsWith(`alien-${m}-`)), m).toBe(true);
+});
+it('names every kind of thing, with the places that show it or the reason why none does', () => { expect(Object.keys(KINDS).sort()).toEqual(readdirSync('src/kinds', { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort()); });
+it('has only ids that open', () => { const galaxies = new Set(ALL_SCENARIOS.map(s => s.id)), stars = new Set<string>([...PLACES.map(p => p.id), JETS.id, ...MORE]); for (const { id } of LIST) expect(galaxies.has(id) || stars.has(id) || !!systemOf(id)?.frame || !!namedPlace(id), id).toBe(true); });
+it('says of every yes what it rests on, and has no other', () => { for (const x of LIST) expect(x.accepted, x.id).toBe(x.id in accepted); for (const [id, why] of Object.entries(accepted)) expect(why, id).toMatch(/^on the live page [0-9a-f]{9}|^beside OLD, .+, [0-9a-f]{9}/); });
+it('takes a yes only for what is there, with the picture it was given for', () => { for (const [id, why] of Object.entries(accepted)) { expect(listed(id)?.accepted, id).toBe(true); expect(why.length, id).toBeGreaterThan(10); } for (const x of LIST) if (/^(place|ground|alien)-/.test(x.id) && !(x.id in accepted)) expect(x.accepted, x.id).toBe(false); });
+it('speaks to a visitor', () => {
+  const seen = new Set<string>();
+  for (const { id, name, tab, kind } of LIST) {
+    expect(name, id).toMatch(/^[\p{Lu}\d]/u); expect(name, id).not.toMatch(/_|\b[0-9a-f]{7,}\b|^[PSCL] [a-z]|^At /); expect(name.length, id).toBeLessThan(60); expect(kind.split(' ').length, id).toBeLessThan(3);
+    if (id.includes('-')) expect(name.toLowerCase(), id).not.toBe(id); expect(seen.has(`${tab}/${name}`), `${tab}/${name}`).toBe(false); seen.add(`${tab}/${name}`);
+  }
+});
+it.runIf(process.env.NAMES)('prints', () => { for (const x of LIST) console.log(`NAME ${x.tab} | ${x.kind} | ${x.name} | ${x.id}${x.accepted ? ' | yes' : ''}${x.slow ? ' | slow' : ''}`); });
