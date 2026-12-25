@@ -8,7 +8,7 @@ import { Kept } from './kept';
 import { cross, dot, unit } from './land/noise';
 import type { V3 } from './light';
 import { radiance } from './planck';
-import { sentAt, systemFrames, type BodyScene, type Sphere } from './scene';
+import { letGo, sentAt, systemFrames, type BodyScene, type Sphere } from './scene';
 
 /** Axes on the system's: the pole, the first sun's meridian on the equator, and the way from it to growing longitudes. `spin`: land/heat.ts. */
 export interface Day { pole: V3; noon: V3; side: V3; suns: Heater[]; spin: number }
@@ -27,7 +27,7 @@ export function dayOf(scene: BodyScene, s: Sphere, suns: readonly Sphere[]): Day
   }
   return { pole, noon, side, spin, suns: suns.map((x, k) => {
     const l = Math.hypot(...to[k]!), v = unit(to[k]!);
-    return { sinLatitude: round(dot(v, pole)), longitude: round(Math.atan2(dot(v, side), dot(v, noon))), watts: scene.calm ? Math.exp(Math.round(Math.log(STEFAN * x.temperatureK ** 4 * (x.radiusM / l) ** 2) / scene.calm) * scene.calm) : Math.round(STEFAN * x.temperatureK ** 4 * (x.radiusM / l) ** 2) };
+    return { sinLatitude: round(dot(v, pole)), longitude: round(Math.atan2(dot(v, side), dot(v, noon))), watts: scene.calm ? Math.exp(Math.round(Math.log(STEFAN * x.temperatureK ** 4 * (x.radiusM / l) ** 2 * letGo(scene, x)) / scene.calm) * scene.calm) : Math.round(STEFAN * x.temperatureK ** 4 * (x.radiusM / l) ** 2 * letGo(scene, x)) };
   }) };
 }
 

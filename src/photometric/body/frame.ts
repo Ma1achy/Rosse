@@ -4,7 +4,7 @@ import { cameraFocalPx, cameraPlace, cameraRotationMatrix, type CameraState, typ
 import { commonFrame, convert, convertVector, sameFrame, type Frame } from '../../core/frames';
 import { dayOf, type Day } from './warm';
 import { radiance } from './planck';
-import { AU_M, limbDarkening, sentAt, type BodyScene, type Sphere } from './scene';
+import { AU_M, letGo, limbDarkening, sentAt, type BodyScene, type Sphere } from './scene';
 import { farAt } from './hole/far';
 import { gravityM, reachRg } from './hole/index';
 import { leaves } from './star';
@@ -17,12 +17,21 @@ export const BallRows = new Table('BALL', {
 } as const);
 /** Struct Source. */
 export const SourceRows = new Table('SOURCE', { flux: ['r', 'g', 'b', 'ball:u32'], limb: ['r', 'g', 'b', 'strips:u32'] } as const);
-export const BALL_FLOATS = 4 * BallRows.rows, SOURCE_FLOATS = 4 * SourceRows.rows;
+export const BALL_FLOATS = 4 * BallRows.rows, SOURCE_FLOATS = 4 * SourceRows.rows, PAIR_FLOATS = 4;
 const xyz = (v: ArrayLike<number>) => ({ x: v[0]!, y: v[1]!, z: v[2]! }), rgb = (v: ArrayLike<number>) => ({ r: v[0]!, g: v[1]!, b: v[2]! });
 const each = (f: (i: number) => number): V3 => [f(0), f(1), f(2)];
 
 /** Per channel, the observed wavelengths (um) it adds up and their weights (spectra.ts channelBands). */
-export interface Bands { channels: [um: number, weight: number][][]; z: number }
+export interface Bands {
+  channels: [um: number, weight: number][][]; z: number;
+  /** Width of each channel's filter in ln(wavelength) where the observer has set one (spectra.ts channelWidths); null or absent: a broad one. */
+  widths?: readonly (number | null)[];
+}
+/** Whether channel c is a filter no wider than `most` (ln wavelength) with this line of the source (um, at rest) in it. */
+export const onLine = (b: Bands, c: number, um: number, most: number) => {
+  const width = b.widths?.[c];
+  return width != null && width <= most && b.channels[c]!.some(([at]) => Math.abs(Math.log(at / (um * (1 + b.z)))) <= width / 2);
+};
 export interface BodyFrame {
   /** Spheres from the nearest outward, as drawn; `pairs` and `cover` count by this order. */
   order: Sphere[];
@@ -72,7 +81,7 @@ export function lighting(scene: BodyScene, bands: Bands) {
   const light = (s: Sphere) => each(c => bands.channels[c]!.reduce((a, [um, w]) => a + w * radiance(s.temperatureK, um, bands.z), 0));
   const byName = [...scene.spheres].sort((a, b) => a.id < b.id ? -1 : 1), lit = byName.filter(s => s.albedo !== undefined), mid = each(i => lit.reduce((a, s) => a + s.position[i]! / lit.length, 0));
   const stars = byName.filter(s => s.albedo === undefined).map(sphere => {
-    const flux = each(c => Math.PI * light(sphere)[c]! * (sphere.radiusM / AU_M) ** 2);
+    const flux = each(c => Math.PI * light(sphere)[c]! * (sphere.radiusM / AU_M) ** 2 * letGo(scene, sphere));
     return { sphere, flux, strength: Math.max(...flux) / Math.hypot(...each(i => sphere.position[i]! - mid[i]!)) ** 2 };
   }).sort((a, b) => b.strength - a.strength || (a.sphere.id < b.sphere.id ? -1 : 1));
   const suns = stars.map(s => s.sphere);
