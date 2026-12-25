@@ -51,6 +51,8 @@
     {"file": "src/photometric/volume/hii-sum.ts", "sites": 1, "pass": "hii sum", "grows": "bricks", "worst": "24 bricks of 40 regions a frame", "bound": "cap"},
     {"file": "src/photometric/volume/hii-gpu.ts", "sites": 1, "pass": "hii front map", "grows": "texels of maps", "worst": "4 x 128 x 128 texels and one crafted region a frame", "bound": "cap"},
     {"file": "src/photometric/volume/remnant-gpu.ts", "sites": 1, "pass": "shell map", "grows": "texels of maps", "worst": "512 x 512 texels a frame", "bound": "cap"},
+    {"file": "src/photometric/study/net.ts", "sites": 1, "pass": "pulsar nebula map", "grows": "texels of its map x cells, knots and waves", "worst": "1800 x 1800, 128 rows a submit, each waited for", "bound": "load"},
+    {"file": "src/photometric/study/planetary-make.ts", "sites": 1, "pass": "planetary nebula grid", "grows": "directions x radii", "worst": "384 x 384 x 192 (512 x 512 x 256 where a buffer may hold it), 32 rows a submit, each waited for", "bound": "load"},
     {"file": "src/photometric/volume/fill.ts", "sites": 2, "pass": "vt fill", "grows": "bricks that came into view", "worst": "no most a frame: up to the 768 of the pool", "bound": "budget"},
     {"file": "src/photometric/volume/starlight.ts", "sites": 1, "pass": "starlight fill", "grows": "fixed cells", "worst": "slices, each waited for", "bound": "budget"},
     {"file": "src/photometric/volume/starlight.ts", "sites": 3, "pass": "starlight regions, bands, eye", "grows": "galaxies (4), regions", "worst": "64 x 64 x 12 and 96 x 64 x 32 cells each", "bound": "fixed"},
