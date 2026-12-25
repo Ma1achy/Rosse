@@ -1,4 +1,5 @@
 /** The one worker of the engine: every kind's jobs and placing, and those of others who ask the same queue. */
+import '../alien/ossar-code';
 import { answer, type CrewCall, type CrewNews } from '../engine/crew';
 import { GROUND_MAP } from '../engine/fields/near';
 import { takeMap, type MapNote } from '../photometric/body/living/relief';

@@ -1,4 +1,5 @@
 /** Makes a planet's slow map, its cloud pages and the clouds' lumps away from the frame. */
+import '../../../alien/ossar-code';
 import { billowBlock } from '../../planet/data';
 import { globeOf } from './relief';
 import { cloudPages, weatherMap, type CloudJob } from './weather';

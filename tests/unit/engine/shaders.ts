@@ -9,7 +9,8 @@ import { withFlow } from '../../../src/photometric/volume/flow-wgsl';
 import { bentStars } from '../../../src/photometric/lens/stars';
 import { skyStandIn } from './sky-stand-in';
 import { fillCode, marchCode } from '../../../src/photometric/body/hole/layer';
-import { mixes } from './trace-parts';
+import { mixes, smoky } from './trace-parts';
+import { withFume } from '../../../src/photometric/body/fume';
 import { bakeCode } from '../../../src/engine/matter/tiles';
 
 export const shaders = (): Record<string, string> => ({
@@ -27,5 +28,6 @@ export const shaders = (): Record<string, string> => ({
 }`,
   mirror: mirrorCode(), ground: groundCode(), join: joinCode(), 'join-points': joinCode(true), points: pointsCode(), 'points-draw': spotsCode(),
   'matter-tiles': bakeCode(),
+  ...smoky(), ...Object.fromEntries(KINDS.map(k => [`light-${k.id}-fume`, withFume(lightCode(k))])),
   ...Object.fromEntries(KINDS.flatMap(k => [[`see-${k.id}`, seeCode(k)], [`light-${k.id}`, lightCode(k)], [`shade-${k.id}`, shadeCode(k)]])),
 });
