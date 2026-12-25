@@ -18,6 +18,8 @@ def scene(name, lenses, eye, look, half, n=40, **k):
 H = P.hole; out = []
 for D, half in ((60, .7), (400, .3), (20000, .01)): out.append(scene('still hole from %d' % D, P.Lenses().add(H((0, 0, 0), 1.)), (-D, 0, 0), (1, 0, 0), half, holes=[[0, 0, 0, 1., 0, 0, 0]]))
 out.append(scene('spinning hole from 30', P.Lenses().add(H((0, 0, 0), 1., (0, .3, .85))), (-26, 0, 15), (26, 0, -15), .5, holes=[[0, 0, 0, 1., 0, .3, .85]]))
+out.append(scene('still hole from 30, aside', P.Lenses().add(H((0, 0, 0), 1.)), (-26, 0, 15), (26, 0, -15), .5, holes=[[0, 0, 0, 1., 0, 0, 0]]))
+out.append(scene('spin along the axis, eye in the plane', P.Lenses().add(H((0, 0, 0), 1., (0, 0, .9))), (-30, 0, 0), (1, 0, 0), .5, holes=[[0, 0, 0, 1., 0, 0, .9]]))
 u = np.array([0., 1, .35]); u /= np.linalg.norm(u)
 for sep, D in ((14., 70.), (40., 110.)):
     L = P.Lenses(); hs = [(u * sep * -.4, .6), (u * sep * .6, .4)]
