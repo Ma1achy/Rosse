@@ -46,8 +46,9 @@ export function groundRows(soils: readonly string[], w: GroundPlace): (MaterialR
     'stained soil': () => made('grains', { of: [['stained soil', .86], ['basalt', .14], ['', 0], ['stained soil', 0]], rough: .9, relief: .045, piece: [.018, .006, .01, 0], own: [.38, dry ? .25 : .5, .5, .2, 0, 0, .3] }),
     // Ripples where wind can carry sand, longer where things weigh less (PRIOR: by the root of the pull). Without air only grains.
     'dark sand': () => made('grains', { of: [['dark sand', .93], ['basalt', .07], ['', 0], ['dark sand', 0]], rough: .85, relief: .01, piece: [.0012, .0005, 0, 0], own: [.5, .8, .5, .15, w.air ? .12 / Math.sqrt(pull) : 0, w.air ? .0065 / Math.sqrt(pull) : 0, .4] }),
-    // Finer than a hand; what lies loose is broken, and rain rounds it.
-    pebbles: () => made('grains', { of: [['basalt', .6], ['shale', .25], ['sandstone', .15], ['', 0]], rough: .6, relief: .006, piece: [.075, .035, .04, 0], own: [.42, dry ? .12 : .6, .5, .3, 0, 0, .04] }),
+    // Finer than a hand; what lies loose is broken, and rain rounds it. What lies between them must have a name, though the soil stands there: a share without one is booked on the first, and
+    // then pebbles cover all of a ground that has a few.
+    pebbles: () => made('grains', { of: [['basalt', .6], ['shale', .25], ['sandstone', .15], ['dust', 0]], rough: .6, relief: .006, piece: [.075, .035, .04, 0], own: [.42, dry ? .12 : .6, .5, .3, 0, 0, .04] }),
     slabs: () => made('courses', { form: 3, of: [['sandstone', .8], ['shale', .2], ['', 0], ['dust', 0]], rough: .8, relief: .012, piece: [.95, .7, .05, .05], own: [.12, .05, .06, .03, .25, .04, .015] }),
   };
   return [...soils, 'pebbles', 'slabs'].map((name, i) => build[name] ? varied(lives(build[name]!()), mh(w.seed | 0, i, 0, 911)) : null);
