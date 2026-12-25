@@ -1,3 +1,7 @@
+import { LIT, isLit } from '../early/first-gas-view';
+import { FPS, SPAN, flightWords } from '../early/flight';
+import { AGES, CLOSE, youngOf } from '../early/young-view';
+import { isAccepted } from '../photometric/generator';
 import { SUNLIGHT, whiteFor } from '../graph/looks';
 import { optics } from '../core/optical-zoom';
 import { exposureLimits, shutter } from '../photometric/observe/exposure';
@@ -23,6 +27,7 @@ import { REGISTERED_BANDS } from '../photometric/spectra';
 import { PHYSICAL_CAMERA_PRESETS, resolveCameraPresetForState } from '../photometric/camera-optics';
 import { CENTRE_UM, DEFAULT_BAND_SIGMA } from '../photometric/physics/spectrum/passband';
 import type { ChannelChoice } from '../session/renderer-session';
+import { linesOf } from '../photometric/drawn/ribbon';
 import { regimeLabelForWavelength } from '../session/defaults';
 import { viewpoints } from './viewpoints';
 import { CHANGES_DISC, keepPlaces } from '../photometric/physics/gas/place-disc';
@@ -486,6 +491,12 @@ export function createSchema(session: RendererSession, actions: {
     help:'Linear views bypass the display stretch.'});
   o('drawn', 'Drawn by hand', {visibleWhen: finished, options: {Off: 'off', Ink: 'ink', Chalkboard: 'chalk', 'Sepia plate': 'observer', 'White ink': 'white-ink', Pencil: 'graphite', 'Coloured pencil': 'pencil', Watercolour: 'watercolour', 'Pencil and watercolour': 'wash', Oil: 'oil'},
     read: () => obs.drawn?.mode ?? 'off', write: v => { obs.drawn = v === 'off' ? undefined : { ...obs.drawn, mode: v as NonNullable<typeof obs.drawn>['mode'] }; }});
+  // How a drawing is laid: only while one is chosen, and only by the looks that are drawn with a pen.
+  const penned = () => finished() && !!obs.drawn && ['ink', 'chalk', 'observer', 'white-ink'].includes(obs.drawn.mode), draw = (patch: Partial<NonNullable<typeof obs.drawn>>) => { obs.drawn = { ...obs.drawn!, ...patch }; };
+  add('drawnLines', 'Lines', {visibleWhen: penned, options: {Scanned: 'scans', Grown: 'grown'}, read: () => linesOf(obs.drawn!.mode, obs.drawn!.lines), write: v => draw({ lines: v as 'grown' | 'scans' })}, 'obs');
+  add('drawnDots', 'Dots', {visibleWhen: penned, options: {'By the light': 'light', 'Fixed number': 'first'}, read: () => obs.drawn!.dots ?? 'light', write: v => draw({ dots: v as 'light' | 'first' })}, 'obs');
+  add('drawnSketch', 'Sketch', {visibleWhen: () => penned() && linesOf(obs.drawn!.mode, obs.drawn!.lines) === 'scans', options: {None: 'none', Arms: 'arms', Galaxy: 'whole', Envelope: 'envelope'}, read: () => obs.drawn!.sketch ?? 'none', write: v => draw({ sketch: v === 'none' ? undefined : v as 'arms' | 'whole' | 'envelope' })}, 'obs');
+  add('drawnSlip', 'Slipped inks', {visibleWhen: penned, read: () => !!obs.drawn!.slip, write: v => draw({ slip: !!v })}, 'obs');
   o('autoExposure', 'Display stretch', {visibleWhen:()=>stretched() && !obs.exposureProgram,help:'Adjust brightness without changing the shutter.',segmented: true, options: {Auto: true, Manual: false},
     read: () => !!obs.autoExposure});
   // One metering pattern for every automatic exposure, film bodies included.
@@ -532,6 +543,28 @@ export function createSchema(session: RendererSession, actions: {
   o('deepFieldDensity', 'Galaxy density', {requires: 'enableDeepField', range: [0, 2.5, .01], visibleWhen: () => !!obs.enableDeepField && !obs.universeSky});
   o('enableForegroundStars', 'Foreground stars', {read:()=>!!obs.enableForegroundStars, help:'Include Milky Way stars in front of the target.'});
   o('cirrusStrength', 'Foreground dust', {range: [0, 1, .02], help: 'Galactic cirrus (IFN) in the foreground sky.'});
+  // The first light (src/early): behind everything, in every band that sees 2.7 K. Its own contrast is one part in 100 000.
+  const first = {visibleWhen:()=>obs.firstLight!==false};
+  o('firstLight', 'First light', {read:()=>obs.firstLight!==false, help:'The microwave background, the last layer behind everything: a black body of 2.7255 K. Invisible to the eye; seen from about 0.2 mm to radio at a chosen wavelength.'});
+  o('firstLightGain', 'First light, contrast', {...first, range:[1,12000,1], logarithmic:true, unit:'×', read:()=>obs.firstLightGain ?? 1,
+    caption:()=>(obs.firstLightGain ?? 1)===1 ? 'True contrast: looks even' : `Ripples × ${Math.round(obs.firstLightGain!).toLocaleString('en')}`, help:'1 is the truth: ripples of a few parts in 100 000, which no picture can show. Anything else raises them all alike.'});
+  o('firstLightToGo', 'First light, distance', {...first, range:[-60,13880,1], unit:'Mpc to go', read:()=>obs.firstLightToGo ?? 13880, write:v=>{ if (Number(v)>=13880) delete obs.firstLightToGo; else obs.firstLightToGo=Number(v); },
+    help:'Flight to the wall with the clock stopped. A real traveller never reaches it: time goes on, and the wall recedes and cools.'});
+  o('firstLightMatched', 'First light, seen as', {...first, range:[0,6000,50], unit:'K', read:()=>obs.firstLightMatched ?? 0, help:'Scales wavelengths so that the mean sky looks like a body of this temperature, at the brightness of a galaxy. 0 leaves the bands as they are.'});
+  o('firstLightSheet', 'First light, map', {...first, options:{Off:'off','False colour':'camera','Whole sky':'oval'}, read:()=>obs.firstLightSheet ?? 'off', write:v=>{ if (v==='off') delete obs.firstLightSheet; else obs.firstLightSheet=v as 'camera'|'oval'; }, help:'Labelled view: blue is colder, red is warmer than the mean, by the range below. The whole map takes many minutes the first time.'});
+  const sheet = {visibleWhen:()=>obs.firstLight!==false && !!obs.firstLightSheet};
+  o('firstLightLimit', 'Map range', {...sheet, range:[30,4000,10], logarithmic:true, unit:'µK', read:()=>obs.firstLightLimit ?? 330});
+  o('firstLightPolarised', 'Polarisation', {...sheet, read:()=>!!obs.firstLightPolarised, help:'Texture along the direction of polarisation; its depth is the strength.'});
+  o('firstLightPatch', 'Deep patch', {...first, read:()=>!!obs.firstLightPatch, help:'16 by 9 degrees with every scale from the shared field and nothing drawn at random.'});
+  o('firstLightCluster', 'Cluster in front', {...first, read:()=>!!obs.firstLightCluster, help:'Two merging clusters at redshift 0.3: dark below 217 GHz, bright above.'});
+  o('web', 'Cosmic web', {options:{Off:'off','From 30 Mpc':'picture','From here':'here','Flight outward':'flight',...Object.fromEntries(Object.entries({ ...LIT, ...CLOSE }).map(([id, l]) => [l.label, id])),'One galaxy, ten ages':'one-galaxy'}, read:()=>obs.web ?? 'off', write:v=>{ if (v==='off') delete obs.web; else obs.web=v as NonNullable<typeof obs.web>; },
+    help:'Labelled view: matter between the galaxies, violet where its gas is cool, amber where it is hot. Galaxies in their own light, drawn too large. The first view takes minutes.'});
+  o('webRedshift', 'Web, redshift', {visibleWhen:()=>obs.web==='picture'||obs.web==='here', range:[0,14,.1], read:()=>obs.webRedshift ?? 0});
+  o('webMoment', 'Flight, moment', {visibleWhen:()=>obs.web==='flight', range:[SPAN[0],+SPAN[1].toFixed(2),1/FPS], unit:'s', read:()=>obs.webMoment ?? 0, write:v=>{ delete obs.webGone; obs.webMoment=Number(v); }, caption:()=>flightWords(obs.webMoment ?? 0),
+    help:'The flight outward as a film: out of a galaxy like ours, along one line of sight to the first stars, through the dark ages and into the glow of the last scattering. Slow where there is much to see, fast in between.'});
+  o('webGone', 'Web, distance', {visibleWhen:()=>obs.web==='flight', range:[8,9700,1], unit:'Mpc', read:()=>obs.webGone ?? 17, write:v=>{ delete obs.webMoment; obs.webGone=Number(v); }, help:'Outward with the clock stopped: each place is shown at the age its light left.'});
+  o('webAge', 'Galaxy, age', {visibleWhen:()=>obs.web==='one-galaxy', range:[AGES[0]!,AGES.at(-1)!,.05], unit:'billion years', read:()=>obs.webAge ?? AGES.at(-1)!, help:'One galaxy from 450 million years after the start to today, all at one scale. The nearest of ten ages is shown.'});
+  o('webGrow', 'Web, size of galaxies', {visibleWhen:()=>!!obs.web && !isLit(obs.web) && !youngOf(obs), range:[1,12,.5], unit:'×', read:()=>obs.webGrow ?? 6});
   let savedSky = {enableDeepField:true,deepFieldDensity:.35,enableForegroundStars:false,cirrusStrength:.14};
   const isolated = () => !(obs.enableDeepField && obs.deepFieldDensity) && !obs.enableForegroundStars && !obs.cirrusStrength;
   add('toggleIsolated', 'Isolate galaxy', {caption: () => isolated() ? 'Restore sky' : 'Isolate galaxy', action: () => {
@@ -582,8 +615,15 @@ export function createSchema(session: RendererSession, actions: {
   o('numbersDetail', 'Pixels a ray', {...shows(), tier: 'advanced', range: [1, 8, 1], read: () => obs.numbersDetail ?? 2, help: 'Bounds the cost: 2 takes a quarter of the rays of 1.'});
   o('numbersLegend', 'Scale on the picture', {...shows(), read: () => obs.numbersLegend !== false});
 
+  // By something other than the light that is there (senses/).
+  section = 'Other senses';
+  o('sense', 'See by', {visibleWhen: () => !!obs.sense || session.senses && !!(session.starSystem?.scene ?? session.renderer.bodies), read: () => obs.sense ?? 'light', write: v => { obs.sense = v === 'light' ? undefined : v as typeof obs.sense; }, options: {Light: 'light', Echoes: 'sound', 'Laser distance': 'laser'},
+    help: 'Echoes of knocks in the air of a world, or how far a laser goes. Colours are a key, not light.'});
+  o('senseAt', 'Time after the knock', {visibleWhen: () => obs.sense === 'sound', range: [0, 4, .01], read: () => obs.senseAt ?? .12});
+  o('senseLegend', 'Key on the picture', {visibleWhen: () => !!obs.sense, read: () => obs.senseLegend !== false});
+
   section = 'Dark matter';
-  p('haloModel', 'Halo behind the rotation curve', {tier: 'advanced', read: () => params.haloModel ?? 'hernquist',
+  p('haloModel', 'Halo behind the rotation curve', {tier: 'advanced', visibleWhen: () => !isAccepted(params), read: () => params.haloModel ?? 'hernquist',
     options: {'As before': 'hernquist', 'Corrected (same as this view)': 'contracted'},
     help: 'The corrected halo keeps its outer mass and is drawn in by stars and gas. It changes orbits and disc heights.'});
 
