@@ -36,6 +36,7 @@ fn ground_pieces_pose(it: Head, piece: u32, v: u32) -> Vertex {
 
 fn ground_pieces_matter(it: Head, h: Hit, fp: f32) -> Matter {
   let all = ground_pieces_read(it.row);
+  maker_airless = all.airless > 0.5;
   let one = ground_pieces_piece_read(it.pieces + h.part * PIECE_WORDS);
   let n = normalize(h.n);
   // On the piece itself, so that its pattern lies still whatever carries it.

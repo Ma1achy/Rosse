@@ -48,9 +48,10 @@ const kindOf = (m: MadeKind | MadeWorld): MadeKind => typeof m === 'string' || '
 export const madeList = (m: MadeKind | MadeWorld): readonly Substance[] => [...LISTS[kindOf(m) as SoilKind].map(x => x[1]), 'shade'];
 export const brightOf = (land: { made?: MadeKind }) => land.made && !painted(land.made) ? BRIGHT : 1;
 /** The light law of its ground (planet-surfaces/render.ts, ground): surge and width of Hapke's; a width below 0: plain matte facets. `hot`: K where the sun stands overhead. */
-export function lawOf(land: { made?: MadeKind }): { surge: number; width: number; hot: number } {
+export function lawOf(land: { made?: MadeKind; place?: { maker: string } }): { surge: number; width: number; hot: number } {
   const k = land.made;
-  if (!k) return { surge: 0, width: 0, hot: 0 };
+  // The Moon's ground from near (src/ground, `way` 1): a law without parameters of its own.
+  if (!k) return { surge: land.place?.maker === 'moon' ? -1 : 0, width: 0, hot: 0 };
   if (k === 'first-earth') return { surge: 0, width: -1, hot: 0 };
   // planet-lava/scene-globe.ts, strip: matte ground, its glow, and rock cloud whose tops have this share of the warmth below.
   if (typeof k === 'string' && k in LAVA_WORLDS) return { surge: 0, width: -1, hot: -2 - LAVA_WORLDS[k as WorldKind].dims };

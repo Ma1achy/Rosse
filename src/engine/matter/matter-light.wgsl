@@ -13,6 +13,8 @@ struct Skin {
 var<private> maker_through: vec3f;
 var<private> maker_glow: vec3f;
 var<private> maker_mirror: vec3f;   // mirrored straight on: then it is all metal, or a film as thin
+// Stone and soil of a world without air by the old maker's own law (airless-law.wgsl); false for all others.
+var<private> maker_airless: bool;
 
 const WATER_INDEX = 1.33;
 const LEAST_ROUGH = 0.02;
@@ -131,6 +133,7 @@ fn matter_sun(s: Skin, to: vec3f, width: f32, out: vec3f) -> vec3f {
   }
   // From behind only what a thin thing lets through, evenly to all sides.
   if (l <= 0.0) { return s.through * past_front(s, -l) * past_front(s, v) * -l / 3.14159265; }
+  if (maker_airless) { return airless_law(s.n, to, out, s.sent) / 3.14159265; }
   // A wide source blurs its mirror image as roughness does.
   let a = min(s.rough + 0.5 * width, 1.0);
   let a2 = a * a;

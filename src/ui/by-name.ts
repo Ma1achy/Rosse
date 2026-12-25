@@ -1,0 +1,82 @@
+/**
+ * Places that open by name and stand in no list: the imagined worlds (`alien-…`, src/alien/systems.ts), the places where things grow (`place-…`, src/flora/sites) and the stony ones
+ * (`ground-…`, src/ground/core.ts), fungi and small green things (`fungi-…` and `green-…`, src/flora/fungi.ts), each from the camera of its old picture. A name comes from `?place=` or from the viewer's setPreset. Old landforms have their own ids (living/scenes.ts systemOf).
+ */
+import { ALIEN_SYSTEMS } from '../alien/systems';
+import { alienCamera, alienWorld } from '../alien/worlds';
+import { mat3ToQuat, type CameraState } from '../core/camera';
+import { PC_PER_KM, childFrame, convert, convertVector } from '../core/frames';
+import { inFrame, standing } from '../engine/stand';
+import { FUNGI_IDS, FUNGI_LIGHT } from '../flora/fungi';
+import { LIVING, livingSky } from '../flora/sites/all';
+import { MAKERS as STONY, groundSoon, type Maker as StonyId } from '../ground/core';
+import { broadAt, isFungi, isLiving, makerSoon, viewOf, type Maker } from '../ground/makers';
+import { direction } from '../photometric/body/land/cube';
+import type { V3 } from '../photometric/body/light';
+import { type Planet, WORLDS } from '../photometric/body/living/record';
+import { livingSphere } from '../photometric/body/living/scenes';
+import { AU_M, SUN_RADIUS_M, systemFrames, type BodyScene } from '../photometric/body/scene';
+import { galacticDirection, MILKY_WAY_KPC_PER_UNIT, SUN_POSITION } from '../photometric/milky-way';
+import { flightFrames, sceneFrame } from '../photometric/scene/frames';
+import type { Moment } from '../universe/clock';
+
+export interface Named { id: string; name: string; /** Until its maker can be asked. */ soon(): Promise<void>; make(time: Moment): BodyScene; camera(scene: BodyScene, kpcPerUnit: number): Partial<CameraState> }
+const big = (s: string) => s[0]!.toUpperCase() + s.slice(1).replaceAll('-', ' '), called = (s: string) => s.replaceAll(' ', '-');
+/** Where such a place lies on its world. */
+const AT: [face: number, u: number, v: number] = [0, 0.31, 0.27], RAD = Math.PI / 180, AIR = 101325;
+/** The old records count the sun's way from x to y, those of cloud/photo-real as a compass does, from y to x. */
+const way = (az: number, el: number): V3 => [Math.cos(az * RAD) * Math.cos(el * RAD), Math.sin(az * RAD) * Math.cos(el * RAD), Math.sin(el * RAD)], compass = (az: number, el: number) => way(90 - az, el);
+/** Ways to the suns of the stony places' pictures, on the place's axes: the maker says the same (ground/core.ts `aboutPlace`), but a link is read before it has come. The valley's and the wood's are those of cloud/photo-real (valley.rs, wood.rs `view`). */
+export const STONY_SUNS: Readonly<Record<string, V3>> = {
+  valley: compass(218, 31), 'beech wood': compass(292, 43),
+  mars: [-0.362, -0.777, 0.515], moon: [-0.449, 0.844, 0.292], titan: [-0.587, 0.492, 0.643], europa: [-0.791, -0.457, 0.407], io: [-0.568, -0.676, 0.469], 'river-bed': [-0.532, 0.447, 0.719], shingle: [0.224, 0.837, 0.5], pavement: [0.73, 0.511, 0.454],
+  clay: [-0.394, 0.741, 0.545], salt: [-0.573, 0.683, 0.454], karst: [-0.76, -0.277, 0.588], honeycomb: [-0.604, -0.507, 0.616], columns: [-0.75, -0.433, 0.5], tor: [0.476, -0.679, 0.559], glacier: [-0.472, -0.604, 0.643], snow: [0.463, 0.871, 0.165],
+  obsidian: [0.372, -0.644, 0.669], slate: [0.587, -0.492, 0.643], cinder: [-0.41, -0.709, 0.574], 'scree-middle': [-0.394, -0.63, 0.669], 'kinds-a': [-0.676, -0.36, 0.643], 'kinds-b': [-0.676, -0.36, 0.643], minerals: [-0.676, -0.36, 0.643],
+};
+const BARE = { ...WORLDS.dry, pressure: 0 };
+/** Worlds of the stony places that are not on the Earth. Titan's air as over the old landforms (body/land/views.ts). */
+const ELSEWHERE: Readonly<Record<string, { radiusM: number; planet: Planet }>> = {
+  mars: { radiusM: 3.39e6, planet: WORLDS.dry }, moon: { radiusM: 1.7374e6, planet: { ...BARE, gravity: 1.62 } }, europa: { radiusM: 1.5608e6, planet: { ...BARE, gravity: 1.31 } }, io: { radiusM: 1.8216e6, planet: { ...BARE, gravity: 1.8 } },
+  titan: { radiusM: 2.575e6, planet: { ...WORLDS.thick, water: 0, gravity: 1.352, warmth: 94, pressure: 1.5e5, gases: { ch4: 0.05 }, haze: 0.76 } },
+};
+/** Depth of haze straight up: that of the old view; where a living place's record has none, what its program took. */
+const HAZE: Readonly<Record<string, number>> = { valley: 1.8e-5 * 1300, 'beech wood': 5e-5 * 1200 }, USUAL = 0.12;
+
+/** The way to the sun of a place's old picture, on its axes, and the world it stands on. */
+export function oldLight(m: Maker): { sun: V3; radiusM: number; planet: Planet } {
+  if (isFungi(m)) { const [az, el, haze] = FUNGI_LIGHT[m]!; return { sun: way(az, el), radiusM: 6.2e6, planet: { ...WORLDS.wet, haze } }; }
+  if (!isLiving(m)) return { sun: STONY_SUNS[m]!, ...ELSEWHERE[m] ?? { radiusM: 6.2e6, planet: { ...WORLDS.wet, haze: HAZE[m] ?? WORLDS.wet.haze } } };
+  const { sun, haze, thick } = livingSky(m); if (!sun) throw Error(m + ' has no sun');
+  return { sun: way(...sun), radiusM: 6.2e6, planet: { ...WORLDS.wet, haze: haze ?? USUAL, pressure: AIR * (thick ?? 1) } };
+}
+
+const cross = (a: readonly number[], b: readonly number[]): V3 => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!], unit = (v: readonly number[]): V3 => { const l = Math.hypot(...v); return v.map(x => x / l) as V3; };
+/** A sun, a world, and the place on it, the sun where the old picture had it at this moment. */
+function placeWorld(id: string, maker: Maker, time: Moment): BodyScene {
+  const { sun, radiusM, planet } = oldLight(maker), pc = 4.6, dir = galacticDirection(96, 21), k = pc / (1e3 * MILKY_WAY_KPC_PER_UNIT), at: V3 = [AU_M, 0, 0], world = livingSphere({ ...planet, tilt: 0, clouds: 'off' }, 'world', at, radiusM);
+  if (world.land) world.land = { ...world.land, close: true, place: { maker, at: AT, heading: 0 } };
+  const frame = childFrame(sceneFrame(MILKY_WAY_KPC_PER_UNIT), { id, kind: 'system', unitPc: PC_PER_KM / 1e3, offset: SUN_POSITION.map((x, i) => x + dir[i]! * k) as V3, radius: 40 * AU_M });
+  const scene: BodyScene = { frame, detailed: 1, time, spheres: [world] }, ground = systemFrames(scene).solid[0]!.ground, up = direction(...AT), axes = (v: V3) => unit(convertVector(v, ground, frame)), to = axes(inFrame(standing(up, 0), sun) as V3), foot = axes([...up] as V3);
+  scene.spheres = [{ id: 'sun a', position: at.map((x, i) => x + foot[i]! * radiusM + to[i]! * AU_M) as V3, radiusM: SUN_RADIUS_M, temperatureK: 5772 }, world];
+  return scene;
+}
+function placeCamera(scene: BodyScene, maker: Maker, kpcPerUnit: number): Partial<CameraState> {
+  const known = systemFrames(scene), frames = flightFrames(kpcPerUnit, known), g = known.solid[0]!, radiusM = scene.spheres.find(s => s.id === 'world')!.radiusM, up = direction(...AT), turn = standing(up, 0), v = viewOf(maker);
+  const foot = radiusM + (g.height?.(up) ?? 0) - broadAt(maker, [0, 0])[0]!, put = (p: readonly number[]): V3 => inFrame(turn, p as V3).map((x, i) => x + up[i]! * foot) as V3;
+  const eye = put(v.eye), to = put(v.look), back = unit(convertVector(eye.map((x, i) => x - to[i]!) as V3, g.ground, frames.scene)), top = unit(convertVector([...up] as V3, g.ground, frames.scene)), right = unit(cross(back, top));
+  const at = { frame: g.ground, cell: [0, 0, 0] as V3, offset: eye }, flyPos = [...convert(at, frames.scene).offset] as V3;
+  // The old pictures were 1600 by 1000, their angle counted across.
+  return { mode: 'fly', flyPos, place: { at, flyPos: [...flyPos] }, flyQuat: mat3ToQuat([...right, ...cross(back, right), ...back]), fovYDeg: 2 / RAD * Math.atan(Math.tan(v.fov * RAD / 2) * 0.625), flyBankRad: 0, flyVel: [0, 0, 0], aim: undefined };
+}
+const place = (kind: 'place' | 'ground' | 'fungi' | 'green', m: Maker, soon: () => Promise<void>, plain: string = m): Named => { const id = `${kind}-${called(plain)}`; return { id, name: big(plain), soon, make: t => placeWorld(id, m, t), camera: (s, k) => placeCamera(s, m, k) }; };
+
+export const NAMED: readonly Named[] = [
+  ...ALIEN_SYSTEMS.map((a): Named => ({ id: a.id, name: a.name, soon: a.soon, make: t => { const s = alienWorld(a.view, t); return { ...s, frame: { ...s.frame, id: a.id } }; }, camera: (s, k) => alienCamera(s, a.view, k) })),
+  ...LIVING.map(m => place('place', m, () => makerSoon(m))),
+  ...STONY.map(m => place('ground', m, () => groundSoon(m as StonyId))),
+  ...FUNGI_IDS.map(m => place(m.startsWith('m-') ? 'green' : 'fungi', m, () => makerSoon(m), m.slice(2))),
+];
+const byId = new Map(NAMED.map(n => [n.id, n]));
+export const namedPlace = (id: unknown): Named | undefined => typeof id === 'string' ? byId.get(id) : undefined;
+/** Whether all of its ground can be asked for heights; asking sends for what is missing. */
+export const stands = (s: BodyScene): boolean => systemFrames(s).solid.every(x => !x.waits);

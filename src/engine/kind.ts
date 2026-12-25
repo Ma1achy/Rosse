@@ -127,6 +127,8 @@ export interface Kind<S extends RowSpec = RowSpec, R extends object = object, P 
    * climate). Left out: only where a scene, a tool or a test names it (`Things.chosen`).
    */
   wanted?(scene: BodyScene): Partial<SettingsOf<T>> | null;
+  /** Its maker holds so much memory that only one worker may have it: its placing goes there too. Its own jobs say so by `alone`. */
+  alone?: true;
   /** Off by default, and may not write a shared field while off. */
   imagined?: true;
 

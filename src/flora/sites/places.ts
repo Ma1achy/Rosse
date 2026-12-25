@@ -6,8 +6,9 @@ import { leafColour, season } from '../../engine/matter/pigment';
 import { type V3, mix, noise, sat, scale, smooth } from '../kit';
 import { TREES } from '../trees/all';
 import { SHEDS } from '../herbs/litter';
+import { Scene } from '../../alien/old/living-ground/kit';
 import { type Borne, onLog, onTrees, stones } from './borne';
-import { PLACES as OLD } from '../old/places';
+import { LAST, PLACES as OLD } from '../old/places';
 import { VIEWS2 } from '../old/scenes';
 import { type Setup, clearing } from '../old/setup';
 import { type Log, type Sprout, floor, litter, logs } from './floor';
@@ -21,10 +22,13 @@ export const PLACES: Readonly<Record<string, () => Setup>> = { meadow: RECORDS['
 export const CROWNS_M = [1.1, 2.8] as const;
 const lerp = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 
+/** `sun`: degrees from the place's x axis towards y, and up; `haze`: depth straight up at 0.55 um; `thick`: how many times our air. The records say more, which the engine does not take yet (docs/objects/living-places.md). */
+export interface OldSky { sun?: [number, number]; haze?: number; thick?: number }
 /** What the engine asks a place where things grow. Boxes and points: m on its own axes, which start under the eye of its old picture. */
 export interface Living {
   readonly herbs: readonly string[]; readonly autumn: number; /** Its trees whose leaves lie about. */ readonly sheds: readonly string[];
-  readonly view: { eye: V3; look: V3; fov: number };
+  readonly view: { eye: V3; look: V3; fov: number }; /** Where its own axes start on its maker's, when others lay things by those. */ readonly foot?: readonly [number, number]; /** Things its maker laid by hand, on its maker's axes. None: it laid nothing. */ between?(): Scene;
+  /** The light of its old picture, as its record has it. */ readonly sky: OldSky;
   /** Height without its small bumps, of the water where there is any; and how deep that is, m. */ base(x: number, y: number): number; deep(x: number, y: number): number;
   /** Height, m, and colour of the ground as samples `sample` m wide show it. */ ground(x: number, y: number, sample: number): { z: number; sent: V3 };
   /** Trees and bushes: where, what was grown for each, how large and which way round. */ /** `large`: without the young ones, which take the most work. */ trees(x0: number, y0: number, x1: number, y1: number, large?: boolean): Iterable<Grown>;
@@ -50,6 +54,12 @@ export class LivingPlace implements Living {
   }
   /** Its old picture's eye and the point looked at, m, and degrees across. */
   get view(): { eye: V3; look: V3; fov: number } { const { eye, high, to, fov = this.o.view?.fov as number | undefined ?? 62, site } = this.o, z = site.at(...eye).z + high, a = to[0] * Math.PI / 180, e = to[1] * Math.PI / 180; return { eye: [0, 0, z], look: [Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), z + Math.sin(e)], fov }; }
+  get foot(): readonly [number, number] { return this.o.eye; }
+  between(): Scene {
+    const sc = new Scene(), { eye: [x, y], high, site, extra } = this.o; LAST.eye = [x, y, site.at(x, y).z + high];
+    extra?.(sc, this.stems.in(x - 60, y - 60, x + 60, y + 60)); return sc;
+  }
+  get sky(): OldSky { return (this.o.view ?? {}) as OldSky; }
   private bed(x: number, y: number): number { return this.o.site.at(x + this.o.eye[0], y + this.o.eye[1]).z; }
   deep(x: number, y: number): number { return Math.max(0, (this.o.site.water ?? -Infinity) - this.bed(x, y)); }
   base(x: number, y: number): number { return Math.max(this.bed(x, y), this.o.site.water ?? -Infinity); }

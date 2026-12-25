@@ -1,21 +1,27 @@
-/** All that can make a piece of land to be put into a world, behind the same few questions: the stony places of the wasm (core.ts), those where things grow (src/flora/sites), and the old alien places (src/alien). */
+/** All that can make a piece of land to be put into a world, behind the same few questions: the stony places of the wasm (core.ts), those where things grow (src/flora/sites), the old alien places (src/alien), and wood floors with fungi (src/flora/fungi). */
 import { alienGround, alienReach } from '../alien/ground';
 import { ALIENS, alienHere, type AlienId } from '../alien/places';
+import { FUNGI_IDS, FUNGI_REACH, type FungiId, fungiGround, fungiHere, fungiView } from '../flora/fungi';
 import { LIVING, LIVING_REACH, livingPlace, type LivingId } from '../flora/sites/all';
 import { GROUND, MAKERS as STONY, REACH, WIDE, aboutPlace, baseAt, groundAt, groundHere, type Maker as StonyId } from './core';
+import { type LandName, nicheHere } from './niches';
 
-export type Maker = StonyId | LivingId | AlienId;
-export const MAKERS: readonly Maker[] = [...STONY, ...LIVING, ...ALIENS];
+export type Maker = StonyId | LivingId | AlienId | FungiId;
+export const MAKERS: readonly Maker[] = [...STONY, ...LIVING, ...ALIENS, ...FUNGI_IDS];
+export const isFungi = (m: Maker): m is FungiId => (FUNGI_IDS as readonly string[]).includes(m);
 export const isAlien = (m: Maker): m is AlienId => (ALIENS as readonly string[]).includes(m);
 export const isLiving = (m: Maker): m is LivingId => (LIVING as readonly string[]).includes(m);
 /** Also the ground that lies all over a dry world. */
 export const isStony = (m: Maker): m is StonyId => (STONY as readonly string[]).includes(m) || (WIDE as readonly string[]).includes(m);
-export const reachOf = (m: Maker): number => isLiving(m) ? LIVING_REACH : isAlien(m) ? alienReach(m) : REACH[m]!;
+export const reachOf = (m: Maker): number => isLiving(m) ? LIVING_REACH : isFungi(m) ? FUNGI_REACH : isAlien(m) ? alienReach(m) : REACH[m]!;
 /** Whether it can be asked now; if not it is sent for. */
-export const makerHere = (m: Maker, onHere?: () => void): boolean => isLiving(m) || (isAlien(m) ? alienHere(m, onHere) : groundHere(onHere, m));
-export const viewOf = (m: Maker): { eye: readonly number[]; look: readonly number[]; fov: number } => isLiving(m) ? livingPlace(m).view : isAlien(m) ? alienGround(m).view : aboutPlace(m);
+export const makerHere = (m: Maker, onHere?: () => void): boolean => isFungi(m) ? fungiHere(m, onHere) : isLiving(m) ? !m.startsWith('n-') || nicheHere(m.slice(2) as LandName, onHere) : isAlien(m) ? alienHere(m, onHere) : groundHere(onHere, m);
+/** When it can be asked. */
+export const makerSoon = (m: Maker): Promise<void> => new Promise(done => { if (makerHere(m, done)) done(); });
+export const viewOf = (m: Maker): { eye: readonly number[]; look: readonly number[]; fov: number } => isLiving(m) ? livingPlace(m).view : isFungi(m) ? fungiView(m) : isAlien(m) ? alienGround(m).view : aboutPlace(m);
 /** Of the water over points x, y, m; null: the place has none anywhere. */
 export function deepAt(m: Maker, points: ArrayLike<number>): Float32Array | null {
+  if (isFungi(m)) return null;
   if (isAlien(m)) { const g = alienGround(m); return Float32Array.from({ length: points.length / 2 }, (_, i) => { const x = points[2 * i]!, y = points[2 * i + 1]!, w = g.water(x, y, 0.5); return w === null ? 0 : Math.max(0, w - g.bed(x, y, 0.5)); }); }
   if (!isLiving(m)) { const { water } = aboutPlace(m); return water === null ? null : baseAt(m, points).map(z => Math.max(0, water - z)); }
   const p = livingPlace(m);
@@ -23,6 +29,7 @@ export function deepAt(m: Maker, points: ArrayLike<number>): Float32Array | null
 }
 /** Broad height at points x, y, m: over water that of the water. */
 export function broadAt(m: Maker, points: ArrayLike<number>): Float32Array {
+  if (isFungi(m)) { const g = fungiGround(m, points); return Float32Array.from({ length: points.length / 2 }, (_, i) => g[4 * i]!); }
   if (isAlien(m)) { const g = alienGround(m); return Float32Array.from({ length: points.length / 2 }, (_, i) => { const x = points[2 * i]!, y = points[2 * i + 1]!, z = g.bed(x, y, 2), w = g.water(x, y, 2); return w === null ? z : Math.max(z, w); }); }
   if (!isLiving(m)) { const { water } = aboutPlace(m), z = baseAt(m, points); return water === null ? z : z.map(x => Math.max(x, water)); }
   const p = livingPlace(m);
@@ -30,6 +37,7 @@ export function broadAt(m: Maker, points: ArrayLike<number>): Float32Array {
 }
 /** Height, three colours and what it is at points x, y: GROUND numbers each (core.ts), as samples `sample` m wide show it. */
 export function fullAt(m: Maker, points: ArrayLike<number>, sample: number): Float32Array {
+  if (isFungi(m)) { const g = fungiGround(m, points), out = new Float32Array(points.length / 2 * GROUND); for (let i = 0; i < points.length / 2; i++) out.set([g[4 * i]!, g[4 * i + 1]!, g[4 * i + 2]!, g[4 * i + 3]!, 0.95], i * GROUND); return out; }
   if (isAlien(m)) {
     const g = alienGround(m), out = new Float32Array(points.length / 2 * GROUND), e = Math.max(0.05, sample);
     for (let i = 0; i < points.length / 2; i++) { const x = points[2 * i]!, y = points[2 * i + 1]!, z = g.bed(x, y, sample); out.set([z, ...g.colour(x, y, z, (g.bed(x + e, y, sample) - g.bed(x - e, y, sample)) / (2 * e), (g.bed(x, y + e, sample) - g.bed(x, y - e, sample)) / (2 * e), sample), 0.95], i * GROUND); }

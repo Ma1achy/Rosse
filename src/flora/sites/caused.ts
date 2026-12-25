@@ -5,6 +5,8 @@ import { SHEDS } from '../herbs/litter';
 import '../old/more';
 import { PLACES as OLD } from '../old/more-places';
 import { WANTS } from '../old/place';
+import { traces, underTrees } from '../old/between';
+import { Scene } from '../../alien/old/living-ground/kit';
 import { type Placed, standpoint } from '../old/placed';
 import { hash4 } from '../../photometric/body/land/noise';
 import { litterMass } from './causes/cause';
@@ -49,6 +51,7 @@ export class CausedPlace implements Living {
     this.soil = o.soil ?? earth(c); this.green = scale([...leafColour(season({ chl: 25, car: 9, ant: 0, brown: 0.05 }, Math.min(0.6, this.autumn), 0)).refl], 0.62); this.mould = lerp([0.115, 0.074, 0.042], [0.060, 0.042, 0.027], smooth(0.35, 0.75, c.wet)); this.mass = Math.min(1, litterMass(c) * (o.litter ?? 1));
   }
   get view(): Living['view'] { const { eye, high, to, fov = 60 } = this.o, z = this.land.high(...eye, 0.1) + high, a = to[0] * Math.PI / 180, e = to[1] * Math.PI / 180; return { eye: [0, 0, z], look: [Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), z + Math.sin(e)], fov }; }
+  get sky(): Living['sky'] { return (this.o.view ?? {}) as Living['sky']; }
   private bed(x: number, y: number, sample: number): number { return this.land.high(x + this.o.eye[0], y + this.o.eye[1], sample); }
   base(x: number, y: number): number { return Math.max(this.bed(x, y, 0.5), this.land.water ?? -Infinity); }
   deep(x: number, y: number): number { return Math.max(0, (this.land.water ?? -Infinity) - this.bed(x, y, 0.5)); }
@@ -91,6 +94,15 @@ export class CausedPlace implements Living {
     const [a, b] = this.o.eye;
     if (!fine) { yield* onTrees(this.trees(x0, y0, x1, y1)); if (this.o.stones) for (const s of freed(this.land, this.o.stones, x0 + a, y0 + b, x1 + a, y1 + b)) yield { ...s, at: [s.at[0] - a, s.at[1] - b, s.at[2]] }; }
     else if (this.o.extra && this.land.cause.salt && this.land.cause.T > 20) for (const s of breathing(this.land, x0 + a, y0 + b, x1 + a, y1 + b)) yield { ...s, at: [s.at[0] - a, s.at[1] - b, s.at[2]] };
+  }
+  get foot(): readonly [number, number] { return this.o.eye; }
+  /** What the old maker laid by hand between the plants, all round the eye and on the land's own axes: sticks, roots and trunks under the trees, the marks of animals, and what a record adds (living-places/build.ts `build`). Leaves are not in it: `litter` has them. */
+  between(): Scene {
+    const sc = new Scene(), { o, land } = this, [ex, ey] = o.eye, eye: V3 = [ex, ey, land.high(ex, ey, 0.1) + o.high], r = (o.trees ?? 220) + 34, W = o.wood ? wood(land, o.wood, ex - r, ey - r, ex + r, ey + r) : null, lie = { eye, dir: o.to[0] * Math.PI / 180, half: Math.PI, look: o.look ?? {} };
+    if (W && o.high < 30) underTrees(sc, land, W, { ...lie, leaves: 0 });
+    if (o.high < 30) traces(sc, land, W, { ...lie, ...o.path && { path: o.path }, ...o.traces });
+    o.extra?.(sc, land, W, eye);
+    return sc;
   }
   *litter(x0: number, y0: number, x1: number, y1: number): Iterable<Sprout & { tree: string }> { const [a, b] = this.o.eye; for (const s of litter(this.land, this.stems, this.sheds.length ? this.o.litter ?? 1 : 0, x0 + a, y0 + b, x1 + a, y1 + b)) { s.x -= a; s.y -= b; yield s; } }
   *logs(x0: number, y0: number, x1: number, y1: number): Iterable<Log> {

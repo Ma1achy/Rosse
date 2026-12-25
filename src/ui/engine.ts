@@ -61,6 +61,7 @@ import * as say from './say';
 import { JETS, PLACES, type Place } from './places';
 import { seededJets } from '../photometric/volume/flow';
 import { SYSTEMS, systemOf } from '../photometric/body/living/scenes';
+import { type Named, namedPlace, stands } from './by-name';
 import { nextFlare } from '../photometric/body/star';
 import { DISC_RG, SHADOW_RG } from '../universe/systems/hole';
 import { add, cross, dot, facing, flight, len, round, turned, unit, type Flight, type Pose, type Rows, type V3 } from './travel';
@@ -160,7 +161,7 @@ export class Engine {
   private noSystem() { if (this.host?.system) this.host.close(); else this.session.setBodies(null); }
   /** Puts a system from a link or a list in the scene, at the clock's time. */
   private openSystem(x: unknown) {
-    const named = systemOf(x), own = named ? null : readSystem(x);
+    const named = systemOf(x) ?? namedPlace(x)?.make(this.session.clock.now) ?? null, own = named ? null : readSystem(x);
     if (own) { this.host.open(own); return; }
     if (this.host?.system) this.host.close();
     this.session.setBodies(named && { ...named, time: this.session.clock.now });
@@ -347,7 +348,29 @@ export class Engine {
   /** Somebody chose a place: what was left out of the picture there after losses (gpu/losses.ts) comes back. */
   private wants() { this.session.renderer.askFor?.('living planet', 'black hole'); }
   private leaveAll() { this.toJet = false; this.landing = null; this.glide = this.yaw = this.pitch = 0; this.trip = null; this.walking = false; this.about = null; this.playing = false; this.mapped = false; this.home = null; }
+  /** The named place that is being fetched. */
+  private coming: Named | null = null;
+  /** A place that stands in no list (by-name.ts): its maker is fetched, its ground waited for, then it opens as its old picture saw it. */
+  async openNamed(n: Named): Promise<boolean> {
+    this.coming = n; showStatus(n.name, 'notice');
+    try {
+      await n.soon(); const from = performance.now();
+      while (this.coming === n && !stands(n.make(this.session.clock.now))) { if (performance.now() - from > 120000) throw Error(n.id + ' has no ground'); await new Promise(r => setTimeout(r, 100)); }
+    } catch (e) { if (this.coming === n) { this.coming = null; showStatus(n.name + ' did not open'); } console.error(e); return false; }
+    if (this.coming !== n) return false;
+    this.coming = null; this.wants();
+    this.history.edit(() => {
+      this.leaveAll(); this.noSystem(); this.session.applyPreset(MILKY_WAY_SCENARIO_ID); this.made = null;
+      this.openSystem(n.id); this.session.camera.freeZeroGFly = true;
+      if (this.session.camera.mode !== 'fly') this.session.setCameraMode('fly');
+      Object.assign(this.session.camera, n.camera(this.system!, galaxyScale(this.session.params)), { goToFlight: null, focalLength_mm: undefined });
+      this.about = null; this.session.markDirty();
+    });
+    this.keepBase(); this.changed(); return true;
+  }
   loadScene(id: string) {
+    const named = systemOf(id) ? undefined : namedPlace(id); this.coming = null;
+    if (named) { void this.openNamed(named); return; }
     this.wants();
     const own = /^system:(\d{1,15})$/.exec(id), place = PLACES.find(p => p.id === id), now = id === JETS.id ? JETS.galaxy : systemOf(id) || own || place ? MILKY_WAY_SCENARIO_ID : id;
     this.history.edit(() => {

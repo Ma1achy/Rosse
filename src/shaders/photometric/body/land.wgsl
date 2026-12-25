@@ -420,6 +420,21 @@ fn hapke_w(r: vec3f) -> vec3f {
   }
   return (a + b) / 2.0;
 }
+// Airless soil underfoot as the old ground has it (cloud/ground-real, draw.rs, way 1): shadows hide behind their own grains when the star is at one's back. Radiance over what falls on a face turned to the light, times pi.
+fn land_airless(n: vec3f, l: vec3f, v: vec3f, sent: vec3f) -> vec3f {
+  let nl = dot(n, l);
+  if (nl <= 0.0) { return vec3f(0.0); }
+  let nv = max(dot(n, v), 0.03);
+  let cg = clamp(dot(v, l), -1.0, 1.0);
+  let b = 1.0 + 1.0 / (1.0 + tan(min(acos(cg), 3.1) * 0.5) / 0.06);
+  let ph = 1.0 + 0.30 * cg * 0.8 + 0.25 * (1.5 * cg * cg - 0.5);
+  let dark = max(vec3f(1.0) - sent * 1.6, vec3f(0.0));
+  let w = vec3f(1.0) - dark * dark * 0.85;
+  let y = sqrt(max(vec3f(1.0) - w, vec3f(0.0)));
+  let hl = (1.0 + 2.0 * nl) / (vec3f(1.0) + 2.0 * nl * y);
+  let hv = (1.0 + 2.0 * nv) / (vec3f(1.0) + 2.0 * nv * y);
+  return w / 4.0 / (nl + nv) * (vec3f(b * ph) + hl * hv - vec3f(1.0)) * nl * 1.15;
+}
 fn slopes_hide(mu: f32, sigma: f32) -> f32 {
   if (mu >= 0.9999 || sigma < 1e-4) { return 0.0; }
   let a = max(mu, 1e-4) / (sigma * 1.41421356 * sqrt(1.0 - min(mu * mu, 0.99999)));
@@ -533,6 +548,7 @@ fn land_light(hit: LandHit, body: u32, d: vec3f) -> vec3f {
         glint += 0.05 * exp(-off * off) / (12.5663706 * wide * wide) * l.light * beam;
       }
       made += l.light * beam * made_law(n_seen, l.dir, -d, min(lie.spread, 0.5), soil, lands.bodies[ground].surge, lands.bodies[ground].width);
+    } else if (lands.bodies[ground].surge < 0.0) { made += l.light * beam * land_airless(n_seen, l.dir, -d, lie.sent);
     } else { lit += l.light * beam * land_law(n_seen, l.dir, -d, spread); }
     let whole = l.whole.y * lands.bodies[ground].watts[k].x;
     watts[k] = whole * vec2f(max(dot(n_view, l.dir), 0.0) * l.share.y, max(dot(n, sun), 0.0));
