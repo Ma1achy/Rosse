@@ -60,11 +60,11 @@ export function mirror(cos: number, n: number): number {
 
 /**
  * The open sea of a world by its own record, and what a coast adds. Life needs light, warmth between ice and 40 C and what rock gives it: most of the open sea is a desert (chlorophyll
- * 0.05 to 0.3 mg/m3 on Earth), cool seas are richer. An old world without oxygen in its air has little life and clear water. PRIOR in its strengths, inside the measured span of Jerlov's types.
+ * 0.05 to 0.3 mg/m3 on Earth), cool seas are richer. What the record itself says of its water (`sea`) goes before all that. An old world without oxygen in its air has little life and clear water. PRIOR in its strengths, inside the measured span of Jerlov's types.
  */
 export function waterOf(p: Planet): Water {
   const C = p.warmth - 273.15, alive = smooth(-4, 6, C) * smooth(45, 30, C) * smooth(0.002, 0.1, p.gases.o2 ?? 0), cool = 1 + 1.5 * smooth(18, 6, C), haze = p.hazeKind === 'dust' ? 0.02 * p.haze : 0;
-  return { chl: 0.12 * alive * cool + 0.01, cdom: 0.003 * alive * cool, silt: haze, chalk: 0 };
+  return { chl: 0.12 * alive * cool + 0.01, cdom: 0.003 * alive * cool, silt: haze, chalk: 0, ...p.sea };
 }
 /** Near land: `deep`, m of water; `river`, 0 to 1. Shallows are stirred and fed; rivers bring silt and brown water. */
 export const byShore = (w: Water, deep: number, river: number): Water => { const near = Math.exp(-deep / 25), alive = w.chl > 0.02 ? 1 : 0; return { chl: w.chl * (1 + 5 * near) + 1.2 * river * alive, cdom: w.cdom + (0.03 * near + 0.4 * river) * alive, silt: w.silt + 0.15 * near ** 2 + 5 * river, chalk: w.chalk }; };

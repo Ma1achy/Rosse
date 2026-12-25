@@ -7,14 +7,14 @@ import { inCell } from '../../engine/place';
 import { cellLevel } from '../../engine/strewn';
 import { sizeAt } from '../../flora/grow';
 import { noise, smooth } from '../../flora/kit';
-import { livingPlace } from '../../flora/sites/all';
+import { grownAt } from '../../flora/sites/all';
 import type { Grown } from '../../flora/sites/places';
 import { sharedForms } from '../../flora/sites/wood';
 import { SPECIES, suits, type SpeciesId } from '../../flora/species';
 import { INVENTED, TREES } from '../../flora/trees/all';
 import { wetness } from '../../flora/wet';
 import { alienTrees } from '../../alien/stems';
-import { isAlien, isLiving } from '../../ground/makers';
+import { isAlien } from '../../ground/makers';
 import { faceOf } from '../../photometric/body/land/cube';
 import { STANDS, type FormKey } from './form';
 
@@ -70,7 +70,7 @@ export function* treesIn(ctx: PlaceContext<Sowing>, cell: Cell, large = false): 
   if (!body) return;
   // A place made by hand has its own trees, each grown as its maker says.
   const made = madeCell(body, cell), madeShareAt = madeShare(body), R = body.radiusM;
-  const maker = made?.maker, stems: Iterable<Grown & { up?: V3 }> = !made || !maker ? [] : isLiving(maker) ? livingPlace(maker).trees(...made.box, large) : isAlien(maker) && body.land?.place?.alien ? alienTrees(body.land.place.alien, R, ...made.box) : [];
+  const maker = made?.maker, stems: Iterable<Grown & { up?: V3 }> = !made || !maker ? [] : grownAt(maker) ? grownAt(maker)!.trees(...made.box, large) : isAlien(maker) && body.land?.place?.alien ? alienTrees(body.land.place.alien, R, ...made.box) : [];
   if (made) for (const t of stems) {
     const p = made.there(t.x, t.y, t.z), l = Math.hypot(...p), up = p.map(x => x / l) as unknown as V3;
     if (!made.uv(p) || madeShareAt(up) < 0.5) continue;

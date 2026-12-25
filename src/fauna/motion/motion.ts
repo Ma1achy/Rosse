@@ -16,10 +16,13 @@ type Raw = Record<string, (...a: number[]) => number> & { memory: WebAssembly.Me
 let under: (x: number, y: number) => number = () => 0;
 const core = wasmCore<Raw>('motion', () => new URL('./motion.wasm', import.meta.url), '68dd031aec4f', { env: { land: (x: number, y: number) => under(x, y) } });
 export const MOTION = core.version;
+const readerOf = (a: Float64Array) => { let i = 0; const f = () => a[i++]!, v = (): V3 => [f(), f(), f()], m = (): [V3, V3, V3] => [v(), v(), v()], vs = (): V3[] => Array.from({ length: f() }, v); return { f, v, m, vs }; };
+/** A body from the numbers of the core's `words`; also those of src/fauna/minds. */
+export function frameOf(a: Float64Array): Frame { const { f, v, m, vs } = readerOf(a); const trunk = v(), axes = m(), arch = f(), bend = f(), half = f(), breath = f(), lid = f(), ears: [number, number] = [f(), f()], short = f(), soft = v(), head = v(), face = m(), neck = vs(), tail = vs(), n = f(); return { trunk, axes, arch, bend, half, breath, lid, ears, short, soft, head, face, neck, tail, legs: Array.from({ length: n }, () => ({ down: f() > 0.5, load: f(), heel: f(), air: f(), foot: v(), joints: vs() })) }; }
 export function motion(land: (x: number, y: number) => number) {
   const x = new Proxy({} as Raw, { get: (_, name: string) => core.ask(c => name === 'memory' ? c.memory : (...a: number[]) => { under = land; return core.ask(k => k[name]!(...a)); }) });
   const io = (): Float64Array => { const at = x.io!(); return new Float64Array(x.memory.buffer, at, 1 << 14); }, put = (a: number[]): void => { io().set(a); };
-  const reader = () => { const a = io(); let i = 0; const f = () => a[i++]!, v = (): V3 => [f(), f(), f()], m = (): [V3, V3, V3] => [v(), v(), v()], vs = (): V3[] => Array.from({ length: f() }, v); return { f, v, m, vs }; };
+  const reader = () => readerOf(io());
   const v3 = (): V3 => { const a = io(); return [a[0]!, a[1]!, a[2]!]; };
   return {
     walker(b: Build, o: { seed?: number; g?: number; x?: number; y?: number; yaw?: number } = {}) {
@@ -27,7 +30,7 @@ export function motion(land: (x: number, y: number) => number) {
       const k = x.walker_new!(o.seed ?? 1, o.g ?? 9.81, o.x ?? 0, o.y ?? 0, o.yaw ?? 0);
       return {
         run(t: number, q: Order = {}): void { x.walker_run!(k, t, q.speed ?? 0, q.yaw ?? o.yaw ?? 0, q.hurry ?? 0, q.graze ?? 0, q.lie ? 1 : 0, q.alert ?? 0); },
-        frame(t: number): Frame { x.walker_frame!(k, t); const { f, v, m, vs } = reader(); const trunk = v(), axes = m(), arch = f(), bend = f(), half = f(), breath = f(), lid = f(), ears: [number, number] = [f(), f()], short = f(), soft = v(), head = v(), face = m(), neck = vs(), tail = vs(), n = f(); return { trunk, axes, arch, bend, half, breath, lid, ears, short, soft, head, face, neck, tail, legs: Array.from({ length: n }, () => ({ down: f() > 0.5, load: f(), heel: f(), air: f(), foot: v(), joints: vs() })) }; },
+        frame(t: number): Frame { const n = x.walker_frame!(k, t); return frameOf(io().subarray(0, n)); },
         free(): void { x.walker_free!(k); } };
     },
     /** speed at 10 m, m/s; rough: 0.12 sea, 0.2 grass, 0.35 among trees; tall: height of what stands there, m. */
