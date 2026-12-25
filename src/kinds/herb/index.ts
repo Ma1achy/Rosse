@@ -8,7 +8,8 @@ import { ISLE_CELL, islesOver } from '../../engine/isles-over';
 import { hanging } from '../floating-isle/strands';
 import { isLiving, isStony } from '../../ground/makers';
 import { HILL, HILL_HIGH } from '../../flora/herbs/hill';
-import { livingPlace } from '../../flora/sites/all';
+import { grownAt } from '../../flora/sites/all';
+import { hasBank } from '../../flora/sites/bank';
 import { BANDS, type Sprout } from '../../flora/sites/floor';
 import { NONE, materialRow, type MaterialRow, type V3 } from '../../engine/matter/types';
 import { LEAF_M, substance } from '../../engine/matter/substances';
@@ -140,9 +141,10 @@ function* sown(ctx: PlaceContext<{ amount: number; river: number }>, cell: Cell,
     const item = bed(q, id, { frame: cell.frame, offset: [...made!.origin], turn: made!.turn }, blocks, to, from, late);
     if (item) yield item;
   }
-  if (isStony(maker)) { const all = [...tufts(maker, made.box, thin, ctx.settings.amount)]; for (const [q, id] of HILL.entries()) yield* put(q, id, all.filter(t => t.shade === q)); return; }
-  if (!isLiving(maker)) return;
-  const place = livingPlace(maker), late = place.autumn > 0.2;
+  const place = grownAt(maker);
+  if (!place && isStony(maker)) { const all = [...tufts(maker, made.box, thin, ctx.settings.amount)]; for (const [q, id] of HILL.entries()) yield* put(q, id, all.filter(t => t.shade === q)); return; }
+  if (!place) return;
+  const late = place.autumn > 0.2;
   for (const [q, id] of place.herbs.entries()) yield* put(q, id as PlantId, place.plants(q, band, ...made.box, ctx.settings.amount), late);
   // What sits on trees, logs and in the mud lies in bunches of neighbours, however high up.
   if (band > 0) {
@@ -163,7 +165,7 @@ export const herb = kind({
   id: 'herb',
   under: ['body'],
   // Only where a place made by hand or floating land has them, until the pictures of the free ones hold: then by the climate too.
-  wanted: s => s.spheres.some(x => x.land?.floats || x.land?.place && (isLiving(x.land.place.maker) || x.land.place.maker === 'valley')) ? { amount: 1 } : null,
+  wanted: s => s.spheres.some(x => x.land?.floats || x.land?.place && (isLiving(x.land.place.maker) || hasBank(x.land.place.maker) || x.land.place.maker === 'valley')) ? { amount: 1 } : null,
   settings: {
     amount: { default: 0, range: [0, 2], help: 'Small plants where they can grow, times what the place would bear.' },
     river: { default: 0, range: [0, 1], help: 'Share of the river bank\'s own company: reeds, iris, loosestrife.' },
