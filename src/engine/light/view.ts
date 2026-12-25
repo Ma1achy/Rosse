@@ -33,7 +33,7 @@ export function viewWords(src: number, wide: number, a: SunAxes, middles: readon
   f.set([...on(a.x), 0, ...on(a.y), wide, ...on(a.z), DEEP_M], 0);
   u[3] = src;
   middles.forEach((m, k) => f.set([m[0] - eye[0]!, m[1] - eye[1]!, m[2] - eye[2]!, SQUARES[k]! / 2], 12 + 4 * k));
-  f.set([MOST_M, world, Number(bare)], 24);
+  f.set([MOST_M, world, Number(bare)], 24);   // and how many lamps have a view (sun.ts)
   return f;
 }
 /** No view: everything is seen. */
