@@ -99,7 +99,7 @@ try {
   // Jets of young stars: the march and the point pass with stored flows in them.
   states.push({ obs: { darkMatter: true }, asks: ['dark matter'] }, { obs: { darkMatter: undefined }, params: { jets: 2 }, asks: ['dust march, stored flows'] }, { preset: 'milky_way', params: { jets: 0 }, path: 'face', asks: ['closure march', 'closure read'] });
   // The drawn modes, each until its last pass was drawn: their marks come from a worker and their pipelines are made when a mode is chosen.
-  for (const [mode, last] of [['ink', 'drawn page fs'], ['chalk', 'drawn vs_band fs_band'], ['oil', 'oil light fs_page'], ['watercolour', 'wash fs_wash'], ['graphite', 'pencil sheet pencil fs_pencil'], ['wash', 'pencil sheet both fs_both']]) states.push({ obs: { drawn: { mode } }, runs: last });
+  for (const [mode, last, lines] of [['ink', 'drawn vs_ribbon fs_ribbon'], ['ink', 'drawn vs_line fs_line', 'grown'], ['chalk', 'drawn vs_band fs_band'], ['oil', 'oil light fs_page'], ['watercolour', 'wash fs_wash'], ['graphite', 'pencil sheet pencil fs_pencil'], ['wash', 'pencil sheet both fs_both']]) states.push({ obs: { drawn: { mode, lines } }, runs: last });
   const NEEDED = ['body trace', 'layer front', 'telescope wings', 'dust march', 'hii-build', 'remnant-build', 'vt-fill', 'starlight fill', 'starlight', 'stellar source', 'look', 'closure march', 'closure read', 'dark matter', 'dust march, stored flows'];
   await page.evaluate(() => { globalThis.__besideRegion = async (params) => {
     const [{ generateProceduralSplats }, { frontAge, CLOUD_N }, { hasCrafted }, { spitzer }] = await Promise.all(['procedural', 'volume/hii-clusters', 'physics/nebular/crafted', 'physics/nebular/front'].map(f => import(`/src/photometric/${f}.ts`)));

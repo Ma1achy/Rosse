@@ -9,7 +9,8 @@
 
 struct View {
   size: vec2f, focal: f32, omega: f32,   // pixels; steradians of the middle pixel
-  balls: u32, sources: u32, pad0: u32, pad1: u32,
+  balls: u32, sources: u32, sun: u32, giant: u32,   // sun, giant: layers of the shared tables where the rows of body/sun.wgsl and body/giant.wgsl begin
+  towns: u32, birth: u32, things: u32, pad3: u32,   // layers among the tables: of the lamps of towns, of a disc in which planets form, of the sun view of things (engine/light/things.wgsl); 0 without any
 }
 @group(0) @binding(0) var<uniform> view: View;
 @group(1) @binding(0) var<uniform> strip: vec4u;   // y: the first row of this part of the picture
@@ -88,7 +89,7 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
   let p = (vec2f(id.xy) + 0.5 - 0.5 * view.size) / view.focal;
   let q = vec3f(p, -1.0);
   let len = length(q);
-  let d = q / len;
+  var d = q / len;
   let pixel = 1.0 / (view.focal * len * sqrt(len));   // root of the pixel's solid angle
   var light = vec3f(0.0);
   var through = vec3f(1.0);
@@ -136,6 +137,10 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
       }
       if (hit.cover <= 0.0) { continue; }
       var seen = land_light(hit, b.id, d);
+      if (airy && land_gloss.w > 1e-4) {
+        let up = hit.at * (b.radius + hit.h);
+        seen += land_gloss.w * air_on(b, up, normalize(land_gloss.xyz + hit.at * max(0.03 - dot(land_gloss.xyz, hit.at), 0.0)), 0.0, 1e30).light;
+      }
       if (inside < EDGE_PX && lands.bodies[ground].top < b.dist * pixel) {
         // Seen from far off, where the hills are under a pixel: the mean over the pixel at the edge, as a plain sphere has it.
         let mu = sqrt(clamp(half2, 0.0, 1.0)) * b.dist / b.radius;
