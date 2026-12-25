@@ -3,16 +3,21 @@
  * takes the suns and those that send most light to the eye, `most` in all. Land and air go to the worlds near enough to show them.
  */
 import { childFrame, PC_PER_KM, type Frame } from '../../core/frames';
-import type { Moment } from '../../universe/clock';
-import { places, turnOf } from '../../universe/systems/orbit';
-import { gravity, luminosity, SUN_KG, type Body, type StarSystem, type V3 } from '../../universe/systems/record';
+import { byName } from '../../core/chain';
+import { phase, rate, seconds, type Moment } from '../../universe/clock';
+import { feedsOf } from '../../universe/systems/feeding';
+import { gassyOf } from '../../universe/systems/gassy';
+import { beat } from '../../universe/systems/pulse';
+import { orbitAxes, places, turnOf } from '../../universe/systems/orbit';
+import { gravity, luminosity, periodOf, SUN_KG, type Body, type StarSystem, type V3 } from '../../universe/systems/record';
 import { acos, Chance } from '../../universe/systems/chance';
 import { thinAir, type Air } from './air';
+import { EJECTION } from './white-corona';
+import { novaShell, shellPower } from './nova-shell';
 import type { Land } from './land/relief';
 import { airOf as livingAir, fromBody, landOf as livingLand, wet, type Planet } from './living/record';
-import { AU_M, holeSphere, sentAt, type BodyScene, type Sphere } from './scene';
-import { DISC_RG } from '../../universe/systems/hole';
-import { thinDisc } from './hole/index';
+import { AU_M, holeSphere, isDisc, sentAt, youngDisc, type BodyScene, type Sphere } from './scene';
+import { discOf } from './hole/index';
 
 /** Bodies drawn at once: the one setting that bounds what a star system costs a picture. */
 export const MOST = 16, MOST_EVER = 32;
@@ -86,9 +91,12 @@ function lives(s: StarSystem, b: Body): { planet: Planet; land?: Land; air?: Air
 
 /** The frame of a system that stands at a place of the scene (its units), on the scene's axes. */
 export function systemFrame(s: StarSystem, scene: Frame, offset: V3, id = `system-${s.spec.seed}`): Frame {
-  return childFrame(scene, { id, kind: 'system', unitPc: PC_PER_KM / 1e3, offset, radius: Math.max(200 * AU_M, ...[...s.bodies, ...s.pairs].map(b => 3 * (b.orbit?.a ?? 0)), ...s.bodies.map(b => b.fed ? 200 * b.radius : 0)) });
+  return childFrame(scene, { id, kind: 'system', unitPc: PC_PER_KM / 1e3, offset, radius: Math.max(200 * AU_M, ...[...s.bodies, ...s.pairs].map(b => 3 * (b.orbit?.a ?? 0)), ...s.bodies.map(b => b.fed || b.compact ? 200 * b.radius : b.birth ? 1e5 * AU_M : 0)) });
 }
 
+/** One record for as long as the body's own is: the picture's tables go by it. */
+const discs = new WeakMap<Body, ReturnType<typeof youngDisc>>();
+function youngOf(b: Body) { let d = discs.get(b); if (!d && isDisc(b.birth)) discs.set(b, d = youngDisc(b.birth)); return d!; }
 const len = (v: readonly number[]) => Math.sqrt(v[0]! * v[0]! + v[1]! * v[1]! + v[2]! * v[2]!);
 /** What is in the picture at `time` for an eye at `eye` (m on the system's axes; none: by their own light alone). */
 export function placed(s: StarSystem, frame: Frame, time: Moment, eye: V3 | null, most = MOST, kept?: string): BodyScene {
@@ -104,10 +112,28 @@ export function placed(s: StarSystem, frame: Frame, time: Moment, eye: V3 | null
   const at = near.find(x => rest.includes(x)), life = at && at.d < LAND_RADII * at.b.radius ? lives(s, at.b) : null;
   const spheres: Sphere[] = suns.map(b => {
     const [x, y, z] = turnOf(s, b, time).map(flip) as [V3, V3, V3];
-    if (b.fed) return holeSphere(b.id, pos(b.id), thinDisc(b.mass / SUN_KG, b.fed.eddington, DISC_RG, s.spec.seed % 65536), [...x, -y[0], -y[1], -y[2], ...z]);
-    return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature,
-      star: { seed: (s.spec.seed ^ Math.imul(b.id.charCodeAt(0), 0x9e3779b1)) >>> 0, gravity: gravity(b), day: Math.abs(b.day), axes: [...x, -y[0], -y[1], -y[2], ...z] } };
+    if (b.fed) return holeSphere(b.id, pos(b.id), discOf(b.fed.disc ?? 'thin', b.mass / SUN_KG, b.fed.eddington, s.spec.seed % 65536), [...x, -y[0], -y[1], -y[2], ...z]);
+    // A disc keeps its axes: they do not turn with the star. Right-handed as one sees them, as in birthScene: the scene's own are left-handed.
+    if (b.birth && isDisc(b.birth)) return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature, birth: { disc: youngOf(b), axes: [...flip([1, 0, 0]), ...flip([0, 1, 0]), ...flip([0, 0, 1])], since: s.spec.since ? BigInt(s.spec.since) : 0n } };
+    if (b.compact) {
+      const s0 = turnOf(s, { ...b, day: Infinity, turn: 0 }, time).map(flip) as [V3, V3, V3];
+      return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature, compact: { star: b.compact, seed: byName(s.spec.seed, 'body', b.id), day: Math.abs(b.day), mass: b.mass, axes: [...x, ...y, ...z], still: [...s0[0], ...s0[1], ...s0[2]], since: s.spec.since ? BigInt(s.spec.since) : 0n }, ...(b.shell ? { shell: { ...b.shell, power: shellPower(b.shell.years), axes: [...s0[0], ...s0[1], ...s0[2]] } } : {}) };
+    }
+    // A hole fed by a star: what falls in is drawn with the pair (feeding.ts); it has no face of its own.
+    if (b.make === 'hole') return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature };
+    const own = byName(s.spec.seed, 'body', b.id), gas = b.gas ?? gassyOf(b, own);
+    if (gas) return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature, gassy: { gas, seed: b.pattern?.seed ?? own, axes: [...x, ...y, ...z], mass: b.mass, day: Math.abs(b.day), t: b.pattern?.t ?? 0, since: s.spec.since ? BigInt(s.spec.since) : 0n } };
+    const now = beat(b, own, time);
+    return { id: b.id, position: pos(b.id), radiusM: b.radius * now.wide, temperatureK: b.temperature * now.heat,
+      star: { seed: (s.spec.seed ^ Math.imul(b.id.charCodeAt(0), 0x9e3779b1)) >>> 0, gravity: gravity(b), day: Math.abs(b.day), axes: [...x, -y[0], -y[1], -y[2], ...z], ...(b.staged ? { mask: b.staged.mask, thrown: b.staged.thrown && EJECTION, flare: b.staged.flare, cycle: b.staged.cycle, deep: b.staged.deep, since: s.spec.since ? BigInt(s.spec.since) : 0n } : {}) } };
   });
+  // A star that fills its lobe, and what it feeds.
+  for (const b of suns) {
+    const to = b.feeds && suns.find(x => x.id === b.feeds!.to), at = to && spheres.find(x => x.id === to.id), pair = to && s.pairs.find(p => p.members.includes(b.id) && p.members.includes(to.id)); if (!to || !at || !pair) continue;
+    const g = where.get(b.id)!, e = where.get(to.id)!, d = g.map((v, i) => v - e[i]!) as V3, x = d.map(v => v / len(d)) as V3, z = orbitAxes(s, pair.about, pair.orbit)[2], y: V3 = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]], seed = byName(s.spec.seed, 'body', to.id), period = periodOf(s, pair.id);
+    at.eats = { giver: b.id, seed, period, turn: to.compact ? phase(time, rate(to.day)) + to.turn : 0, crust: to.compact ? [to.compact.pole, to.compact.belt] : [0, 0], feeds: feedsOf(to, b, period, seed, seconds(time), time, s.spec.since ? BigInt(s.spec.since) : 0n), axes: [...flip(x), ...flip(y), ...flip(z)] };
+    const shell = to.compact?.kind === 'white dwarf' && novaShell(b.feeds!.rate, seed, at.eats.axes, time); if (shell) at.shell = shell;
+  }
   for (const { b } of rest) {
     // The ground's rows: x and the pole as they are, and the middle one turned about, so that a proper turn leads from the system's axes to them.
     const [x, y, z] = turnOf(s, b, time).map(flip) as [V3, V3, V3], table = colour(b);
