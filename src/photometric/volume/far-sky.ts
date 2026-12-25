@@ -212,7 +212,7 @@ export class FarSky {
    * March the tiles this frame may, then draw the planes. False: the store cannot show this view yet, and the caller marches.
    * `key`: what the tiles depend on beside the eye. `version`: of the tree they were marched through; `settled`: it is whole for this eye.
    */
-  frame(enc: GPUCommandEncoder, camera: CameraState, obs: Float32Array, key: string, version: string | number, settled: boolean, vt: GPUBindGroup, by?: Pieces): boolean {
+  frame(enc: GPUCommandEncoder, camera: CameraState, obs: Float32Array, key: string, version: string | number, settled: boolean, vt: GPUBindGroup, by?: Pieces, draws = true): boolean {
     this.clock++; this.stats.frames++;
     if (key !== this.key) { this.clear(); this.key = key; this.versions.clear(); }
     const eye = cameraEye(camera), now = this.versionOf(version);
@@ -226,7 +226,8 @@ export class FarSky {
     const far = (name: number) => { const t = this.tiles.get(name); return !t || Math.hypot(...eye.map((x, i) => x - t.eye[i]!)) * TILE / 2 * 2 ** level > HELD_AT; };
     const whole = !view.seen.some(far) && !floorTiles.some(name => !this.tiles.has(name));
     this.tell(obs, whole, Math.max(level, ...asked.map(name => partsOf(name).level)));
-    if (!whole) return false;
+    // Kept for bent rays only: the view itself is marched as ever.
+    if (!whole || !draws) return false;
     this.show(enc, camera, obs, eye, level);
     this.stats.fromStore++;
     return true;

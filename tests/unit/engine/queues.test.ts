@@ -107,6 +107,10 @@ describe('workers', () => {
     expect(w.map(x => x.sent.map(m => m.data))).toEqual([[0, 2], [1, 3]]); w[0]!.onerror!({ message: 'broken' }); await later(); expect(out).toEqual(['0 broken']); expect(w[0]!.gone).toBe(true); expect(w[2]!.sent.map(m => m.data)).toEqual([2]);
     for (const x of [w[1]!, w[2]!]) for (const m of x.sent) x.onmessage!({ data: { id: m.id, made: { v: 10 } } }); await later(); expect(out.sort()).toEqual(['0 broken', '1 10', '2 10', '3 10']); crew.stop(); expect(w.every(x => x.gone)).toBe(true);
   });
+  it('send all work of a maker too large for more than one worker to the same one', () => {
+    const { crew, made: w } = crewWith(); for (let i = 0; i < 5; i++) void crew.run('s', 'j', i, 1, i % 2 ? undefined : 'large').catch(() => {});
+    const of = (n: number) => w.findIndex(x => x.sent.some(m => m.data === n)); expect(new Set([0, 2, 4].map(of)).size).toBe(1); expect(of(1)).not.toBe(of(0)); crew.stop();
+  });
 });
 
 describe('the queue of builds', () => {
