@@ -47,6 +47,7 @@ export class Glass {
       const last = this.pads.latest; m.family = last ? identify(last.id).family : 'plain';
       m.tell(what === 'came' ? p.name : 'Controller gone', what === 'came' ? 'white' : 'amber'); this.ask();
     };
+    m.out.shake = (strength, ms) => { this.pads.shake(strength, ms); };
     m.out.learnPad = () => { m.learn = new Learn(); m.touch(); };
     // The engine's loop sleeps when nothing moves; then whatever changes here asks for its own drawing.
     m.onTouch = () => { if (performance.now() - this.led > 100) this.ask(); };
@@ -205,7 +206,7 @@ export class Glass {
       this.shift = e.shiftKey;
       if (e.key === 'Tab') m.wake();
       else if (e.target instanceof HTMLInputElement) this.inField(e);
-      else if (/^(Digit|Numpad)\d$/.test(e.code) && !e.metaKey && !e.ctrlKey && !e.altKey && !h.grab) m.digit(e.code.slice(-1));
+      else if (/^(Digit|Numpad)\d$/.test(e.code) && !e.metaKey && !e.ctrlKey && !e.altKey && !h.grab && !(m.profile.set && h.uses(e.code, m.context()))) m.digit(e.code.slice(-1));
       else if (/^[-.,]$/.test(e.key) && m.page && !e.metaKey && !e.ctrlKey && !h.grab) m.digit(e.key);
       if (!e.repeat && !/^(Shift|Control|Alt|Meta)/.test(e.key)) m.out.sound('down');
       m.stirred(); this.ask();

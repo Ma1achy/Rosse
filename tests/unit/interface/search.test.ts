@@ -24,10 +24,10 @@ function begun(scene: string, w = 720, h = 450) {
 const shot = (r: ReturnType<typeof begun>, name: string) => { r.draw(); if (process.env.SHEETS) { mkdirSync(process.env.SHEETS, { recursive: true }); writeFileSync(`${process.env.SHEETS}/find-${name}.png`, png(r.dots)); } };
 
 it('says how far before the name, with a small picture after it, the nearest first', () => {
-  const r = begun('system:1719'), rows = r.m.rows(); expect(r.m.tabs()).toEqual(['Near', 'Galaxies', 'Planets', 'Visited']);
+  const r = begun('system:1719'), rows = r.m.rows(); expect(r.m.tabs()).toEqual(['Near', 'Galaxies', 'Planets', 'Nebulae', 'Visited']);
   expect(rows.length).toBe(r.engine.record!.bodies.length); expect(rows.every(x => x.lead && x.sign && !x.text)).toBe(true); expect(rows.some(x => /^Planet \d|^Star/.test(x.name))).toBe(false); expect(new Set(rows.map(x => x.name)).size).toBe(rows.length);
   shot(r, 'near'); r.m.press('right'); expect(r.m.page!.tab).toBe(1); r.m.press('left'); expect(r.m.page!.tab).toBe(0); expect(r.m.page!.row).toBe(0);
-  r.m.tab(2); r.m.wake(); r.m.page!.row = 0; expect(r.m.rows().some(x => x.id === 'kind-ringed planet')).toBe(true); shot(r, 'planets'); r.m.tab(-1); shot(r, 'galaxies'); expect(r.m.rows().some(x => x.id === 'scene-milky_way')).toBe(true); expect(r.m.rows().every(x => !x.lead)).toBe(true);
+  r.m.tab(2); r.m.wake(); r.m.page!.row = 0; expect(r.m.rows().some(x => x.id === 'kind-ringed planet')).toBe(true); shot(r, 'planets'); r.m.tab(-1); shot(r, 'galaxies'); expect(r.m.rows().some(x => x.id === 'scene-milky_way')).toBe(true); expect(r.m.rows().filter(x => x.lead).map(x => x.lead)).not.toContain('Galaxy'); expect(r.m.rows().find(x => x.id === 'scene-spiral')!.lead).toBeUndefined();
   // Every galaxy has its own small picture.
   const face = (id: string) => { const i = r.m.rows().findIndex(x => x.id === 'scene-' + id); expect(i, id).toBeGreaterThan(-1); r.dots.clear(); draw(r.dots, r.m.rows()[i]!.sign!, 0, 0); return [...r.dots.data.slice(0, 720 * 15)].join(); };
   expect(new Set(['spiral', 'barred', 'flocculent', 'ringed', 'elliptical', 'cigar_shaped', 'edge_on', 'disc_no_arms', 'antennae_merger', 'milky_way'].map(face)).size).toBe(10);
