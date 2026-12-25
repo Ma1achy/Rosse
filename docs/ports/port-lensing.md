@@ -41,7 +41,7 @@ Found and mended in the engine on the way (`volume/far-sky.ts`): the far sky's t
 - **Stars** where the sky is squeezed past some 2.3 degrees a pixel are left out: there they are too many and too thin to tell.
 - **Old lens of the finished picture** (`sky-and-lensing/lens-model.wgsl`) still stands, with its own law in pixels. The physical cluster and ring are scenes of their own beside it.
 - **Cluster members** are resolved only for clusters in the picture, as the engine does it; light of others stays in the glow.
-- **A fed hole beside bent light or in flight** is an even ball: the two layers share one slot of the few textures a shader may have.
+- **A fed hole beside bent light or in flight** is black, without its disc: the two layers share one slot of the few textures a shader may have.
 
 ## Checks
 
