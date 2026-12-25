@@ -10,11 +10,11 @@ import { studyPlace } from '../../src/photometric/study/place';
 import { isShellStudy, shellLook, shellStudy } from '../../src/photometric/study/shells';
 import { StudyRows, STUDY_CHANNELS, STUDY_OWN_ROWS } from '../../src/photometric/study/rows';
 import { NEBULAE } from '../../src/photometric/study/scenes';
-import { studyUniform } from '../../src/photometric/study/uniform';
+import { studyPower, studyUniform } from '../../src/photometric/study/uniform';
 import { paletteProblems } from '../../src/photometric/observe/band-colours';
 import { studies } from './engine/shaders';
 import { MARCH_WGSL } from '../../src/photometric/volume/march-wgsl';
-import { compileBandLut, studyLight } from '../../src/photometric/spectra';
+import { compileBandLut, haPerMillionLsunR, nebularGroupLight, nebulaUnit, NEBULA_LOG_AGE, studyLight } from '../../src/photometric/spectra';
 import { makeDefaultObs } from '../../src/session/defaults';
 
 const ids = Object.keys(STUDIES) as StudyId[], dot = (a: readonly number[], b: readonly number[]) => a.reduce((s, x, i) => s + x * b[i]!, 0);
@@ -66,6 +66,18 @@ describe('a studied nebula', () => {
     // A line's light grows with its energy and nothing else is left behind for the galaxy's own tables.
     const plain = compileBandLut(obs).lut; expect(compileBandLut(obs).lut).toEqual(plain);
   });
+});
+
+it('gives a line the light that the galaxy\'s own nebulae give it', () => {
+  // [O III] of a study and of a planetary nebula's row (pn-gpu.ts pnPrims: erg/s over nebulaUnit, times the first row of nebularGroupLight), in the same bands.
+  const obs = { ...makeDefaultObs(), redshiftZ: 0, surveyPreset: 'custom_lambda' as const, look: undefined, bandPalette: undefined, halphaNarrowbandWeight: 0, bandIds: ['custom_r', 'custom_g', 'custom_b'] as [string, string, string],
+    bandWavelengthsUm: [.6563, .5007, .47] as [number, number, number], bandWidths: [.01, .008, .02] as [number, number, number] };
+  const erg = 1e36, group = nebularGroupLight(obs), [light] = studyLight([{ at: [[.5007, 1]] }, { at: [[.6563, 1]] }], () => [compileBandLut(obs).lut]);
+  const study = light![1]! * erg / haPerMillionLsunR(NEBULA_LOG_AGE, 0), galaxy = group[1]! * erg / nebulaUnit()[0];
+  expect(study / galaxy).toBeGreaterThan(.9); expect(study / galaxy).toBeLessThan(1.1);
+  expect(light![3]! * erg / haPerMillionLsunR(NEBULA_LOG_AGE, 0) / (group[4]! * erg / nebulaUnit()[1])).toBeGreaterThan(.8);
+  // A study a parsec across in its own unit: its light over its area is the brightness it names.
+  const s = studyBuild('cassiopeia'); expect(studyPower(s) * haPerMillionLsunR(NEBULA_LOG_AGE, 0) / s.pcPerUnit ** 2 / s.brightness).toBeCloseTo(1, 9);
 });
 
 describe('the old programs\' draws', () => {

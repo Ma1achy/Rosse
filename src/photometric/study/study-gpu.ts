@@ -1,6 +1,5 @@
 /** The scene's one studied nebula on the card: its prim in the tree, its numbers and its maps, in the places of the stored flows, which such a scene does not have. */
 import { retire } from '../gpu/retired';
-import { haPerMillionLsunR, NEBULA_LOG_AGE } from '../spectra';
 import { VtPrimKind } from '../volume/layout';
 import { fineCentre, type VtPrimSource } from '../volume/prims';
 import { deviceMemoryBudget } from '../gpu/memory-budget';
@@ -12,7 +11,7 @@ import { makePlanetary, planetaryBytes, PLANETARY_GRIDS } from './planetary-make
 import { studyPlace } from './place';
 import { StudyRows } from './rows';
 import type { StudyBuild, V3 } from './types';
-import { studyUniform } from './uniform';
+import { studyPower, studyUniform } from './uniform';
 import { noteFault } from '../../core/spawn';
 
 export interface StudyMaps { texture: GPUTexture; list?: GPUTexture }
@@ -86,7 +85,7 @@ export class VtStudy {
   private write(): void {
     const s = this.build;
     if (!s) return;
-    const rows = studyUniform(s, this.colours, s.brightness / haPerMillionLsunR(NEBULA_LOG_AGE, 0) * s.pcPerUnit ** 2, studyPlace(s, 1).axes);
+    const rows = studyUniform(s, this.colours, studyPower(s), studyPlace(s, 1).axes);
     this.device.queue.writeBuffer(this.uniforms, 0, rows);
   }
   /** In the first galaxy's frame, whose units are `pc` parsecs. */

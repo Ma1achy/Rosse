@@ -373,6 +373,8 @@ export class Engine {
   /** A studied nebula from where its old picture was taken, with a long lens and in that picture's light. */
   private enterNebula(n: NebulaScene) {
     this.session.setParams({ study: n.study });
+    // It is seen from beside it: narrow bands must find its lines at rest.
+    this.session.setObs({ redshiftZ: 0 });
     if (n.channels) this.session.observeBands(n.channels);
     if (n.palette) this.session.applyBandPalette(n.palette);
     const pc = 1000 * MILKY_WAY_KPC_PER_UNIT, p = isStudy(n.study) ? studyPlace(studyBuild(n.study), pc) : shellLook(n.study, pc, STUDY_FOV_DEG);

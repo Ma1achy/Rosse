@@ -396,11 +396,12 @@ export function youngLight(lut: Float32Array) {
 }
 
 /**
- * Band light of a studied nebula's channels (study/types.ts), each 1 erg/s, in the unit of nebularGroupLight: for every band table of a picture
+ * Band light of a studied nebula's channels (study/types.ts), each with the energy of the H-alpha that nebularGroupLight's unit stands for (haPerMillionLsunR, which
+ * the caller divides by: 1e36 times less would not survive single precision): for every band table of a picture
  * (`tables`: compiles them) r, g, b of each channel. `at`: um and share of the energy.
  */
 export function studyLight(channels: readonly { at: readonly (readonly [number, number])[] }[], tables: () => Float32Array[]): Float32Array[] {
-  const unit = haPerMillionLsunR(NEBULA_LOG_AGE, 0) * lineRestUm('Ha'), out: Float32Array[] = [];
+  const unit = lineRestUm('Ha'), out: Float32Array[] = [];
   channels.forEach((c, i) => {
     studyLines = c.at.map(([um, share]) => [um, share * um / unit] as const);
     try { tables().forEach((t, b) => { (out[b] ??= new Float32Array(3 * channels.length)).set(youngLight(t).gas, 3 * i); }); } finally { studyLines = null; }
