@@ -16,9 +16,14 @@ export class InkPage {
   readonly ink: Float32Array;
   private readonly part: Float32Array;
   marks = 0;
+  /** What is being laid just now: lines of the arms, of the dust, the mass of a core, or the owner's drawings. Only a page that writes its marks down asks (export.ts). */
+  what: 'arms' | 'dust' | 'cores' | 'drawings' = 'arms';
   /** How hard the hand presses: every mark's strength is multiplied by it, and layers add up. */
   press = 1;
   constructor(readonly w: number, readonly h: number) { this.ink = new Float32Array(4 * w * h); this.part = new Float32Array(w * h); }
+
+  /** Its size for whoever lays marks on it; a page that only writes them down has no pixels. */
+  get size() { return { w: this.w, h: this.h }; }
 
   private put(i: number, a: number, c: Rgb) {
     a *= this.press; const p = 4 * i, k = 1 - a, q = this.ink;
