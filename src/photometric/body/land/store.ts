@@ -24,7 +24,7 @@ import { DROWNED_KM, wetGround } from '../living/record';
 import { BOTTOM_M, TOP_M, listOf, type Land } from './relief';
 import { brightOf, geologyOf, inWorker, lawOf, siteOf } from './made';
 import { holdPage } from './held';
-import { SUBSTANCES, reflectance, sentBack, type Substance } from './spectra';
+import { SUBSTANCES, groundSent, reflectance, sentBack, type Substance } from './spectra';
 import { BALLS, PageTable, type PageName } from './table';
 import type { PageJob } from './worker';
 
@@ -435,7 +435,7 @@ export class LandStore {
     const g = this.of(id);
     if (!g || g.faces < 6) return null;
     const all = g.sum.reduce((a, b) => a + b, 0);
-    return [0, 1, 2].map(c => brightOf(g.sphere.land!) * listOf(g.sphere.land!).reduce((a, name, n) => a + g.sum[n]! / all * inBand(bands, c, um => reflectance(name, um)), 0)) as V3;
+    return [0, 1, 2].map(c => brightOf(g.sphere.land!) * listOf(g.sphere.land!).reduce((a, name, n) => a + g.sum[n]! / all * inBand(bands, c, um => groundSent(name, um, g.sphere.land!.planet?.ground)), 0)) as V3;
   }
 
   /** What a whole sphere sends out by its heat at every place, its soils mixed as on all of it; `name` says when it is another. */
@@ -480,7 +480,7 @@ export class LandStore {
     // Its soils: what they send back and take in, and, when the bands are new, what they send out at every heat.
     const list = listOf(s.land!), much = brightOf(s.land!);
     list.forEach((name, n) => {
-      const [r, green_, b] = [0, 1, 2].map(c => much * inBand(bands, c, um => reflectance(name, um))) as [number, number, number], row = LandBodyRows.at.soils + n * SoilRows.rows;
+      const [r, green_, b] = [0, 1, 2].map(c => much * inBand(bands, c, um => groundSent(name, um, s.land!.planet?.ground))) as [number, number, number], row = LandBodyRows.at.soils + n * SoilRows.rows;
       SoilRows.writeSome({ sent: { r, g: green_, b, inertia: SUBSTANCES[warmAs(name, list)].rock ? ROCK : LOOSE } }, d, row);
       d.set(suns.slice(0, SUNS).map(x => x.albedo === undefined ? 1 - sentBack(warmAs(name, list), x.temperatureK) : 0), 4 * row + SoilRows.float('takes'));
     });

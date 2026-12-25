@@ -20,6 +20,8 @@ export interface Planet {
   pressure: number; gases: Gases;
   /** Depth of its haze or dust at 0.55 um over level ground, and what it is. */
   haze: number; hazeKind: 'salt' | 'dust' | 'tar' | 'damp' | 'fine' | 'clear' | 'spray' | 'ice' | 'red' | 'soot' | 'sulphur';
+  /** Colour of its bare ground, as a look rather than a measurement: light sent back at 0.61, 0.55 and 0.465 um, linear, 0 to 1. Its soils keep their differences; leaves and snow stay as they are, and so does its heat. Absent: its soils' own. */
+  ground?: readonly [number, number, number];
   /** Seconds a turn, and the pole's tilt, rad. */
   day: number; tilt: number;
   /** One face always to its star: the sun stands in its sky. */

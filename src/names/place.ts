@@ -112,10 +112,11 @@ function getTurn(r: BitReader): PlaceCamera['turn'] {
   need(left > .2, 'Not a direction'); q[big] = Math.sqrt(left); return q;
 }
 /** `scene` is said by leaving the frame out; a system's own frames by the body and whether its ground is meant. */
-const frameParts = (f: string) => { const m = /^(?:system-\d+|[a-z][a-z-]{1,14})(?:\/([^/]+)(\/ground)?)?$/.exec(f); if (!m) throw new RangeError('Not a frame of the scene'); return { body: m[1], ground: !!m[2] }; };
+const frameParts = (f: string) => { const m = /^(?:system-\d+|[a-z][a-z-]{1,14}|atlas-[a-z0-9-]{1,25})(?:\/([^/]+)(\/ground)?)?$/.exec(f); if (!m) throw new RangeError('Not a frame of the scene'); return { body: m[1], ground: !!m[2] }; };
 const root = (s: PlaceRecord['system']) => typeof s === 'string' ? s : `system-${s!.seed}`;
 /** The name of a listed system. Whether there is one of that name is for the engine to say. */
-const NAMED = /^(?!system-|two-suns$)[a-z][a-z-]{1,14}$/;
+/** A scene's own name; only the worlds of the atlas have long ones, with digits. */
+const NAMED = /^(?!system-|two-suns$)(?:[a-z][a-z-]{1,14}|atlas-[a-z0-9-]{1,25})$/;
 const sceneKey = (id: string) => mix(...Array.from(id, c => c.codePointAt(0)!));
 let keys: Map<number, string> | undefined;
 /** Scenes by the 32 bits that stand for them. A scene taken out of the engine is not found, rather than mistaken. */

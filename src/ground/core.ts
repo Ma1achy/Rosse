@@ -35,12 +35,12 @@ interface Core {
   /** Not the valley. */ hand?(maker: number): void;
   pieces(maker: number, l: number, x0: number, y0: number, x1: number, y1: number): void; skin(maker: number, shape: number, n: number, across: number): void;
   /** Of Mars and the Moon alone. */ cast?(maker: number, shape: number, cells: number): void;
-  /** Of the wood alone. */ things?(): void; bunches?(what: number, shape: number): void; made?(what: number, number: number, level: number): void;
+  /** Of the wood alone. */ things?(): void; bunches?(what: number, shape: number, size: number): void; made?(what: number, number: number, level: number): void;
   /** Of the valley alone. */ walls?(): void; wall?(k: number, s0: number, z0: number, ds: number, dz: number, ns: number, nz: number, sample: number): void; tufts?(x0: number, y0: number, x1: number, y1: number, thin: number): void;
 }
 const CORES = {
   ground: wasmCore<Core>('ground', () => new URL('./ground.wasm', import.meta.url), '690e73469322'),
-  valley: wasmCore<Core>('valley', () => new URL('./valley.wasm', import.meta.url), '5f761c27d89d'),
+  valley: wasmCore<Core>('valley', () => new URL('./valley.wasm', import.meta.url), 'db538e43a7fa'),
 };
 /** Versions of what makes a body. Work kept between visits goes by them. */
 export const GROUND_MAKER = CORES.ground.version, VALLEY_MAKER = CORES.valley.version;
@@ -93,7 +93,7 @@ export const wallAt = (m: Maker, k: number, s0: number, z0: number, ds: number, 
 /** Of the beech wood (valley/src/things.rs): what stands and lies there, a row of ROW numbers each; where the bunches of sprays of a crown hang, four numbers each; and the mesh of a thing at a level from 1 to 5. */
 export const ROW = 16;
 export const woodThings = (): Float32Array => new Float32Array(asked('beech wood', null, c => c.things!()));
-export const woodBunches = (what: number, shape: number): Float32Array => new Float32Array(asked('beech wood', null, c => c.bunches!(what, shape)));
+export const woodBunches = (what: number, shape: number, size: number): Float32Array => new Float32Array(asked('beech wood', null, c => c.bunches!(what, shape, size)));
 export function woodMesh(what: number, number: number, level: number): { index: Uint32Array<ArrayBuffer>; words: Uint32Array<ArrayBuffer> } { const w = new Uint32Array(asked('beech wood', null, c => c.made!(what, number, level))), n = w[0]!; return { index: w.slice(1, 1 + n), words: w.slice(1 + n) }; }
 /** A tuft of grass: its foot, m; radians about the upright; its height, m; 0 old straw to 1 new grass; its tone, about 1; a number of its own, 0 to 1. */
 export interface Tuft { x: number; y: number; z: number; turn: number; high: number; green: number; tone: number; own: number }

@@ -29,3 +29,5 @@ export function worldKind(b: Pick<Body, 'kind' | 'make' | 'warmth'>): WorldKind 
     default: return b.warmth > 1000 ? 'lava world' : 'rock world';
   }
 }
+/** A star's place and numbers can be used: what comes from outside is not trusted. */
+export const soundStar = (s: StarAt) => Number.isSafeInteger(s?.seed) && s.seed >= 0 && Array.isArray(s.at) && s.at.length === 3 && [...s.at, s.light, s.age, s.metals].every(Number.isFinite) && s.light > 0 && s.age > 0 && s.age <= 14 && Math.abs(s.metals) <= 4;

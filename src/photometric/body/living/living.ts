@@ -119,7 +119,7 @@ export class LivingStore {
         put({ band: { seed: p.seed % 1024, none: 0, none2: 0, gone: 2 + 0.6 * Math.sin(2 * Math.PI * seconds(((t % YEAR) + YEAR) % YEAR) / 31536000) },
           pale: { ...sent(top.pale), warmth: p.warmth }, dark: sent(top.dark), red: sent(top.red) });
       }
-      put({ sand: rgb(three(bands, um => depthAt(QUARTZ, um) - reflectance('sandstone', um))) });
+      put({ sand: rgb(three(bands, um => p.ground ? 0 : depthAt(QUARTZ, um) - reflectance('sandstone', um))) });
       const key = JSON.stringify([p, bands, topM]);
       if (key !== this.tabOf) { this.tabOf = key; this.device.queue.writeBuffer(this.uniform, PLANET_BYTES, tableOf(p, bands, topM)); }
       if (this.globe && this.weatherOf !== this.globe) { this.weatherOf = this.globe; this.device.queue.writeTexture({ texture: this.weather }, maps.get(this.globe) ?? weatherMap(p, this.globe), { bytesPerRow: MAP[0] * 4, rowsPerImage: MAP[1] }, [MAP[0], MAP[1], 2]); }
