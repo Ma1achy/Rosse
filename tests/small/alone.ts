@@ -3,6 +3,9 @@ import { cameraFocalPx, defaultCamera, type CameraState } from '../../src/core/c
 import { workerCrew } from '../../src/engine/crew';
 import { Jobs } from '../../src/engine/jobs';
 import { BodyPass } from '../../src/photometric/body/pass';
+import { makePage } from '../../src/photometric/body/land/page';
+import { world, type World } from '../../src/photometric/body/land/relief';
+import { globeOf } from '../../src/photometric/body/living/relief';
 import { SmallLayer } from '../../src/photometric/body/small';
 import { radiance } from '../../src/photometric/body/planck';
 import { systemFrames } from '../../src/photometric/body/scene';
@@ -19,10 +22,12 @@ let device: GPUDevice | null = null, pass: BodyPass | null = null; const errors:
 interface Drawn { data: Uint8ClampedArray<ArrayBuffer>; w: number; h: number; info: Record<string, unknown> }
 async function one(v: View): Promise<Drawn> {
   const t0 = performance.now(), w = v.width ?? 640, h = v.height ?? 480, k = MILKY_WAY_KPC_PER_UNIT, S = sceneOf(v.scene)!, scene = smallScene(S), fov = v.fov ?? S.fov;
+  if (v.living) for (const b of scene.spheres) if (b.planet) globeOf(b.planet, b.radiusM);
   if (!v.living) for (const b of scene.spheres) { delete b.planet; delete b.land; delete b.air; }
   if (!device) {
     device = await (await navigator.gpu.requestAdapter())!.requestDevice(); device.addEventListener('uncapturederror', e => errors.push((e as GPUUncapturedErrorEvent).error.message.slice(0, 900)));
     pass = new BodyPass(device); pass.landLayers = 2; const jobs = new Jobs(workerCrew(() => new Worker(new URL('../../src/kinds/worker.ts', import.meta.url), { type: 'module' }))); pass.jobs = () => jobs;
+    const lands = new Map<string, World>(); pass.makePage = q => { const n = JSON.stringify([q.land, q.radiusM]); let x = lands.get(n); if (!x) lands.set(n, x = world(q.land, q.radiusM)); return makePage(x, q.face, q.level, q.i, q.j); };
   }
   const dev = device, P = pass!, frames = flightFrames(k, systemFrames(scene)), field = v.field ?? S.field, camera: CameraState = Object.assign(defaultCamera(w, h), cameraAt(poseAt(LADDERS[S.thing], field, halfOf(w, h, fov), v.off), frameOf(scene, frames, scene.small![0]!), frames), { width: w, height: h, fovYDeg: fov, focalLength_mm: undefined });
   await P.compile(); await P.prepare(scene); P.scene = scene; P.size(w, h);

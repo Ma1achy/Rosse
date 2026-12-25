@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cameraFocalPx, cameraPlace, cameraRotationMatrix, defaultCamera, flyBy, stepFlyCamera, type CameraState } from '../../../src/core/camera';
+import { cameraFocalPx, cameraPlace, cameraRotationMatrix, defaultCamera, flyBy, ride, stepFlyCamera, type CameraState } from '../../../src/core/camera';
 import { convert, convertVector } from '../../../src/core/frames';
 import { pageBands, PageRows, SmallRows, CrowdRows, toned } from '../../../src/photometric/body/small';
 import { systemFrames } from '../../../src/photometric/body/scene';
@@ -36,6 +36,10 @@ describe('a leaf in a star system', () => {
     for (let i = 0; i < 400; i++) { stepFlyCamera(c, { forward: 1, right: 0, up: 0, roll: 0, yawDeltaRad: 0, pitchDeltaRad: 0 }, 0.03, undefined, frames); expect(z()).toBeGreaterThan(0); expect(z()).toBeLessThanOrEqual(last * 1.0001); last = z(); }
     expect(last).toBeLessThan(1e-12);
     const r = cameraRotationMatrix(c); flyBy(c, [-r[6]! * 1e-27, -r[7]! * 1e-27, -r[8]! * 1e-27], frames); expect(z()).toBeGreaterThan(0);
+  });
+  it('goes up with the leaf when the height of the land becomes known', () => {
+    const c = at(1e-9), higher = { ...scene, small: scene.small!.map(t => ({ ...t, aboveM: t.aboveM + 52 })) }, then = flightFrames(MILKY_WAY_KPC_PER_UNIT, systemFrames(higher)), ground = (f: typeof frames) => { const o = convert(cameraPlace(c, f), f.solid!.find(x => x.frame.id.endsWith('/world'))!.ground).offset; return Math.hypot(...o); }, was = ground(frames);
+    ride(c, then); const n = smallNow(higher, c, then)!; expect(Math.abs(n.field / 1e-9 - 1)).toBeLessThan(1e-9); expect(ground(then) - was).toBeCloseTo(52, 3); expect(cameraPlace(c, then).frame).toBe(then.known.find(f => f.id === frame.id));
   });
   it('zooms along the way: from the whole leaf to the nucleus and back, the same place again', () => {
     let c = at(0.115); const go = (k: number) => { const n = smallNow(scene, c, frames)!; c = Object.assign(at(0.115), cameraAt(moved(n, 0, 0, k), frame, frames)); }, field = () => smallNow(scene, c, frames)!.field;
