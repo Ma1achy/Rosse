@@ -44,6 +44,12 @@ export interface FlowSpec {
 
 export const FLOW_PIECES: Record<string, () => Promise<{ default: string }>> = {
   'young-star': () => import('../physics/data/flow-young-star.flow?url'),
+  // Radio galaxies (cloud/jets-2): a slow plume, and jets bent back by the gas of a cluster. Exact seen from `seen` of their heads, an approximation from elsewhere.
+  'radio-plume': () => import('../physics/data/flow-radio-plume.flow?url'),
+  'radio-tail': () => import('../physics/data/flow-radio-tail.flow?url'),
+  // The jet inside a galaxy, as in M87: one solve, its radio light and its visible light.
+  'm87-radio': () => import('../physics/data/flow-m87-radio.flow?url'),
+  'm87-eye': () => import('../physics/data/flow-m87-eye.flow?url'),
 };
 
 /** Records of flows drawn as volumes at once (flow.wgsl VT_FLOW_MAX), the largest on screen first. */
@@ -206,7 +212,7 @@ export interface PlacedFlow {
 }
 
 /** Turn, mirror and size of a flow: what the spec does not say follows from its seed. */
-export function placeFlow(s: FlowSpec, head: FlowHead, kpcPerUnit: number): PlacedFlow {
+export function placeFlow(s: FlowSpec, head: Pick<FlowHead, 'dims'>, kpcPerUnit: number): PlacedFlow {
   const u = (k: number) => randF32(s.seed, STREAM_PHOTO_VARIATION, 0x464c, k);
   const mu = 2 * u(0) - 1, ph = 2 * Math.PI * u(1), sin = Math.sqrt(1 - mu * mu);
   const x = unit(s.axis ?? [sin * Math.cos(ph), sin * Math.sin(ph), mu]);
@@ -225,6 +231,9 @@ export function flowPoint(p: PlacedFlow, star: readonly number[], q: readonly nu
   const d = q.map((x, i) => (x - star[i]!) * p.cell);
   return [0, 1, 2].map(i => p.centre[i]! + p.rows[0][i]! * d[0]! + p.rows[1][i]! * d[1]! + p.rows[2][i]! * d[2]!) as V3;
 }
+
+/** Scene direction of one given in the frame of the box, as a piece's `seen` is. */
+export function flowDirection(p: PlacedFlow, d: readonly number[]): V3 { return [0, 1, 2].map(i => p.rows[0][i]! * d[0]! + p.rows[1][i]! * d[1]! + p.rows[2][i]! * d[2]!) as V3; }
 
 /** Pixels from end to end if it lay across the view, and the share of its light that the volume carries. */
 export function flowWeight(p: PlacedFlow, dims: V3, eye: readonly number[], focalPx: number): { px: number; weight: number } {
