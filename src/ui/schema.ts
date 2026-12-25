@@ -1,3 +1,4 @@
+import { isAccepted } from '../photometric/generator';
 import { SUNLIGHT, whiteFor } from '../graph/looks';
 import { optics } from '../core/optical-zoom';
 import { exposureLimits, shutter } from '../photometric/observe/exposure';
@@ -23,6 +24,7 @@ import { REGISTERED_BANDS } from '../photometric/spectra';
 import { PHYSICAL_CAMERA_PRESETS, resolveCameraPresetForState } from '../photometric/camera-optics';
 import { CENTRE_UM, DEFAULT_BAND_SIGMA } from '../photometric/physics/spectrum/passband';
 import type { ChannelChoice } from '../session/renderer-session';
+import { linesOf } from '../photometric/drawn/ribbon';
 import { regimeLabelForWavelength } from '../session/defaults';
 import { viewpoints } from './viewpoints';
 import { CHANGES_DISC, keepPlaces } from '../photometric/physics/gas/place-disc';
@@ -486,6 +488,12 @@ export function createSchema(session: RendererSession, actions: {
     help:'Linear views bypass the display stretch.'});
   o('drawn', 'Drawn by hand', {visibleWhen: finished, options: {Off: 'off', Ink: 'ink', Chalkboard: 'chalk', 'Sepia plate': 'observer', 'White ink': 'white-ink', Pencil: 'graphite', 'Coloured pencil': 'pencil', Watercolour: 'watercolour', 'Pencil and watercolour': 'wash', Oil: 'oil'},
     read: () => obs.drawn?.mode ?? 'off', write: v => { obs.drawn = v === 'off' ? undefined : { ...obs.drawn, mode: v as NonNullable<typeof obs.drawn>['mode'] }; }});
+  // How a drawing is laid: only while one is chosen, and only by the looks that are drawn with a pen.
+  const penned = () => finished() && !!obs.drawn && ['ink', 'chalk', 'observer', 'white-ink'].includes(obs.drawn.mode), draw = (patch: Partial<NonNullable<typeof obs.drawn>>) => { obs.drawn = { ...obs.drawn!, ...patch }; };
+  add('drawnLines', 'Lines', {visibleWhen: penned, options: {Scanned: 'scans', Grown: 'grown'}, read: () => linesOf(obs.drawn!.mode, obs.drawn!.lines), write: v => draw({ lines: v as 'grown' | 'scans' })}, 'obs');
+  add('drawnDots', 'Dots', {visibleWhen: penned, options: {'By the light': 'light', 'Fixed number': 'first'}, read: () => obs.drawn!.dots ?? 'light', write: v => draw({ dots: v as 'light' | 'first' })}, 'obs');
+  add('drawnSketch', 'Sketch', {visibleWhen: () => penned() && linesOf(obs.drawn!.mode, obs.drawn!.lines) === 'scans', options: {None: 'none', Arms: 'arms', Galaxy: 'whole', Envelope: 'envelope'}, read: () => obs.drawn!.sketch ?? 'none', write: v => draw({ sketch: v === 'none' ? undefined : v as 'arms' | 'whole' | 'envelope' })}, 'obs');
+  add('drawnSlip', 'Slipped inks', {visibleWhen: penned, read: () => !!obs.drawn!.slip, write: v => draw({ slip: !!v })}, 'obs');
   o('autoExposure', 'Display stretch', {visibleWhen:()=>stretched() && !obs.exposureProgram,help:'Adjust brightness without changing the shutter.',segmented: true, options: {Auto: true, Manual: false},
     read: () => !!obs.autoExposure});
   // One metering pattern for every automatic exposure, film bodies included.
@@ -582,8 +590,17 @@ export function createSchema(session: RendererSession, actions: {
   o('numbersDetail', 'Pixels a ray', {...shows(), tier: 'advanced', range: [1, 8, 1], read: () => obs.numbersDetail ?? 2, help: 'Bounds the cost: 2 takes a quarter of the rays of 1.'});
   o('numbersLegend', 'Scale on the picture', {...shows(), read: () => obs.numbersLegend !== false});
 
+  // By something other than the light that is there (senses/).
+  section = 'Other senses';
+  o('sense', 'See by', {visibleWhen: () => !!obs.sense || session.senses && !!(session.starSystem?.scene ?? session.renderer.bodies), read: () => obs.sense ?? 'light', write: v => { obs.sense = v === 'light' ? undefined : v as typeof obs.sense; }, options: {Light: 'light', Echoes: 'sound', 'Laser distance': 'laser', Warmth: 'heat'},
+    help: 'Echoes of knocks in the air of a world, how far a laser goes, or how warm each surface is. Colours are a key, not light.'});
+  o('senseAt', 'Time after the knock', {visibleWhen: () => obs.sense === 'sound', range: [0, 4, .01], read: () => obs.senseAt ?? .12});
+  o('senseCold', 'Coldest', {visibleWhen: () => obs.sense === 'heat', range: [-270, 1500, 1], unit: '°C', read: () => obs.senseCold ?? -12});
+  o('senseWarm', 'Warmest', {visibleWhen: () => obs.sense === 'heat', range: [-269, 1501, 1], unit: '°C', read: () => obs.senseWarm ?? 30});
+  o('senseLegend', 'Key on the picture', {visibleWhen: () => !!obs.sense, read: () => obs.senseLegend !== false});
+
   section = 'Dark matter';
-  p('haloModel', 'Halo behind the rotation curve', {tier: 'advanced', read: () => params.haloModel ?? 'hernquist',
+  p('haloModel', 'Halo behind the rotation curve', {tier: 'advanced', visibleWhen: () => !isAccepted(params), read: () => params.haloModel ?? 'hernquist',
     options: {'As before': 'hernquist', 'Corrected (same as this view)': 'contracted'},
     help: 'The corrected halo keeps its outer mass and is drawn in by stars and gas. It changes orbits and disc heights.'});
 
