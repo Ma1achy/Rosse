@@ -7,6 +7,7 @@ import { randF32 } from '../../core/rng';
 import craftWgsl from '../../craft/craft.wgsl?raw';
 import { PIECE_ROW, jobsOf, meshesOf, pieceValues, type Piece } from '../../craft/pieces';
 import { MATTER, ROOM_K, STUFF_ROW, STUFF_WORDS, stuffCode } from '../../craft/stuff';
+import { going } from '../../craft/going';
 import { MESHES, build, parts, type Station } from './form';
 import wgsl from './station.wgsl?raw';
 
@@ -15,6 +16,7 @@ const OFF = [1.5, 0.25, 0.06, 0.015, 0.003] as const;
 export const spaceStation = kind({
   id: 'space-station',
   under: ['body', 'system', 'galaxy'],
+  ...going<Station, Piece>('space-station', (n, place, t) => stationItem(n, place, stationOf(t.seed, { sunWm2: t.sunWm2, shade: t.shade }))),
   reachM: (item: Item<Station, Piece>) => parts(item.data).reachM * 1.001,
   levels: OFF.map((lengthM, l) => { const { own, more } = meshesOf(MESHES, l); return { error: () => ({ lengthM, light: 0.01 }), bytes: () => [0, 2e5, 1.2e6, 4.5e6, 9e6][l]!, ...own, more, ...l === 0 && { whole: true as const } }; }),
   row: { fixed: { ...STUFF_ROW, lit: 'f32' } },

@@ -22,7 +22,7 @@ const sceneFields = [
   'kpcPerUnit', 'seed', 'nStellar', 'nDustEmit', 'nFgStars', 'bulge', 'bulgeSize', 'bulgeFlat', 'sersicN', 'thick',
   'halo', 'arms', 'pitchDeg', 'pitchOffsetDeg', 'armStrength', 'armWidth', 'flocc', 'bar', 'barLen', 'barWidth', 'barFraction', 'discBreak', 'discBreakRadius', 'stellarMixing', 'barAngleDeg', 'ring',
   'ringR', 'nRings', 'dust', 'knots', 'intrinsicLum1e6LsunR', 'photometricLit', 'scaffoldOnly',
-  'unrestricted', 'qualityTier', 'enableDiffuseStellar', 'enableFractalDust', 'enableHiiNebulae', 'smallNebulae', 'softHaloEdge', 'craftedGas', 'gatheredClouds', 'liveEddies', 'regionHistory', 'jets',
+  'unrestricted', 'qualityTier', 'enableDiffuseStellar', 'enableFractalDust', 'enableHiiNebulae', 'smallNebulae', 'softHaloEdge', 'craftedGas', 'gatheredClouds', 'liveEddies', 'regionHistory', 'jets', 'study',
   'enableStarClusters', 'enableCameraStars', 'bpPseudobulge', 'warpStrength', 'warpAngleDeg', 'placeThick', 'placeWarp', 'placeWarpAngle', 'lopsidedM1', 'uneven', 'encounterMyr', 'groupMembers', 'groupTimeMyr',
   'quenchRadius', 'agnStrength', 'agnConeDeg', 'clumpVdi', 'tidalShells', 'streamStrength', 'mergerSep',
   'mergerAngleDeg', 'mergerMassRatio', 'collisionalRing', 'polarRing', 'polarTiltDeg', 'ramPressure',
@@ -31,7 +31,7 @@ const sceneFields = [
   'haloModel', 'irregularMode', 'mergerActive', 'mStage', 'mTime', 'mPeri', 'mSpin1', 'mSpin2', 'mTilt', 'mEcc',
   'mFriction', 'mType1', 'mType2', 'mArms1', 'mArms2', 'mBar1', 'mBar2', 'companions',
   'subjectMode', 'starSubjectBright', 'alfvenMach', 'drivingB',
-  'generator', 'scatteredLight', 'cloudThreads', 'gasFraction', 'molecularFraction', 'starFormationRate', 'gasOH', 'ages',
+  'generator', 'starGroups', 'regionMaker', 'scatteredLight', 'cloudThreads', 'gasFraction', 'molecularFraction', 'starFormationRate', 'gasOH', 'ages',
   'mNode1Deg', 'mNode2Deg', 'localIsm', 'localBubble', 'solarNeighbourhood', 'molecularRing', 'outerRing', 'nuclearRing', 'nuclearBar', 'barAgeGyr',
   'lookbackGyr', 'stellarTimeMyr', 'tidalProgenitor', 'enablePopulationStars', 'placements', 'flows',
 ] as const satisfies readonly (keyof ProceduralGalaxyParams)[];
@@ -46,7 +46,9 @@ const observationFields = [
   'provenanceFilter', 'dustStepsPerSlab', 'dustShafts', 'displayGainMult', 'halphaNarrowbandWeight', 'shaderDebugMode',
   'darkMatter', 'darkMatterMix', 'darkMatterRange', 'darkMatterQuantity', 'darkMatterPlace', 'darkMatterClumps', 'darkMatterGas', 'darkMatterLegend', 'darkMatterExposure',
   'numbers', 'numbersElement', 'numbersPhase', 'numbersForm', 'numbersMix', 'numbersRamp', 'numbersLow', 'numbersHigh', 'numbersLight', 'numbersLegend', 'numbersDetail',
-  'enableDeepField', 'deepFieldDensity', 'universeSky', 'universeSeed', 'universeAt', 'farSky', 'enableForegroundStars', 'spikeMode',
+  'sense', 'senseAt', 'senseLegend', 'senseCold', 'senseWarm', 'peoples',
+  'enableDeepField', 'deepFieldDensity', 'universeSky', 'universeSeed', 'universeAt', 'farSky',
+  'firstLight', 'firstLightGain', 'firstLightToGo', 'firstLightMatched', 'firstLightSheet', 'firstLightLimit', 'firstLightPolarised', 'firstLightCluster', 'firstLightPatch', 'firstLightSeed', 'firstLightMotion', 'firstLightQuality', 'web', 'webRedshift', 'webGone', 'webGrow', 'enableForegroundStars', 'spikeMode',
   'enableLensing', 'einsteinRadius', 'lensAxisRatioQ', 'lensCoreRadius', 'lensPaDeg', 'shearGamma',
   'shearPhiDeg', 'enableLensedSource', 'sourceOffsetX', 'sourceOffsetY', 'sourceScale', 'sourceRedshiftZ',
   'lensMode', 'lensLock', 'cirrusStrength', 'artefactMode', 'ccdBleed', 'luptonQ', 'pressProcessing', 'compactBackground',
@@ -57,11 +59,17 @@ const observationFields = [
   'cameraPreset', 'unlockOptics', 'zoomLens', 'rotatorDeg', 'pulseFuv', 'pulseNuv', 'apertureDiameterM', 'focalLengthM', 'exposureTimeSec', 'gainEPerAdu', 'stackCount',
   'fullWellElectrons', 'readNoiseElectrons', 'skyMagArcsec2', 'observerLocation', 'eclipticLatitudeDeg',
   'freezeDetectorNoise', 'detectorFrame',
-  'enableSaturationBleed', 'look', 'whiteBalance', 'whiteKelvin', 'drawn', 'overlays', 'showAtRest', 'tonemapMode', 'autoExposure', 'meteringMode', 'exposureGlide', 'meterByArea', 'farWings', 'adaptationTimeSec',
+  'enableSaturationBleed', 'look', 'lookChosen', 'whiteBalance', 'whiteKelvin', 'drawn', 'overlays', 'showAtRest', 'tonemapMode', 'autoExposure', 'meteringMode', 'exposureGlide', 'meterByArea', 'farWings', 'hazeShadows', 'litExposure', 'litFilm', 'adaptationTimeSec',
   'displayGamut', 'displayHeadroom', 'preferHdrDisplay', 'motionBlurStrength',
 ] as const satisfies readonly (keyof ObsState)[];
 
-const cameraFields = [
+/** What a drawn look is made of (drawn/stage.ts DrawnSettings), without what the renderer hands on by itself. */
+const drawnFields = ['mode', 'sketch', 'pen', 'colour', 'slip', 'own', 'wobble', 'dots', 'lines', 'only'] as const satisfies readonly (keyof NonNullable<ObsState['drawn']>)[];
+const DRAWN_MODES: Record<NonNullable<ObsState['drawn']>['mode'], true> = { ink: true, chalk: true, observer: true, 'white-ink': true, pencil: true, graphite: true, oil: true, watercolour: true, wash: true };
+/** A drawn look out of a stranger's link: one that there is no paper for is none. */
+const drawnOf = (d: ObsState['drawn']) => d && typeof d === 'object' && Object.hasOwn(DRAWN_MODES, d.mode) ? captureFields(d, drawnFields) as NonNullable<ObsState['drawn']> : undefined;
+
+export const cameraFields = [
   'inclDeg', 'azDeg', 'paDeg', 'winding', 'zoom', 'width', 'height', 'baseScale256', 'sensorShortMm', 'orbitDistance', 'retinalFit', 'panGal', 'deviceId', 'filmFocalMm', 'focalLength_mm', 'framingCrop', 'digitalZoom',
   'mode', 'flyPos', 'flyQuat', 'fovYDeg', 'flySpeed', 'nearClip', 'flyBankRad', 'freeZeroGFly',
   'flyVel', 'autoDistanceSpeed', 'goToFlight',
@@ -105,6 +113,7 @@ export function snapshotViewportState(state: PersistentGalaxyState, overlay: Deb
   if (state.obs.filmDefects && typeof state.obs.filmDefects === 'object') {
     obs.filmDefects = captureFields(state.obs.filmDefects, defects);
   }
+  const drawn = drawnOf(state.obs.drawn); if (drawn) obs.drawn = drawn;
   const camera = captureFields(state.camera, cameraFields);
   if (state.camera.goToFlight && typeof state.camera.goToFlight === 'object') {
     Object.assign(camera, { goToFlight: captureFields(state.camera.goToFlight, flightFields) });
@@ -168,6 +177,7 @@ export function parseGalaxyState(json: string): PersistentGalaxyState {
   const state = JSON.parse(json) as PersistentGalaxyState;
   if (state?.obs) restoreGraph(state);
   if (state?.obs) Reflect.deleteProperty(state.obs, 'enableMilkyWayStars');
+  if (state?.obs?.drawn !== undefined) { const d = drawnOf(state.obs.drawn); if (d) state.obs.drawn = d; else delete state.obs.drawn; }
   if (state?.params) {
     const p = state.params;
     if (USE_GALAXY_POTENTIAL && p.pitchOffsetDeg === undefined && Number.isFinite(p.pitchDeg)) {

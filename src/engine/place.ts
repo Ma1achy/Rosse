@@ -27,6 +27,8 @@ export const inCell = (c: Cell, u: number, v: number): V3 => { const n = 2 ** c.
 export function cellsRound(g: NearGround, cellM: number, reachM: number): Cell[] {
   const l = Math.hypot(...g.eyeM), height = l - g.radiusM, wide2 = reachM ** 2 - Math.max(height, 0) ** 2;
   if (!(wide2 > 0) || !(l > 0)) return [];
+  // Cells wider than the whole world: one has it all, on whichever side the eye is.
+  if (cellM > 4 * g.radiusM) return [{ frame: g.frame, level: 0, at: [0, 0, 0] }];
   const up = g.eyeM.map(x => x / l) as Vec3, wide = Math.min(Math.sqrt(wide2), g.radiusM), level = cellLevel(g.radiusM, cellM), n = 2 ** level;
   const side = Math.abs(up[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0], e1 = cross(side as unknown as V3, up), k = 1 / Math.hypot(...e1), a = e1.map(x => x * k) as unknown as V3, b = cross(up, a);
   // Near a corner of the cube a cell is a third as wide: so close together no cell is missed.
@@ -54,7 +56,7 @@ export interface PlaceAsk { kind: string; cell: Cell; ground: NearGround; settin
 export interface Placed { items: Item<any, any>[] }
 
 /** The work of placing, as a source of the one queue. The list of kinds is handed in: the engine names none. */
-export const placing = (kinds: readonly AnyKind[]): JobSource => ({ id: 'place', jobs: { /** One cell can ask for a whole place of an old maker, a minute's work on a busy machine: the crew gives up only at twenty times this. */ cell: { estimateMs: 15000, run: (a: PlaceAsk): Placed => {
+export const placing = (kinds: readonly AnyKind[]): JobSource => ({ id: 'place', jobs: { /** One cell can ask for a whole place of an old maker, a minute's work on a busy machine: the crew gives up only at twenty times this. */ cell: { estimateMs: 15000, alone: (a: PlaceAsk) => kinds.find(k => k.id === a.kind)?.alone && a.kind, run: (a: PlaceAsk): Placed => {
   const kind = kinds.find(k => k.id === a.kind)!, fields = fieldsWith(kinds.filter(k => a.on.includes(k.id)), groundOfCell(a.ground.land, a.ground.radiusM, a.cell));
   return { items: [...kind.place!.items(placeContext(kind, a.cell, a.ground, fields, a.settings), a.cell)] };
 } } } });
