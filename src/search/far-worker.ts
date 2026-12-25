@@ -1,0 +1,14 @@
+// A star of a galaxy nobody is in, by its address: what makes that galaxy's star field is large, so it has a worker of its own, begun with the first such question (search/worker.ts).
+import type { StarAt } from '../names/where';
+import type { StarPlace } from '../universe/address';
+import { openCatalogue } from '../universe/catalogue';
+import type { Address } from '../universe/interface';
+import { FarStars } from './far';
+
+export interface AskFar { universe: number; galaxy: Address; star: StarPlace }
+let stars: { of: number; far: FarStars } | null = null;
+const here = globalThis as unknown as { postMessage(m: StarAt | null): void; onmessage: ((e: { data: AskFar }) => void) | null };
+here.onmessage = ({ data: { universe, galaxy, star } }) => {
+  if (stars?.of !== universe) stars = { of: universe, far: new FarStars(openCatalogue({ seed: universe }), universe) };
+  try { here.postMessage(stars.far.star(galaxy, star)); } catch (e) { console.error(e); here.postMessage(null); }
+};

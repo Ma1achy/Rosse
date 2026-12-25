@@ -18,7 +18,8 @@ const det = ([a, b, c]: [V3, V3, V3]) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[
 const FLAT = [0, 0, 0, 1] as const;
 
 describe('on an ellipse', () => {
-  const s = makeSystem({ seed: 11, mass: 1, age: 4.5, metals: 0 }), moon = s.bodies.find(b => b.kind === 'moon' && b.orbit!.e > 0)!, flip = outward(s);
+  // The first system from seed 11 on that has such a moon: which one that is goes by how systems are made.
+  const oval = (b: { kind: string; orbit?: { e: number } | null }) => b.kind === 'moon' && !!b.orbit && b.orbit.e > 0, s = Array.from({ length: 60 }, (_, i) => makeSystem({ seed: 11 + i, mass: 1, age: 4.5, metals: 0 })).find(x => x.bodies.some(oval))!, moon = s.bodies.find(oval)!, flip = outward(s);
   it('goes the way a moon with the same elements goes, at any time', () => {
     // A moon has a mass of its own, which shortens its year: that alone is taken over.
     const w = { ...orbitWay(s, moon.about!, moon.orbit!, flip), periodS: periodOf(s, moon.id) };

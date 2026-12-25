@@ -1,9 +1,11 @@
 /** The universes somebody made on this device: a name, a seed, where they were last. The seed alone makes it; the rest is for finding it again. */
 import type { Start } from '../session/universe';
+import { commonIn, setCommon, type Settings } from '../universe/common';
 import { USUAL_UNIVERSE, isUniverse } from '../names/universe';
 import type { SavedView } from './engine';
 
-export interface Made { id: number; name: string; seed: number; start: Start; /** Where one was last in it, and when. */ last?: SavedView }
+/** With what it has beside its seed (universe/common.ts): left out for none and for ours. */
+export interface Made extends Settings { id: number; name: string; seed: number; start: Start; /** Where one was last in it, and when. */ last?: SavedView }
 export const STARTING: readonly [Start, string][] = [['spiral', 'Spiral galaxy'], ['barred', 'Barred galaxy'], ['elliptical', 'Elliptical galaxy'], ['cluster', 'Cluster'], ['void', 'Void']];
 const SHELF = 'almagest.universes', MOST = 200;
 export const FIRST: Made = { id: 0, name: 'First', seed: USUAL_UNIVERSE, start: 'spiral' };
@@ -14,7 +16,8 @@ export function readMade(x: unknown): Made | null {
   const v = x as Partial<Made> | null;
   if (!v || typeof v !== 'object' || !isUniverse(v.seed) || !text(v.name)) return null;
   const last = v.last && typeof v.last === 'object' && typeof v.last.hash === 'string' && v.last.hash.length < 2 ** 20 && /^-?\d{1,30}$/.test(String(v.last.moment)) ? v.last : undefined;
-  return { id: Number.isSafeInteger(v.id) && v.id! > 0 ? v.id! : 0, name: text(v.name), seed: v.seed, start: STARTING.find(s => s[0] === v.start)?.[0] ?? 'spiral', ...(last ? { last } : {}) };
+  const how: Settings = {}; setCommon(how, commonIn(v));
+  return { id: Number.isSafeInteger(v.id) && v.id! > 0 ? v.id! : 0, name: text(v.name), seed: v.seed, start: STARTING.find(s => s[0] === v.start)?.[0] ?? 'spiral', ...how, ...(last ? { last } : {}) };
 }
 export class Universes {
   list: Made[] = [];
@@ -29,7 +32,7 @@ export class Universes {
   of(id: number): Made | undefined { return id === FIRST.id ? FIRST : this.list.find(m => m.id === id); }
 }
 /** One universe as a file: no date and no name of this device. */
-export const toFile = (m: Made) => { const { last, name, seed, start } = m, { when: _when, name: _name, ...rest } = last ?? {} as SavedView; void _when; void _name; return JSON.stringify({ almagest: 'universe', version: 1, name, seed, start, ...(last ? { last: rest } : {}) }); };
+export const toFile = (m: Made) => { const { last, name, seed, start } = m, { when: _when, name: _name, ...rest } = last ?? {} as SavedView, how: Settings = {}; void _when; void _name; setCommon(how, commonIn(m)); return JSON.stringify({ almagest: 'universe', version: 1, name, seed, start, ...how, ...(last ? { last: rest } : {}) }); };
 export function fromFile(json: string): Made | null {
   try { const x = JSON.parse(json) as { almagest?: unknown; last?: object }; return x?.almagest === 'universe' ? readMade({ ...x, ...(x.last ? { last: { when: 0, name: '', ...x.last } } : {}) }) : null; } catch { return null; }
 }
