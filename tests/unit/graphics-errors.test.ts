@@ -216,6 +216,8 @@ it('a true loss: new device, the last picture shown meanwhile, the scene untouch
   expect([session.camera, session.params, session.obs]).toEqual(before);
   expect(gpu.telemetry.gpuTier).toBe(1); expect(gpu.safeArea).toBeGreaterThan(0);
   for (let i = 0; i < GOOD_MS / 500 + 5; i++) { session.markDirty(); await frame(); await vi.advanceTimersByTimeAsync(500); }
+  // Not under the eyes of the visitor: when the tab is hidden, or another place comes.
+  expect(gpu.safeArea).toBeGreaterThan(0); gpu.setPaused(true); expect(gpu.telemetry.gpuTier).toBe(0);
   expect(gpu.safeArea).toBeNull(); expect(JSON.parse(localStorage.getItem('almagest.gpu.heldArea')!)).toEqual({});
 });
 
