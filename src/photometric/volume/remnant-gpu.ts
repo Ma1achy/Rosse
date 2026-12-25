@@ -51,7 +51,8 @@ export const ShellJobRows = new Table('RB_JOB', {
 } as const);
 const JOB_BYTES = 16 * ShellJobRows.rows, JOB_USED = JOB_BYTES;
 
-interface Placed { s: Shell; system: number; pc: number; slot: Slot | null }
+/** `at`: where it is shown. All but a studied one (study/shells.ts) are shown where their gas is. */
+interface Placed { s: Shell; at: V3; system: number; pc: number; slot: Slot | null }
 interface Slot { shape: { x: number; y: number }; light: { x: number; y: number }; n: number; shell: Placed | null }
 export interface ShellScene { shells: Placed[]; prims: VtPrimSource[]; rows: Float32Array; firstRow: number }
 
@@ -93,18 +94,18 @@ export function shellRows(s: Shell): Float32Array {
 export const sizeRow = (s: Shell, n: number) => ({ light: n, slope: s.kind === ShellKind.THREADS || s.kind === ShellKind.EJECTA ? 0 : s.slope, shape: n ? shapeSize(n) : 0, strands: 9 });
 
 /** Prims and rows of every galaxy's shells (system-local coordinates are the galaxy's own). */
-export function shellScene(galaxies: readonly GalaxyStructureContext[], firstRow: number): ShellScene {
-  const shells: Placed[] = [];
+export function shellScene(galaxies: readonly GalaxyStructureContext[], firstRow: number, studied: readonly { shell: Shell; at: V3 }[] = []): ShellScene {
+  const pc0 = 1000 * (galaxies[0]?.gas?.kpcPerUnit ?? 1), shells: Placed[] = studied.map(({ shell, at }) => ({ s: shell, at, system: 0, pc: pc0, slot: null }));
   galaxies.forEach((ctx, system) => {
-    if (ctx.gas) for (const s of ctx.remnants?.shells ?? []) if (shells.length < 2 * SHELLS_MAX) shells.push({ s, system, pc: 1000 * ctx.gas.kpcPerUnit, slot: null });
+    if (ctx.gas) for (const s of ctx.remnants?.shells ?? []) if (shells.length < 2 * SHELLS_MAX) shells.push({ s, at: s.centre, system, pc: 1000 * ctx.gas.kpcPerUnit, slot: null });
   });
   const rows = new Float32Array(4 * VT_SHELL_ROWS * shells.length);
-  const prims = shells.map(({ s, system, pc }, i): VtPrimSource => {
+  const prims = shells.map(({ s, at, system, pc }, i): VtPrimSource => {
     rows.set(shellRows(s), 4 * VT_SHELL_ROWS * i);
     // Room for the Gaussian it is from afar: 5 of its sigmas.
     const e = 5 / Math.sqrt(3) * s.radiusPc / pc;
-    return { kind: VtPrimKind.SHELL, centre: s.centre, rows: fineCentre(s.centre), params: [firstRow + VT_SHELL_ROWS * i, pc, e, system],
-      lo: s.centre.map(x => x - e) as V3, hi: s.centre.map(x => x + e) as V3 };
+    return { kind: VtPrimKind.SHELL, centre: at, rows: fineCentre(at), params: [firstRow + VT_SHELL_ROWS * i, pc, e, system],
+      lo: at.map(x => x - e) as V3, hi: at.map(x => x + e) as V3 };
   });
   return { shells, prims, rows, firstRow };
 }
@@ -225,7 +226,7 @@ export class VtShells {
   encode(enc: GPUCommandEncoder, group: GPUBindGroup, tables: GPUBuffer, looks: Look[], pix: number): { built: number; least: number } {
     const sc = this.scene;
     if (!sc?.shells.length) return { built: 0, least: 1 };
-    const chosen = shellMaps(sc.shells.map(p => shellPx(p.s.radiusPc / p.pc, p.s.centre, looks[p.system]!, pix)), i => sc.shells[i]!.slot?.n ?? 0), least = chosen.least;
+    const chosen = shellMaps(sc.shells.map(p => shellPx(p.s.radiusPc / p.pc, p.at, looks[p.system]!, pix)), i => sc.shells[i]!.slot?.n ?? 0), least = chosen.least;
     const want = new Map<Placed, number>(), index = new Map<Placed, number>();
     for (const [i, n] of chosen.want) { want.set(sc.shells[i]!, n); index.set(sc.shells[i]!, i); }
     const Q = this.device.queue, rowAt = (i: number) => sc.firstRow + VT_SHELL_ROWS * i, lost: Placed[] = [], jobs: Placed[] = [];

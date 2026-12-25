@@ -28,6 +28,9 @@ import { deviceMemoryBudget } from './gpu/memory-budget';
 import { FlowLibrary, FlowScene } from './volume/flow';
 import { withFlow } from './volume/flow-wgsl';
 import { withCarried } from './volume/carried-wgsl';
+import { withStudy } from './study/study-wgsl';
+import type { StudyId } from './study/index';
+import type { StudyBuild, StudyKind } from './study/types';
 import { unevenRows, UNEVEN_FLOATS, withUneven } from './volume/uneven-gpu';
 import { CLOSURE_DEFAULTS, closureOptions, ClosurePages, closurePipes, usable, type ClosurePipes, type Pieces } from './volume/closure';
 import { FAR_SKY, FarSky, farSkyPipe } from './volume/far-sky';
@@ -166,6 +169,8 @@ export interface DustVolumeShaders {
   front: string;
   /** Carried gas (volume/carried.wgsl), for the march of a scene that holds some. */
   carried: string;
+  /** What every studied nebula's march needs (study/study-wgsl.ts). */
+  study: string;
   /** The stored flow (volume/flow.wgsl), spliced into the march of a scene that holds one. */
   flow: string;
 }
@@ -282,6 +287,35 @@ export class DustVolume {
   private carriedBuild: Promise<void> | null = null;
   private get carries(): boolean { return this.carriedPipes !== null && !!this.vt?.carries; }
   private carriedCode = '';
+  /** Kernels of a studied nebula by its kind: compiled when a scene first holds one. Until then the galaxy is drawn without it. */
+  private studyPipes = new Map<StudyKind, { classify: GPUComputePipeline; prim: GPUComputePipeline; main: GPUComputePipeline }>();
+  private studyBuilds = new Map<StudyKind, Promise<void>>();
+  private studyCode = '';
+  private get studyKernels() { const s = this.vt?.studied ? this.vt.study.build : null; return s ? this.studyPipes.get(s.kind) ?? null : null; }
+  private wantedStudy: StudyId | null = null;
+  get studyBuilt(): StudyBuild | null { return this.vt?.study.build ?? null; }
+  /** The studied nebula of the scene, or none. */
+  setStudy(id: StudyId | null): void { this.wantedStudy = id; this.vt?.study.set(id); this.prepareStudy().catch(this.studyFailed); }
+  prepareStudy(): Promise<void> {
+    const kind = this.vt?.study.build?.kind;
+    if (!kind) return Promise.resolve();
+    let made = this.studyBuilds.get(kind);
+    if (!made) {
+      this.studyBuilds.set(kind, made = (async () => {
+        const dev = this.device!, module = dev.createShaderModule({ code: withStudy(this.marchCode, this.studyCode, kind), label: `dust march, studied nebula (${kind})` });
+        const pipe = (entryPoint: string, last: GPUBindGroupLayout) => computePipeline(dev, entryPoint, {
+          layout: dev.createPipelineLayout({ bindGroupLayouts: [this.marchLayout!, this.vt!.layout, last] }), compute: { module, entryPoint } });
+        const [classify, prim, main] = await Promise.all([pipe('ks_classify', this.ksBandLayout!), pipe('ks_prim', this.ksBandLayout!), pipe('main', this.bandLayout!)]);
+        this.studyPipes.set(kind, { classify, prim, main });
+        this.lastMarch = ''; this.accFrames = 0;
+        for (const k of this.kept.values()) k.key = '';
+        globalThis.dispatchEvent?.(new Event('almagest:vt-ready'));
+        this.onReady?.();
+      })());
+    }
+    return made;
+  }
+  private readonly studyFailed = (e: unknown) => noteFault('The march for a studied nebula did not compile; the galaxy is drawn without it.', e instanceof Error ? e.stack ?? e.message : String(e));
   private marchCode = '';
   private marchLayout: GPUBindGroupLayout | null = null;
   private bandLayout: GPUBindGroupLayout | null = null;
@@ -356,7 +390,7 @@ export class DustVolume {
   /** Layers whose copy the shared march just wrote: good for one read, whatever the tree did since. */
   private fresh = new Set<number>();
   /** Kernels of the march that carries several layers, by layer count ('wait' while they compile). */
-  private layerPipes = new Map<number, 'wait' | MarchKernels>();
+  private layerPipes = new Map<string, 'wait' | MarchKernels>();
   /** One slot per layer for what the shared march reads and writes apart from the display's own march. */
   private layerSet: LayerSet | null = null;
   private obsBuffer: GPUBuffer | null = null;
@@ -557,6 +591,7 @@ export class DustVolume {
     this.frontCode = shaders.front;
     this.flowCode = shaders.flow;
     this.carriedCode = shaders.carried;
+    this.studyCode = shaders.study;
     this.flows = new FlowScene(new FlowLibrary(device, deviceMemoryBudget().mobile ? 1 : 0));
     this.skyCode = shaders.farSky;
     this.closureCode = { march: `${shaders.march}\n${shaders.closureMarch}`, read: shaders.closureRead };
@@ -844,8 +879,8 @@ export class DustVolume {
 
   /** The march is still accumulating frames: keep drawing until it holds. */
   get accumulating(): boolean {
-    return this.enabled && (this.awaitsCarried || this.shafts?.pending || this.flows?.pending || (this.flows?.active && !this.flows.marchReady) || (this.lastMarch !== '' && this.accFrames < DV_ACC_FRAMES) || (this.vt !== null && !this.vt.settled)
-      || (!!this.pages && !this.drawsFlows && !this.vt?.carries && !!this.camera && this.closureKey !== '' && !this.pages.ready(this.camera, this.closureKey))
+    return this.enabled && (this.awaitsCarried || (!!this.vt?.studied && !this.studyKernels) || this.shafts?.pending || this.flows?.pending || (this.flows?.active && !this.flows.marchReady) || (this.lastMarch !== '' && this.accFrames < DV_ACC_FRAMES) || (this.vt !== null && !this.vt.settled)
+      || (!!this.pages && !this.drawsFlows && !this.vt?.carries && !this.vt?.studied && !!this.camera && this.closureKey !== '' && !this.pages.ready(this.camera, this.closureKey))
       || (this.usesSky() && !!this.sky?.pending));
   }
 
@@ -890,6 +925,7 @@ export class DustVolume {
       if (this.gamerBounds) this.vt.setGamerBounds(this.gamerBounds);
       this.vt.onReady = () => { globalThis.dispatchEvent?.(new Event('almagest:vt-ready')); this.onReady?.(); };
       this.vt.setOrigin(this.origin);
+      this.vt.study.set(this.wantedStudy); this.prepareStudy().catch(this.studyFailed);
       if (this.pendingScene) { this.vt.setScene(this.pendingScene); this.prepareCarried().catch(this.carriedFailed); }
     }
     if (this.closure.on && this.wantPages && this.clipBuf && this.closurePipes) {
@@ -1059,13 +1095,13 @@ export class DustVolume {
     if (n > MAX_LIGHT_LAYERS || n * this.emitCap * 32 > dev.limits.maxStorageBufferBindingSize
       || n * eye.depthOrArrayLayers > dev.limits.maxTextureDimension3D) return null;
     // With a stored flow in view the shared march carries it too.
-    const flow = this.drawsFlows, carried = !!this.vt!.carries, kind = n + (carried ? 2 : flow ? 1 : 0) * MAX_LIGHT_LAYERS;
+    const flow = this.drawsFlows, carried = !!this.vt!.carries, study = this.vt!.studied ? this.vt!.study.build!.kind : null, kind = `${study ?? (carried ? 'carried' : flow ? 'flow' : '')}${n}`;
     const pipes = this.layerPipes.get(kind);
     if (!pipes) {
       this.layerPipes.set(kind, 'wait');
       // A shader this device refuses must not take the frame down: the layers can march alone.
       dev.pushErrorScope('validation');
-      const module = dev.createShaderModule({ code: lightLayers(carried ? withCarried(this.marchCode, this.carriedCode) : flow ? withFlow(this.marchCode, this.flowCode) : this.marchCode, n), label: `dust march, ${n} layers` });
+      const module = dev.createShaderModule({ code: lightLayers(carried ? withCarried(this.marchCode, this.carriedCode) : study ? withStudy(this.marchCode, this.studyCode, study) : flow ? withFlow(this.marchCode, this.flowCode) : this.marchCode, n), label: `dust march, ${n} layers` });
       void dev.popErrorScope();
       const layout = dev.createPipelineLayout({ bindGroupLayouts: [this.layersLayout!, this.vt!.layout, this.ksBandLayout!] });
       void Promise.all(Object.entries(KERNELS).map(async ([k, entryPoint]) =>
@@ -1418,7 +1454,7 @@ export class DustVolume {
     const deposited = this.prepare(enc, layer, deposit, depositTimestamps, cut);
     if (cacheable && layer < 0 && this.fromSky(enc, cut)) return { deposited, marched: false };
     // A page holds light by direction and four depths, too coarse for a stored flow near the eye.
-    if (this.pages && this.camera && this.enabled && cacheable && layer < 0 && !this.converge && !this.drawsFlows && !this.vt!.carries) {
+    if (this.pages && this.camera && this.enabled && cacheable && layer < 0 && !this.converge && !this.drawsFlows && !this.vt!.carries && !this.vt!.studied) {
       this.pages.discs = this.pendingScene?.galaxies.map(g => g.place) ?? [];
       const key = this.closureKey = `${String(this.lutKey)}|${this.pendingScene?.key}|${this.tileReady}|${this.dustKey()}${this.shafts?.key ?? ''}`;
       if (march && this.pages.frame(enc, this.camera, this.obsNow!, key, this.vt!.bindGroup()!, this.closureFillBg!, this.closureNearBg!, this.pagePieces(cut))) {
@@ -1430,7 +1466,7 @@ export class DustVolume {
       }
     }
     if (march) this.paged = false;
-    else if (this.pages && !this.drawsFlows && !this.vt!.carries && this.camera && this.enabled && cacheable && layer < 0 && this.accFrames >= DV_ACC_FRAMES && !this.deferred.length)
+    else if (this.pages && !this.drawsFlows && !this.vt!.carries && !this.vt!.studied && this.camera && this.enabled && cacheable && layer < 0 && this.accFrames >= DV_ACC_FRAMES && !this.deferred.length)
       this.pages.still(enc, this.camera, this.obsNow!, this.closureKey, this.vt!.bindGroup()!, this.pagePieces(cut));
     // A change restarts the running mean; once it holds every frame, the
     // march stops and the result stays bit-identical.
@@ -1470,7 +1506,7 @@ export class DustVolume {
   /** The one place that says whether this frame may read the far sky. Captures march, as they do with pages; stored flows and a moving disc are not in cl_build. */
   private usesSky(): boolean {
     // `carries`: gas carried off a disc, which comes with port-galaxies; a tree without the word carries none.
-    return this.farSky.on && this.enabled && !this.converge && !this.drawsFlows && !(this.vt as { carries?: boolean } | null)?.carries && !!this.camera && FarSky.fits(this.camera);
+    return this.farSky.on && this.enabled && !this.converge && !this.drawsFlows && !(this.vt as { carries?: boolean } | null)?.carries && !(this.vt as { studied?: boolean } | null)?.studied && !!this.camera && FarSky.fits(this.camera);
   }
   /** The planes from the far sky. False: the frame is marched, because the store is off, does not hold this view yet, or its shaders are being made. */
   private fromSky(enc: GPUCommandEncoder, cut?: SubmitCut): boolean {
@@ -1663,9 +1699,9 @@ export class DustVolume {
         this.lightTable(p);
       }
       if (this.useKernels()) {
-        this.ksMarch(p, layers?.bg ?? this.marchBgs[j]!, y0, rows, this.halfW, layers?.pipes ?? (this.carries ? this.carriedPipes! : this.drawsFlows ? this.flowPipes! : undefined));
+        this.ksMarch(p, layers?.bg ?? this.marchBgs[j]!, y0, rows, this.halfW, layers?.pipes ?? (this.carries ? this.carriedPipes! : this.studyKernels ?? (this.drawsFlows ? this.flowPipes! : undefined)));
       } else {
-        this.mainMarch(p, this.marchBgs[j]!, y0, rows, this.halfW, { main: this.carries ? this.carriedPipes!.main : this.drawsFlows ? this.flowPipes!.main : this.marchPipe! });
+        this.mainMarch(p, this.marchBgs[j]!, y0, rows, this.halfW, { main: this.carries ? this.carriedPipes!.main : this.studyKernels ? this.studyKernels.main : this.drawsFlows ? this.flowPipes!.main : this.marchPipe! });
       }
       // Several layers go through the tent one at a time (encodeLayers).
       if (j === 0 && last && !layers) {

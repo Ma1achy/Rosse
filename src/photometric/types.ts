@@ -111,6 +111,8 @@ export interface ProceduralGalaxyParams {
   flows?: import('./volume/flow').FlowSpec[];
   /** This many young-star jets, each in one of the galaxy's young clusters, from the seed. */
   jets?: number;
+  /** One studied nebula beside the galaxy (study/index.ts), by its name. */
+  study?: string;
   seed: number;
   nStellar: number;
   nDustEmit: number;

@@ -132,6 +132,7 @@ export class RendererOwner {
   getDebugOctree(channel: 'dust' | 'gas' | 'ionised') { return this.resources?.getDebugOctree(channel) ?? { nodes: [], rootLevel: 0 }; }
   probeOctree(eye: [number, number, number], dir: [number, number, number], pix: number) { return this.resources?.probeOctree(eye, dir, pix) ?? null; }
   getStructureAnchors() { return this.resources?.getStructureAnchors() ?? []; }
+  getRegions() { return this.resources?.getRegions() ?? []; }
   isGpuQueueSaturated(edit = false) { return !this.ready || !!this.resources?.isGpuQueueSaturated(edit); }
   async waitForGpuIdle() { await this.current.waitForGpuIdle(); }
   marchReport(draw?: () => Promise<unknown>) { return this.current.marchReport(draw); }

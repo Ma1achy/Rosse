@@ -84,6 +84,9 @@ import { KINDS } from '../kinds/index';
 import { systemFrames, type BodyScene } from './body/scene';
 import { flightFrames } from './scene/frames';
 import flowWgsl from '../shaders/photometric/volume/flow.wgsl?raw';
+import { STUDY_HOST_WGSL } from './study/study-wgsl';
+import { isStudy, studyBuild } from './study/index';
+import { isShellStudy, shellStudy } from './study/shells';
 import carriedWgsl from '../shaders/photometric/volume/carried.wgsl?raw';
 import { FLOW_SLOTS, seededJets, type FlowSpec } from './volume/flow';
 import { withFlow } from './volume/flow-wgsl';
@@ -162,7 +165,7 @@ import {
   galaxyRedshifts,
   observationAt,
   idealSpectralView,
-  compileLineTapLut, nebularGroupLight, youngLight,
+  compileLineTapLut, nebularGroupLight, studyLight, youngLight,
   flowLineRows,
   FLOW_LINE_VEC4S,
   displayStretch,
@@ -523,7 +526,7 @@ const BUILDER_PATIENCE_MS = 60_000;
 const SKETCH_WORKER = 'sketch';
 export function catalogueKey(params: ProceduralGalaxyParams) {
   // Stored flows are placed over the finished galaxy.
-  const { flows: _flows, jets: _jets, ...galaxy } = params;
+  const { flows: _flows, jets: _jets, study: _study, ...galaxy } = params;
   return JSON.stringify(orderedFields(galaxy));
 }
 
@@ -975,6 +978,9 @@ export class RenderResources {
     return this.currentData?.structureCtx.anchors ?? [];
   }
 
+  /** The galaxy's star-forming regions that have maps of their own. */
+  getRegions(): readonly import('./volume/hii-clusters').HiiCluster[] { return this.currentData?.structureCtx.hii?.clusters ?? []; }
+
   private invalidateBindGroups(): void {
     this.opticalFrame = null;
     this.dustVolume.invalidate();
@@ -1050,7 +1056,7 @@ export class RenderResources {
       closureRead: resolveShaderImports(dustClosureReadWgsl),
       farSky: resolveShaderImports(farSkyReadWgsl),
       front: layerFrontWgsl,
-      flow: flowWgsl, carried: carriedWgsl,
+      flow: flowWgsl, carried: carriedWgsl, study: STUDY_HOST_WGSL,
     })));
     this.body = this.lease!.scope('Bodies', () => new BodyPass(device, this.renew));
     this.dustVolume.onReady = this.renew;
@@ -1682,7 +1688,8 @@ export class RenderResources {
     // Physical inputs only: display gain and stretch never rebuild the
     // tables, so they never re-deposit the dust volume (its depKey).
     const redshifts = galaxyRedshifts(params, obs).slice(0, MAX_SYSTEMS);
-    const lutKey = `${fixture}:${lineOnly ? 'lineHa' : ''}:${resolved}:${transportKey(obs)}:${redshifts}`;
+    const studied = params.study !== undefined && isStudy(params.study) ? this.dustVolume.studyBuilt ?? studyBuild(params.study) : null;
+    const lutKey = `${studied ? `${params.study}:` : ''}${fixture}:${lineOnly ? 'lineHa' : ''}:${resolved}:${transportKey(obs)}:${redshifts}`;
     if (lutKey !== this.lastLutKey || !this.cachedLut) {
       const compile = (o: ObsState) => {
         const lut = lineOnly ? compileLineTapLut(o) : compileBandLut(o, fixture === 'raw');
@@ -1695,9 +1702,11 @@ export class RenderResources {
         const nebula = tables.map((table, i) => {
           if (!i && !lineOnly && fixture !== 'raw') return nebularGroupLight(o);
           const { gas, stars } = youngLight(table);
-          return Float32Array.of(0, 0, 0, 0, ...gas, 0, 0, 0, 0, 0, ...stars, 0);
+          // The last number says which band table these rows belong to (l_block).
+          return Float32Array.of(0, 0, 0, 0, ...gas, 0, 0, 0, 0, 0, ...stars, i);
         });
-        return { lut, supplements, bands: { k: lut.kExt, albedo, g, hydrogenLine: lineOnly ? [0, 0, 0] : hydrogenLineFlux(o), tables, nebula } };
+        const seen = studied && studyLight(studied.channels, () => [(lineOnly ? compileLineTapLut(o) : compileBandLut(o)).lut, ...(o.filmDevice && o.filmDevice !== 'telescope' ? [] : displaySupplements(o).map(l => l.lut))]);
+        return { lut, supplements, bands: { ...seen && { study: seen }, k: lut.kExt, albedo, g, hydrogenLine: lineOnly ? [0, 0, 0] : hydrogenLineFlux(o), tables, nebula } };
       };
       // One set a redshift; the first galaxy's also serves the passes that know only one (the points, the sky and the stretch).
       const sets = new Map<number, ReturnType<typeof compile>>();
@@ -1854,9 +1863,10 @@ export class RenderResources {
       const data = this.currentData;
       const vol = vtSceneVolume(volBytes, params.dust);
       const halo = [3, 24, 25, 26, 27, 35, 36, 37, 38, 39].map(i => vol[i]);
+      const shells = params.study !== undefined && isShellStudy(params.study) ? shellStudy(params.study, 1000 * galaxyScale(params)) : undefined;
       this.dustVolume.setScene({
-        key: `${this.lastModelKey}|${halo}|${params.alfvenMach},${params.drivingB},${params.localIsm},${params.localBubble},${params.softHaloEdge}`,
-        catalogue: data,
+        key: `${this.lastModelKey}|${halo}|${params.alfvenMach},${params.drivingB},${params.localIsm},${params.localBubble},${params.softHaloEdge}${shells ? `|${params.study}` : ''}`,
+        catalogue: data, ...shells && { shells },
         galaxies: data.galaxies ?? [{ ctx: data.structureCtx, place: VT_IDENTITY }],
         kpcPerUnit: galaxyScale(params), vol, ism: params,
       });
@@ -2466,6 +2476,7 @@ export class RenderResources {
   private flowRowsFor = '';
   private resolveFlows(params: ProceduralGalaxyParams): void {
     this.flowSpecs = [...(params.flows ?? []), ...(params.jets ? seededJets(this.currentData!.structureCtx.anchors, params.seed, params.jets) : [])];
+    this.dustVolume.setStudy(params.study !== undefined && isStudy(params.study) ? params.study : null);
     // Without a flow the catalogue compiles as it always did.
     const lines = this.flowSpecs.length > 0;
     if (lines === this.cullReadsLines || !this.device) return;
@@ -4040,7 +4051,7 @@ export class RenderResources {
       await Promise.all([this.dustVolume.flows.ready(), this.dustVolume.prepareFlows()]);
       this.lease!.check();
     }
-    await this.dustVolume.prepareCarried();
+    await Promise.all([this.dustVolume.prepareCarried(), this.dustVolume.prepareStudy()]);
     const camLocal = this.nearFlows(resolveCameraGeometry({ ...camera, width: w, height: h }, geometryPolicy, data.structureCtx.anchors));
     this.dustVolume.setShafts(obs.dustShafts ?? 0);
     const { tilesX, tilesY, numTiles, halfW, halfH } = this.ensureViewportBuffers(w, h);

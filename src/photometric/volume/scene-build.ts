@@ -120,7 +120,7 @@ export async function buildScene(dev: GPUDevice, store: VtStore, starlight: Star
   // Over a second of work for a large spiral: in slices.
   const hii = await inSlices(hiiSceneSteps(gals.map((g, i) => ({ ctx: g.ctx, kept: gas.layers[i]!.kept })), HII_ROW));
   await breath();
-  const shells = shellScene(gals.map(g => g.ctx), SHELL_ROW);
+  const shells = shellScene(gals.map(g => g.ctx), SHELL_ROW, inp.shells);
   const pn = gals.map(g => pnGalaxy(g.ctx));
   await breath();
   const tables = new Float32Array(4 * SHELL_ROW + shells.rows.length);
