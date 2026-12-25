@@ -70,6 +70,8 @@ fn ground_keeps(p: vec3f) -> f32 {
   if (own != 0u) { light += unpack_light(own) * max(1.0 - point.over, 0.0); }
   light += point.light;
   textureStore(layer_light, q, vec4u(pack_light(light), 0u, 0u, 0u));
-  textureStore(layer_through, q, vec4f(left, 1.0 - dot(left, vec3f(1.0 / 3.0))));
+  // Nobody reads the share hidden where a thing is nearest: there it says what a sound meets (senses.wgsl).
+  let heard = strip_light[arrayLength(&strip_light) / 2u + id.y * u32(eye.size.x) + q.x] & 7u;
+  textureStore(layer_through, q, vec4f(left, select(1.0 - dot(left, vec3f(1.0 / 3.0)), f32(heard) / 255.0, nearer)));
   textureStore(layer_dist, q, vec4f(select(select(far, point.km, far <= 0.0), t, nearer), 0.0, 0.0, 0.0));
 }

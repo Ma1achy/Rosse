@@ -3,6 +3,7 @@
  * its weather map, sea, clouds and bands all follow from it (docs/ports/port-living-planet.md). `fromBody` makes one from a body of a
  * star system's record (cloud/port-systems, src/universe/systems/record.ts), by the names of its fields alone, so neither needs the other.
  */
+import type { Water } from './water';
 import type { Air } from '../air';
 import type { Land } from '../land/relief';
 
@@ -14,12 +15,22 @@ export interface Planet {
   gravity: number; age: number;
   /** Share of the surface under the sea, 0 to 1. */
   water: number;
+  /** Its lands, where they are known: outlines in degrees of latitude and longitude. Then `water` does not count. */
+  outlines?: readonly (readonly (readonly [lat: number, lon: number])[])[];
+  /** What that water takes, 1/m at 0.61, 0.55 and 0.465 um, where it is not the sea of an earth. */
+  takes?: readonly [number, number, number];
+  /** What is in the water of its sea, where a place says so (water.ts Water): what is left out is as the open sea of this world has it. Seen from above and from inside alike. */
+  sea?: Partial<Water>;
   /** Mean warmth at sea level, K. */
   warmth: number;
   /** Pa at sea level; 0: no air. */
   pressure: number; gases: Gases;
   /** Depth of its haze or dust at 0.55 um over level ground, and what it is. */
   haze: number; hazeKind: 'salt' | 'dust' | 'tar' | 'damp' | 'fine' | 'clear' | 'spray' | 'ice' | 'red' | 'soot' | 'sulphur';
+  /** What lies in its lakes and rivers, where that is not water: how it bends light, and the warmth, K, below which it is ice. */
+  liquid?: { index: number; freezes: number; /** Light lost in it, 1/m, and what a deep body of it sends back, at the three colours of old makers (land/paint.ts PAINT_UM). Left out: clear water. */ takes?: readonly number[]; deep?: readonly number[] };
+  /** Colour of its bare ground, as a look rather than a measurement: light sent back at 0.61, 0.55 and 0.465 um, linear, 0 to 1. Its soils keep their differences; leaves and snow stay as they are, and so does its heat. Absent: its soils' own. */
+  ground?: readonly [number, number, number];
   /** Seconds a turn, and the pole's tilt, rad. */
   day: number; tilt: number;
   /** One face always to its star: the sun stands in its sky. */
@@ -28,6 +39,8 @@ export interface Planet {
   lean?: number;
   /** A ball of gas without ground: bands and storms are its surface. */
   giant?: boolean;
+  /** Of a ball of gas: the known one whose weather and air it has. Without it its warmth says (giants/look.ts). */
+  like?: 'jupiter' | 'saturn' | 'neptune' | 'uranus' | 'hot' | 'veiled' | 'puffy' | 'helium' | 'spinner' | 'dwarf';
   /** Switches of its parts, all on when absent. `clouds` also bounds their cost (clouds.ts). */
   clouds?: 'off' | 'cheap' | 'usual' | 'fine' | 'still'; waves?: 'off' | 'on'; rivers?: boolean;
 }
@@ -80,6 +93,6 @@ export const WORLDS = {
   wet: { seed: 11, gravity: 9.6, age: 4.4, water: 0.68, warmth: 288, pressure: 101325, gases: { o2: 0.2, co2: 0.0004 }, haze: 0.1, hazeKind: 'salt', day: 86164, tilt: 0.4 },
   dry: { seed: 4, gravity: 3.71, age: 3.85, water: 0, warmth: 215, pressure: 700, gases: { co2: 0.96 }, haze: 0.4, hazeKind: 'dust', day: 88775, tilt: 0.44 },
   thick: { seed: 23, gravity: 12.5, age: 3, water: 0.35, warmth: 318, pressure: 6e5, gases: { co2: 0.55, ch4: 0.001 }, haze: 0.35, hazeKind: 'tar', day: 210000, tilt: 0.2 },
-  giant: { seed: 7, gravity: 11, age: 4.5, water: 0, warmth: 128, pressure: 1e5, gases: { h2: 0.86, he: 0.136, ch4: 0.003 }, haze: 0, hazeKind: 'tar', day: 38000, tilt: 0.45, lean: 1.3, giant: true },
+  giant: { seed: 7, gravity: 10.44, age: 4.5, water: 0, warmth: 95, pressure: 1e5, gases: { h2: 0.86, he: 0.136, ch4: 0.003 }, haze: 0, hazeKind: 'tar', day: 38362, tilt: 0.466, lean: 1.12, giant: true, like: 'saturn' },
 } as const satisfies Record<string, Planet>;
 export type WorldName = keyof typeof WORLDS;

@@ -24,11 +24,11 @@ import { DROWNED_KM, wetGround } from '../living/record';
 import { BOTTOM_M, TOP_M, listOf, type Land } from './relief';
 import { brightOf, geologyOf, inWorker, lawOf, siteOf } from './made';
 import { holdPage } from './held';
-import { SUBSTANCES, reflectance, sentBack, type Substance } from './spectra';
+import { SUBSTANCES, groundSent, reflectance, sentBack, type Substance } from './spectra';
 import { BALLS, PageTable, type PageName } from './table';
 import type { PageJob } from './worker';
 
-/** Pages a side of an atlas layer, and layers: 66 MB each. */
+/** Pages a side of an atlas layer, and the most layers: 66 MB each. It begins with one and grows when the views at hand want more pages than fit. */
 const SIDE = 30, PER_LAYER = SIDE * SIDE, LAYERS = 4, GLOWS = 64, COLDEST = 20, HOTTEST = 4000;
 /** Seconds looked ahead: LOOK times what a page takes to come, within these bounds. */
 const LOOK = 2, SOONEST = 0.5, FARTHEST = 3;
@@ -160,10 +160,8 @@ export class LandStore {
     private readonly options: LandOptions = {}) {
     const layers = Math.min(Math.max(Math.round(options.layers ?? LAYERS), 1), LAYERS);
     const any = spheres.length > 0, side = any ? SIDE * STORE : 1, room = any ? layers * PER_LAYER : 1;
-    const texture = (label: string, format: GPUTextureFormat) => device.createTexture({ label: `ground ${label}`, format, size: [side, side, any ? layers : 1],
-      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
-    this.tiles = { height: texture('height', 'rg16float'), share: texture('share', 'rgba8unorm'), state: texture('state', 'rgba8unorm'), cover: texture('cover', 'rgba8unorm') };
-    this.table = new PageTable(room);
+    this.tiles = Object.fromEntries(TILES.map(t => [t, this.texture(t, side, 1)])) as Record<(typeof TILES)[number], GPUTexture>;
+    this.table = new PageTable(room, Math.min(room, PER_LAYER));
     this.low = new Float32Array(room); this.high = new Float32Array(room); this.steep = new Float32Array(room);
     this.mid = new Float64Array(3 * room); this.reach = new Float64Array(room);
     this.heights = { low: this.low, high: this.high, mid: this.mid, reach: this.reach };
@@ -172,6 +170,23 @@ export class LandStore {
     this.heads = device.createBuffer({ label: 'ground pages', size: this.table.entries.byteLength + this.head.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     this.sampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
     this.scene(spheres);
+  }
+  private texture(tile: (typeof TILES)[number], side: number, layers: number): GPUTexture {
+    return this.device.createTexture({ label: `ground ${tile}`, format: tile === 'height' ? 'rg16float' : 'rgba8unorm', size: [side, side, layers],
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC });
+  }
+  /** Room for so many wanted pages, with a tenth to spare. One texture after the other, so that no more than one is held twice. Before a frame is recorded. */
+  private makeRoom(wanted: number): void {
+    const { table, device } = this, layers = Math.min(Math.ceil(wanted / 0.9 / PER_LAYER), table.capacity / PER_LAYER);
+    if (layers * PER_LAYER <= table.limit) return;
+    for (const t of TILES) {
+      const old = this.tiles[t], next = this.texture(t, old.width, layers), enc = device.createCommandEncoder({ label: 'ground' });
+      enc.copyTextureToTexture({ texture: old }, { texture: next }, [old.width, old.height, old.depthOrArrayLayers]);
+      device.queue.submit([enc.finish()]);
+      this.tiles[t] = next; old.destroy();
+    }
+    table.grow(layers * PER_LAYER);
+    this.version++;
   }
   /** Bytes on the graphics card. */
   get bytes(): number { return Object.values(this.tiles).reduce((a, t) => a + t.width * t.height * t.depthOrArrayLayers * 4, this.heads.size + this.data.size); }
@@ -239,7 +254,7 @@ export class LandStore {
       for (const name of this.queue.splice(0)) this.early.push({ name, page: make(this.job(name)!) });
     }
     if (cut) table.settle();
-    this.moving = table.tend(this.picture, Math.ceil(SPARE * table.capacity));
+    this.moving = table.tend(this.picture, Math.ceil(SPARE * table.limit));
     this.send();
     this.next();
     Object.assign(this.made, { held: table.used, deepest: table.byLevel.reduce((a, n, l) => n ? l : a, 0), texelPx: this.texelPx });
@@ -290,6 +305,7 @@ export class LandStore {
       coarser = Math.max(coarser, levels);
     }
     Object.assign(this.made, { read, late, coarser });
+    this.makeRoom(all + this.keep.length);
     // More is read than fits, or there is room again: another width of texels, and one more picture.
     if (!rest) {
       this.narrower = this.found = false;
@@ -435,7 +451,7 @@ export class LandStore {
     const g = this.of(id);
     if (!g || g.faces < 6) return null;
     const all = g.sum.reduce((a, b) => a + b, 0);
-    return [0, 1, 2].map(c => brightOf(g.sphere.land!) * listOf(g.sphere.land!).reduce((a, name, n) => a + g.sum[n]! / all * inBand(bands, c, um => reflectance(name, um)), 0)) as V3;
+    return [0, 1, 2].map(c => brightOf(g.sphere.land!) * listOf(g.sphere.land!).reduce((a, name, n) => a + g.sum[n]! / all * inBand(bands, c, um => groundSent(name, um, g.sphere.land!.planet?.ground)), 0)) as V3;
   }
 
   /** What a whole sphere sends out by its heat at every place, its soils mixed as on all of it; `name` says when it is another. */
@@ -480,7 +496,7 @@ export class LandStore {
     // Its soils: what they send back and take in, and, when the bands are new, what they send out at every heat.
     const list = listOf(s.land!), much = brightOf(s.land!);
     list.forEach((name, n) => {
-      const [r, green_, b] = [0, 1, 2].map(c => much * inBand(bands, c, um => reflectance(name, um))) as [number, number, number], row = LandBodyRows.at.soils + n * SoilRows.rows;
+      const [r, green_, b] = [0, 1, 2].map(c => much * inBand(bands, c, um => groundSent(name, um, s.land!.planet?.ground))) as [number, number, number], row = LandBodyRows.at.soils + n * SoilRows.rows;
       SoilRows.writeSome({ sent: { r, g: green_, b, inertia: SUBSTANCES[warmAs(name, list)].rock ? ROCK : LOOSE } }, d, row);
       d.set(suns.slice(0, SUNS).map(x => x.albedo === undefined ? 1 - sentBack(warmAs(name, list), x.temperatureK) : 0), 4 * row + SoilRows.float('takes'));
     });
