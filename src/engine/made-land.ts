@@ -1,8 +1,10 @@
 /** For kinds that put down what a piece of land made by hand has on it (photometric/body/land/placed.ts): a cell seen on the place's own axes, and back. */
 import { faceOf } from '../photometric/body/land/cube';
-import { onPlace } from '../photometric/body/land/placed';
+import { onOld, siteOf, type MadeKind } from '../photometric/body/land/made';
+import { onPlace, type Lie } from '../photometric/body/land/placed';
+import { EAST, NORTH, PLACE } from '../land-makers/landforms/scene';
 import { blockLevel, blockOf, onBlock, wideOf, type Strewn } from '../photometric/body/land/strewn';
-import { broadAt, type Maker } from '../ground/makers';
+import { broadAt, reachOf, type Maker } from '../ground/makers';
 import { worldFor } from './fields/near';
 import type { Cell, PlaceContext, Quat } from './kind';
 import type { V3 } from './matter/types';
@@ -24,12 +26,19 @@ export interface MadeCell {
   /** A point of the place, m on its axes, in the body's frame; its place in the cell, or null outside; and on the axes of `turn` from `origin`. */
   there(x: number, y: number, z: number): V3; uv(p: V3): readonly [number, number] | null; own(p: V3): V3;
 }
+/** Loose rock of the ground's makers on a place that is a world of its own (land-makers), by that place: the same axes, its zero on the globe. */
+const LOADS: Readonly<Record<string, Maker>> = { 'lava-embers': 'lava cinder' };
+export const hasLoad = (land: { made?: MadeKind } | undefined): boolean => { const m = land?.made && siteOf(land.made); return !!m && m.site in LOADS; };
+function loadOn(body: Body): { maker: Maker; heading: number; lie: Lie; level: number } | null {
+  const m = body.land?.made && siteOf(body.land.made), maker = m && LOADS[m.site]; if (!maker) return null;
+  return { maker, heading: Math.PI, lie: { mid: onOld(PLACE as V3), x: onOld(EAST as V3), y: onOld(NORTH as V3), reachM: reachOf(maker) }, level: 0 };
+}
 /** Null where the cell has nothing of a made place. `height`: of the world's ground, m, where the old ground lies all over it (photometric/body/land/strewn.ts). */
 export function madeCell(body: Body, cell: Cell, height?: (dir: V3) => number): MadeCell | null {
   if (body.land?.strewn && height) return strewnCell(body, body.land.strewn, cell, height);
-  const place = body.land?.place;
+  const place = body.land?.place ?? loadOn(body);
   if (!place) return null;
-  const { lie, level: zero } = worldFor(body.land!, body.radiusM).placed!, R = body.radiusM, middle = cellMiddle(cell, R), on = (v: V3) => [dot(v, lie.x) * R, dot(v, lie.y) * R] as const, [mx, my] = on(middle.dir);
+  const { lie, level: zero } = 'lie' in place ? place : worldFor(body.land!, body.radiusM).placed!, R = body.radiusM, middle = cellMiddle(cell, R), on = (v: V3) => [dot(v, lie.x) * R, dot(v, lie.y) * R] as const, [mx, my] = on(middle.dir);
   if (dot(middle.dir, lie.mid) <= 0 || Math.hypot(mx, my) > lie.reachM + middle.reachM) return null;
   const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => on(inCell(cell, u!, v!))), xs = corners.map(c => c[0]), ys = corners.map(c => c[1]);
   const turn = standing(lie.mid, place.heading), axes = [inFrame(turn, [1, 0, 0]), inFrame(turn, [0, 1, 0]), inFrame(turn, [0, 0, 1])] as const, n = 2 ** cell.level;
