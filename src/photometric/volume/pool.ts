@@ -19,7 +19,7 @@ export function slotGrid(n: number): [number, number, number] {
   return [x, y, Math.ceil(n / (x * y))];
 }
 
-class SlotList {
+export class SlotList {
   private free: number[] = [];
   private partial = new Map<number, number>();  // slot -> used sub-slot mask (flat)
   constructor(readonly capacity: number, readonly subs: number) {
@@ -89,4 +89,25 @@ export class VtPool {
   }
 
   destroy() { this.c1.destroy(); }
+}
+
+/** Bricks of clouds over a planet, beside the dust and with slots of their own: 18^3 texels of two halves, depth in the cloud and dryness. The texture is made with the first cloud. */
+export const VT_CLOUD_SLOTS = 1024;
+export class VtCloudPool {
+  readonly grid = slotGrid(VT_CLOUD_SLOTS);
+  private slots = new SlotList(VT_CLOUD_SLOTS, 1);
+  private made: GPUTexture | null = null;
+  constructor(private readonly device: GPUDevice) {}
+  get texture(): GPUTexture {
+    return this.made ??= this.device.createTexture({ label: 'grown clouds', dimension: '3d', format: 'rg16float', size: this.grid.map(g => g * VT_STORED) as [number, number, number], usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+  }
+  alloc(): number | null { return this.slots.alloc(false)?.slot ?? null; }
+  free(slot: number): void { this.slots.release(slot, 0, false); }
+  used(): number { return this.slots.used(); }
+  write(slot: number, words: Uint32Array<ArrayBuffer>): void {
+    const g = this.grid, n = VT_STORED, origin = [slot % g[0] * n, Math.floor(slot / g[0]) % g[1] * n, Math.floor(slot / (g[0] * g[1])) * n];
+    this.device.queue.writeTexture({ texture: this.texture, origin }, words, { bytesPerRow: 4 * n, rowsPerImage: n }, [n, n, n]);
+  }
+  get bytes(): number { return this.made ? 4 * VT_CLOUD_SLOTS * VT_STORED ** 3 : 0; }
+  destroy(): void { this.made?.destroy(); this.made = null; }
 }
