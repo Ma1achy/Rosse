@@ -42,6 +42,8 @@ export class SunView {
   depth: GPUTexture;
   readonly squares: GPUBuffer[];
   private drawn: string[] = ['', '', ''];
+  /** What the shaders get of it now, without what the ground carries (view.ts `viewWords`). */
+  words = noView();
   /** Squares to be drawn in this picture. A square counts as drawn when it is recorded, not before (`took`). */
   stale: { square: number; key: string }[] = [];
 
@@ -56,7 +58,7 @@ export class SunView {
     return this.device.createTexture({ label: 'sun depth', format: 'depth32float', size: [size, size, SQUARES.length], usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
   }
   /** Nothing casts a shadow. */
-  off(): void { if (this.stale.length || this.on !== false) { this.on = false; this.stale = []; this.device.queue.writeBuffer(this.uniform, 0, noView()); } }
+  off(): void { if (this.stale.length || this.on !== false) { this.on = false; this.stale = []; this.words = noView(); this.device.queue.writeBuffer(this.uniform, 0, this.words); } }
   private on?: boolean;
 
   /** `casters`: for each square what goes into it. `moving`: something among the casters changes with time. `bare`: the join darkens the ground (join.wgsl). */
@@ -65,7 +67,7 @@ export class SunView {
     if (this.depth.width !== TEXELS) { retire(this.device, this.depth); this.depth = this.make(TEXELS); this.drawn = ['', '', '']; }
     this.on = true;
     const on = (v: V3): V3 => [dot(sun.onView[0]!, v), dot(sun.onView[1]!, v), dot(sun.onView[2]!, v)];
-    this.device.queue.writeBuffer(this.uniform, 0, viewWords(0, sun.wide, sun.axes, sun.middles, sun.eyeM, on, sun.world, bare));
+    this.words = viewWords(0, sun.wide, sun.axes, sun.middles, sun.eyeM, on, sun.world, bare); this.device.queue.writeBuffer(this.uniform, 0, this.words);
     this.stale = SQUARES.flatMap((_, square) => {
       let stamp = casters[square]!.length;
       for (const c of casters[square]!) stamp = Math.imul(stamp ^ c.stamp, 16777619) >>> 0;
