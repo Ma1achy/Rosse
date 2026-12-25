@@ -7,4 +7,4 @@ const NAMES = ['var<uniform> fs_view: FsView', 'var fs_light: texture_2d_array<f
 /** `light`: far-sky-light.wgsl with its imports put in. */
 export const behindCode = (light: string) => `${NAMES.map((n, i) => `@group(0) @binding(${SKY_FROM + i}) ${n};`).join('\n')}\n${light}`;
 export const galaxyBehind = (sky: Pick<FarSky, 'ask' | 'reader' | 'stats'>, code: string): SkyReader =>
-  ({ code, bindings: () => sky.reader(), stamp: () => sky.stats.tiles, ask: (who, directions, radians) => sky.ask(who, directions, radians) });
+  ({ code, bindings: () => sky.reader(), stamp: () => `${sky.stats.tiles} ${sky.stats.lists}`, ask: (who, directions, radians) => sky.ask(who, directions, radians) });

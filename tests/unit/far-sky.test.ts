@@ -74,13 +74,13 @@ describe('the far sky: what is marched, and when', () => {
   function world(options = {}) {
     const log: string[] = [], pass = { setPipeline() { }, setBindGroup() { }, dispatchWorkgroups() { }, end() { log.push('end'); } };
     const texture = (d: GPUTextureDescriptor) => { const s = d.size as number[]; return { label: d.label, width: s[0], height: s[1], depthOrArrayLayers: s[2], createView: () => ({}), destroy() { } }; };
-    const views: Uint32Array[] = [], dev = { createTexture: texture, createBuffer: (d: GPUBufferDescriptor) => ({ label: d.label, size: d.size, destroy() { } }), createBindGroup: () => ({}),
-      queue: { writeBuffer(b: { label: string }, _at: number, x: Float32Array) { if (b.label === 'far sky view') views.push(new Uint32Array(x.buffer.slice(0))); } } };
+    const views: Uint32Array[] = [], maps: Uint32Array[] = [], dev = { createTexture: texture, createBuffer: (d: GPUBufferDescriptor) => ({ label: d.label, size: d.size, destroy() { } }), createBindGroup: () => ({}),
+      queue: { writeBuffer(b: { label: string }, _at: number, x: Float32Array) { if (b.label === 'far sky view') views.push(new Uint32Array(x.buffer.slice(0))); if (b.label === 'far sky map') maps.push(new Uint32Array(x.buffer.slice(0))); } } };
     const host = { halton: () => .5, light: () => log.push('light'), regions: { grid: () => ({ texture: texture({ size: [1, 1, 1] } as unknown as GPUTextureDescriptor), tile: 1 }), group: () => ({}), fill() { } } };
     const thing = { createView: () => ({}) }, sky = new FarSky(dev as never, host as never, { starMap: thing, starLayers: thing } as never, {} as never, { getBindGroupLayout: () => ({}) } as never, { ...FAR_SKY, on: true, ...options });
     sky.bind(thing as never, {} as never, [{}, {}, {}] as never);
     const enc = { beginComputePass: (d: GPUComputePassDescriptor) => { log.push(d.label!); return pass; }, copyTextureToTexture: (a: { texture: { label: string } }, _b: object, n: number[]) => log.push(`copy ${a.texture.label} ${n}`) };
-    return { sky, log, views, frame: (c = camera, key = 'k', version = 'v', settled = true, by?: object) => { log.length = 0; return sky.frame(enc as never, c, new Float32Array(80), key, version, settled, {} as never, by as never); } };
+    return { sky, log, views, maps, frame: (c = camera, key = 'k', version = 'v', settled = true, by?: object, draws = true) => { log.length = 0; return sky.frame(enc as never, c, new Float32Array(80), key, version, settled, {} as never, by as never, draws); } };
   }
   it('marches a few tiles a frame, shows nothing before the view is whole, then stands still at no cost', () => {
     const w = world(); let n = 0, most = 0;
@@ -114,6 +114,13 @@ describe('the far sky: what is marched, and when', () => {
     const many = Array.from({ length: 3000 }, anywhere); w.sky.ask('hole', many, 1e-4); const n = w.sky.stats.tiles; w.frame(); expect(w.sky.stats.tiles - n).toBe(FAR_SKY.tiles);
     let k = 0; while (w.sky.pending && k++ < 200) expect(w.frame()).toBe(true); expect(k).toBeLessThan(40);
     w.sky.ask('hole', [], 1); w.frame(); expect(w.views.at(-1)![8]).toBe(levelOf(camera));
+  });
+  it('gives bent rays its table of tiles also when the view itself is marched, and one more picture after the last tile', () => {
+    const w = world(), only = () => w.frame(camera, 'k', 'v', true, undefined, false); let last = 0; expect(only()).toBe(false);
+    while (w.sky.pending) { last = w.sky.stats.tiles; expect(only()).toBe(false); }
+    expect(w.sky.stats.tiles).toBe(last); expect(w.views.at(-1)![10]).toBe(1);
+    const names = new Set(w.maps.at(-1)!.filter((_, i) => i % 2 === 0)); for (const t of [...view.seen, ...floorTiles]) expect(names.has(t)).toBe(true);
+    const lists = w.maps.length; only(); expect(w.maps.length).toBe(lists); expect(w.log).toEqual([]);
   });
   it('tells readers by direction when there is nothing to read', () => {
     const w = world(); w.frame(); expect(w.views.at(-1)![10]).toBe(0); while (!w.frame() || w.sky.pending); expect(w.views.at(-1)![10]).toBe(1);
