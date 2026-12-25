@@ -1,3 +1,4 @@
+import { stirSky } from '../core/stirs';
 import { angularDistance, cohorts, census, maxFieldRadius } from './deep-field';
 
 // Stable, equal-solid-angle sampling in latitude strips. A host-centred
@@ -25,11 +26,7 @@ const cone = Array.from(slices, ([key, indices]) => {
   return { chi, radius, indices, rate, step: Math.PI / strips, strips };
 });
 
-function mix(x: number) {
-  x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
-  x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
-  return (x ^ (x >>> 16)) >>> 0;
-}
+const mix = (x: number) => stirSky(x) >>> 0;
 
 // Where each source ends, in Re: discs of low index fall off as Gaussians, so
 // under half a percent of the light lies beyond any of these.

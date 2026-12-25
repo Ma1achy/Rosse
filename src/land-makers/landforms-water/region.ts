@@ -1,5 +1,6 @@
 // A region: a square of ground on any body, as stacked layers that landform processes change in turn.
 // The planes have the same names and meaning as planet-land's Map2 (h, A, water, soil, ice), so a process can run on either.
+import { cellSum, stirLand } from '../../core/stirs.ts';
 import { Rand } from '../planet-surfaces/core.ts';
 
 /** What the ground is made of on top, drawn in this order, later over earlier. */
@@ -57,7 +58,7 @@ export function distance(mark: (i: number) => boolean, n: number, dx: number, ne
 }
 // ---- flat noise: gradient noise on a 2D lattice, integer hash as in core.ts, unit variance.
 const GX = new Float64Array(64), GY = new Float64Array(64); for (let i = 0; i < 64; i++) { GX[i] = Math.cos(i * 0.0981747704) * 3.05; GY[i] = Math.sin(i * 0.0981747704) * 3.05; }
-export function h2(x: number, y: number, s: number): number { let h = (Math.imul(x, 0x8da6b343) + Math.imul(y, 0xd8163841) + Math.imul(s, 0x165667b1)) | 0; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; }
+export function h2(x: number, y: number, s: number): number { return stirLand(cellSum(x, y, 0, s)) >>> 0; }
 export function n2(x: number, y: number, s: number): number {
   const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * a * (a * (a * 6 - 15) + 10), v = b * b * b * (b * (b * 6 - 15) + 10);
   const p = h2(i, j, s) & 63, q = h2(i + 1, j, s) & 63, r = h2(i, j + 1, s) & 63, t = h2(i + 1, j + 1, s) & 63;

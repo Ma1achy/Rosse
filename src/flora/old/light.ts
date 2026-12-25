@@ -1,6 +1,7 @@
 // The old maker's own text (cloud/living-places adea8756b, photoreal/tools/objects/living-ground/light.ts): only where it imports from is changed. Do not edit; ask it from outside.
 // Colour of a leaf from what is in it. Two streams of light in a slab (Kubelka and Munk) with pigments; then three colours as the eye would weigh them under a star.
 // Pigment curves are smooth fits from memory of the PROSPECT tables (PRIOR): peaks and rough strengths, not the tables themselves.
+import { formPerNm } from '../../core/black-body';
 import { type V3, sat } from './kit';
 export interface Pigment { /** micrograms per square centimetre */ chl: number; car: number; ant: number; /** 0..1 dead brown matter */ brown: number; /** scattering of one leaf; thick leaves let less through */ body?: number; /** pigment of dark plants under red stars, 0..1 */ dusk?: number }
 const G = (l: number, m: number, s: number) => Math.exp(-0.5 * ((l - m) / s) ** 2);
@@ -13,7 +14,7 @@ export function slab(p: Pigment, l: number): [number, number] { const S = p.body
 const g2 = (l: number, m: number, a: number, b: number) => Math.exp(-0.5 * ((l - m) / (l < m ? a : b)) ** 2);
 /** Eye response, fits by Wyman, Sloan and Shirley 2013 (PRIOR). */
 export const eye = (l: number): V3 => [1.056 * g2(l, 599.8, 37.9, 31.0) + 0.362 * g2(l, 442, 16, 26.7) - 0.065 * g2(l, 501.1, 20.4, 26.2), 0.821 * g2(l, 568.8, 46.9, 40.5) + 0.286 * g2(l, 530.9, 16.3, 31.1), 1.217 * g2(l, 437, 11.8, 36) + 0.681 * g2(l, 459, 26, 13.8)];
-const planck = (l: number, T: number) => 1 / (l ** 5 * (Math.exp(1.4388e7 / (l * T)) - 1)), rgb = (x: V3): V3 => [3.2406 * x[0] - 1.5372 * x[1] - 0.4986 * x[2], -0.9689 * x[0] + 1.8758 * x[1] + 0.0415 * x[2], 0.0557 * x[0] - 0.2040 * x[1] + 1.0570 * x[2]];
+const planck = formPerNm, rgb = (x: V3): V3 => [3.2406 * x[0] - 1.5372 * x[1] - 0.4986 * x[2], -0.9689 * x[0] + 1.8758 * x[1] + 0.0415 * x[2], 0.0557 * x[0] - 0.2040 * x[1] + 1.0570 * x[2]];
 /** Linear colour of a spectrum f under a star of temperature T, a white card being 1, 1, 1. */
 export function colour(f: (l: number) => number, T = 5800): V3 { const a: V3 = [0, 0, 0], w: V3 = [0, 0, 0]; for (let l = 395; l <= 720; l += 5) { const e = eye(l), s = planck(l, T), v = f(l); for (let i = 0; i < 3; i++) { a[i]! += e[i]! * s * v; w[i]! += e[i]! * s; } } const c = rgb(a), d = rgb(w); return [Math.max(c[0] / d[0], 0.002), Math.max(c[1] / d[1], 0.002), Math.max(c[2] / d[2], 0.002)]; }
 export const leafColour = (p: Pigment, T = 5800): { refl: V3; tran: V3 } => ({ refl: colour(l => slab(p, l)[0] + 0.012, T), tran: colour(l => slab(p, l)[1], T) });
