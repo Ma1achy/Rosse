@@ -9,7 +9,7 @@ A leaf hangs from an oak of `src/kinds/tree` on the wet world, before a low sun;
 
 - **Levels** (`src/small/ladder.ts`). A stage is one old maker with the widths of view it serves. From stage to stage the eye changes (camera, light, fluorescence, electrons, probe, drawn) and the interface says which one it is, what is seen, and gives a size bar.
 - **Pages** (`src/small/pages.ts`). The old programs draw whole pictures: blur, counting noise and brightness belong to the picture, not to a point. So their level of detail is a page: what a maker draws of one window. Key pages lie half a step of two apart, as in the old film, made in the engine's workers and kept between visits. A view at rest gets a page of exactly its own window.
-- **Light** (`src/photometric/body/small.ts`, `small.wgsl`). The part `small` of the body trace stands first on the ray. A page's white is a white wall in the sun of that place, in any band; the camera's exposure and film come after as for all else.
+- **Light** (`src/photometric/body/small.ts`, `small.wgsl`). The part `small` of the body trace stands first on the ray. A page's white is a white wall in the sun of that place, in any band; the camera's exposure and look come after as for all else. The looks were made for galaxies: they lift black and hold colour down, and the leaf came out dull and grey-green. So there is one more, `bench` in `src/graph/looks.ts`, straight light and its own colours. It is taken within 0.6 m of a leaf or a drop and the former one is given back after. On the flight that change is a step in brightness and colour, not a fade.
 - **Inside the cell** (`src/small/cell.wgsl`). No page: rays through the crowd, up to four bounces, 40 paths a pixel, gathered while the view stands still.
 - **The flight** (`src/small/way.ts`). *Galaxy to atom* in the scene list: 100,000 light years to 17 fm in one go, some 40 s.
 
@@ -52,11 +52,13 @@ At 34 um a count of light falls the other way in some pixels, for the planes are
 
 The cell, 320 x 220 with 13 paths a pixel against the old program with 60: the same bodies in the same places; means of blocks of 20 x 20 pixels differ by 0.011 of full brightness on average, 0.037 at most, much of it the grain of so few paths.
 
-These pictures leave out the camera's exposure and film. How the old contrast looks after those is not known.
+These pictures leave out the camera's exposure and look. **Through the whole engine**, in software at 256 x 256, the world a plain ball: the leaf at 115 mm was seen with the look `bench`, no faults: its light, colour and veins are close to the old picture by eye, a little paler. It was not measured. The pond's picture was not awaited.
+
+With the living world, by the body pass alone (240 x 160, 0.6 m across): the leaf hangs lit before the low sun, land and sky behind it, no errors. The oak is not in that picture: the pass alone draws no things.
 
 ## 4. No jump
 
-`film` in `tests/small/alone.ts`: 64 pictures from 115 mm to 10 um and 120 from there to 17 fm, 160 x 120, key pages only. Each is held against the one before it, enlarged. Mean change of brightness, middle and worst: 0.016 and 0.13 (at 13.5 um, light to electrons), 0.028 and 0.16 (at 100 nm, ice to probe). They are changes of eye, spread over part of a decade, not of place. The old film had 0.0055 and 0.066, with about four times as many pictures a decade, so the numbers cannot be set side by side. **A change of eye is still seen as one.**
+`film` in `tests/small/alone.ts`: 64 pictures from 115 mm to 10 um and 120 from there to 17 fm, 160 x 120, key pages only. Each is held against the one before it, enlarged. Mean change of brightness, middle and worst: 0.016 and 0.13 (at 13.5 um, light to electrons), 0.028 and 0.16 (at 100 nm, ice to probe). The drop, 48 pictures from 1.5 mm to 260 nm: 0.027 and 0.13 (at 3.4 um, light to ice). They are changes of eye, spread over part of a decade, not of place. The old film had 0.0055 and 0.066, with about four times as many pictures a decade, so the numbers cannot be set side by side. **A change of eye is still seen as one.**
 
 From the side of a membrane to its face, and from a cell to a slice of it, is a cross-fade at one address, as in the old work.
 
@@ -71,7 +73,9 @@ From the side of a membrane to its face, and from a cell to a slice of it, is a 
 
 ## 6. Not proven, and to do
 
-1. The whole engine has not finished a picture of these scenes here: in software the living world alone took over seven minutes, and the run was stopped. The oak, land and sky behind the leaf have not been seen, nor has the page's interface with its labels.
+**Tests.** The whole suite ran once, on a loaded machine: 3716 passed, 4 failed. The table of GPU work lacked the new passes: added, passes now. Two ran out of time (`ground-pieces`, which passes by itself, and `made-worlds`, MADEWORLDS). `soft-browser` fails alike on `foundation-next` without this work. Changes after that run (the lift onto the land, the look) were followed by the tests of the files they touch only. tsc, eslint, `vite build` and naga (305 texts) are clean; Chrome's compiler took all 129 texts with the new part or the cell.
+
+1. **Whole engine and living world together were drawn once (256 x 256, 15 minutes) and showed only stars.** One cause was found and mended: the height of the land came after the eye had been placed, which left it under the ground (`renderer-session.ts`; test in `part.test.ts`). The picture was not drawn again after that, so whether it was the only cause is not known. Job 1 with the living world is the first to do. Nor have the oak behind the leaf and the page's labels been seen.
 2. No time was measured on a graphics card. In Node a key page took 0.2 to 5 s of one core (MEASURED, 640 x 480), and the flight asks for some 80, so on a first visit pages may come late; a wider one stands in, blurred.
 3. The inside of the cell is the dearest pass; its cost a frame is unknown.
 4. The pond's life must move; quartz and sea ladders.
