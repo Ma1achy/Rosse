@@ -2,6 +2,7 @@
 // renderer's shaders (lab.js): npx vite-node tools/variety/scene.ts '{"class":"remnants","from":0,"count":100,"n":256}' > scene.json
 // n: size of the largest map. march: '{"name":"RM_KNOTS=90u,RM_STRIDE=0.4"}' adds a march with other constants, to compare step rules.
 // Objects are ordered by a hash of their seed, so a sheet is a fair draw from the whole population.
+import { readFileSync } from 'node:fs';
 import fieldSrc from '../../src/shaders/photometric/dust-field.wgsl?raw';
 import traverseSrc from '../../src/shaders/photometric/volume/vt-traverse.wgsl?raw';
 import nebSrc from '../../src/shaders/photometric/volume/vt-neb.wgsl?raw';
@@ -30,11 +31,11 @@ import { discMean } from '../../src/photometric/physics/gas/scene-gas';
 import { haPerMillionLsunR, nebulaGroupRatio, nebulaUnit, NEBULA_LOG_AGE } from '../../src/photometric/spectra';
 import { VtTree } from '../../src/photometric/volume/tree';
 
-const want = { class: 'remnants', from: 0, count: 100, n: 256, march: {}, ...JSON.parse(process.argv[2] ?? '{}') } as { class: 'remnants' | 'wind' | 'planetary' | 'bench'; from: number; count: number; n: number; only?: number[]; view?: number; alone?: boolean; march: Record<string, string> };
+const want = { class: 'remnants', from: 0, count: 100, n: 256, march: {}, ...JSON.parse(process.argv[2] ?? '{}') } as { class: 'remnants' | 'wind' | 'planetary' | 'bench'; from: number; count: number; n: number; only?: number[]; view?: number; alone?: boolean; /** A file of shells to draw in the place of the scene's (src/photometric/study/shells.json). */ records?: string; march: Record<string, string> };
 const strip = (s: string) => s.replace(/^\/\/\s*#import.*$/gm, '');
 const ctx = generateProceduralSplats(findScenario('milky_way')!.params).structureCtx, kpc = ctx.gas!.kpcPerUnit, pc = 1000 * kpc;
 const mix = (h: number) => { h = Math.imul(h ^ h >>> 16, 0x7feb352d); h = Math.imul(h ^ h >>> 15, 0x846ca68b); return (h ^ h >>> 16) >>> 0; };
-const shells = ctx.remnants!.shells, wind = (s: Shell) => s.id[0] === 'w';
+const shells = want.records ? Object.values(JSON.parse(readFileSync(want.records, 'utf8')) as Record<string, { shells: Shell[] }>).flatMap(o => o.shells) : ctx.remnants!.shells, wind = (s: Shell) => s.id[0] === 'w';
 const objects = new Map<string, Shell[]>();
 for (const s of shells) if ((want.class === 'wind') === wind(s)) { const id = (wind(s) ? 'w' : 's') + /\d+/.exec(s.id)![0]; objects.set(id, [...objects.get(id) ?? [], s]); }
 const ids = [...objects.keys()].sort((a, b) => mix(+a.slice(1)) - mix(+b.slice(1))), picked = want.only ?? Array.from({ length: want.count }, (_, i) => want.from + i);

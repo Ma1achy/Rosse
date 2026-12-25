@@ -9,7 +9,7 @@ import { setFocalLength, optics } from '../core/optical-zoom';
 import { filmCamera } from '../photometric/film/camera';
 import { galaxyScale } from '../photometric/scene/units';
 import { twoSuns, type BodyScene, type Sphere } from '../photometric/body/scene';
-import { MILKY_WAY_SCENARIO_ID, SUN_POSITION, galacticDirection } from '../photometric/milky-way';
+import { MILKY_WAY_KPC_PER_UNIT, MILKY_WAY_SCENARIO_ID, SUN_POSITION, galacticDirection } from '../photometric/milky-way';
 import { ALL_SCENARIOS, type GalaxyScenarioSpec } from '../photometric/presets';
 import { generateSurpriseGalaxy } from '../photometric/surprise';
 import { NO_FLY_INPUT, type RendererSession } from '../session/renderer-session';
@@ -55,6 +55,9 @@ import type { Control, Value } from './schema';
 import { readLink, type ViewerHistory } from './history';
 import * as say from './say';
 import { JETS, PLACES, type Place } from './places';
+import { NEBULAE, type NebulaScene } from '../photometric/study/scenes';
+import { studyBuild } from '../photometric/study/index';
+import { studyPlace, STUDY_FOV_DEG } from '../photometric/study/place';
 import { seededJets } from '../photometric/volume/flow';
 import { SYSTEMS, systemOf } from '../photometric/body/living/scenes';
 import { nextFlare } from '../photometric/body/star';
@@ -105,7 +108,7 @@ export class Engine {
 
   readonly film = film;
   readonly scenes = ALL_SCENARIOS;
-  readonly places: readonly { id: string; name: string; kind: string }[] = [...PLACES, JETS];
+  readonly places: readonly { id: string; name: string; kind: string }[] = [...PLACES, ...NEBULAE, JETS];
   /** Set out as soon as the galaxy's young clusters are known. */
   private toJet = false;
   /** Star systems that can be opened by name. */
@@ -341,7 +344,7 @@ export class Engine {
   private leaveAll() { this.toJet = false; this.landing = null; this.glide = this.yaw = this.pitch = 0; this.trip = null; this.walking = false; this.about = null; this.playing = false; this.mapped = false; this.home = null; }
   loadScene(id: string) {
     this.wants();
-    const own = /^system:(\d{1,15})$/.exec(id), place = PLACES.find(p => p.id === id), now = id === JETS.id ? JETS.galaxy : systemOf(id) || own || place ? MILKY_WAY_SCENARIO_ID : id;
+    const own = /^system:(\d{1,15})$/.exec(id), place = PLACES.find(p => p.id === id), nebula = NEBULAE.find(n => n.id === id), now = id === JETS.id ? JETS.galaxy : systemOf(id) || own || place || nebula ? MILKY_WAY_SCENARIO_ID : id;
     this.history.edit(() => {
       this.leaveAll();
       this.noSystem();
@@ -349,6 +352,7 @@ export class Engine {
       this.made = null;
       if (systemOf(id)) this.enterSystem(id);
       if (place) this.enterPlace(place);
+      if (nebula) this.enterNebula(nebula);
       if (id === JETS.id) { this.session.setParams({ jets: JETS.count }); this.toJet = true; }
       if (own) this.enterSystem({ seed: Number(own[1]), mass: 1, age: 4.6, metals: 0, at: this.besideSun() });
     });
@@ -364,6 +368,16 @@ export class Engine {
     if (look) { this.put({ at: look.eye, rows: facing(look.fwd, look.up) }); Object.assign(this.session.camera, { fovYDeg: look.fov, focalLength_mm: undefined }); }
     else this.put(this.near2(w, 3.2, 40));
     this.about = { id: w.id };
+  }
+  /** A studied nebula from where its old picture was taken, with a long lens and in that picture's light. */
+  private enterNebula(n: NebulaScene) {
+    this.session.setParams({ study: n.study });
+    if (n.channels) this.session.observeBands(n.channels);
+    if (n.palette) this.session.applyBandPalette(n.palette);
+    const p = studyPlace(studyBuild(n.study), 1000 * MILKY_WAY_KPC_PER_UNIT);
+    if (this.session.camera.mode !== 'fly') this.session.setCameraMode('fly');
+    this.put({ at: p.eye, rows: facing(p.ahead, p.up) }, this.frames.scene);
+    Object.assign(this.session.camera, { fovYDeg: STUDY_FOV_DEG, focalLength_mm: undefined });
   }
   private besideJet() {
     const p = this.session.params, jet = seededJets(this.session.renderer.getStructureAnchors(), p.seed, p.jets ?? 0)[0];
