@@ -1,7 +1,8 @@
 /** The map: the world's net of degrees, the orbits, the things in it, and you. It is drawn once the engine is there, and comes with it. */
 import type { Digicam } from './digicam';
 import type { Engine } from './engine';
-import { brackets, dotted, toDots, type Frame } from './paint';
+import { brackets, dotted, toDots } from './over';
+import { type Frame } from './paint';
 import * as say from './say';
 import { FAINT, GREEN, GREY, WHITE, measure, type Box, type Dots } from './screen';
 import type { V3 } from './travel';

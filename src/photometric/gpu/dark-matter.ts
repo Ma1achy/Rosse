@@ -278,7 +278,7 @@ export class DarkMatterPass {
   /** Read back columns (solar masses per pc^2) of the last frame, for checks against bodyColumn. */
   async readColumns(): Promise<{ width: number; height: number; at: (x: number, y: number) => number }> {
     const read = async (t: GPUTexture) => {
-      const row = Math.ceil(8*t.width/256)*256, buffer = this.device.createBuffer({ size: row*t.height, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+      const row = Math.ceil(8*t.width/256)*256, buffer = this.device.createBuffer({ label: 'dark matter, read', size: row*t.height, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
       const enc = this.device.createCommandEncoder();
       enc.copyTextureToBuffer({ texture: t }, { buffer, bytesPerRow: row }, [t.width, t.height]);
       this.device.queue.submit([enc.finish()]);
