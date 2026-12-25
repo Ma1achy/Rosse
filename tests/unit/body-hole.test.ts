@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { defaultCamera, type CameraState } from '../../src/core/camera';
 import { MILKY_WAY_KPC_PER_UNIT as K } from '../../src/photometric/milky-way';
-import { bodyFrame, type Bands } from '../../src/photometric/body/frame';
+import { BallRows, bodyFrame, type Bands } from '../../src/photometric/body/frame';
 import { radiance } from '../../src/photometric/body/planck';
 import { fedHole, systemFrames, twoSuns } from '../../src/photometric/body/scene';
 import { flightFrames } from '../../src/photometric/scene/frames';
@@ -41,6 +41,20 @@ describe('a black hole with a disc', () => {
     choose(scene); expect(names.some(n => n.startsWith('hole'))).toBe(true);
     // Left out after losses: nothing of it is made either.
     names.length = 0; const plain = new BodyPass(device); plain.without = id => id === 'hole'; (plain as unknown as { choose(s: unknown): void }).choose(scene); expect(names.filter(n => n.includes('hole'))).toEqual([]);
+  });
+  it('is a black ball wherever its disc is not drawn: left out, or still being made', () => {
+    /** The light of the ball in what goes to the device. Its shaders are never ready here; `row`: a layer that has the disc of that sphere. */
+    const glow = (o: { out?: boolean; row?: number; far?: number }) => {
+      const sent: ArrayBufferLike[] = [], thing = () => ({ destroy() {}, createView: () => ({}), getBindGroupLayout: () => ({}) }), queue = { writeBuffer: (_: unknown, __: number, d: ArrayBuffer | ArrayBufferView) => { sent.push(ArrayBuffer.isView(d) ? d.buffer : d); }, writeTexture() {} };
+      const pass = new BodyPass(new Proxy({}, { get: (_, k) => k === 'queue' ? queue : k === 'limits' ? { maxTextureArrayLayers: 256, maxBufferSize: 2 ** 28, maxStorageBufferBindingSize: 2 ** 27 } : String(k).endsWith('Async') ? () => new Promise(() => {}) : thing }) as unknown as GPUDevice);
+      pass.scene = scene; pass.without = id => !!o.out && id === 'hole'; pass.size(800, 500);
+      if (o.row !== undefined) Object.assign(pass, { choose() {}, drawn: [{ part: { id: 'hole' }, row: o.row, write() {}, entries: () => [] }], sets: new Map([['hole', thing()]]) });
+      const far = o.far ?? 75; pass.write(Object.assign(defaultCamera(800, 500), place(scene, K, [far * rg, 0, .3 * far * rg], unit([-1, 0, -.3]), [0, 0, 1], 45)) as CameraState, flightFrames(K, systemFrames(scene)), 1, 1, bands);
+      const at = BallRows.float('glow', 'r'), { balls } = pass.frame!; expect(sent).toContain(balls.buffer); return [...balls.subarray(at, at + 3)];
+    };
+    expect(glow({ out: true })).toEqual([0, 0, 0]); expect(glow({})).toEqual([0, 0, 0]); expect(glow({ row: -1 })).toEqual([0, 0, 0]);
+    // As a point far off it has its disc's light, also while that is being made; and where the layer draws the disc over it nothing has changed.
+    expect(Math.min(...glow({ far: 1e7 }))).toBeGreaterThan(0); expect(glow({ far: 1e7, out: true })).toEqual([0, 0, 0]); expect(Math.min(...glow({ row: 0 }))).toBeGreaterThan(0);
   });
   it('is seen from where the eye is, on right-handed axes, and its gas comes toward the eye on one side', () => {
     for (const above of [5, 30, 80, -20]) {
@@ -91,6 +105,15 @@ describe('a black hole with a disc', () => {
     for (let t = .3; t < 2.5; t += .013) { const m = bend(t), h = .004; expect(Math.abs(m - (bend(t - h) + bend(t + h)) / 2)).toBeLessThan(3e-5 + 3 * h * h * m); }
     expect(bentTo(1e6, 4e-4)).toBeCloseTo(.01, 6);
   });
+  it('is drawn from the store while the view moves, and whole once it rests; until then it is not finished', async () => {
+    Object.assign(globalThis, { GPUBufferUsage: {}, GPUTextureUsage: {} }); const thing = () => ({ destroy() {}, createView: () => ({}), getBindGroupLayout: () => ({}), getCompilationInfo: async () => ({ messages: [] }) }), used: string[] = [];
+    const device = { queue: { writeBuffer() {} }, createBuffer: thing, createTexture: thing, createSampler: thing, createBindGroup: thing, createShaderModule: thing, createComputePipelineAsync: async (d: { label: string }) => ({ ...thing(), label: d.label }) } as unknown as GPUDevice;
+    const enc = { beginComputePass: () => ({ setPipeline: (p: { label: string }) => { used.push(p.label); }, setBindGroup() {}, dispatchWorkgroups() {}, end() {} }), copyBufferToTexture() {} } as unknown as GPUCommandEncoder, layer = new HoleLayer(device, () => {});
+    const draw = (above: number) => { used.length = 0; layer.write(seen(above, 75), bands, scene); layer.encode(enc); return [...new Set(used.filter(l => l.startsWith('hole march')))]; };
+    Object.assign(globalThis, { GPUBuffer: class {} }); draw(30); for (let i = 0; i < 200 && !draw(30 + i * .01).length; i++) await new Promise(r => setTimeout(r, 10));
+    for (const above of [40, 41, 42]) { expect(draw(above)).toEqual(['hole march']); expect(layer.waits).toBe(true); }
+    expect(draw(42)).toEqual(['hole march whole']); expect(layer.waits).toBe(false); expect(draw(42)).toEqual([]); expect(draw(43)).toEqual(['hole march']); expect(layer.waits).toBe(true); layer.destroy();
+  });
   it('asks for its core again after 1, 4 and 16 seconds, and then gives up', async () => {
     const said = vi.spyOn(console, 'error').mockImplementation(() => {}); const real = globalThis.setTimeout; vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     // The broken core is refused in real time, off the clock that is moved by hand. So each step waits, however long that takes, until the next try is set or it gave up.
@@ -108,7 +131,7 @@ describe('a black hole with a disc', () => {
       Object.assign(globalThis, { GPUBufferUsage: {}, GPUTextureUsage: {} }); let asked = 0; const thing = () => ({ destroy() {}, createView: () => ({}), getBindGroupLayout: () => ({}), getCompilationInfo: async () => ({ messages: [] }) });
       const device = { queue: { writeBuffer() {} }, createBuffer: thing, createTexture: thing, createSampler: thing, createShaderModule: thing, createComputePipelineAsync: async () => thing() } as unknown as GPUDevice, layer = new HoleLayer(device, () => { asked++; }), f = seen(30, 75), at = (t: bigint) => layer.write(f, bands, { ...scene, time: t });
       at(way[0]!); for (let i = 0; i < 200 && layer.waits; i++) await new Promise(r => setTimeout(r, 10));
-      for (const t of way) at(t); const end = way.at(-1)!; let more = 0; for (; more < 100; more++) { asked = 0; at(end); await Promise.resolve(); if (!asked) break; expect(layer.waits).toBe(true); }
+      for (const t of way) at(t); await Promise.resolve(); /* what those asked for has come */ const end = way.at(-1)!; let more = 0; for (; more < 100; more++) { asked = 0; at(end); await Promise.resolve(); if (!asked) break; expect(layer.waits).toBe(true); }
       expect(layer.waits).toBe(false); layer.destroy(); return { at: layer.moments, more };
     };
     const hour = 3600n * SECOND, a = await lay([0n, hour, 2n * hour, 50n * hour]), b = await lay([50n * hour]); expect(a.at.every(t => t === 50n * hour)).toBe(true); expect(a.at).toEqual(b.at); expect(a.more).toBeLessThanOrEqual(33); expect(a.more).toBeGreaterThan(3);
