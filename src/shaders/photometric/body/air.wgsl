@@ -11,6 +11,7 @@ struct AirData {
   mists: array<vec4f, 384>,                    // 64, six rows each
   lamps: array<vec4f, 512>,                    // small lamps of things: place from the eye, m, on the view's axes, and width; light a square metre gets a metre off (lamps_on)
   water: array<vec4f, 3828>,                   // light in a sea, for an eye under it; its fourth number is 0 without one
+  store: array<u32>,                           // the grid of the cloud over an old place, if there is one (mist.wgsl, mist_store)
 }
 @group(0) @binding(15) var<storage, read> air: AirData;
 
