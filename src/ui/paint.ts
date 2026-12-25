@@ -48,6 +48,7 @@ export function paint(d: Dots, m: Digicam): Laid {
       if (t.kind === 'system') { const z: Zone = { id: 'date', label: 'Date', x: f.edge - w - 4, y: f.top - 5, w: w + 8, h: 17, act: () => m.open('date') }; laid.zones.push(z); laid.areas.push(room(z)); }
     }
     if (m.page?.id === 'find' && !e.mapped) m.search!.mark(d, e, f);
+    if (m.awake && e.riden && !m.page) m.journey!.riding(d, e, f);
     if (m.looking) m.facts!.draw(d, e, f, laid);
     if (m.beginning) firstKeys(d, m, f);
   }
@@ -161,7 +162,6 @@ function bottom(d: Dots, m: Digicam, f: Frame, laid: Laid) {
     // What was dropped has its Go beside it, and on the way there is only the moment one goes to.
     if (!(alone && (m.photos!.dropped || m.photos!.going))) for (const dir of ['left', 'right', 'up', 'down', 'set'] as Dir[]) {
       const [text, deed] = duty[dir];
-      if (text && !deed) bits.push({ w: 8 + measure(text), draw: x => { d.icon(('tri-' + dir) as Icon, x, y + 1, FAINT); d.text(text, x + 8, y, FAINT); } });
       if (text && deed) bits.push({ w: 8 + measure(text), draw: x => { d.icon(('tri-' + dir) as Icon, x, y + 1, m.lit === dir ? GREEN : WHITE); d.text(text, x + 8, y, m.lit === dir ? GREEN : WHITE); }, zone: { id: 'line-' + dir, label: text, act: () => m.press(dir) } });
     }
     if (m.listen?.clash || m.typing || m.page && (!['find', 'strip', 'when', 'edit', 'body'].includes(m.page.id) || m.hand === 'touch') || m.photos?.dropped && m.hand === 'touch' || (m.measure || m.looking) && m.hand === 'touch') bits.push(key('stop', m.listen || m.typing ? 'Cancel' : 'Back', m.sign('back')));
