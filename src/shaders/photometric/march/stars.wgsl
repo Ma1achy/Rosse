@@ -47,7 +47,7 @@ fn star_emis(p: vec3f, fp: f32) -> Light {
 fn dv_eye() -> vec3f { return u_acc.at.xyz + obs.screen_cfg.z * obs.cam_r2.xyz; }
 // #wraps star_local
 fn star_local(p: vec3f, fp: f32, world: vec3f) -> Light {
-  let r = clips[stellar_sys].cfg.w;
+  let r = star_span() * clips[stellar_sys].cfg.w;
   var surf = vec4f(0.0);
   let h = max(0.01, clips[stellar_sys].disc.w);
   var lay = vec4f(0.0, 0.0, 1.0, 1.0);
@@ -57,9 +57,9 @@ fn star_local(p: vec3f, fp: f32, world: vec3f) -> Light {
     if (all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0))) {
       let n = f32(textureDimensions(t_star).x);
       let level = log2(max(fp * n / (2.0 * r), 1.0));
-      surf = textureSampleLevel(t_star, s_star, uv, i32(stellar_sys), level);
-      lay = textureSampleLevel(t_star_layers, s_star, uv, i32(stellar_sys), 0.0);
-      if (surf.y + surf.z > 0.0) { own = own_layer(surf.yz, textureSampleLevel(t_star, s_star, uv, i32(stellar_sys) + DV_SYSTEMS, level), lay); }
+      surf = textureSampleLevel(t_star, s_star, uv, 2 * i32(stellar_sys), level);
+      lay = textureSampleLevel(t_star_layers, s_star, (p.xy / clips[stellar_sys].cfg.w + 1.0) * 0.5, i32(stellar_sys), 0.0);
+      if (surf.y + surf.z > 0.0) { own = own_layer(surf.yz, textureSampleLevel(t_star, s_star, uv, 2 * i32(stellar_sys) + 1, level), lay); }
     }
   }
   // The disc's stars near the eye are drawn one by one (subsystems/near-groups.ts); the field keeps the rest.

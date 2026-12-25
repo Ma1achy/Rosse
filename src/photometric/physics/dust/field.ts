@@ -6,7 +6,7 @@
 import { randF32 } from '../../../core/rng';
 import { STREAM_PHOTO_DUST } from '../../../core/streams';
 import { f32ToF16Bits } from '../../types';
-import { GAMER_DEFAULTS, GAMER_OCTAVE_RMS, gamerPhi, gamerSpectrum, gamerSum, type Drawn, type GamerParams } from './gamer';
+import { GAMER_DEFAULTS, GAMER_LANES, GAMER_OCTAVE_RMS, gamerPhi, gamerSpectrum, gamerSum, type Drawn, type GamerParams } from './gamer';
 
 export const DUST_TILE = 64;
 export const CHANNEL_SIGMA = [0.36, 0.56, 0.76, 0.76] as const;
@@ -173,7 +173,13 @@ export interface DustFieldParams {
   drive?: [number, number];
   /** Heights in the pattern count from the galaxy's plane, not from the warped layer: the accepted look. */
   flat?: boolean;
+  /** Height over the layer (scene units) past which the pattern is drawn out upwards (dustRise). */
+  rise?: number;
+  /** The noise of cloud/galaxy-real (gamer.ts GAMER_LANES). */
+  lanes?: boolean;
 }
+/** Which noise a field has. */
+export const gamerOf = (p: Pick<DustFieldParams, 'lanes'>) => p.lanes ? GAMER_LANES : GAMER_DEFAULTS;
 
 // noise-fit relations.csv. Projected targets, calibrated only on
 // 0.30..0.85 R25 at the survey beam. Never substitute a projected width
@@ -191,10 +197,10 @@ export function inverseWeight(stars: number, r25Kpc: number) {
 
 export const DUST_FIELD_FLOATS = 32;
 /** dust-field.wgsl DustFieldParams: scale, shape, phase, amp[4] (16 x a_k / sigma_band), gamer (alpha, octave rms, band decay). */
-export function dustFieldUniform(p: DustFieldParams, g: GamerParams = GAMER_DEFAULTS) {
+export function dustFieldUniform(p: DustFieldParams, g: GamerParams = gamerOf(p)) {
   const { band } = gamerSpectrum(g, p.ratio);
-  return Float32Array.of(p.topPeriod, p.ratio, p.shear, p.vertical, p.strength > 0 ? 1 : 0, p.core, ...(p.drive ?? [0, 0]), ...p.phase, p.flat ? 1 : 0,
-    ...band, g.alpha, GAMER_OCTAVE_RMS, g.decay, 0);
+  return Float32Array.of(p.topPeriod, p.ratio, p.shear, p.vertical, p.strength > 0 ? 1 : 0, p.core, ...(p.drive ?? [0, 0]), ...p.phase, p.flat ? 1 : p.rise ? -p.rise : 0,
+    ...band, g.alpha, GAMER_OCTAVE_RMS, g.decay, g.sheets ?? 0);
 }
 
 
@@ -221,6 +227,17 @@ export const logSpiralShear = (p: DustFieldParams): ShearFn => r => {
   const c2 = p.core * p.core, r2 = r * r;
   return [0.5 * Math.log((r2 + c2) / c2), r2 / (r2 + c2)];
 };
+
+/** Angle and strain the disc's shear gives the largest eddies at a world point. */
+export function eddyShear(p: DustFieldParams, w: readonly [number, number, number], shear: ShearFn = logSpiralShear(p)): readonly [number, number] {
+  const [angle, strain] = shear(Math.hypot(w[0], w[1]));
+  return [angle * p.shear, strain * p.shear];
+}
+/** The frame of one octave (frequency over the top's), strained for its own turnover, size^(2/3): the noise of cloud/galaxy-real. */
+export function eddyFrame(p: DustFieldParams, w: readonly [number, number, number], twist: readonly [number, number], frequency: number) {
+  const age = Math.max(frequency, 1) ** (-2 / 3), c = Math.cos(twist[0] * age), s = Math.sin(twist[0] * age), g = twist[1] * age;
+  return { q: [c * w[0] - s * w[1], s * w[0] + c * w[1], w[2] * p.vertical] as const, stretch: 0.5 * (Math.abs(g) + Math.sqrt(4 + g * g)) };
+}
 
 /** Map world to the sheared flow frame; returns the frame point and the largest stretch of the map. */
 export function dustFrame(p: DustFieldParams, w: readonly [number, number, number], shear: ShearFn = logSpiralShear(p)) {
@@ -261,10 +278,14 @@ export function tileSampler(levels: { n: number; data: Float32Array }[]): TileSa
 }
 
 /** Where a galaxy-frame point sits in the pattern: its height is taken above the warped midplane, or above a named cloud's own centre (dust-field.wgsl dust_point). */
-export const dustPoint = (p: readonly [number, number, number], height: number): [number, number, number] => [p[0], p[1], height];
+export const dustPoint = (p: readonly [number, number, number], height: number, rise = 0): [number, number, number] => [p[0], p[1], dustRise(height, rise)];
+/** Height in the pattern of a height above the plane: the same up to `rise`, then logarithmic, so structure is drawn out upwards. */
+export const dustRise = (d: number, rise: number) => rise > 0 && Math.abs(d) > rise ? Math.sign(d) * rise * (1 + Math.log(Math.abs(d) / rise)) : d;
+/** `rise`, kpc: about twice the molecular layer's height near the Sun. Filaments seen over edge-on discs stand .4 to 2 kpc up; that they are drawn out by this law is assumed. */
+export const RISE_KPC = .16;
 
 /** CPU twin of dust_field (dust-field.wgsl): GAMER structure filtered to the footprint. The tile argument is unused. */
-export function dustField(p: DustFieldParams, _tile: TileSampler | null, world: readonly [number, number, number], footprint: number, shear?: ShearFn, g: GamerParams = GAMER_DEFAULTS, drawn?: Drawn) {
+export function dustField(p: DustFieldParams, _tile: TileSampler | null, world: readonly [number, number, number], footprint: number, shear?: ShearFn, g: GamerParams = gamerOf(p), drawn?: Drawn) {
   if (p.strength === 0) return 1;
   return gamerPhi(gamerSum(p, g, world, footprint, shear, drawn), g, p.ratio);
 }

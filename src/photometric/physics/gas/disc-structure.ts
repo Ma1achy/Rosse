@@ -3,7 +3,7 @@
 // 0.35 kpc top period of the turbulent field (dust/gamer.ts). Read by the
 // gas maps, the 64-bin mesh, the clouds and the young stars, so dust and
 // star formation share one pattern. GPU twin: gas-maps.wgsl `structure`.
-import { unevenScale } from './uneven';
+import { isAccepted } from '../../generator';
 import { MILKY_WAY } from '../../milky-way';
 import { randF32 } from '../../../core/rng';
 import { STREAM_PHOTO_DUST } from '../../../core/streams';
@@ -32,17 +32,15 @@ const shiftTotal = Math.sqrt(STRUCTURE_PERIODS.reduce((s, _, k) => s + SHIFT_FAL
 export const LOG_GAIN = STRUCTURE_PERIODS.map((_, k) => LOG_FALL ** k / (logTotal * STRUCTURE_RMS));
 export const LOG_TOTAL = Math.sqrt(LOG_GAIN.reduce((s, g) => s + g * g, 0));
 export const SHIFT_GAIN = STRUCTURE_PERIODS.map((_, k) => SHIFT_FALL ** k / (shiftTotal * STRUCTURE_RMS));
-/** Spread of ln(column) this field adds to atomic and molecular gas. */
-export const LOG_SIGMA = { HI: .15, H2: .22 } as const;
 /**
- * In an uneven disc (uneven.ts) as much of it as a column spectrum of slope -2.3 has above half a kiloparsec: nearly what the
- * four octaves below hold, whose spread is near .7 in molecular gas. At .22 the fine noise alone was seen, as small even dashes.
+ * Spread of ln(column) this field adds to atomic and molecular gas, over 0.5 to 8 kpc. A column spectrum of slope -2.3 has
+ * nearly as much of its variance above 0.5 kpc as in the four octaves below it, whose spread is near 0.7 in molecular gas
+ * (fill-tables.ts, gamer.ts); at .22 the turbulent field alone was seen, as even small dashes over a smooth disc.
  */
-const LOG_SIGMA_UNEVEN = { HI: .4, H2: .8 } as const;
-export function logSigma(ctx: GalaxyStructureContext): { readonly HI: number; readonly H2: number } {
-  const s = Math.min(1, unevenScale(ctx.params));
-  return s ? { HI: LOG_SIGMA.HI + s * (LOG_SIGMA_UNEVEN.HI - LOG_SIGMA.HI), H2: LOG_SIGMA.H2 + s * (LOG_SIGMA_UNEVEN.H2 - LOG_SIGMA.H2) } : LOG_SIGMA;
-}
+export const LOG_SIGMA = { HI: .4, H2: .8 } as const;
+/** The Milky Way's scene, fitted from within, keeps its own, and so does the accepted look, whose groups of young stars go by it. */
+const LOG_SIGMA_HOME = { HI: .15, H2: .22 } as const;
+export const logSigma = (s: DiscStructure) => s.calm ? LOG_SIGMA_HOME : LOG_SIGMA;
 /** More of it along an arm's lane, which gathers into cloud complexes with gaps between them (assumed). */
 export const LANE_SIGMA = .65;
 
@@ -57,14 +55,22 @@ const ARM_CORE = Math.SQRT1_2;
 export const laneWidth = (r: number) => ARM_CORE * armScatter(r);
 export const wanderWidth = (r: number) => Math.sqrt(1 - ARM_CORE ** 2) * armScatter(r);
 
-export interface DiscStructure { twist: number; offset: readonly [number, number]; sun: number }
+/**
+ * Clouds do not lie on one plane: this part of the molecular layer's rms height is displacement of whole patches of it
+ * (the structure's shift field, .5 to 8 kpc), the rest their own thickness, so the layer is as high as before but torn. Assumed.
+ */
+export const RIPPLE = .6;
+/** Bending of the pattern, kpc: over what length and how far (rms). Assumed. */
+export const STRUCTURE_BEND = { period: 2.6, reach: .75 } as const;
+
+export interface DiscStructure { twist: number; offset: readonly [number, number]; sun: number; /** Patches of the Milky Way's spread (logSigma). */ calm: boolean; /** Share of the bending: 1 for the gas of any disc but ours, none for stars. */ bend: number }
 export function discStructure(ctx: GalaxyStructureContext): DiscStructure {
-  const seed = ctx.params.seed >>> 0;
+  const seed = ctx.params.seed >>> 0, home = (ctx.params.localBubble ?? 0) > 0, calm = home || isAccepted(ctx.params);
   // Trailing like the arms, phi = winding ln(r) / tan(pitch).
   return { twist: -ctx.winding * STRUCTURE_TWIST,
     offset: [61 * randF32(seed, STREAM_PHOTO_DUST, 0, 62), 61 * randF32(seed, STREAM_PHOTO_DUST, 1, 62)],
     // The disc round the Sun is measured (named-clouds.ts, local-ism.ts).
-    sun: (ctx.params.localBubble ?? 0) > 0 ? 1 : 0 };
+    sun: home ? 1 : 0, calm, bend: calm ? 0 : 1 };
 }
 
 /** Radius (Gaussian) of the neighbourhood of the Sun where the random field fades out, kpc: the named clouds that stand in for it lie at .12-.4 kpc. */
@@ -87,7 +93,10 @@ const ridge = (n: number) => (RIDGE.mean - Math.abs(n + RIDGE.off)) * (STRUCTURE
  * than two cells a period are left out. Without `shifted` the displacement, half the work, is left at 0.
  */
 export function structureAt(s: DiscStructure, r: number, phi: number, cell: number, shifted = true) {
-  const angle = phi + s.twist * Math.log(r), x = r * Math.cos(angle), y = r * Math.sin(angle);
+  const angle = phi + s.twist * Math.log(r), x0 = r * Math.cos(angle), y0 = r * Math.sin(angle);
+  // Streaming bends the pattern over a few kpc, or its long lanes would run side by side like grooves.
+  const wx = x0 / STRUCTURE_BEND.period + s.offset[0], wy = y0 / STRUCTURE_BEND.period + s.offset[1], reach = s.bend * STRUCTURE_BEND.reach * step(.5, 3, r) / STRUCTURE_RMS;
+  const x = x0 + reach * gamerNoise(wx, wy, 60.5), y = y0 + reach * gamerNoise(wx, wy, 61.5);
   let shift = 0, log = 0, kept = 0;
   for (let k = 0; k < STRUCTURE_PERIODS.length; k++) {
     const period = STRUCTURE_PERIODS[k]!, w = gamerResolve(.5 * cell * Math.hypot(1, STRUCTURE_TWIST) / period);

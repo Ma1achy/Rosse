@@ -23,14 +23,14 @@ import { unevenAt } from './physics/gas/uneven';
 import { impliedPhotons } from './physics/gas/ionisation';
 import { smoothstep01 } from './subsystems/galaxy-field';
 import { stellarLight, sfActivityOf } from './scene/populations';
-import { youngGroups } from './physics/young-stars';
+import { BIRTH_LIFE, youngGroups, type Birth } from './physics/young-stars';
 import { bolometricUvNirPerLr } from './spectra';
 import { emitDiffuseStellarSubsystem } from './subsystems/diffuse-stellar';
-import { isAccepted } from './generator';
+import { groupsPlaced, isAccepted, showcaseRegions } from './generator';
 import * as accepted from './generator/accepted/catalogue';
 import { emitFractalDustSubsystem } from './subsystems/fractal-dust';
 import { VT_IDENTITY, vtPlace, type VtPlace } from './volume/placement';
-import { CARRY_MOST, carriedGas, type CarriedField } from './volume/carried';
+import { CARRY_MOST, carriedGas, moveBirths, type CarriedField } from './volume/carried';
 import { youngSources } from './volume/young-map';
 import { lightByAge } from './physics/stellar-ages';
 import {
@@ -166,6 +166,16 @@ function withLight(ctx: GalaxyStructureContext): GalaxyStructureContext {
   return ctx;
 }
 
+/**
+ * The youngest groups light their own gas (cloud/galaxy-real): each complex that has a region takes the place and age of a group
+ * of the same rank, so regions sit in the same nests, on the downstream side of the same lanes.
+ */
+function bornInNests(donors: readonly ObRootDonor[], births: readonly Birth[]): ObRootDonor[] {
+  const rank = [...births].sort((a, b) => b.mass - a.mass), at = new Map<ObRootDonor, Birth>();
+  [...donors].filter(d => d.ageMyr < BIRTH_LIFE).sort((a, b) => b.birthMsun - a.birthMsun).forEach((d, i) => { if (rank[i]) at.set(d, rank[i]!); });
+  return donors.map(d => { const b = at.get(d); return b ? { ...d, positionHr: [b.x, b.y, b.z] as const, movedHr: [0, 0, 0] as const, ageMyr: b.ageMyr, logAgeYr: 6 + Math.log10(Math.max(1, b.ageMyr)) } : d; });
+}
+
 /** The disc of places last used, and the young clusters drawn there (gas/place-disc.ts): an edit of thickness or warp carries them and draws none anew. */
 let placeDisc: { key: string; ctx: GalaxyStructureContext } | undefined;
 let drawnHii: { ctx: GalaxyStructureContext; key: string; at: ObRootDonor[]; hii: HiiPopulation } | undefined;
@@ -264,7 +274,7 @@ export function emitPlacedGalaxy(params: ProceduralGalaxyParams,
   const whole = isAccepted(params) && !map.starsStay;
   const field = own && !whole ? carriedGas(own, map, place, settings.carried) : undefined;
   // The young stars' map goes with the disc, so it is made before they are moved.
-  if (own && field) own.young ??= youngSources(part.splats, part.count, 0, 1, VT_IDENTITY);
+  if (own && field) { own.young ??= youngSources(part.splats, part.count, 0, 1, VT_IDENTITY); moveBirths(own, map, place, part.splats, part.count); }
   const flowDisturbance = new Float32Array(part.count);
   deformSplatRange(part.splats, new Uint32Array(part.splats.buffer), 0, part.count, map, flowDisturbance);
   return { ...part, flowDisturbance, ...own && field && { carried: { ctx: own, field } } };
@@ -511,7 +521,7 @@ export function generateGalaxySplats(
   }
 
   // The accepted look lays its smooth stars by its own laws, and finds the disc's height from all its stars and not a first few.
-  const old = isAccepted(params), emitStars = old ? accepted.emitDiffuseStellarSubsystem : emitDiffuseStellarSubsystem;
+  const old = isAccepted(params), showcase = showcaseRegions(params), emitStars = old ? accepted.emitDiffuseStellarSubsystem : emitDiffuseStellarSubsystem;
   const light = old ? accepted.stellarLight(params, ctx) : stellarLight(params, ctx);
   const luminosity = params.intrinsicLum1e6LsunR;
   const resolvedStarLum = luminosity * light.resolved;
@@ -571,7 +581,7 @@ export function generateGalaxySplats(
   function emitRegions(target: SplatBufferWriter, donors?: readonly ObRootDonor[]) {
     if (!nHiiMax || sfActivity <= 1e-4) return;
     const lum = luminosity * light.hii * burstGain;
-    if (!old) { emitHiiNebulaeSubsystem(target, ctx, nHiiMax, lum, sfActivity, exactBudgetMode, donors); return; }
+    if (!showcase) { emitHiiNebulaeSubsystem(target, ctx, nHiiMax, lum, sfActivity, exactBudgetMode, donors); return; }
     accepted.emitHiiNebulaeSubsystem(target, ctx, nHiiMax, lum, sfActivity, exactBudgetMode, donors);
   }
   // Preserve the legacy draw order. Gas hosts consume the very same
@@ -593,29 +603,32 @@ export function generateGalaxySplats(
       sfActivity,
       exactBudgetMode,
     };
-    if (old) accepted.emitStarClustersSubsystem(compact, ctx, budget, capture);
+    if (showcase) accepted.emitStarClustersSubsystem(compact, ctx, budget, capture);
     else emitStarClustersSubsystem(compact, ctx, budget, capture);
-    const young = old ? undefined : youngGroups(ctx);
-    ctx.young = young?.rows;
+    // The accepted look has its own groups, whole; the later laws' lie in nests, the brightest in parts.
+    const nests = old ? undefined : youngGroups(ctx), young = nests ?? (groupsPlaced(params) ? accepted.youngGroups(ctx) : undefined);
+    ctx.young = nests?.parts ?? young?.rows;
+    ctx.youngWhole = young?.rows;
     ctx.youngStars = young?.stars;
     ctx.youngStand = young?.stand;
+    if (nests && capture) capture.records.splice(0, Infinity, ...bornInNests(capture.records, nests.births));
   }
   withLight(ctx);
   options?.onShare?.(.28);
 
   if (ctx.gas?.tables?.mH2 && nHiiMax && capture) {
     const how = { ...(options?.onShare ? { onShare: (s: number) => options.onShare!(.28 + .44 * s) } : {}), fromDisc: ctx.params.gatheredClouds !== false, history: ctx.params.regionHistory !== false }, total = impliedPhotons(ctx.gas, smoothstep01(0, .05, sfActivity)), places = placeContext(ctx);
-    const draw = (c: typeof ctx, at: readonly ObRootDonor[], sum?: number) => old ? accepted.hiiRegions(c.gas!, sceneDust(c), at) : hiiClusters(c.gas!, sceneDust(c), at, sum === undefined ? how : { ...how, total: sum });
+    const draw = (c: typeof ctx, at: readonly ObRootDonor[], sum?: number) => showcase ? accepted.hiiRegions(c.gas!, sceneDust(c), at) : hiiClusters(c.gas!, sceneDust(c), at, sum === undefined ? how : { ...how, total: sum });
     if (places === ctx) ctx.hii = draw(ctx, births!, total);
     else {
       const budget = { nAgnMax: 0, agnLum1e6LsunR: 0, agnStrength: 0, nGcMax: 0, gcLum1e6LsunR: 0, gcStrength: 0, nObMax, obLum1e6LsunR: luminosity * light.ob * burstGain, sfActivity, exactBudgetMode };
-      const key = JSON.stringify([budget, how, old]);
+      const key = JSON.stringify([budget, how, showcase]);
       if (drawnHii?.ctx !== places || drawnHii.key !== key) {
         const at: ObRootDonor[] = [];
-        (old ? accepted.emitStarClustersSubsystem : emitStarClustersSubsystem)(new SplatBufferWriter(Math.max(1, nObMax)), { ...places, anchors: [] }, budget, { sceneRevision: 'places', records: at });
+        (showcase ? accepted.emitStarClustersSubsystem : emitStarClustersSubsystem)(new SplatBufferWriter(Math.max(1, nObMax)), { ...places, anchors: [] }, budget, { sceneRevision: 'places', records: at });
         drawnHii = { ctx: places, key, at, hii: draw(places, at) };
       }
-      ctx.hii = carriedClusters(drawnHii.hii, drawnHii.at, births!, ctx.gas.kpcPerUnit, old ? undefined : total);
+      ctx.hii = carriedClusters(drawnHii.hii, drawnHii.at, births!, ctx.gas.kpcPerUnit, showcase ? undefined : total);
     }
   }
 

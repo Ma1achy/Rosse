@@ -17,6 +17,7 @@ const G = GAMER_DEFAULTS;
 // The LUT is a texture; the interpreter cannot sample one. This stub returns
 // the clamped coordinate, so gamer_ln_phi = u checks the mapping exactly.
 const STUB_WGSL = `fn dust_mid(mid: f32) -> f32 { return mid; }
+fn dust_rise() -> f32 { return 0.0; }
 fn dust_tile(u: vec3f, lod: f32) -> vec4f { return vec4f(u, 0.0); }`;
 
 function runWgsl(body: (i: number) => string, n: number) {

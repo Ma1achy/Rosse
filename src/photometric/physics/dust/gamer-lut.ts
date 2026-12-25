@@ -21,6 +21,9 @@ export function gamerFormula(g: GamerParams = GAMER_DEFAULTS): string {
     gamerSpectrum(g, GAMER_LUT_RATIO).band.map(x => x.toPrecision(6)), probe])));
 }
 
+/** Digest of gamer-lut-lanes.r16f, the table cloud/galaxy-real baked for GAMER_LANES (r channel, 64 x 64 x 5: four bands as lines, the first on surfaces). */
+export const LANE_LUT_DIGEST = '683f2654';
+
 /** FNV-1a of some bytes, as hex: also tells whether the shipped table is the one its json describes. */
 export function digest(bytes: Uint8Array): string {
   let h = 0x811c9dc5;

@@ -23,12 +23,24 @@ var<private> vt_noise: f32 = 1.0;
 // Uses the exact same dust_place, gamer_resolve, dust_octave, gamer_ln_phi physics.
 // rel: offset from the origin in the system's axes (sys_row is vt_sys_row). x: all bands, y: the first band alone (dust_pair).
 fn vt_dust_field(sys_row: u32, rel: vec3f, footprint: f32) -> vec2f { return vt_dust_drawn(sys_row, rel, footprint, rel, 0.0, 1.0); }
+// What is left of the layer's depth for the threads the ray does not see (dust-field.wgsl dust_mean), by its depth and the mean height of its phases.
+fn vt_dust_mean(gd: VtGasDirect, h: vec4f) -> f32 {
+  if (dust_lost <= 0.0) { return 1.0; }
+  let a = gd.a.xyz + vec3f(gd.clumped, 0.0, 0.0);
+  let tau = dot(a, vec3f(1.0));
+  return dust_mean(tau, 1000.0 * vt_tables[vt_sys_row + VT_SYS_MISC].z * dot(a, h.xyz) / max(tau, 1e-12));
+}
 // dust_pair_drawn for one footprint.
 fn vt_dust_drawn(sys_row: u32, rel: vec3f, footprint: f32, now: vec3f, inner: f32, stretch: f32) -> vec2f {
   let shape = vt_tables[sys_row + VT_SYS_FIELD_SHAPE];
+  dust_lost = 0.0;
   if (shape.x == 0.0) { return vec2f(1.0); }
   let scale = vt_tables[sys_row];
   let gamer_y = vt_tables[sys_row + VT_SYS_FIELD_GAMER].y;
+  if (vt_tables[sys_row + VT_SYS_FIELD_GAMER].w > 0.5) {
+    let pair = dust_lanes(rel, vec2f(footprint), scale, shape, vt_tables[sys_row + VT_SYS_FIELD_GAMER], mat4x4f(vt_tables[sys_row + 3u], vt_tables[sys_row + 4u], vt_tables[sys_row + 5u], vt_tables[sys_row + 6u]));
+    return pair.xz;
+  }
   let p = dust_place(rel, scale);
   let fp = max(footprint, 0.0);
   var here = GamerHere(p.q.xyz, inner, stretch);
@@ -116,7 +128,7 @@ fn vt_sample_dense1(sys: u32, snode: u32, p: vec3f, fp: f32, mask: u32, pc: VtPa
   if ((mask & VT_GAMER) != 0u && vt_noise > 0.0 && (gd.a.x + gd.a.y + gd.a.z + gd.a.w + gd.clumped) > 0.0) {
     phi = vt_dust_field(vt_sys_row, dust_point(at, pl.z - d), fpl);
     vt_drawn = vec2f(phi.x, vt_noise);
-    phi = mix(vec2f(1.0), phi, vt_noise);
+    phi = mix(vec2f(1.0), phi, vt_noise) * mix(1.0, vt_dust_mean(gd, h), vt_noise);
   }
   let s0 = vt_sech2(d, h.x);
   let disc = vec4f(gd.a.x * s0, gd.a.y * vt_sech2(d, h.y), gd.a.z * vt_sech2(d, h.z), gd.a.w * vt_expp(d, h.w));
@@ -195,7 +207,7 @@ fn vt_sample_dense(s_n: u32, s_sys: vec4u, s_node: vec4u, p: vec3f, fp: f32, mas
     if ((mask & VT_GAMER) != 0u && vt_noise > 0.0 && (gd.a.x + gd.a.y + gd.a.z + gd.a.w + gd.clumped) > 0.0) {
       phi = vt_dust_field(vt_sys_row, dust_point(at, pl.z - d), fpl);
       vt_drawn = vec2f(phi.x, vt_noise);
-      phi = mix(vec2f(1.0), phi, vt_noise);
+      phi = mix(vec2f(1.0), phi, vt_noise) * mix(1.0, vt_dust_mean(gd, h), vt_noise);
     }
     let s0 = vt_sech2(d, h.x);
     let disc = vec4f(gd.a.x * s0, gd.a.y * vt_sech2(d, h.y), gd.a.z * vt_sech2(d, h.z), gd.a.w * vt_expp(d, h.w));
@@ -286,7 +298,7 @@ fn vt_sample_march(s_n: u32, s_sys: vec4u, s_node: vec4u, p: vec3f, fp: f32, mas
         dust_point(at, mid), gk.inner, gk.stretch);
       vt_lag = dust_lag * vt_noise;
       vt_drawn = vec2f(pair.x, vt_noise);
-      phi = mix(vec2f(1.0), pair.xz, vt_noise);
+      phi = mix(vec2f(1.0), pair.xz, vt_noise) * mix(1.0, vt_dust_mean(gd, h), vt_noise);
       detail = mix(vec2f(1.0), pair.xz / max(vec2f(1e-3), pair.yw), vt_noise);
       vt_phi = phi.x;
       vt_phi_wide = mix(1.0, pair.y, vt_noise);
