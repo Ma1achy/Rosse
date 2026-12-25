@@ -17,9 +17,9 @@ struct Eye { size: vec2f, focal: f32, near: f32, top: f32, height: f32, white: f
 @group(0) @binding(5) var sun_depth: texture_depth_2d_array;
 @group(0) @binding(6) var sun_near: sampler_comparison;
 
-// The share of its light that bare ground keeps in the shadow of things. Its own shader adds up all the light it gets and does not know of them, so the
-// strongest sun's part is worked out again here as for level ground. Only right without air, and in light that is sent back, not given off:
-// body.wgsl should call view_share itself, and then this goes (docs/modules.md 2.4).
+// The share of its light that bare ground keeps in the shadow of things, while the trace of the spheres does not ask for it itself (body/thingsun.ts; its shader is still being
+// made, or was refused): `most.z` is 1 then and only then, so that no light is taken twice. The strongest sun's part is worked out again here as for level ground, which
+// is only right without air, and in light that is sent back, not given off.
 fn ground_keeps(p: vec3f) -> f32 {
   if (sun_view.most.z < 0.5) { return 1.0; }
   let b = balls[u32(sun_view.most.y)];
@@ -57,7 +57,9 @@ fn ground_keeps(p: vec3f) -> f32 {
   if (count < 1.0 && far > 0.0 && far < 4.0 && all(passes.rgb <= vec3f(0.0))) { keeps = ground_keeps(normalize(ray) * far * 1000.0); }
   let point = points_on(vec2i(id.xy), eye.white);
   if (count == 0.0 && point.hides <= 0.0) {
-    textureStore(layer_light, q, vec4u(select(pack_light(unpack_light(word) * keeps), word, keeps >= 1.0), 0u, 0u, 0u));
+    // Beams in mist take light away and hide nothing.
+    let same = keeps >= 1.0 && all(point.light == vec3f(0.0));
+    textureStore(layer_light, q, vec4u(select(pack_light(max(unpack_light(word) * keeps + point.light, vec3f(0.0))), word, same), 0u, 0u, 0u));
     textureStore(layer_through, q, passes);
     textureStore(layer_dist, q, vec4f(far, 0.0, 0.0, 0.0));
     return;
@@ -69,7 +71,7 @@ fn ground_keeps(p: vec3f) -> f32 {
   var light = unpack_light(word) * keeps * max(select(1.0, 1.0 - count, nearer) - point.before, 0.0);
   if (own != 0u) { light += unpack_light(own) * max(1.0 - point.over, 0.0); }
   light += point.light;
-  textureStore(layer_light, q, vec4u(pack_light(light), 0u, 0u, 0u));
+  textureStore(layer_light, q, vec4u(pack_light(max(light, vec3f(0.0))), 0u, 0u, 0u));
   textureStore(layer_through, q, vec4f(left, 1.0 - dot(left, vec3f(1.0 / 3.0))));
   textureStore(layer_dist, q, vec4f(select(select(far, point.km, far <= 0.0), t, nearer), 0.0, 0.0, 0.0));
 }

@@ -53,7 +53,7 @@ it('is there before the engine, tells of faults, and takes keys, clicks and typi
   win.dispatchEvent(new CustomEvent('almagest:engine', { detail: { state: 'running', text: '' } })); win.dispatchEvent(new CustomEvent('almagest:engine', { detail: { state: 'running', text: '', note: 'Film is left out.' } })); frame(); expect(m.fault).toBeNull(); expect(m.told?.text).toBe('Film is left out.'); m.told = null;
 
   const { engine, session } = rig(); m.attach(engine); glass.ask(); frame(200); frame();
-  key('Enter'); expect(m.awake).toBe(true); expect(hands().map(b => b.dataset.id)).toEqual(expect.arrayContaining(['mode-fly', 'pad-set', 'tool-map', 'line-find', 'line-places']));
+  key('Enter'); expect(m.awake).toBe(true); expect(hands().map(b => b.dataset.id)).toEqual(expect.arrayContaining(['mode-fly', 'pad-set', 'tool-map'])); expect(hands().some(b => /^line-(find|places|keys|marks)$/.test(b.dataset.id!))).toBe(false);
   key('Slash', '/'); expect(m.page?.id).toBe('find');
   const field = hands().find(b => b.dataset.id === 'find-field') as Input; expect(field instanceof Input).toBe(true);
   field.value = 'barred'; field.dispatchEvent(new Event('input')); frame(); expect(m.rows()[0]!.name).toMatch(/barred/i);

@@ -6,18 +6,22 @@ import { holePart } from '../../src/photometric/body/hole/layer';
 import { ringPart } from '../../src/photometric/body/ring';
 import { starPart } from '../../src/photometric/body/star';
 import { livingPart } from '../../src/photometric/body/living/compose';
+import { fumePart } from '../../src/photometric/body/fume';
 import { mixes, parts } from './engine/trace-parts';
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 describe('optional parts of the body trace', () => {
   it('leave no mark when there are none: the text is that of before there were places', () => {
     // It changes when the trace itself is edited, and then only.
-    expect(hash(bodyTraceCode())).toBe('1532c79f7494f5d4');
+    const now = bodyTraceCode(); expect(hash(now)).toBe('522061864eef111d');
+    // What came with the shadows of things: a sun's light in the air may be dimmed, and the head has a row for where tables lie. Air over hot ground may bend the look, and snow glitters by functions that only a place with snow calls. With that put back it is the text from before, letter for letter.
+    const was = now.replace(/  towns: u32, birth: u32, .*\n/, '').replace('var l = light_at(BodyPoint(b.id, n, edge, h), k);', 'let l = light_at(BodyPoint(b.id, n, edge, h), k);').replace('var d = q / len;', 'let d = q / len;').replace(/\/\/ Single flakes of snow[\s\S]*?\n  return 0\.0;\n}\n/, '');
+    expect(hash(was)).toBe('f9f0aea47453c66d');
     for (const code of Object.values(mixes())) expect(code).not.toContain('#place');
   });
   it('stand in one written order, however they are asked', () => {
     const a = bodyTraceCode([ringPart, starPart, holePart, livingPart]), b = bodyTraceCode([livingPart, starPart, ringPart, holePart]);
-    expect(a).toBe(b); expect(partsKey(parts)).toBe(ORDER.join('+'));
+    expect(a).toBe(b); expect(partsKey([...parts, fumePart])).toBe(ORDER.join('+'));
     const body = a.slice(a.indexOf('fn body_trace(')), at = (s: string) => { const i = body.indexOf(s); expect(i, s).toBeGreaterThan(0); return i; };
     const order = ['rings_meet(', 'rings_upto(ring_limit', 'hole_look(', 'let alive = life(', 'b.land > 0.5 && r_px', "The ramp's own width", 'rings_upto(1e37'].map(at);
     expect(order).toEqual([...order].sort((x, y) => x - y));
