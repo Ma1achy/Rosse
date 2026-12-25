@@ -22,7 +22,7 @@ const ORIGIN = [PLASTID.x + inSkin[0], PLASTID.y + inSkin[1]] as const, slice = 
 const MOLECULE = { field: 59.98152313762127, x: -0.08018042658294755, y: -12.072758385539958 }, whole = turned(MOLECULE.x * 1e-10, MOLECULE.y * 1e-10, PLASTID.turn);
 const T = PLASTID.turn;
 const LEAF: Ladder = {
-  id: 'leaf', name: 'Leaf', widest: 0.23, half: [0.07, 0.07], middle: [-0.023, -0.006], least: 1.7e-14,
+  id: 'leaf', name: 'Leaf', widest: 0.23, half: [0.115, 0.08625], middle: [0, 0], least: 1.7e-14,
   stages: [
     { id: 'against', unit: 1e-6, at: ORIGIN, turn: 0, down: 3.2e-3, wide: 0.6, lamp: false, says: [[1, 'camera', 'A leaf against a low sun'], [0.03, 'macro', 'The net of veins: no green cell far from water']] },
     { id: 'dic', unit: 1e-6, at: ORIGIN, turn: 0, down: 71e-6, wide: 0.4, says: [[1, 'light', 'The under side: skin cells like a jigsaw, breathing pores'], [3.7e-4, 'light', 'Pores, each held by two green guard cells']] },

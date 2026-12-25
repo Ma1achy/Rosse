@@ -107,7 +107,6 @@ export class SmallLayer implements PartLayer {
   write(f: BodyFrame, bands: Bands, scene: BodyScene, from: { camera: CameraState; frames: FlightFrames; seconds?: number }): void {
     const cut = !Number.isFinite(from.seconds ?? 0), dt = Math.min(Math.max(from.seconds ?? 0, 0), 0.1), now = this.clock += dt; this.frame++;
     this.lacking = this.timing = false; this.crowd?.rest();
-    if (scene.frame.id !== this.sceneOf) { this.sceneOf = scene.frame.id; this.plantedAt = ''; }
     const best = this.nearest(scene, from, f), out = new Float32Array(this.data.size / 4);
     if (best) {
       const { thing, view } = best, l = LADDERS[thing.id], w = this.weightsOf(l, view), look = view.look, sign = [look.x, look.y, look.field, ...look.corners.flat()].map(x => (x / look.field).toFixed(4)).join() + look.field.toPrecision(5) + f.width;
@@ -138,15 +137,16 @@ export class SmallLayer implements PartLayer {
     if (this.told !== !this.lacking) Object.assign(globalThis, { __smallReady: this.told = !this.lacking });
   }
 
-  private branch: Branch | null = null; private plantedAt = ''; private sceneOf = '';
+  private branch: Branch | null = null; private oak: { at: string; item: Item<Tree, Part> } | null = null;
   /** The tree that the leaf hangs from. It waits until the height of the land is known. */
   private grow(thing: SmallThing, ground: string, frames: FlightFrames): void {
     const solid = frames.solid?.find(s => s.ground.id === ground), frame = frames.known.find(k => k.id === smallFrameId(ground, thing.id));
     if (!this.plant || thing.id !== 'leaf' || !frame || !solid?.height || solid.waits) return;
     if (!this.branch) { this.asks().ask(smallWork, 'tree', { highM: thing.aboveM }, 1); return; }
     const at = JSON.stringify([ground, frame.offset]), unit = (v: readonly number[]): V3 => { const l = Math.hypot(...v); return v.map(x => x / l) as unknown as V3; };
-    if (at === this.plantedAt) return;
-    this.plantedAt = at; this.plant(ground, stood(this.branch, ground, [...frame.offset], [...unit(thing.front)] as [number, number, number], [...unit(thing.up)] as [number, number, number]));
+    // The same tree again and again: whoever stands it knows whether it stands.
+    if (at !== this.oak?.at) this.oak = { at, item: stood(this.branch, ground, [...frame.offset], [...unit(thing.front)] as [number, number, number], [...unit(thing.up)] as [number, number, number]) };
+    this.plant(ground, this.oak.item);
   }
   /** Deep inside a cell its picture is all there is, however the eye turns. */
   private weightsOf(l: Ladder, v: SheetView): number[] { const live = l.stages.findIndex(s => s.live); return live >= 0 && Math.hypot(...v.eye) < 2e-7 ? l.stages.map((_, i) => Number(i === live)) : weights(l, v.look.field); }

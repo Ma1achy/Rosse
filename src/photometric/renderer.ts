@@ -1059,7 +1059,7 @@ export class RenderResources {
     this.dustVolume.onReady = this.renew;
     this.body.landLayers = this.owner.landLayers;
     this.body.jobs = () => this.jobs;
-    this.body.plant = (ground, item) => { this.uproot(); this.planted = branchCell(ground); this.owner.things.put(this.planted, tree, [item]); };
+    this.body.plant = (ground, item) => { if (this.planted?.item === item) return; this.uproot(); this.planted = { cell: branchCell(ground), item }; this.owner.things.put(this.planted.cell, tree, [item]); };
     this.items = new ItemHost(device, this.body, this.owner.things, {
       kinds: KINDS, jobs: () => this.jobs,
       onReady: this.renew, leftOut: pass => this.owner.faults.passesOut.includes(pass),
@@ -2635,8 +2635,8 @@ export class RenderResources {
   }
 
   /** Where the tree of a small world's leaf stands, while that scene is shown. */
-  private planted: Cell | null = null;
-  private uproot(): void { if (this.planted) this.owner.things.drop(this.planted, tree); this.planted = null; }
+  private planted: { cell: Cell; item: object } | null = null;
+  private uproot(): void { if (this.planted) this.owner.things.drop(this.planted.cell, tree); this.planted = null; }
   private bodiesAsked?: Promise<void>;
   /** A first system shows once its shader and tables are made; until then the galaxy is drawn without it. */
   showBodies(scene: BodyScene | null): void {

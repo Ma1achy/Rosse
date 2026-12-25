@@ -1,5 +1,4 @@
 /** Draws the interface into its field of dots and lists what can be pressed, where. Everything in dots; the same for tests and browsers. */
-import { scaleBar } from './measure-page';
 import { ICONS, type Icon } from './dots';
 import type { ActionId } from '../controls/actions';
 import { AMBER, BLACK, DIM, FAINT, GREEN, GREY, WHITE, fit, ink, measure, type Box, type Dots } from './screen';
@@ -544,4 +543,14 @@ function running(d: Dots, m: Digicam, f: Frame, laid: Laid) {
   const s = measure('Stop'); d.text('Stop', f.W - 10 - s, y + 11);
   laid.zones.push({ id: 'stop', label: 'Stop', x: f.W - 16 - s, y: y + 5, w: s + 12, h: 18, act: r.stop });
   laid.said = r.text;
+}
+
+const NICE = [1, 2, 5];
+/** A round length no longer than `most` dots at the distance looked at. */
+export function scaleBar(d: Dots, e: Engine, x: number, y: number) {
+  const each = e.perPixel() * e.session.camera.height / d.h;
+  if (!(each > 0) || !Number.isFinite(each)) return;
+  const LY = 9.4607304725808e15, u = each * 80 > .5 * LY ? LY : each * 80 > 3e10 ? 149597870700 : each * 80 > 1000 ? 1000 : 1, most = each * 80 / u, ten = 10 ** Math.floor(Math.log10(most)), n = [...NICE].reverse().find(k => k * ten <= most)! * ten, w = Math.round(n * u / each);
+  d.rect(x, y + 4, w, 1, WHITE); d.rect(x, y, 1, 5, WHITE); d.rect(x + w, y, 1, 5, WHITE);
+  d.text(say.length(n * u), x + w + 6, y - 1);
 }

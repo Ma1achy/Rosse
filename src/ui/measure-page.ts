@@ -1,7 +1,7 @@
 /** Measures, drawn on the thing itself: its sizes, a distance, an angle, the heights along a line. It comes with the engine. */
 import type { Digicam } from './digicam';
 import type { Engine } from './engine';
-import { brackets, tabRow, toDots, type Frame, type Laid } from './paint';
+import { brackets, scaleBar, tabRow, toDots, type Frame, type Laid } from './paint';
 import * as say from './say';
 import { BLACK, GREEN, WHITE, fit, measure, type Dots } from './screen';
 import { dot, len, type V3 } from './travel';
@@ -69,14 +69,4 @@ export class MeasurePage {
     const w = t.way.map(at); for (let i = 1; i < w.length; i++) if (w[i - 1] && w[i]) d.line(...w[i - 1]!, ...w[i]!, WHITE);
     const s = w[6], words = say.grouped(Math.round(t.kms)) + ' km/s'; if (s) d.text(words, Math.min(f.right - measure(words), s[0] + 8), s[1] - 3);
   }
-}
-
-const NICE = [1, 2, 5];
-/** A round length no longer than `most` dots at the distance looked at. */
-export function scaleBar(d: Dots, e: Engine, x: number, y: number) {
-  const each = e.perPixel() * e.session.camera.height / d.h;
-  if (!(each > 0) || !Number.isFinite(each)) return;
-  const LY = 9.4607304725808e15, u = each * 80 > .5 * LY ? LY : each * 80 > 3e10 ? 149597870700 : each * 80 > 1000 ? 1000 : 1, most = each * 80 / u, ten = 10 ** Math.floor(Math.log10(most)), n = [...NICE].reverse().find(k => k * ten <= most)! * ten, w = Math.round(n * u / each);
-  d.rect(x, y + 4, w, 1, WHITE); d.rect(x, y, 1, 5, WHITE); d.rect(x + w, y, 1, 5, WHITE);
-  d.text(say.length(n * u), x + w + 6, y - 1);
 }
