@@ -4,12 +4,16 @@ import { Rand, Scene, TAU, UNIT, type V3, along, cross, noise, tube, unit } from
 import { leaf } from '../leaf';
 import { SPECIES } from '../old/species';
 import '../old/flora';
+import '../old/more';
+import '../old/more-places';
 import { PLANTS, ring, stone } from './plants';
 
 /** The trees whose leaves can lie about. */
 export const SHEDS = ['oak', 'birch', 'maple', 'beech', 'linden', 'ash', 'alder', 'willow'] as const;
+/** Trees that shed all year, by whose leaves the litter of generated worlds goes too (`shedOf`): their litter alone, for they have no autumn. Not of `SHEDS`, by which places that somebody drew are laid. */
+export const ALWAYS = ['kapok', 'banana', 'fig', 'mahogany', 'eucalyptus'] as const;
 const SIDE = 1.5, DRY = leafColour({ chl: 0.5, car: 2, ant: 2, brown: 0.35 });
-for (const id of SHEDS) for (const late of [false, true]) PLANTS[`${late ? 'fallen' : 'litter'}-${id}`] = (M, R0, m, f) => {
+for (const id of [...SHEDS, ...ALWAYS]) for (const late of (SHEDS as readonly string[]).includes(id) ? [false, true] : [false]) PLANTS[`${late ? 'fallen' : 'litter'}-${id}`] = (M, R0, m, f) => {
   const S = SPECIES[id]!, l = S.leaf, turned = (a: number) => leafColour(season(S.pigment, a, S.red ?? 0)), put = (n: string, c: ReturnType<typeof leafColour>) => m.thin(n, [...c.refl], [...c.tran], S.gloss ?? 0.45);
   const old = put(`old ${id} leaf`, turned(0.92)), dry = m.thin('dry leaf', [...DRY.refl], DRY.tran.map(x => 0.4 * x) as V3, 0.8), mats = [old, dry, dry, late ? put(`turned ${id} leaf`, turned(0.68)) : dry];
   const k = Math.max(0.03, Math.min(l.L, 0.2)), whole = Math.min(900, Math.round(1.25 / Math.max(0.0009, Math.min(l.L, 0.2) ** 2 * (l.shape === 'fan' ? 0.75 : l.W / l.L * 0.7)))), n = Math.max(8, Math.round(whole / f)), big = Math.sqrt(whole / n), R = new Rand(Math.floor(R0.u() * 1e6) * 31 + 1);

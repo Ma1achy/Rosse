@@ -6,6 +6,7 @@ import './herbs';
 import './litter';
 import './hang';
 import './hill';
+import './tropics';
 
 export const FORMS = 3, FAR = [8, 4, 2, 1] as const;
 /** A mesh of a plant: `far` 1 whole, 2 half as many parts twice as wide, and so on. */

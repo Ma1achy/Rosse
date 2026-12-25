@@ -12,6 +12,7 @@ import { ready, tree } from '../old/tree';
 import { stones as fromRock } from '../old/between';
 import { pegs } from '../old/more';
 import type { Country } from './causes/land';
+import { leanIn, numberIn, vary } from '../vary';
 import type { Site } from './site';
 
 /** `z`: its foot is on the bark, not on the ground. */
@@ -43,11 +44,14 @@ export function onTree(S: Species, E: Place): Borne[] {
   return out;
 }
 /** The same for trees that stand: on the place's axes. */
-export function* onTrees(all: Iterable<{ x: number; y: number; z: number; turn: number; size: number; E: Place; stem: { S: Species } }>): Iterable<Borne> {
+export function* onTrees(all: Iterable<{ x: number; y: number; z: number; turn: number; size: number; E: Place; stem: { S: Species }; vary?: number; bears?: Partial<Place> }>): Iterable<Borne> {
   for (const t of all) {
+    const E = t.bears ? { ...t.E, ...t.bears } : t.E; if (!bears(E)) continue;
+    // On a tree with a number of its own they sit where its boughs are.
+    const K = t.vary ? grown(t.stem.S, E) : null, moved = (p: V3): V3 => K ? vary(p, numberIn(t.vary!), K, leanIn(t.vary!)) : p;
     const c = Math.cos(t.turn), s = Math.sin(t.turn), half = [Math.sin(t.turn / 2), Math.cos(t.turn / 2)] as const;
-    for (const b of onTree(t.stem.S, t.E)) {
-      const [x, y, z] = b.at, [qx, qy, qz, qw] = b.turn;
+    for (const b of onTree(t.stem.S, E)) {
+      const [x, y, z] = moved(b.at), [qx, qy, qz, qw] = b.turn;
       yield { ...b, size: b.size * t.size, at: [t.x + t.size * (c * x - s * y), t.y + t.size * (s * x + c * y), t.z + t.size * z], turn: [half[1] * qx - half[0] * qy, half[1] * qy + half[0] * qx, half[1] * qz + half[0] * qw, half[1] * qw - half[0] * qz] };
     }
   }

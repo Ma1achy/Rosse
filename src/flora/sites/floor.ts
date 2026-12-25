@@ -2,6 +2,7 @@
 import { hash4 } from '../../photometric/body/land/noise';
 import { TAU, type V3, noise, smooth, unit } from '../kit';
 import { SHEDS } from '../herbs/litter';
+import type { Species } from '../old/grow';
 import { WANTS } from '../old/place';
 import { type Site, bell, u01 } from './site';
 import type { Stem, Stems } from './wood';
@@ -29,9 +30,9 @@ export function* floor(site: Site, o: Company, light: (x: number, y: number) => 
   }
 }
 
-const sheds = (s: Stem) => (SHEDS as readonly string[]).includes(s.S.name);
-/** Patches of fallen leaves whose middle is in the box, each under the tree it came from (living-ground/place.ts `lying`). `thick`: 1 as under a wood in leaf, 2 everywhere. */
-export function* litter(site: Site, stems: Stems<any>, thick: number, x0: number, y0: number, x1: number, y1: number): Iterable<Sprout & { tree: string }> {
+const own = (S: Species): string | null => (SHEDS as readonly string[]).includes(S.name) ? S.name : null;
+/** Patches of fallen leaves whose middle is in the box, each under the tree it came from (living-ground/place.ts `lying`). `thick`: 1 as under a wood in leaf, 2 everywhere. `whose`: by which tree's name the leaves of a kind go; null: it leaves none. */
+export function* litter(site: Site, stems: Stems<any>, thick: number, x0: number, y0: number, x1: number, y1: number, whose = own): Iterable<Sprout & { tree: string }> {
   if (thick <= 0) return;
   const seed = site.seed, around = stems.in(x0 - 24, y0 - 24, x1 + 24, y1 + 24).filter(s => !s.bush);
   for (let j = Math.floor(y0) - 1; j <= y1; j++) for (let i = Math.floor(x0) - 1; i <= x1; i++) {
@@ -39,9 +40,10 @@ export function* litter(site: Site, stems: Stems<any>, thick: number, x0: number
     if (x < x0 || x >= x1 || y < y0 || y >= y1 || stems.light(i, j) > 0.92 - 0.3 * u01(i, j, 5, seed) && thick < 2) continue;
     let best: Stem | null = null, least = 1e9;
     for (const s of around) { const d = Math.hypot(s.x - i, s.y - j) / (s.R + 1) * (0.7 + 0.6 * u01(i, j, s.id & 255, seed)); if (d < least) { least = d; best = s; } }
-    if (!best || least > 1.5 && thick < 2 || !sheds(best)) continue;
+    if (!best || least > 1.5 && thick < 2) continue;
+    const tree = whose(best.S); if (!tree) continue;
     const p = site.at(x, y);
-    yield { x, y, z: p.z, up: unit([-p.gx, -p.gy, 1]), turn: u01(i, j, 13, seed) * TAU, size: 1, form: hash4(i, j, 3, seed) % 3, own: u01(i, j, 14, seed), tree: best.S.name };
+    yield { x, y, z: p.z, up: unit([-p.gx, -p.gy, 1]), turn: u01(i, j, 13, seed) * TAU, size: 1, form: hash4(i, j, 3, seed) % 3, own: u01(i, j, 14, seed), tree };
   }
 }
 /** A trunk that lies: its middle, m, its way round, and what tree/form.ts makes it from. One in nine trees has one beside it. */
