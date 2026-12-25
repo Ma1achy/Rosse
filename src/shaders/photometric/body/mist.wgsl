@@ -15,7 +15,7 @@ fn mist_body(i: u32) -> MistBody {
   return MistBody(a.xyz, u32(a.w), b.xyz, b.w, c.xyz, c.w, d.xyz, d.w, e.xyz, e.w, f.xy, f.z, f.w);
 }
 fn mist_own(m: MistBody, v: vec3f) -> vec3f { return vec3f(dot(v, m.x), dot(v, m.y), dot(v, m.z)); }
-fn mist_mid(m: MistBody) -> vec3f { return m.at - m.z * select(0.0, 0.5 * m.half.z, m.sort == 1u); }
+fn mist_mid(m: MistBody) -> vec3f { return m.at - m.z * select(0.0, 0.5 * m.half.z, m.sort == 1u || m.sort == 6u); }
 fn mist_hash(c: vec3i) -> f32 {
   var h = (bitcast<u32>(c.x) * 0x8da6b343u) ^ (bitcast<u32>(c.y) * 0xd8163841u) ^ (bitcast<u32>(c.z) * 0xcb1ab31fu);
   h = (h ^ (h >> 15u)) * 0x2c1b3c6du;
@@ -105,15 +105,177 @@ fn mist_fall(m: MistBody, q: vec3f, fine: u32) -> f32 {
   let drop = 0.009 * (1.0 - mist) * (1.0 - mist) + 0.0011;
   return e * min(3.0 * water / drop, 14.0) * ((1.0 - mist) * clot * (1.0 + 0.8 * open) + mist * lace * lace);
 }
-fn mist_loss(m: MistBody, q: vec3f, fine: u32) -> f32 { if (m.sort == 1u) { return mist_fall(m, q, fine); } if (m.sort == 2u) { return mist_layer(m, q, fine); } if (m.sort == 3u) { return m.loss; } return mist_puff(m, q, fine); }
+// The cloud over an old place, from its grid (land-makers/cloud.ts): loss a metre, between its cells as the old picture maker read them. Its head: cells each way and how many
+// a node of light has, nodes each way, where they begin; then colour, how far light is thrown on, a cell's width, the bend of the globe, the thickest.
+fn mist_number(i: u32) -> f32 { return bitcast<f32>(air.store[i]); }
+fn mist_cell(i: u32) -> f32 { let r = f32((air.store[16u + i / 4u] >> (8u * (i % 4u))) & 255u) / 255.0; return r * r; }
+// Where a place lies in the box, m from its low corner: heights are over the round ground.
+fn mist_boxed(m: MistBody, q: vec3f) -> vec3f { return vec3f(q.xy + m.half.xy, q.z + m.pull + dot(q.xy, q.xy) * mist_number(13u) + m.size); }
+fn mist_store(m: MistBody, q: vec3f) -> f32 {
+  let n = vec3u(air.store[0], air.store[1], air.store[2]);
+  let p = mist_boxed(m, q) / mist_number(12u) - 0.5;
+  if (any(p < vec3f(0.0)) || any(p >= vec3f(n) - 1.0)) { return 0.0; }
+  let i = vec3u(floor(p));
+  let f = p - vec3f(i);
+  let o = (i.z * n.y + i.y) * n.x + i.x;
+  let u = o + n.x * n.y;
+  let a = mix(mix(mist_cell(o), mist_cell(o + 1u), f.x), mix(mist_cell(o + n.x), mist_cell(o + n.x + 1u), f.x), f.y);
+  let b = mix(mix(mist_cell(u), mist_cell(u + 1u), f.x), mix(mist_cell(u + n.x), mist_cell(u + n.x + 1u), f.x), f.y);
+  return m.loss * mix(a, b, f.z);
+}
+// What reaches a place in it of the sun it was lit for, and of the open sky.
+fn mist_store_lit(m: MistBody, q: vec3f) -> vec2f {
+  let n = vec3u(air.store[4], air.store[5], air.store[6]);
+  let p = clamp(mist_boxed(m, q) / (mist_number(12u) * f32(air.store[3])), vec3f(0.0), vec3f(n) - 1.001);
+  let i = vec3u(floor(p));
+  let f = p - vec3f(i);
+  let o = air.store[7] + (i.z * n.y + i.y) * n.x + i.x;
+  let u = o + n.x * n.y;
+  let a = mix(mix(unpack2x16unorm(air.store[o]), unpack2x16unorm(air.store[o + 1u]), f.x), mix(unpack2x16unorm(air.store[o + n.x]), unpack2x16unorm(air.store[o + n.x + 1u]), f.x), f.y);
+  let b = mix(mix(unpack2x16unorm(air.store[u]), unpack2x16unorm(air.store[u + 1u]), f.x), mix(unpack2x16unorm(air.store[u + n.x]), unpack2x16unorm(air.store[u + n.x + 1u]), f.x), f.y);
+  return mix(a, b, f.z);
+}
+// The light that melt and lightning throw on a place in it, once scattered: for each node the logarithm of how much of a black body's, of 48 from e^-44, and the step of that
+// body's heat; then the bands' light of each step, 64 from 600 K to 24000 K (land-makers/cloud.ts, photometric/body/cloud.ts). Where there is none its place in the head is 0.
+fn mist_lamp_at(i: u32) -> vec4f {
+  let a = unpack2x16unorm(air.store[i]);
+  if (a.x <= 0.0) { return vec4f(0.0); }
+  let x = min(a.y * 63.0, 62.999);
+  let g = air.store[15] + (air.store[4] * air.store[5] * air.store[6]) + 3u * u32(x);
+  let low = vec3f(mist_number(g), mist_number(g + 1u), mist_number(g + 2u));
+  let high = vec3f(mist_number(g + 3u), mist_number(g + 4u), mist_number(g + 5u));
+  return vec4f(exp(mix(low, high, fract(x)) + 48.0 * a.x - 44.0), 0.0);
+}
+fn mist_store_lamp(m: MistBody, q: vec3f) -> vec3f {
+  let n = vec3u(air.store[4], air.store[5], air.store[6]);
+  let p = clamp(mist_boxed(m, q) / (mist_number(12u) * f32(air.store[3])), vec3f(0.0), vec3f(n) - 1.001);
+  let i = vec3u(floor(p));
+  let f = p - vec3f(i);
+  let o = air.store[15] + (i.z * n.y + i.y) * n.x + i.x;
+  let u = o + n.x * n.y;
+  let a = mix(mix(mist_lamp_at(o), mist_lamp_at(o + 1u), f.x), mix(mist_lamp_at(o + n.x), mist_lamp_at(o + n.x + 1u), f.x), f.y);
+  let b = mix(mix(mist_lamp_at(u), mist_lamp_at(u + 1u), f.x), mix(mist_lamp_at(u + n.x), mist_lamp_at(u + n.x + 1u), f.x), f.y);
+  return mix(a, b, f.z).rgb;
+}
+// Noise of cloud/rivers-lakes (src/ground/rivers/src/pat.rs: hash, g2, gn), number for number, for its falling water here and its rivers' skin (living/stream.wgsl). The product is a function of its own, so
+// that a test whose numbers are doubles can put another in its place.
+fn stream_mul(a: u32, b: u32) -> u32 { return a * b; }
+fn stream_hash(x: i32, y: i32, z: i32, s: u32) -> u32 { var h = stream_mul(bitcast<u32>(x), 0x8da6b343u) ^ stream_mul(bitcast<u32>(y), 0xd8163841u) ^ stream_mul(bitcast<u32>(z), 0xcb1ab31fu) ^ stream_mul(s, 0x9e3779b1u); h = stream_mul(h ^ (h >> 15u), 0x2c1b3c6du); h = stream_mul(h ^ (h >> 12u), 0x297a2d39u); return h ^ (h >> 15u); }
+fn stream_ease(t: vec2f) -> vec2f { return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
+fn stream_lean(h: u32, p: vec2f) -> f32 {
+  switch (h & 7u) { case 0u: { return p.x + 0.4 * p.y; } case 1u: { return -p.x + 0.4 * p.y; } case 2u: { return p.y - 0.4 * p.x; } case 3u: { return -p.y - 0.4 * p.x; }
+    case 4u: { return 0.8 * (p.x + p.y); } case 5u: { return 0.8 * (p.x - p.y); } case 6u: { return 0.8 * (-p.x - p.y); } default: { return 0.8 * (p.y - p.x); } }
+}
+fn stream_noise(p: vec2f, s: u32) -> f32 {
+  let f = floor(p); let a = p - f; let c = vec2i(f); let u = stream_ease(a);
+  let n0 = mix(stream_lean(stream_hash(c.x, c.y, 0, s), a), stream_lean(stream_hash(c.x + 1, c.y, 0, s), a - vec2f(1.0, 0.0)), u.x);
+  let n1 = mix(stream_lean(stream_hash(c.x, c.y + 1, 0, s), a - vec2f(0.0, 1.0)), stream_lean(stream_hash(c.x + 1, c.y + 1, 0, s), a - vec2f(1.0, 1.0)), u.x);
+  return 1.25 * mix(n0, n1, u.y);
+}
+fn stream_lean3(h: u32, p: vec3f) -> f32 {
+  var u = p.x; var v = p.y;
+  switch (h & 3u) { case 0u: {} case 1u: { u = p.y; v = p.z; } case 2u: { u = p.z; v = p.x; } default: { u = p.x + 0.3 * p.z; v = p.y - 0.3 * p.z; } }
+  return select(-u, u, (h & 4u) > 0u) + select(-v, v, (h & 8u) > 0u);
+}
+fn stream_noise3(p: vec3f, s: u32) -> f32 {
+  let f = floor(p); let a = p - f; let c = vec3i(f); let w = a * a * a * (a * (a * 6.0 - 15.0) + 10.0);
+  var n = array<f32, 2>(0.0, 0.0);
+  for (var k = 0; k < 2; k++) { let q = a - vec3f(0.0, 0.0, f32(k));
+    n[k] = mix(mix(stream_lean3(stream_hash(c.x, c.y, c.z + k, s), q), stream_lean3(stream_hash(c.x + 1, c.y, c.z + k, s), q - vec3f(1.0, 0.0, 0.0)), w.x),
+      mix(stream_lean3(stream_hash(c.x, c.y + 1, c.z + k, s), q - vec3f(0.0, 1.0, 0.0)), stream_lean3(stream_hash(c.x + 1, c.y + 1, c.z + k, s), q - vec3f(1.0, 1.0, 0.0)), w.x), w.y); }
+  return mix(n[0], n[1], w.z);
+}
+// One drop of a fall of cloud/rivers-lakes (waters.rs, Drop::at and mist): x how much light is lost a metre, y how solid the water is there, 0 to 1. q: from the middle of its lip, x out, y along, z up. In the body's numbers:
+// half: half the lip's width, how far it is looked for to each side, how far it falls; loss: flow a metre of lip, m2/s; size: speed at the lip; pull; seed: that of the noises, and 1000 for each lip above it; wind: the lip's own y, and whether the fall is a single one with the lip's own place (drop_lip).
+// Where the lip is on the maker's axes, m, for the drift of the spray: x and z, in one number to a sixty-fourth of a metre.
+fn drop_lip(m: MistBody) -> vec2f { let k = floor(m.wind.y / 2.0); let z = floor(k / 4096.0); return vec2f(k - z * 4096.0 - 3072.0, z) / 64.0; }
+fn drop_far(m: MistBody) -> f32 { return m.size * sqrt(2.0 * m.half.z / m.pull); }
+fn drop_mist(p: vec3f, q: vec3f, r: f32, high: f32, much: f32) -> f32 {
+  if (q.z < 0.0 || q.z > 2.2 * high) { return 0.0; }
+  let r2 = dot(q.xy, q.xy) / (r * r);
+  if (r2 > 6.0) { return 0.0; }
+  let t = air.mist.y;
+  let m = p - vec3f(0.9, 0.35, 0.25) * t;
+  let n = 0.6 * stream_noise3(m * (1.1 / r) + vec3f(0.0, 0.0, -0.5 * t), 41u) + 0.4 * stream_noise3(m * (2.9 / r) + vec3f(0.0, 0.0, -0.9 * t), 42u) + 0.22 * stream_noise3(m * (7.0 / r) + vec3f(0.0, 0.0, -1.7 * t), 43u);
+  return much * exp(-r2 * 0.9) * exp(-q.z / high) * smoothstep(-0.40, 0.55, n + 0.25 * exp(-q.z / high));
+}
+fn mist_drop(m: MistBody, q: vec3f) -> vec2f {
+  let f = -q.z;
+  let sd = u32(m.seed) % 1000u; let lip = floor(m.seed / 1000.0); let t = air.mist.y;
+  var o = vec2f(0.0);
+  if (f >= -0.1 && f <= m.half.z + 0.1) {
+    let h = max(f, 0.0);
+    let tau = sqrt(2.0 * h / m.pull);
+    if (abs(q.y) <= m.half.x + 0.045 * h + 0.4) {
+      let born = t - tau;
+      let src = q.y / (1.0 + 0.030 * h / max(m.half.x, 0.5));
+      let part = min(h / (6.0 * pow(m.loss, 0.32)), 1.6);
+      let edge = 1.0 - smoothstep(0.80, 1.05, abs(src) / m.half.x + 0.22 * stream_noise(vec2f(src * 1.7, born * 1.3), 31u) + 0.25 * part * stream_noise(vec2f(src * 0.9, born * 2.0), 32u));
+      if (edge > 0.0) {
+        let y = q.y + m.wind.x; let over = max(abs(q.y) - m.half.x, 0.0);
+        let bent = select(0.10 * pow(over, 1.3), 0.055 * min(pow(over, 1.55), 60.0), fract(m.wind.y * 0.5) > 0.25) + 0.55 * stream_noise(vec2f(y / 3.1, lip * 9.0), sd + 1u) + 0.20 * stream_noise(vec2f(y / 0.9, lip * 9.0), sd + 2u);
+        let x = bent + m.size * tau * (1.0 + 0.20 * stream_noise(vec2f(src * 1.4, born * 3.0), 38u)) + 0.05 * sqrt(h) * stream_noise(vec2f(src * 3.7, born * 6.0), 39u);
+        let th = 0.07 + 0.10 * min(m.loss / m.size, 1.5) + 0.018 * h;
+        let e = exp(-(q.x - x) * (q.x - x) / (th * th));
+        if (e >= 0.01) {
+          let n = 0.55 * stream_noise(vec2f(src * 0.8, born * 2.0), 33u) + 0.40 * stream_noise(vec2f(src * 2.3, born * 4.7), 34u) + 0.30 * stream_noise(vec2f(src * 6.1, born * 10.0), 35u) + 0.13 * stream_noise(vec2f(src * 13.0, born * 21.0), 36u) + 0.30 * stream_noise(vec2f(src * 0.6, born * 0.35), 37u);
+          let s = smoothstep(-0.45 + 0.42 * part, 0.05 + 0.62 * part, n + 0.10);
+          let v = (q.x - x) / (2.8 * th);
+          o = vec2f(e * edge * s * (5.0 + 9.0 * min(part, 1.0)) + 0.35 * exp(-v * v) * edge * part * (0.6 + stream_noise(vec2f(src * 1.1, born * 2.6), 40u)), 1.0);
+        }
+      }
+    }
+  }
+  // Fine drops thrown up where it lands, drifting off and thinning.
+  let H = m.half.z;
+  let p = q + vec3f(drop_lip(m).x, m.wind.x, drop_lip(m).y);
+  let foot = vec3f(q.x - drop_far(m), q.y - clamp(q.y, -m.half.x, m.half.x), q.z + H);
+  let spray = drop_mist(p, foot, 0.7 + 0.16 * H, 0.35 + 0.16 * H, min(0.035 + 0.55 / max(H, 1.0), 0.5) * min(m.loss, 2.0)) + drop_mist(p, foot - vec3f(0.3 * H, 0.0, 0.0), 1.2 + 0.30 * H, 0.6 + 0.30 * H, 0.022 * min(m.loss, 2.0));
+  o.x += spray;
+  if (spray > 0.3 * o.x) { o.y = 0.15; }
+  return o;
+}
+// Coloured rings round the point away from the sun, at 42 and 51 degrees, the dark band between, more light inside (draw.rs, bow).
+fn drop_bow(c: f32, much: f32) -> vec3f {
+  let a = degrees(acos(clamp(-c, -1.0, 1.0)));
+  let p = vec3f(42.1, 41.5, 40.8); let s = vec3f(50.8, 51.9, 53.2);
+  let u = (a - p) / 0.8; let v = (a - s) / 1.2;
+  return 1.0 + much * (0.95 * exp(-u * u) + 0.30 * exp(-v * v) + 0.22 * (1.0 - smoothstep(p - 9.0, p, vec3f(a))));
+}
+// Low fog between two heights over its level, times what a metre of the way climbs: full below, e times less for each m.size metres above.
+fn mist_low(m: MistBody, a: f32, b: f32) -> f32 { return max(min(b, 0.0) - min(a, 0.0), 0.0) + m.size * (exp(-max(a, 0.0) / m.size) - exp(-max(b, 0.0) / m.size)); }
+// Its mean loss for each metre along a piece of a ray, exact; its round edge is as at the middle of the piece.
+fn mist_low_mean(m: MistBody, q: vec3f, w: vec3f, dt: f32) -> f32 {
+  let r = length(q.xy) / m.half.x;
+  let climb = abs(w.z * dt);
+  let mean = select(mist_low(m, q.z - 0.5 * climb, q.z + 0.5 * climb) / max(climb, 1e-9), exp(-max(q.z, 0.0) / m.size), climb < 1e-3 * m.size);
+  return m.loss * mean * (1.0 - smoothstep(0.7, 1.0, r));
+}
+fn mist_loss(m: MistBody, q: vec3f, fine: u32) -> f32 { if (m.sort == 1u) { return mist_fall(m, q, fine); } if (m.sort == 2u) { return mist_layer(m, q, fine); } if (m.sort == 3u) { return m.loss; } if (m.sort == 4u) { return mist_store(m, q); } if (m.sort == 5u) { return mist_low_mean(m, q, vec3f(0.0), 0.0); } if (m.sort == 6u) { return mist_drop(m, q).x; } return mist_puff(m, q, fine); }
 // From and to where a ray is in the body, m. o: the eye from its origin, on its axes.
 fn mist_span(m: MistBody, o: vec3f, d: vec3f) -> vec2f {
-  if (m.sort == 1u || m.sort == 2u) {
+  if (m.sort == 1u || m.sort == 2u || m.sort == 5u) {
     let low = select(-m.half, vec3f(-m.half.y, -m.half.y, -m.half.z), m.sort == 1u);
     let high = select(m.half, vec3f(m.half.y, m.half.y, 0.5), m.sort == 1u);
     let i = 1.0 / select(d, vec3f(1e-9), abs(d) < vec3f(1e-9));
     let a = (low - o) * i;
     let b = (high - o) * i;
+    let n = min(a, b);
+    let f = max(a, b);
+    return vec2f(max(max(n.x, n.y), max(n.z, 0.0)), min(f.x, min(f.y, f.z)));
+  }
+  if (m.sort == 4u) {
+    let i = 1.0 / select(d, vec3f(1e-9), abs(d) < vec3f(1e-9));
+    let a = (-m.half - o) * i;
+    let b = (m.half - o) * i;
+    let n = min(a, b);
+    let f = max(a, b);
+    return vec2f(max(max(n.x, n.y), max(n.z, 0.0)), min(f.x, min(f.y, f.z)));
+  }
+  if (m.sort == 6u) {
+    let i = 1.0 / select(d, vec3f(1e-9), abs(d) < vec3f(1e-9));
+    let a = (vec3f(-1.2, -m.half.y, -m.half.z - 0.2) - o) * i;
+    let b = (vec3f(drop_far(m) + 4.0 + 0.55 * m.half.z, m.half.y, max(0.4, 1.32 - 0.34 * m.half.z)) - o) * i;
     let n = min(a, b);
     let f = max(a, b);
     return vec2f(max(max(n.x, n.y), max(n.z, 0.0)), min(f.x, min(f.y, f.z)));
@@ -148,6 +310,7 @@ fn mist_depth(p: vec3f, way: vec3f, steps: u32) -> f32 {
   var depth = 0.0;
   for (var i = 0u; i < mist_count() && depth < 8.0; i++) {
     let m = mist_body(i);
+    if (m.sort == 5u) { continue; }
     let to = mist_mid(m) - p;
     let along = dot(to, way);
     if (along < -m.reach || dot(to, to) - along * along > m.reach * m.reach) { continue; }
@@ -155,8 +318,9 @@ fn mist_depth(p: vec3f, way: vec3f, steps: u32) -> f32 {
     let w = mist_own(m, way);
     let span = mist_span(m, o, w);
     if (span.y <= span.x) { continue; }
-    let dt = (span.y - span.x) / f32(steps);
-    for (var k = 0u; k < steps; k++) { depth += dt * m.there * mist_loss(m, o + w * (span.x + (f32(k) + 0.5) * dt), 2u); }
+    let many = select(steps, 16u * steps, m.sort == 4u);
+    let dt = (span.y - span.x) / f32(many);
+    for (var k = 0u; k < many; k++) { depth += dt * m.there * mist_loss(m, o + w * (span.x + (f32(k) + 0.5) * dt), 2u); }
   }
   return depth;
 }
@@ -184,10 +348,13 @@ fn mist_gather(b: Ball, eye: vec3f, d: vec3f, end: f32, own: f32, dim: vec4f) {
 fn mist_walk(b: Ball, m: MistBody, eye: vec3f, d: vec3f, from_: f32, to: f32, own: f32, dim: vec4f) -> MistHit {
   let o = mist_own(m, eye - m.at);
   let w = mist_own(m, d);
-  let steps = select(MIST_PUFF_STEPS, MIST_FALL_STEPS, m.sort == 1u);
+  var steps = select(MIST_PUFF_STEPS, MIST_FALL_STEPS, m.sort == 1u);
+  if (m.sort == 4u) { steps = u32(clamp(ceil((to - from_) / mist_number(12u)), 4.0, 260.0)); }
+  if (m.sort == 6u) { steps = u32(clamp(ceil((to - from_) / select(0.05, 0.10, m.half.z > 15.0)), 1.0, 90.0)); }
   let dt = (to - from_) / f32(steps);
   // Detail down to two pixels.
-  let even = m.sort == 3u;
+  let low = m.sort == 5u;
+  let even = m.sort == 3u || low;
   let lump = select(select(m.size, 1.0, even), 0.55 + 0.025 * m.half.z, m.sort == 1u);
   let fine = u32(clamp(log2(lump / max(2.0 * (from_ + length(eye)) / view.focal, 1e-3)) + 2.0, 2.0, 5.0));
   var got = MistHit(vec3f(0.0), 1.0, 0.0);
@@ -202,24 +369,59 @@ fn mist_walk(b: Ball, m: MistBody, eye: vec3f, d: vec3f, from_: f32, to: f32, ow
   var ways: array<vec3f, 4>;
   var turns: array<f32, 4>;
   var sky = vec3f(0.0);
+  var above = vec3f(0.0);
   let suns = min(view.sources, 4u);
   for (var k = 0u; k < suns; k++) {
     let l = light_at(here, k);
     let rise = dot(up, l.dir);
     beams[k] = l.light * air_beam(h, rise, b.radius) * dim[k];
     // From the sky, and from the ground below.
-    sky += l.whole * air_sky(h, rise) + b.albedo * beams[k] * max(rise, 0.0);
+    let from_sky = l.whole * air_sky(h, rise);
+    above += from_sky;
+    sky += from_sky + b.albedo * beams[k] * max(rise, 0.0);
     ways[k] = mist_own(m, l.dir);
     turns[k] = dot(d, l.dir);
   }
   for (var i = 0u; i < steps && got.left > 0.005; i++) {
     let t = from_ + (f32(i) + own) * dt;
     let q = o + w * t;
-    let loss = mist_loss(m, q, fine) * m.there;
+    if (m.sort == 6u) {
+      // As the old picture maker lit it (draw.rs, River::spray): the sun by one look toward it, thrown ahead, with its bow in the fine drops, and the mean light of the sky.
+      let k = mist_drop(m, q);
+      if (k.x <= 1e-5) { continue; }
+      let ahead = 0.4 + 0.8 * k.y;
+      let part = got.left * (1.0 - exp(-k.x * m.there * dt));
+      var shine = vec3f(0.0);
+      for (var j = 0u; j < suns; j++) {
+        if (all(beams[j] <= vec3f(0.0))) { continue; }
+        let lit = exp(-0.95 * mist_drop(m, q + ways[j] * ahead).x * ahead);
+        if (j == 0u) { shine += sky / 3.14159265 * 0.80 * (0.55 + 0.45 * lit); }
+        shine += beams[j] * 0.0796 * (0.14 + 0.86 * lit) * (1.7 + 1.6 * exp((turns[j] - 1.0) * 6.0)) * drop_bow(turns[j], 1.0 - min(k.y, 1.0));
+      }
+      got.light += 0.97 * part * shine;
+      got.at += part * t; seen += part; got.left -= part;
+      continue;
+    }
+    var loss = 0.0;
+    if (low) { loss = mist_low_mean(m, o + w * (from_ + (f32(i) + 0.5) * dt), w, dt) * m.there; } else { loss = mist_loss(m, q, fine) * m.there; }
     if (loss <= 0.0) { continue; }
+    if (m.sort == 4u) {
+      // As the old picture maker lit it (planet-lava/trace.ts, rows): the sun once thrown, by what its grid says is left of it, and the mean light of the sky.
+      let reaches = mist_store_lit(m, q);
+      let g = mist_number(11u);
+      var shine = sky / 3.14159265 * reaches.y;
+      for (var k = 0u; k < suns; k++) { shine += beams[k] * select(reaches.y, reaches.x, k == 0u) * (0.75 * 0.0795775 * (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * turns[k], 1.5) + 0.25 * 0.0795775 * 0.99 / pow(1.01, 1.5)); }
+      if (air.store[15] > 0u) { shine += mist_store_lamp(m, q); }
+      let part = got.left * (1.0 - exp(-loss * dt));
+      got.light += part * shine * vec3f(mist_number(8u), mist_number(9u), mist_number(10u));
+      got.at += part * t; seen += part; got.left -= part;
+      continue;
+    }
     var light = 0.5 * sky / 3.14159265 * select(0.35 + 0.65 * exp(-0.3 * loss * lump), 1.0, even);
+    if (low) { light = 0.85 * above / 3.14159265; }
     for (var k = 0u; k < suns; k++) {
       if (all(beams[k] <= vec3f(0.0))) { continue; }
+      if (low) { light += beams[k] * 0.45 * 0.0795775 * (0.7 * 0.64 / pow(1.36 - 1.2 * turns[k], 1.5) + 0.3); continue; }   // the same maker's `fogged`
       if (even) {
         // Three quarters thrown ahead, one all ways (the plant maker's own light, draw/main.rs `beam`).
         let g = m.size;

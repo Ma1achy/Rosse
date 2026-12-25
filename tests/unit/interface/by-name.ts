@@ -1,0 +1,33 @@
+/** Every place that stands in no list opens by its name, seen from over its ground, and a link finds it again. A world takes seconds, so the names are shared out over four files. */
+import { expect, it } from 'vitest';
+import { systemFrames } from '../../../src/photometric/body/scene';
+import { oldView } from '../../../src/alien/places';
+import { levelOf } from '../../../src/alien/worlds';
+import { keptOf } from '../../../src/ground/kept';
+import type { PlacedLand } from '../../../src/photometric/body/land/placed';
+import { STORE } from '../../../src/photometric/body/land/cube';
+import { holdPage } from '../../../src/photometric/body/land/held';
+import { NAMED, namedPlace } from '../../../src/ui/by-name';
+import { rig } from './rig';
+
+/** Its kept level and the eye of its old picture. */
+export const keptAt = (p: PlacedLand) => p.alien ? { level: levelOf(p.alien.id), eye: oldView(p.alien).eye } : keptOf(p.maker);
+/** A place reads its heights from the pages that the ground's worker made: here six flat ones, at the level of its land. */
+export function pagesCome(id: string): void {
+  const w = namedPlace(id)!.make(0n as never).spheres.find(s => s.id === 'world')!, p = w.land?.place; if (!p) return;
+  const page = { midM: keptAt(p).level, steepest: 0, height: new Float32Array(2 * STORE * STORE) } as never; for (let face = 0; face < 6; face++) holdPage(w.land!, w.radiusM, { face, level: 0, i: 0, j: 0 }, page);
+}
+export function opensAll(part: number): void {
+  it.each(NAMED.filter((_, n) => n % 4 === part).map(n => [n.id] as const))('opens %s', async id => {
+  const { m, engine } = rig(720, 450); m.attach(engine); pagesCome(id); expect(await engine.openNamed(namedPlace(id)!)).toBe(true);
+  const s = engine.system!, c = engine.session.camera, g = systemFrames(s).solid.find(x => x.ground.id.endsWith('/world/ground'))!; expect(s.frame.id).toBe(id);
+  const eye = c.place!.at, high = Math.hypot(...eye.offset), up = eye.offset.map(x => x / high) as [number, number, number]; expect(eye.frame.id).toBe(g.ground.id);
+  // Over the ground, and near enough to it to be the old picture's eye. A giant has none: there the eye is at the height its old picture counts from.
+  const land = s.spheres.find(x => x.id === 'world')!.land, p = land?.place;
+  // A place's own ground is not in the flat pages: some eyes stand in a hollow of it. There the eye is at the kept level and its old height, on the globe's round.
+  if (p) { const { level, eye: [x, y, z] } = keptAt(p); expect(high - g.radius).toBeCloseTo(Math.hypot(g.radius + level + z!, x!, y!) - g.radius, 2); }
+  else expect(high - g.radius).toBeGreaterThan(-1); expect(high - g.radius - (g.height?.(up) ?? 0)).toBeLessThan(5000); expect(c.flyQuat!.every(Number.isFinite)).toBe(true); expect(c.fovYDeg).toBeGreaterThan(5);
+  // A link finds it again.
+  const kept = engine.extra(); engine.loadScene('two-suns'); engine.putExtra(kept); expect(engine.system!.frame.id).toBe(id);
+}, 120000);
+}
