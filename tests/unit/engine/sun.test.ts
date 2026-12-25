@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { WgslExec, WgslParser } from 'wgsl_reflect/wgsl_reflect.module.js';
 import struct from '../../../src/engine/light/view-struct.wgsl?raw';
 import view from '../../../src/engine/light/view.wgsl?raw';
+import carried from '../../../src/engine/light/carried.wgsl?raw';
 import { DEEP_M, SQUARES, TEXELS, inSquare, middle, noView, sunAxes, viewWords } from '../../../src/engine/light/view';
 import { CARRIED_BYTES, carriedWords } from '../../../src/engine/light/carried';
 import { cellsRound } from '../../../src/engine/place';
@@ -61,7 +62,7 @@ describe('what the ground carries', () => {
     new WgslExec(new WgslParser().parse(`struct Carried { window: vec4u, rows: array<vec4u, 8> }
 @group(0) @binding(0) var<storage, read> words: array<u32>; @group(0) @binding(1) var<storage, read> points: array<vec4f>; @group(0) @binding(2) var<storage, read_write> out: array<f32>;
 fn window(l: u32) -> vec4u { let o = 28u + l * 36u; return vec4u(words[o], words[o + 1u], words[o + 2u], words[o + 3u]); }
-${view.slice(view.indexOf('fn carried_there'), view.indexOf('// Points spread')).replace('sun_view.carried[layer].window', 'window(layer)').replace(/  let row = .*\n/, '').replace('row[u32(cell.y) % 4u]', 'words[28u + layer * 36u + 4u + u32(cell.y)]')}
+${carried.slice(carried.indexOf('fn carried_there')).replace('sun_view.carried[layer].window', 'window(layer)').replace(/  let row = .*\n/, '').replace('row[u32(cell.y) % 4u]', 'words[28u + layer * 36u + 4u + u32(cell.y)]')}
 @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id: vec3u) { let p = points[id.x]; for (var l = 0u; l < 3u; l++) { out[3u * id.x + l] = select(0.0, 1.0, carried_there(l, u32(p.x), p.yz)); } }`)).dispatchWorkgroups('main', [at.length, 1, 1], { 0: { 0: words, 1: new Float32Array(at.flat()), 2: out } });
     cells.forEach((c, i) => expect([...out.subarray(3 * i, 3 * i + 3)], c.at.join()).toEqual([i % 3 ? 1 : 0, 0, 0]));
   });
