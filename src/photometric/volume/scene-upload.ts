@@ -2,10 +2,9 @@
 import { VT_NODE_WORDS, VtSystemFloat } from './layout';
 import { attachPrims, type VtPrimSource } from './prims';
 import type { V3 } from './residency';
-import { VtTree } from './tree';
+import { MAX_NODES, VtTree } from './tree';
 import type { VtScene } from './scene';
 
-export const MAX_NODES = 65536;
 /** New nodes and changed node words. */
 export function uploadNodes(Q: GPUQueue, nodes: GPUBuffer, t: VtTree): void {
   if (t.count > MAX_NODES) throw Error('vt: node capacity exceeded');

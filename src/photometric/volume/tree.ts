@@ -26,10 +26,19 @@ export interface VtSystemDesc {
   key?: [number, number, number, number];
 }
 
+/** What stands in the tree beside the galaxies: clouds over a planet (weather/cloud-bricks.ts). Its cells lie on the lattice as theirs do; it has no number among them, no row and no place, and their walks never come to it. */
+export interface VtGuest { readonly first: number; readonly dims: readonly [number, number, number]; readonly lo: readonly [number, number, number]; readonly level: number }
+
 const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
 export const floatBits = (x: number) => { f32[0] = x; return u32[0]!; };
 
+/** Nodes there is room for on the graphics card (host.ts). */
+export const MAX_NODES = 65536;
+
 export class VtTree {
+  constructor(readonly room = MAX_NODES) {}
+  /** Nodes that were not parted because the tree was full. The coarse ones stand in for what they would have held. */
+  refused = 0;
   nodes = new Uint32Array(VT_NODE_WORDS * 1024);
   private runs = new Ranges();
   /** Nodes in use, the holes of removed systems included. */
@@ -80,7 +89,7 @@ export class VtTree {
     const wrong = !whole(d.rootLevel, 1 - VT_LEVEL_BIAS, VT_LEVEL_MAX) ? `root level is ${d.rootLevel}`
       : !whole(d.maxLevel, 1 - VT_LEVEL_BIAS, VT_LEVEL_MAX) ? `finest level is ${d.maxLevel}`
       : ![0, 1, 2].every(i => d.aabbLo[i]! < d.aabbHi[i]! && whole(lo[i]!, -I, I) && whole(hi[i]!, -I, I)) ? `box is ${d.aabbLo.join(', ')} to ${d.aabbHi.join(', ')}`
-      : this.count + dims[0] * dims[1] * dims[2] >= VT_NO_PARENT ? `root grid is ${dims.join(' by ')} from node ${this.count}` : '';
+      : this.count + dims[0] * dims[1] * dims[2] > this.room ? `root grid is ${dims.join(' by ')} from node ${this.count}` : '';
     if (wrong) throw new RangeError(`vt: galaxy ${number} refused, its ${wrong}`);
     const first = this.take(dims[0] * dims[1] * dims[2]);
     let at = first;
@@ -128,9 +137,8 @@ export class VtTree {
   }
 
   /** The runs of nodes a system holds: its root grid, and eight for each divided node, whether the dust or only the stored sum reads them. */
-  private *runsOf(system: number): Generator<{ first: number; n: number }> {
-    const r = this.roots[system];
-    if (!r) return;
+  private *runsOf(system: number): Generator<{ first: number; n: number }> { const r = this.roots[system]; if (r) yield* this.runsUnder(r); }
+  private *runsUnder(r: VtGuest): Generator<{ first: number; n: number }> {
     const stack = [{ first: r.first, n: r.dims[0] * r.dims[1] * r.dims[2] }];
     for (let s = stack.pop(); s; s = stack.pop()) {
       yield s;
@@ -144,12 +152,26 @@ export class VtTree {
 
   /** Take a system out; its nodes go to whoever comes next. What others keep by node is released first (VtResidency.drop). */
   removeSystem(system: number): void {
-    for (const { first, n } of [...this.runsOf(system)]) {
+    this.empty(this.runsOf(system));
+    this.systems[system] = this.roots[system] = null;
+  }
+  private empty(runs: Iterable<{ first: number; n: number }>): void {
+    for (const { first, n } of [...runs]) {
       this.nodes.fill(0, first * VT_NODE_WORDS, (first + n) * VT_NODE_WORDS);
       this.runs.give(first, n);
     }
-    this.systems[system] = this.roots[system] = null;
   }
+
+  /** The guests that stand here. */
+  readonly guests = new Set<VtGuest>();
+  /** A root grid for a guest, x fastest from the cell `lo` on. Null if the tree has no room for it. */
+  addGuest(lo: readonly [number, number, number], dims: readonly [number, number, number], level: number): VtGuest | null {
+    const n = dims[0] * dims[1] * dims[2]; if (!this.runs.fits(n, this.room, 1)) { this.refused++; return null; }
+    const first = this.take(n, 1), g: VtGuest = { first, dims: [...dims], lo: [...lo], level }; let at = first;
+    for (let z = 0; z < dims[2]; z++) for (let y = 0; y < dims[1]; y++) for (let x = 0; x < dims[0]; x++) this.init(at++, level, lo[0] + x, lo[1] + y, lo[2] + z, VT_NO_PARENT);
+    this.guests.add(g); return g;
+  }
+  removeGuest(g: VtGuest): void { if (this.guests.delete(g)) this.empty(this.runsUnder(g)); }
 
   /**
    * Node words changed since the host last uploaded (word indices). The GPU
@@ -175,12 +197,12 @@ export class VtTree {
     return { lo: this.cell(n).map(c => c * e) as [number, number, number], edge: e };
   }
 
-  /** Create the 8 children of n contiguously (x fastest); returns the first. */
+  /** Create the 8 children of n contiguously (x fastest); returns the first, or 0 if the tree is full: n then stands for them. */
   split(n: number): number {
     const existing = this.word(n, VtNodeWord.child);
     if (existing) return existing;
     const first = this.kids(n);
-    this.setWord(n, VtNodeWord.child, first);
+    if (first) this.setWord(n, VtNodeWord.child, first);
     return first;
   }
 
@@ -189,13 +211,14 @@ export class VtTree {
     const existing = this.word(n, VtNodeWord.child) || this.word(n, VtNodeWord.sumChild);
     if (existing) return existing;
     const first = this.kids(n);
-    this.setWord(n, VtNodeWord.sumChild, first);
+    if (first) this.setWord(n, VtNodeWord.sumChild, first);
     return first;
   }
 
   private kids(n: number): number {
     if (this.word(n, VtNodeWord.sumChild)) return this.word(n, VtNodeWord.sumChild);
     // A child's number of 0 means none, here and in the shaders: only a root grid may begin with the first node.
+    if (!this.runs.fits(8, this.room, 1)) { this.refused++; return 0; }
     const first = this.take(8, 1);
     const [x, y, z] = this.cell(n), l = this.level(n) + 1;
     for (let o = 0; o < 8; o++) this.init(first + o, l, 2 * x + (o & 1), 2 * y + ((o >> 1) & 1), 2 * z + ((o >> 2) & 1), n);
