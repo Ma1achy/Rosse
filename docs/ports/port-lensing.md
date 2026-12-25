@@ -2,7 +2,7 @@
 
 What bends light or moves fast in the old studies, inside the one engine. Old pictures: branches `cloud/lensing-system-images`, `cloud/relativity-2-images`, `cloud/moving-observer-images`, `cloud/metrics-images`, `cloud/microlensing-images`.
 
-**State:** the laws are ported and held to the old programs' numbers, in double precision and on a software WebGPU adapter. Every kind of view has been drawn by the engine's own layer in software, before a stand-in sky, and the cluster, the ring, the companion star and an invented hole also inside the whole engine, without its galaxy. **Nothing has been drawn on a graphics card, and no scene has been seen yet with the real galaxy behind it.**
+**State:** the laws are ported and held to the old programs' numbers, in double precision and on a software WebGPU adapter. Every kind of view has been drawn by the engine's own layer in software, before a stand-in sky, and the cluster, the ring, the companion star and an invented hole also inside the whole engine, without its galaxy. The hole before the galaxy has been drawn by the whole engine with its real galaxy, in software at 160 x 100: the core's two arcs, the rings and the dark middle stand as in the old picture. **Nothing has been drawn on a graphics card.**
 
 ## How it is built in
 
@@ -19,7 +19,7 @@ Found and mended in the engine on the way (`volume/far-sky.ts`): the far sky's t
 
 | Thing | Old files | How | Proof and tolerance | Missing | Picture job |
 | --- | --- | --- | --- | --- | --- |
-| Galaxy behind a hole, Einstein ring round it | lensing-system `path.py`, `metrics.py` | by line, TypeScript and WGSL | 360 rays in 9 scenes: last leg to 1e-9 rad on the page; on the chip half the rays to 3e-5, the worst 1e-4 (pixel: 5e-4), same fate for all | real galaxy behind it not seen | 1, 2 |
+| Galaxy behind a hole, Einstein ring round it | lensing-system `path.py`, `metrics.py` | by line, TypeScript and WGSL | 360 rays in 9 scenes: last leg to 1e-9 rad on the page; on the chip half the rays to 3e-5, the worst 1e-4 (pixel: 5e-4), same fate for all | with the real galaxy seen only at 160 x 100, set beside the old picture by eye | 1, 2 |
 | Two holes | same | by line | in the above: 14 and 40 apart, and 3000 apart in line | no spin for close holes, as before. 30 s for 480 x 300 in software, the dearest kind | 3, 4 |
 | Companion star behind a hole | `scene.py`, `sphere_hit`, `shade` | by line | the path as above; shape set beside the old picture by eye | the star has the study's even patches, not the engine's star surface | 5 |
 | Cluster, dark cluster, ring, arc | `cluster.py`, `masses.py` | by line; masses and members kept as the old program wrote them (`lens/data/clusters.json`), since NumPy's chance numbers cannot be drawn here | 3000 pixels each: mean difference .01 to .03 % of the light, no pixel over 2 % off | sources are the study's, not the catalogue's. `extended` masses are in the page's path, not in `path.wgsl` | 6 to 9 |
