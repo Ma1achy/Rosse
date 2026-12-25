@@ -39,6 +39,8 @@ What bends light or moves fast in the old studies, inside the one engine. Old pi
 - **Stars** where the sky is squeezed past some 2.3 degrees a pixel are left out: there they are too many and too thin to tell.
 - **Old lens of the finished picture** (`sky-and-lensing/lens-model.wgsl`) still stands, with its own law in pixels. The physical cluster and ring are scenes of their own beside it.
 
+- **A fed hole beside bent light or in flight** is an even ball: the two layers share one slot of the few textures a shader may have.
+
 ## Checks
 
     npx vitest run tests/unit/lens

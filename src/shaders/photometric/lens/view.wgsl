@@ -8,7 +8,7 @@ struct BentView {
 struct BentRay { dir: vec3f, g: f32, own: vec3f, state: u32 }   // g: frequency seen over sent; own: light a steradian, seen
 const BENT_DARK = 0u; const BENT_SKY = 1u; const BENT_OWN = 2u;
 @group(0) @binding(0) var<uniform> view: BentView;
-@group(0) @binding(1) var bent_out: texture_storage_2d<rgba32float, write>;   // light a steradian; w: rays that saw nothing, a share
+@group(0) @binding(1) var bent_out: texture_storage_2d<rgba32uint, write>;   // light a steradian, the bits of 32-bit numbers; w: rays that saw nothing, a share
 @group(0) @binding(2) var<storage, read> bent_heat: array<vec4f>;             // ln of black body light by ln of temperature, 300 K to 3e8 K, in the bands in use
 // #sky @group(0) @binding(4) var<storage, read> star_cell: array<u32>;               // first star of each cell of an even net in longitude and height
 // #sky @group(0) @binding(5) var<storage, read> star_list: array<vec4f>;              // in twos: direction on the scene's axes and distance, scene units; light in each band, nMgy
@@ -61,5 +61,5 @@ fn bent_main(@builtin(global_invocation_id) g: vec3u) {
   // #sky   // where the sky is squeezed so far that a pixel holds many stars, they are too many and too thin to tell
   // #sky   if (a.state == BENT_SKY && b.state == BENT_SKY && max(dot(A, A), dot(B, B)) < 1.6e-3 && min(dot(A, A), dot(B, B)) > 0.0) { let gc = pow(r.g, view.x.w); sum += vec4f(star_sky(q, A, B, gc) * pow(r.g, 4.0 * view.y.w) / gc, 0.0); }
   // #sky }
-  textureStore(bent_out, id, sum);
+  textureStore(bent_out, id, bitcast<vec4u>(sum));
 }

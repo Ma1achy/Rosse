@@ -35,8 +35,8 @@ import { SUN_KM, secondsOf, type Bent } from './scene';
 type Kind = Bent['kind'];
 /** Struct BentView. */
 export const BentViewRows = new Table('BENT_VIEW', { right: ['x', 'y', 'z', 'width'], up: ['x', 'y', 'z', 'height'], fwd: ['x', 'y', 'z', 'pixel'], x: ['x', 'y', 'z', 'colour'], y: ['x', 'y', 'z', 'beaming'], z: ['x', 'y', 'z', 'first'], eye: ['x', 'y', 'z', 'g'], white: ['r', 'g', 'b', 'side'] } as const);
-/** Struct BentLook. */
-export const BentLookRows = new Table('BENT_LOOK', { head: ['on', 'hide:u32', 'moves', 'kelvin'], um: ['r', 'g', 'b'] } as const);
+/** Struct BentLook; from `axis` on, struct Observer. */
+export const BentLookRows = new Table('BENT_LOOK', { head: ['on', 'hide:u32', 'moves', 'kelvin'], um: ['r', 'g', 'b'], axis: ['x', 'y', 'z', 'w'], boost: ['x', 'y', 'z', 'w'], shown: ['x', 'y', 'z', 'w'], own: ['x', 'y', 'z', 'w'] } as const);
 const xyz = (v: ArrayLike<number>) => ({ x: v[0]!, y: v[1]!, z: v[2]! }), rgb = (v: ArrayLike<number>) => ({ r: v[0]!, g: v[1]!, b: v[2]! });
 /** First binding of what a kind of ray reads, and that of the far sky (SkyReader). */
 const OWN = 6, SKY = 14;
@@ -100,12 +100,12 @@ export const viewCode = (kind: Kind, sky = '') => resolveWgslModule('lens/whole.
 export const bentPart: TracePart = { id: 'bent', module: `${observerWgsl}\n${lookWgsl}`, at: {
   way: `bent_g = 1.0;
 if (bent.moves > 0.5) {
-  let s = boost_view(vec3f(d.x, -d.y, d.z), bent_eye); d = vec3f(s.dir.x, -s.dir.y, s.dir.z); bent_g = select(own_g(s.dir, bent_eye), s.g, bent_eye.on.x == 1.0); pixel *= s.g;
+  let s = boost_view(vec3f(d.x, -d.y, d.z), bent.eye); d = vec3f(s.dir.x, -s.dir.y, s.dir.z); bent_g = select(own_g(s.dir, bent.eye), s.g, bent.eye.on.x == 1.0); pixel *= s.g;
   ahead = d.z < -0.05; if (ahead) { p = d.xy / -d.z; len = length(vec3f(p, -1.0)); }
 }`,
   ball: 'if (bent.on > 0.5 && ((bent.hide >> b.id) & 1u) == 1u) { continue; }',
-  end: `if (bent.moves > 0.5) { let gc = pow(bent_g, bent_eye.on.y); light *= bent_glow(gc) / (gc * gc * gc) * pow(bent_g, 4.0 * bent_eye.on.z) / gc; }
-if (bent.on > 0.5) { light += through * textureLoad(bent_seen, id.xy, 0).rgb; through = vec3f(0.0); }`,
+  end: `if (bent.moves > 0.5) { let gc = pow(bent_g, bent.eye.on.y); light *= bent_glow(gc) / (gc * gc * gc) * pow(bent_g, 4.0 * bent.eye.on.z) / gc; }
+if (bent.on > 0.5) { light += through * bitcast<vec3f>(textureLoad(hole_seen, id.xy, 0).rgb); through = vec3f(0.0); }`,
 } };
 
 type Bound = GPUBuffer | GPUBindingResource;
@@ -130,8 +130,8 @@ export class BentLayer implements PartLayer {
   static wanted(s: BodyScene) { return !!s.bent; }
   wanted(s: BodyScene) { return BentLayer.wanted(s); }
   get waits() { return this.making > 0 || this.map.busy; }
-  private layer(w: number, h: number) { return this.device.createTexture({ label: 'bent sky', format: 'rgba32float', size: [w, h], usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING }); }
-  entries(): GPUBindGroupEntry[] { return [{ binding: 26, resource: { buffer: this.head } }, { binding: 27, resource: this.seen.createView() }, { binding: 28, resource: { buffer: this.eye } }]; }
+  private layer(w: number, h: number) { return this.device.createTexture({ label: 'bent sky', format: 'rgba32uint', size: [w, h], usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING }); }
+  entries(): GPUBindGroupEntry[] { return [{ binding: 26, resource: { buffer: this.head } }, { binding: 21, resource: this.seen.createView() }]; }
   /** A buffer by name, written when its key changes, made again when its size does. */
   private keep(name: string, key: string, make: () => Float32Array<ArrayBuffer> | Uint32Array<ArrayBuffer>, uniform = false): GPUBuffer {
     const had = this.held.get(name); if (had?.key === key) return had.buffer;
@@ -154,9 +154,9 @@ export class BentLayer implements PartLayer {
     if (!b) return off();
     const bandKey = JSON.stringify(bands), grown = this.seen.width !== f.width || this.seen.height !== f.height; if (grown) { retire(this.device, this.seen); this.seen = this.layer(f.width, f.height); this.shown = ''; }
     const sun = f.order.reduce((a, s) => s.albedo === undefined && !s.hole ? Math.max(a, s.temperatureK) : a, 0) || 5800, um = [0, 1, 2].map(c => { const l = bands.channels[c]!, all = l.reduce((a, [, w]) => a + w, 0) || 1; return l.reduce((a, [x, w]) => a + x * w, 0) / all / (1 + bands.z); });
-    const s = b.kind === 'flight' ? { ...ALL, ...b.on } : ALL; if (b.kind === 'flight') q.writeBuffer(this.eye, 0, Float32Array.from(observerRows(up(f.view(b.beta)), s, b.left)));
+    const s = b.kind === 'flight' ? { ...ALL, ...b.on } : ALL, moving = b.kind === 'flight' ? Float32Array.from(observerRows(up(f.view(b.beta)), s, b.left)) : null; if (moving) q.writeBuffer(this.eye, 0, moving);
     const hide = b.kind === 'cluster' || b.kind === 'fall' || b.kind === 'space' ? 0xffffffff : b.kind === 'path' ? f.order.reduce((a, x, i) => b.balls.includes(x.id) || b.holes.some(h => h.ball === x.id) ? a | 1 << i : a, 0) : 0, pipe = this.pipe(b.kind), have = pipe && (b.kind === 'cluster' || this.stars) ? this.rays(b, f, scene, bandKey, um) : null;
-    const look = BentLookRows.patch({ head: { on: Number(!!have), hide: hide >>> 0, moves: Number(b.kind === 'flight'), kelvin: sun }, um: rgb(um) }).data; q.writeBuffer(this.head, 0, look);
+    const look = new Float32Array(4 * BentLookRows.rows); BentLookRows.writeSome({ head: { on: Number(!!have), hide: hide >>> 0, moves: Number(b.kind === 'flight'), kelvin: sun }, um: rgb(um) }, look); if (moving) look.set(moving, BentLookRows.float('axis')); q.writeBuffer(this.head, 0, look);
     if (!pipe || !have) { if (this.asking && b.kind === 'cluster') { this.asking = false; this.sky?.ask('bent', [], 0); } return grown; }
     if (bandKey !== this.bandsOf) { this.bandsOf = bandKey; this.keep('heats', bandKey, () => planckRows(bands)); }
     const skyful = b.kind !== 'cluster', bound: Record<number, Bound> = { 1: this.seen.createView(), ...have.bound }, stars = this.stars!;

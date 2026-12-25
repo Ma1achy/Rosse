@@ -4,10 +4,11 @@ import numpy as np
 OLD, OUT = sys.argv[1], sys.argv[2]; sys.path.insert(0, OLD)
 import sheets as Z, spacetimes as S, trace as T, draw as D
 d = T.image_dirs(12, 7, 22., 50.).reshape(-1, 3); wide = np.random.default_rng(5).normal(size=(60, 3)); wide /= np.linalg.norm(wide, axis=1)[:, None]; o = dict(near=d.tolist(), wide=wide.tolist(), cases=[])
+; send = T.launch
 
 
 def case(name, m, x, dirs, disc=None, surface=None, t=0., tol=1e-6, **k):
-    Y = T.launch(m, x, d if dirs == 'near' else wide, t=t, **k); c = m.P[0] if m.kind < 20 else 0; f = lambda q: (q + math.sqrt(q * q + 4 * c)) / 2
+    Y = send(m, x, d if dirs == 'near' else wide, t=t, **k); c = m.P[0] if m.kind < 20 else 0; f = lambda q: (q + math.sqrt(q * q + 4 * c)) / 2
     R = T.trace(m, Y, tol, nh=3, disc=(f(disc.r[0]), f(disc.r[-1])) if disc else (0, 0), surface=surface or (0, 0), steps=3000); hits = []; g = 1 / np.maximum(Y[:, 4], 1e-9) if m.flat else np.ones(len(Y))
     if surface:
         on = R.status == T.SURFACE; g[on] = D.surface_shift(m, R, on, None); y = R.y[on][:, 1:4]; R.dir[on] = y / np.linalg.norm(y, axis=1)[:, None]

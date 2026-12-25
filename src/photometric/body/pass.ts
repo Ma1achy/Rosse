@@ -47,7 +47,8 @@ const AIRS = new Kept<AirParts>(6), airKey = (s: Sphere, bands: Bands) => JSON.s
 const PARTS: { id: string; wanted(scene: BodyScene): boolean; make(device: GPUDevice, ready: () => void): PartLayer }[] = [
   { id: 'rings', wanted: s => s.spheres.some(x => x.ring), make: d => new RingLayer(d) },
   { id: 'star', wanted: StarLayer.wanted, make: d => new StarLayer(d) },
-  { id: 'hole', wanted: HoleLayer.wanted, make: (d, ready) => new HoleLayer(d, ready) },
+  // In a scene of bent light the sky's layer has the hole's slot (lens/look.wgsl): a hole with a disc is then an even ball.
+  { id: 'hole', wanted: s => HoleLayer.wanted(s) && !s.bent, make: (d, ready) => new HoleLayer(d, ready) },
   { id: 'living', wanted: LivingPass.wanted, make: (d, ready) => new LivingPass(d, ready) },
   { id: 'close', wanted: CloseGround.wanted, make: d => new CloseGround(d) },
   { id: 'thrown', wanted: ThrownLayer.wanted, make: () => new ThrownLayer() },

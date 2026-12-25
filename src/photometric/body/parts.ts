@@ -40,7 +40,7 @@ export type Place = keyof typeof PLACES;
 export interface StarBend { holeKm: readonly number[]; rays: RayTable; least: number; past: number }
 export interface TracePart {
   id: string;
-  /** Functions and bindings, behind the trace. Names begin with the part's own word. Bindings of group 0: rings 17 and 18, stars 19, holes 20 to 22, the ground close by 23, dust between the planets 24, the water's mirror of living worlds 25, the sky through bent space 26 and 27. Those have groups 2 and 3 too. */
+  /** Functions and bindings, behind the trace. Names begin with the part's own word. Bindings of group 0: rings 17 and 18, stars 19, holes 20 to 22, the ground close by 23, dust between the planets 24, the water's mirror of living worlds 25, the sky through bent space 26 and the holes' 21. Those have groups 2 and 3 too. */
   module: string;
   /** Layers it takes among the shared tables (tables.ts). A part has no sampled texture of its own for a table. */
   tables?: number;
@@ -111,5 +111,7 @@ export function withParts(marked: string, parts: readonly TracePart[] = []): str
   }).replace(/\/\/ #bare\nfn light_at\(/, 'fn light_bare(');
   if (shaded && !out.includes('fn light_bare(')) throw new Error('The place "light_at" does not stand before that function');
   const all = [...shaded ? [`fn light_at(p: BodyPoint, src: u32) -> Lit {\n  var l = light_bare(p, src);\n${shaded}  return l;\n}`] : [], ...sorted.some(p => p.tables) ? [tablesWgsl] : [], ...sorted.map(p => p.module)];
-  return all.length ? `${out}\n${all.join('\n')}` : out;
+  // Two parts that never stand in one scene may share a binding: they declare it by the same line, which is kept once.
+  const had = new Set<string>(), whole = all.join('\n').replace(/^@group\(0\) @binding\(\d+\) var[^;]*;\n/gm, l => had.has(l) ? '' : (had.add(l), l));
+  return all.length ? `${out}\n${whole}` : out;
 }
