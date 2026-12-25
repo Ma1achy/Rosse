@@ -70,8 +70,10 @@ export async function draw(v: View) {
   let bad = 0; for (let i = 0; i < w * h; i++) for (let c = 0; c < 3; c++) { const x = light[4 * i + c]! / white[c]!; if (!Number.isFinite(x)) bad++; rgb[3 * i + c] = x; }
   return { rgb, w, h, ground: Math.round(ground), sheets: due, use: filmUse(litBalls(pass.frame!, camera)), glare: sunGlare(pass.frame!, camera, 1), over: skySide(pass.frame!, camera, 1), bad, ms: Math.round(performance.now() - t), errors: errors.splice(0) };
 }
-/** The light itself, for a comparison of two versions of the engine: every pixel's three numbers. */
-export async function numbers(v: View) { const r = await draw(v); return { ...r, rgb: Array.from(r.rgb, x => +x.toPrecision(7)) }; }
+/** Means of the light over 12 x 6 blocks of the picture, three numbers a block. */
+export const blocks = (rgb: ArrayLike<number>, w: number, h: number): number[] => { const out = new Float64Array(3 * 72); for (let i = 0; i < w * h; i++) { const b = Math.floor(Math.floor(i / w) * 6 / h) * 12 + Math.floor(i % w * 12 / w); for (let c = 0; c < 3; c++) out[3 * b + c]! += rgb[3 * i + c]! * 72 / (w * h); } return Array.from(out, x => +x.toPrecision(5)); };
+/** The light itself, for a comparison of two versions of the engine. `whole`: every pixel's three numbers too. */
+export async function numbers(v: View & { whole?: boolean }) { const { rgb, ...r } = await draw(v); return { ...r, blocks: blocks(rgb, r.w, r.h), ...v.whole ? { rgb: Array.from(rgb, x => +x.toPrecision(7)) } : {} }; }
 /** Developed by the display's own curve, on the processor. */
 export async function png(v: View): Promise<{ b64: string; info: object }> {
   const { rgb, w, h, use, glare, over, ...info } = await draw(v), y = new Float32Array(w * h); for (let i = 0; i < w * h; i++) y[i] = .2126 * rgb[3 * i]! + .7152 * rgb[3 * i + 1]! + .0722 * rgb[3 * i + 2]!;
