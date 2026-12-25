@@ -37,7 +37,7 @@ try {
       for (let i = 0; i < 6; i++) {
         light.update(jobs, c.settings, c, c.waves, true);
         for (const k of [...wish.keys()]) if (!files.has(k) && !missing.has(k)) { const v = await get(k + '.bin'); if (v) files.set(k, k.startsWith('patch') ? { t: v.slice(0, v.length / 2), e: v.slice(v.length / 2) } : { v }); else missing.add(k); }
-        if (!light.pipe) await new Promise(y => { wake = y; setTimeout(y, 60000); });
+        if (!light.pipe && !c.settings.sheet) await new Promise(y => { wake = y; setTimeout(y, 60000); });
       }
       if (c.table) { device.queue.writeBuffer(light.tables, 0, await get(c.table)); light.key = ''; light.update(jobs, c.settings, c, c.waves, true); }
       const bytes = async (texture, w, h, size) => {
