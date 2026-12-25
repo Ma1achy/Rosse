@@ -1,0 +1,9 @@
+[package]
+name = "sheet"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+made = { path = "../../../src/made/core" }
+[profile.release]
+opt-level = 3
+[workspace]
