@@ -79,6 +79,9 @@ export function startInterface(script = ''): Interface {
     digicam.fault = act || waits || state === 'stopped' ? { ...(waits ? { text: `${text} Next try in ${seconds} s.`, said: text } : { text: faultWords(text) }), ...(act ? { retry: act, label } : {}) } : null;
     if (state === 'starting') digicam.starting = 'Starting';
     if (state === 'recovering' && !waits && digicam.engine) digicam.tell('Starting again', 'amber', 4000);
+    // No picture can be drawn at all: kept ones stand in.
+    if (state === 'stopped' && !digicam.engine && !left && !digicam.stills) import('../ui/kept').then(k => k.keptPictures(digicam)).then(() => glass.ask(), (e: unknown) => console.error(e));
+    else if (state === 'running' && digicam.stills) { digicam.stills = null; digicam.out.show?.(null); }
     digicam.touch(); glass.ask();
   });
   // An error is told once in short; the whole of it stays in the console.

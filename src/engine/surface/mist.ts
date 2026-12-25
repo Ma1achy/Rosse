@@ -13,13 +13,15 @@ export type Mist =
   /** Fog that lies level, thick below and torn above, to an oval edge. */
   | { is: 'layer'; at: V3; half: V3; loss: number; lumps: number; seed: number }
   /** The same everywhere in a ball; `g`: how much of what it throws goes on ahead, 0 to 1. */
-  | { is: 'even'; at: V3; half: V3; loss: number; g: number };
+  | { is: 'even'; at: V3; half: V3; loss: number; g: number }
+  /** Fog that lies low: `loss` for each metre up to the level of `at`, e times less for each `falls` metres over it. It dims what is seen through it and not the sun, as in the old plant maker. */
+  | { is: 'low'; at: V3; half: V3; loss: number; falls: number };
 
 export { MOST_MIST };
 /** Behind the air's tables (body/mist.wgsl): the count and the clock, then six rows of four for each. */
 export const MIST_FLOATS = WATER_AT - AIR_FLOATS;
 
-const SORT: Record<Mist['is'], number> = { puff: 0, fall: 1, layer: 2, even: 3 };
+const SORT: Record<Mist['is'], number> = { puff: 0, fall: 1, layer: 2, even: 3, /* 4: the rock lane's grid of gas */ low: 5 };
 /** How far a fall drifts and spreads to each side by its foot, m (mist.wgsl `mist_fall`; alien-lands more.rs `span`). */
 const spread = (m: Extract<Mist, { is: 'fall' }>) => 1.4 * m.half + 0.16 * m.high + Math.hypot(...m.wind) * 0.55 * 60 + 2;
 export interface MistSeen { seen: Seen; mist: Mist; /** Its middle from the eye on the view's axes, m, and a radius round it that holds it. */ mid: V3; reach: number; held: number }
@@ -27,7 +29,7 @@ export interface MistSeen { seen: Seen; mist: Mist; /** Its middle from the eye 
 export function mistsOf(all: Iterable<Seen>, most = MOST_MIST): MistSeen[] {
   const out: (MistSeen & { size: number })[] = [];
   for (const seen of all) for (const mist of seen.entry.kind.mist?.(seen.entry.item.data) ?? []) {
-    const own: V3 = mist.is === 'fall' ? [mist.at[0], mist.at[1], mist.at[2] - mist.high / 2] : mist.at, mid = on(seen, own), reach = mist.is === 'fall' ? Math.hypot(spread(mist) * Math.SQRT2, mist.high / 2 + 1) : mist.is === 'layer' ? Math.hypot(Math.max(mist.half[0], mist.half[1]), mist.half[2]) : Math.max(...mist.half);
+    const own: V3 = mist.is === 'fall' ? [mist.at[0], mist.at[1], mist.at[2] - mist.high / 2] : mist.at, mid = on(seen, own), reach = mist.is === 'fall' ? Math.hypot(spread(mist) * Math.SQRT2, mist.high / 2 + 1) : mist.is === 'layer' || mist.is === 'low' ? Math.hypot(Math.max(mist.half[0], mist.half[1]), mist.half[2]) : Math.max(...mist.half);
     out.push({ seen, mist, mid, reach, held: 1, size: reach / Math.max(Math.hypot(...mid), reach) });
   }
   out.sort((a, b) => b.size - a.size || (a.seen.entry.key < b.seen.entry.key ? -1 : 1));
@@ -45,7 +47,7 @@ export function mistRows(list: readonly MistSeen[], there: (s: Seen) => number, 
     const fall = m.is === 'fall', x: V3 = fall ? m.out : [1, 0, 0], y: V3 = [-x[1], x[0], 0];
     // A fall counts from its lip, its wind on its own way out and across.
     f.set([
-      ...on(seen, m.at), SORT[m.is], ...(fall ? [m.half, spread(m), m.high] : m.half), fall ? m.flow : m.loss, ...turned(seen, x), fall ? m.speed : m.is === 'even' ? m.g : m.lumps, ...turned(seen, y), m.is === 'even' ? 0 : m.seed, ...turned(seen, [0, 0, 1]), reach,
+      ...on(seen, m.at), SORT[m.is], ...(fall ? [m.half, spread(m), m.high] : m.half), fall ? m.flow : m.loss, ...turned(seen, x), fall ? m.speed : m.is === 'even' ? m.g : m.is === 'low' ? m.falls : m.lumps, ...turned(seen, y), m.is === 'even' || m.is === 'low' ? 0 : m.seed, ...turned(seen, [0, 0, 1]), reach,
       ...(fall ? [m.wind[0] * x[0] + m.wind[1] * x[1], m.wind[0] * y[0] + m.wind[1] * y[1]] : [m.is === 'puff' ? m.under ?? 0.9 : 0, 0]), fall ? m.pull : 1, there(seen) * held,
     ], 4 + 24 * i);
   });

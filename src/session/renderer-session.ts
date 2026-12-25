@@ -181,6 +181,8 @@ export class RendererSession {
   timelinePlaying = false;
   /** The universe's time (docs/clock.md). Only a playing timeline moves it yet. */
   readonly clock = new UniverseClock();
+  /** Views by echo and laser may be chosen (senses/): off until their pictures have been judged. */
+  senses = false;
   readonly merger = new MergerTimeline();
   private readonly myr = new MyrTimeline();
   lastTelemetry: FrameTelemetry | null = null;
