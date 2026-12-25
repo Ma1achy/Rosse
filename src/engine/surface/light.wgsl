@@ -3,7 +3,7 @@
 
 struct Part { at: vec2u, top: u32, sort: u32, size: vec2u, pad: vec2u }   // pixels looked at, the strip's first row, the kind
 @group(0) @binding(5) var<storage, read> pool: array<u32>;
-@group(0) @binding(7) var<storage, read_write> strip_light: array<u32>;   // packed, a word a pixel of the strip
+@group(0) @binding(7) var<storage, read_write> strip_light: array<u32>;   // packed, a word a pixel of the strip; behind them all what a sound meets there: how near, the last three bits the skin
 @group(0) @binding(8) var body_through: texture_2d<f32>;
 @group(0) @binding(9) var body_dist: texture_2d<f32>;
 @group(0) @binding(10) var seen_what: texture_multisampled_2d<u32>;
@@ -36,6 +36,7 @@ struct Part { at: vec2u, top: u32, sort: u32, size: vec2u, pad: vec2u }   // pix
   let passes = textureLoad(body_through, q, 0).rgb;
   let far = textureLoad(body_dist, q, 0).x;
   var sum = vec3f(0.0);
+  var heard = 0u;
   for (var s = 0; s < 4; s++) {
     if (what[s].x == 0u) { continue; }
     // Samples of one surface are lit once.
@@ -56,8 +57,10 @@ struct Part { at: vec2u, top: u32, sort: u32, size: vec2u, pad: vec2u }   // pix
     let hit = Hit(own, normal[s], unpack2x16float(form[s].z | (form[s].w << 16u)), what[s].y, f32(what[s].w & 255u) / 255.0, f32(what[s].w >> 8u) / 255.0);
     // Seen aslant a pixel covers more of it; the mean of both ways.
     let slant = max(abs(dot(it.x * normal[s].x + it.y * normal[s].y + it.z * normal[s].z, d)), 0.05);
+    heard_as = 0u;
     let m = K_matter(it, hit, along * len / (view.focal * sqrt(slant)));
     let t = along * len / 1000.0;
+    heard = max(heard, (~bitcast<u32>(t) & 0xfffffff8u) | heard_as);
     var light = item_light(it, m, p / 1000.0, it.rise_km + dot(own, it.up) / 1000.0, d);
     if (far > 0.0 && t >= far) { light *= passes; }
     else if (air.top > 0.0) {
@@ -73,4 +76,6 @@ struct Part { at: vec2u, top: u32, sort: u32, size: vec2u, pad: vec2u }   // pix
   // Cleared words are 0, which is no packed light.
   if (before != 0u) { sum += unpack_light(before); }
   strip_light[word] = pack_light(sum);
+  let sounds = arrayLength(&strip_light) / 2u + word;
+  strip_light[sounds] = max(strip_light[sounds], heard);
 }

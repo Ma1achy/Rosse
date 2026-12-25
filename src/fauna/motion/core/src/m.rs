@@ -1,5 +1,6 @@
 //! Vectors, turns, chance and curves. f64 throughout: this is the reference a shader is checked against.
 use std::ops::*;
+pub use crate::det::Det;
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct V(pub f64, pub f64, pub f64);
 impl Add for V { type Output = V; fn add(self, o: V) -> V { V(self.0 + o.0, self.1 + o.1, self.2 + o.2) } }
@@ -34,11 +35,11 @@ impl R {
     /// Forward along f, up as near `up` as may be.
     pub fn look(f: V, up: V) -> R { let f = f.unit(); let mut y = up.cross(f); if y.len() < 1e-6 { y = X.cross(f); if y.len() < 1e-6 { y = Y } } let y = y.unit(); R(f, y, f.cross(y)) }
     /// The turn that takes the first way to the second by the shortest arc.
-    pub fn arc(a: V, b: V) -> R { let (a, b) = (a.unit(), b.unit()); let k = a.cross(b); let s = k.len(); if s < 1e-9 { return if a.dot(b) > 0.0 { R::ONE } else { R::about(if a.0.abs() < 0.9 { a.cross(X) } else { a.cross(Y) }.unit(), PI) } } R::about(k * (1.0 / s), s.atan2(a.dot(b))) }
+    pub fn arc(a: V, b: V) -> R { let (a, b) = (a.unit(), b.unit()); let k = a.cross(b); let s = k.len(); if s < 1e-9 { return if a.dot(b) > 0.0 { R::ONE } else { R::about(if a.0.abs() < 0.9 { a.cross(X) } else { a.cross(Y) }.unit(), PI) } } R::about(k * (1.0 / s), s.datan2(a.dot(b))) }
 }
 pub const PI: f64 = std::f64::consts::PI;
 pub const TAU: f64 = 2.0 * PI;
-pub fn turn(v: V, k: V, a: f64) -> V { let (s, c) = a.sin_cos(); v * c + k.cross(v) * s + k * (k.dot(v) * (1.0 - c)) }
+pub fn turn(v: V, k: V, a: f64) -> V { let (s, c) = a.dsin_cos(); v * c + k.cross(v) * s + k * (k.dot(v) * (1.0 - c)) }
 pub fn mix(a: f64, b: f64, t: f64) -> f64 { a + (b - a) * t }
 pub fn mixv(a: V, b: V, t: f64) -> V { a + (b - a) * t }
 pub fn sat(x: f64) -> f64 { x.clamp(0.0, 1.0) }
@@ -58,7 +59,7 @@ pub fn chance(a: u64, b: u64) -> f64 { (hash(a, b) >> 11) as f64 / (1u64 << 53) 
 /// Smooth wandering, -1..1, about one turn for each unit of x.
 pub fn wander(x: f64, seed: u64) -> f64 { let i = x.floor(); let f = x - i; let g = |k: f64| 2.0 * chance(seed, k as i64 as u64) - 1.0; let (a, b) = (g(i), g(i + 1.0)); let e = ease(f); (a * f * (1.0 - e) + b * (f - 1.0) * e) * 2.2 }
 /// Damped spring moved over dt without error for a goal that stands still in that time: x, its speed, goal, rate w (rad/s), damping z below one.
-pub fn spring(x: &mut f64, v: &mut f64, goal: f64, w: f64, z: f64, dt: f64) { let z = z.min(0.999); let d = *x - goal; let a = z * w; let wd = w * (1.0 - z * z).sqrt(); let e = (-a * dt).exp(); let (s, c) = (wd * dt).sin_cos(); let k = (*v + a * d) / wd; *x = goal + e * (d * c + k * s); *v = e * (*v * c - (a * k + wd * d) * s); }
+pub fn spring(x: &mut f64, v: &mut f64, goal: f64, w: f64, z: f64, dt: f64) { let z = z.min(0.999); let d = *x - goal; let a = z * w; let wd = w * (1.0 - z * z).sqrt(); let e = (-a * dt).dexp(); let (s, c) = (wd * dt).dsin_cos(); let k = (*v + a * d) / wd; *x = goal + e * (d * c + k * s); *v = e * (*v * c - (a * k + wd * d) * s); }
 pub fn springv(x: &mut V, v: &mut V, goal: V, w: f64, z: f64, dt: f64) { spring(&mut x.0, &mut v.0, goal.0, w, z, dt); spring(&mut x.1, &mut v.1, goal.1, w, z, dt); spring(&mut x.2, &mut v.2, goal.2, w, z, dt); }
 /// Same steps a second for everything that keeps a state. Pictures fall between steps and are read by a cubic, so the frame rate changes nothing.
 pub const HZ: f64 = 120.0;
