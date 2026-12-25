@@ -60,7 +60,12 @@ struct Part { at: vec2u, top: u32, sort: u32, size: vec2u, pad: vec2u }   // pix
     let t = along * len / 1000.0;
     var light = item_light(it, m, p / 1000.0, it.rise_km + dot(own, it.up) / 1000.0, d);
     if (far > 0.0 && t >= far) { light *= passes; }
-    else if (air.top > 0.0) {
+    else if (item_wet(it.body, -0.001 * deep_eye_m(balls[it.body]))) {
+      let b = balls[it.body];
+      let up = normalize(-b.dir);
+      let water = deep_way(item_deep(it.body, up), d, deep_eye_m(b), dot(d, up), along * len, fract(52.9829189 * fract(0.06711056 * f32(q.x) + 0.00583715 * f32(q.y))), 10u);
+      light = light * water.left + water.light;
+    } else if (air.top > 0.0) {
       let b = balls[air.body];
       let haze = air_on(b, -b.dir * b.dist, d, 0.0, t);
       light = light * haze.soft + haze.light;
