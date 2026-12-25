@@ -214,7 +214,7 @@ export class NumbersPass {
     const s = this.fine;
     if (!s || s.rows < s.texture.height) return null;
     const { width, height } = s.texture, row = Math.ceil(16 * width / 256) * 256, dev = this.device;
-    const buffer = dev.createBuffer({ size: row * height, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }), enc = dev.createCommandEncoder();
+    const buffer = dev.createBuffer({ label: 'numbers, read', size: row * height, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }), enc = dev.createCommandEncoder();
     enc.copyTextureToBuffer({ texture: s.texture }, { buffer, bytesPerRow: row }, [width, height]);
     dev.queue.submit([enc.finish()]);
     await buffer.mapAsync(GPUMapMode.READ);
