@@ -2,7 +2,7 @@
 
 What bends light or moves fast in the old studies, inside the one engine. Old pictures: branches `cloud/lensing-system-images`, `cloud/relativity-2-images`, `cloud/moving-observer-images`, `cloud/metrics-images`, `cloud/microlensing-images`.
 
-**State:** the laws are ported and held to the old programs' numbers, in double precision and on a software WebGPU adapter. Every kind of view has been drawn by the engine's own layer in software, before a stand-in sky, and the cluster, the ring, the companion star and an invented hole also inside the whole engine, without its galaxy. The hole before the galaxy has been drawn by the whole engine with its real galaxy, in software at 160 x 100: the core's two arcs, the rings and the dark middle stand as in the old picture. **Nothing has been drawn on a graphics card.**
+**State:** the laws are ported and held to the old programs' numbers, in double precision and on a software WebGPU adapter. Every kind of view has been drawn by the engine's own layer in software, before a stand-in sky, and the cluster, the ring, the companion star and an invented hole also inside the whole engine, without its galaxy. Three scenes have been drawn by the whole engine with its real galaxy, in software at 160 x 100, and set beside the old pictures by eye. The hole before the galaxy: the core's two arcs, the rings and the dark middle stand as there. Flight at .9 c: the galaxy drawn together ahead, blue, with its lane of dust; at that size few single stars show, while the old picture has thousands. The companion star: the same shape, darker. **Nothing has been drawn on a graphics card.**
 
 ## How it is built in
 
@@ -50,9 +50,11 @@ Found and mended in the engine on the way (`volume/far-sky.ts`): the far sky's t
     node tools/lens/draw.mjs OUT 480x300 two-holes fall-in warp-0.7      # the engine's own layer in software, stand-in sky
     python3 tools/lens/truth_path.py OLD OUT                             # and truth_motion, truth_metrics, truth_station, truth_micro: the old programs' numbers
 
-The whole unit suite was run once at the end, on a loaded machine of 4 cores: 3770 tests passed, 5 failed. Three of those (the trace's budget of textures, the table of passes, a word in a script) were mended and run again. Two are left: `soft-browser.test.ts`, "refuses where there is none", fails on the starting branch too on this machine; `made-worlds.test.ts`, "quick enough to ask", ran out of its two minutes and touches nothing of this port; it was not run on the starting branch. tsc and the build are clean, naga and Chrome's compiler refuse no shader text.
+The whole unit suite, after `foundation-next` was merged and with pictures being drawn on the same 4 cores: 3992 tests passed, 5 failed. One was this port's own new test, mended and passed since. `soft-browser.test.ts`, "refuses where there is none", failed on the starting branch too. Three of `suite/kinds-slow.test.ts` ran over their time; run again, one passed and others took 64 to 80 s of the 60 allowed. Of those, `far-wood` was also run on `foundation-next` alone and ran over too. `made-worlds.test.ts` was left out of that run; it did not end within five minutes here. No file of theirs is touched by this port. tsc, the build and `validate:wgsl` are clean.
 
 The error of some 3e-5 rad on the chip near a spinning hole is that of 32-bit numbers; the old study measured the same. `check-path.mjs` first asked for 2e-5 from half the rays and failed that one scene with 2.6e-5; its limit is now 3e-5.
+
+**Seen in the engine, not of this port, not mended:** in software pictures a faint copy of the galaxy's band at half size stands in the upper left quarter. It is the same on `foundation-next` alone, from the Sun, without any body (`capture.mjs` with `STARS=1`, job `{"id":"sun","star":[0,0]}`), so it also lies over the pictures of this port. Whether a graphics card shows it is not known.
 
 ## Picture jobs, for a real card
 
