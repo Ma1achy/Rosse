@@ -130,7 +130,8 @@ export const clip = (x: number, a: number, b: number): number => x < a ? a : x >
 export const sq = (x: number): number => x * x;
 
 // ---- Fourier
-/** Transform of one length: radix 2 to 5 where it is made of those, else by Bluestein's chirp. In place, on pairs of lists. */
+const pr = new Float64Array(12), pi = new Float64Array(12), mr = new Float64Array(12), mi = new Float64Array(12);
+/** Transform of one length: by its prime factors where none is over 23, else by Bluestein's chirp. In place, on pairs of lists. */
 class Fft {
   private static readonly had = new Map<number, Fft>();
   static of(n: number): Fft { let f = this.had.get(n); if (!f) { if (this.had.size > 24) this.had.clear(); this.had.set(n, f = new Fft(n)); } return f; }
@@ -138,7 +139,7 @@ class Fft {
   private readonly tr: Float64Array; private readonly ti: Float64Array;
   private readonly chirp?: { m: number; f: Fft; wr: Float64Array; wi: Float64Array; br: Float64Array; bi: Float64Array; ar: Float64Array; ai: Float64Array };
   private constructor(readonly n: number) {
-    let r = n; for (const p of [4, 2, 3, 5]) while (r % p === 0) { this.factors.push(p); r /= p; }
+    let r = n; for (const p of [4, 2, 3, 5, 7, 11, 13, 17, 19, 23]) while (r % p === 0) { this.factors.push(p); r /= p; }
     this.c = new Float64Array(n); this.s = new Float64Array(n); this.tr = new Float64Array(n); this.ti = new Float64Array(n);
     for (let i = 0; i < n; i++) { this.c[i] = Math.cos(2 * Math.PI * i / n); this.s[i] = -Math.sin(2 * Math.PI * i / n); }
     if (r > 1) {
@@ -177,10 +178,17 @@ class Fft {
             let x = d + h, y = e + j; br[o + s] = x * c[t]! - y * w[t]!; bi[o + s] = x * w[t]! + y * c[t]!;
             x = a - f; y = b - g; br[o + 2 * s] = x * c[2 * t]! - y * w[2 * t]!; bi[o + 2 * s] = x * w[2 * t]! + y * c[2 * t]!;
             x = d - h; y = e - j; br[o + 3 * s] = x * c[3 * t]! - y * w[3 * t]!; bi[o + 3 * s] = x * w[3 * t]! + y * c[3 * t]!;
-          } else for (let r = 0; r < p; r++) {
-            let x = 0, y = 0;
-            for (let j = 0; j < p; j++) { const z = r * j % p * (n / p), u = ar[i + j * s * m]!, v = ai[i + j * s * m]!; x += u * c[z]! - v * w[z]!; y += u * w[z]! + v * c[z]!; }
-            const z = r * t; br[o + r * s] = x * c[z]! - y * w[z]!; bi[o + r * s] = x * w[z]! + y * c[z]!;
+          } else {
+            // An odd factor: terms j and p - j share a cosine and a sine.
+            const half = p >> 1, x0 = ar[i]!, y0 = ai[i]!; let x = x0, y = y0;
+            for (let j = 1; j <= half; j++) { const a = i + j * s * m, b = i + (p - j) * s * m; pr[j] = ar[a]! + ar[b]!; pi[j] = ai[a]! + ai[b]!; mr[j] = ar[a]! - ar[b]!; mi[j] = ai[a]! - ai[b]!; x += pr[j]!; y += pi[j]!; }
+            br[o] = x; bi[o] = y;
+            for (let r = 1; r <= half; r++) {
+              let ax = x0, ay = y0, bx = 0, by = 0;
+              for (let j = 1, z = r; j <= half; j++, z = z + r >= p ? z + r - p : z + r) { const e = c[z * (n / p)]!, f = w[z * (n / p)]!; ax += pr[j]! * e; ay += pi[j]! * e; bx -= mi[j]! * f; by += mr[j]! * f; }
+              const u = r * t, v = (p - r) * t; x = ax + bx; y = ay + by; br[o + r * s] = x * c[u]! - y * w[u]!; bi[o + r * s] = x * w[u]! + y * c[u]!;
+              x = ax - bx; y = ay - by; br[o + (p - r) * s] = x * c[v]! - y * w[v]!; bi[o + (p - r) * s] = x * w[v]! + y * c[v]!;
+            }
           }
         }
       }
