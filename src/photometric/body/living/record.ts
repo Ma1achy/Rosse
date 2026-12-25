@@ -14,6 +14,8 @@ export interface Planet {
   gravity: number; age: number;
   /** Share of the surface under the sea, 0 to 1. */
   water: number;
+  /** What that water takes, 1/m at 0.61, 0.55 and 0.465 um, where it is not the sea of an earth. */
+  takes?: readonly [number, number, number];
   /** Mean warmth at sea level, K. */
   warmth: number;
   /** Pa at sea level; 0: no air. */

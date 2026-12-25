@@ -105,11 +105,24 @@ fn mist_fall(m: MistBody, q: vec3f, fine: u32) -> f32 {
   let drop = 0.009 * (1.0 - mist) * (1.0 - mist) + 0.0011;
   return e * min(3.0 * water / drop, 14.0) * ((1.0 - mist) * clot * (1.0 + 0.8 * open) + mist * lace * lace);
 }
-fn mist_loss(m: MistBody, q: vec3f, fine: u32) -> f32 { if (m.sort == 1u) { return mist_fall(m, q, fine); } if (m.sort == 2u) { return mist_layer(m, q, fine); } if (m.sort == 3u) { return m.loss; } return mist_puff(m, q, fine); }
+// A deck of cloud over a whole country (wild-worlds/draw/wild.rs `dens`), its floor flat, its tops heaped, bent with its globe. wind: the share of the sky it covers, and one over twice the globe's radius.
+fn mist_deck(m: MistBody, p: vec3f, fine: u32) -> f32 {
+  let h = 0.5 + 0.5 * (p.z + dot(p.xy, p.xy) * m.wind.y) / m.half.z;
+  if (h <= 0.0 || h >= 1.0 || dot(p.xy, p.xy) > m.half.x * m.half.x) { return 0.0; }
+  let q = vec3f(p.xy, p.z * 1.4) / m.size + vec3f(m.seed * 3.7, m.seed, 0.0);
+  let bend = vec3f(mist_noise(q * 0.6), mist_noise(q * 0.6 + vec3f(5.0, 1.0, 2.0)), 0.0) * 0.45;
+  let n = mist_fbm(q + bend, fine);
+  let b = select(0.0, 0.5 - max(1.0 - abs(mist_fbm(q * 3.1 + bend * 2.0, max(fine, 2u) - 1u)) * 2.6, 0.0), fine > 2u);
+  let c = m.wind.x;
+  let x = 1.55 * c - 0.42 + 1.05 * n - 0.16 * b - 0.75 * pow(h, 1.6) * (1.1 - 0.5 * c);
+  return m.loss * smoothstep(0.0, 0.32, x) * smoothstep(0.0, 0.10, h) * smoothstep(m.half.x, 0.8 * m.half.x, length(p.xy));
+}
+fn mist_loss(m: MistBody, q: vec3f, fine: u32) -> f32 { if (m.sort == 4u) { return mist_deck(m, q, fine); } if (m.sort == 1u) { return mist_fall(m, q, fine); } if (m.sort == 2u) { return mist_layer(m, q, fine); } if (m.sort == 3u) { return m.loss; } return mist_puff(m, q, fine); }
 // From and to where a ray is in the body, m. o: the eye from its origin, on its axes.
 fn mist_span(m: MistBody, o: vec3f, d: vec3f) -> vec2f {
-  if (m.sort == 1u || m.sort == 2u) {
-    let low = select(-m.half, vec3f(-m.half.y, -m.half.y, -m.half.z), m.sort == 1u);
+  if (m.sort == 1u || m.sort == 2u || m.sort == 4u) {
+    // A deck sinks with its globe toward its edge.
+    let low = select(-m.half - vec3f(0.0, 0.0, select(0.0, m.half.x * m.half.x * m.wind.y, m.sort == 4u)), vec3f(-m.half.y, -m.half.y, -m.half.z), m.sort == 1u);
     let high = select(m.half, vec3f(m.half.y, m.half.y, 0.5), m.sort == 1u);
     let i = 1.0 / select(d, vec3f(1e-9), abs(d) < vec3f(1e-9));
     let a = (low - o) * i;
@@ -184,7 +197,7 @@ fn mist_gather(b: Ball, eye: vec3f, d: vec3f, end: f32, own: f32, dim: vec4f) {
 fn mist_walk(b: Ball, m: MistBody, eye: vec3f, d: vec3f, from_: f32, to: f32, own: f32, dim: vec4f) -> MistHit {
   let o = mist_own(m, eye - m.at);
   let w = mist_own(m, d);
-  let steps = select(MIST_PUFF_STEPS, MIST_FALL_STEPS, m.sort == 1u);
+  let steps = select(select(MIST_PUFF_STEPS, MIST_FALL_STEPS, m.sort == 1u), u32(clamp((to - from_) / (m.size * 0.09), 14.0, 90.0)), m.sort == 4u);
   let dt = (to - from_) / f32(steps);
   // Detail down to two pixels.
   let even = m.sort == 3u;
@@ -212,12 +225,18 @@ fn mist_walk(b: Ball, m: MistBody, eye: vec3f, d: vec3f, from_: f32, to: f32, ow
     ways[k] = mist_own(m, l.dir);
     turns[k] = dot(d, l.dir);
   }
+  var glow = vec3f(0.0);
   for (var i = 0u; i < steps && got.left > 0.005; i++) {
     let t = from_ + (f32(i) + own) * dt;
     let q = o + w * t;
+    if (lamp_count() > 0u && i % 4u == 0u) {
+      // Small lamps light it from all sides alike.
+      glow = vec3f(0.0);
+      for (var j = 0u; j < lamp_count(); j++) { glow += lamp_at(j, eye + d * (from_ + (f32(i) + 2.0) * dt)).light * 0.0795775; }
+    }
     let loss = mist_loss(m, q, fine) * m.there;
     if (loss <= 0.0) { continue; }
-    var light = 0.5 * sky / 3.14159265 * select(0.35 + 0.65 * exp(-0.3 * loss * lump), 1.0, even);
+    var light = 0.5 * sky / 3.14159265 * select(0.35 + 0.65 * exp(-0.3 * loss * lump), 1.0, even) + glow;
     for (var k = 0u; k < suns; k++) {
       if (all(beams[k] <= vec3f(0.0))) { continue; }
       if (even) {
@@ -255,18 +274,42 @@ fn mist_met(o: Haze, before: f32, t: f32) -> Haze {
   return h;
 }
 
-// Small lamps of things: glowing plants, fireflies, windows (engine/surface/lamps.ts). Nothing stands in their way here.
+// Small lamps of things: glowing plants, fireflies, windows (engine/surface/lamps.ts). Nothing stands in their way here but the air, as thick as it is by the ground.
 fn lamp_count() -> u32 { return u32(air.mist.z); }
 struct LampHere { way: vec3f, light: vec3f }
 fn lamp_at(i: u32, p: vec3f) -> LampHere {
   let a = air.lamps[2u * i];
   let q = a.xyz - p;
   let far = dot(q, q);
-  return LampHere(q / sqrt(max(far, 1e-12)), air.lamps[2u * i + 1u].rgb / (far + a.w * a.w));
+  return LampHere(q / sqrt(max(far, 1e-12)), air.lamps[2u * i + 1u].rgb / (far + a.w * a.w) * exp(-0.001 * (air.gas.rgb + air.taken.rgb) * sqrt(far)));
 }
 // Their light on a face, both on the view's axes. p: m from the eye.
 fn lamps_on(p: vec3f, n: vec3f) -> vec3f {
   var sum = vec3f(0.0);
   for (var i = 0u; i < lamp_count(); i++) { let l = lamp_at(i, p); sum += l.light * max(dot(n, l.way), 0.0); }
+  return sum;
+}
+// Their light that the air of a ray throws to the eye. h: km over the ground where the ray begins; end: km. Each lamp is asked at four places that see equal angles of it.
+const LAMP_LOOKS = 4u;
+fn lamps_air(from_: vec3f, d: vec3f, h: f32, end: f32) -> vec3f {
+  let g = exp(-h / air.scale) * air.gas.rgb * 0.001;
+  let m = air_dust(h) * 0.001;
+  let lost = g + m * air.taken.rgb;
+  var sum = vec3f(0.0);
+  for (var i = 0u; i < lamp_count(); i++) {
+    let a = air.lamps[2u * i];
+    let q = a.xyz - from_;
+    let along = dot(q, d);
+    let side = sqrt(max(dot(q, q) - along * along, 0.0) + a.w * a.w + 1e-4);
+    let low = atan(-along / side);
+    let wide = (atan((min(end * 1000.0, 2e4) - along) / side) - low) / f32(LAMP_LOOKS);
+    var here = vec3f(0.0);
+    for (var j = 0u; j < LAMP_LOOKS; j++) {
+      let turn = low + (f32(j) + 0.5) * wide;
+      let mu = -sin(turn);
+      here += (g * 0.0596831 * (1.0 + mu * mu) + m * air.scatter.rgb * air_phase(mu)) * exp(-lost * (along + side * tan(turn) + side / cos(turn)));
+    }
+    sum += air.lamps[2u * i + 1u].rgb * here * wide / side;
+  }
   return sum;
 }
