@@ -1,0 +1,43 @@
+name: Jets
+on:
+  push:
+    branches: ['suite/jets']
+permissions:
+  contents: read
+jobs:
+  solve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { name: double0, run: 'RadioJets 21 144 double0 kind=double refine=.5 limit=20000' }
+          - { name: plume0, run: 'RadioJets 31 128 plume0 kind=plume refine=.6 stop=.88 limit=20000' }
+          - { name: plume1, run: 'RadioJets 32 128 plume1 kind=plume refine=.6 stop=.88 limit=20000' }
+          - { name: m87, run: 'RadioJets 6 416 m87 kind=kpc over=1.8 limit=20000' }
+          - { name: far0, run: 'YoungStar 14 256 far0 refine=.6 n0=2000. side=0 limit=20000' }
+          - { name: far1, run: 'YoungStar 14 256 far1 refine=.6 n0=2000. side=1 limit=20000' }
+          - { name: near0, run: 'YoungStar 12 400 near0 length=64. n0=2500. amb=.05 wide=.28 tmax=40 side=0 limit=20000' }
+          - { name: near1, run: 'YoungStar 12 400 near1 length=64. n0=2500. amb=.05 wide=.28 tmax=40 side=1 limit=20000' }
+          - { name: front, run: 'Front 1 152 front refine=.36 stop=.5 limit=20000' }
+          - { name: lit, run: 'LitGas 1 240 lit stop=1.3 limit=20000' }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install numpy pillow
+      - run: |
+          cd photoreal/tools/objects/jets-2
+          python3 run.py ${{ matrix.run }} 2>&1 | tee ${{ matrix.name }}.log
+          ls -l
+          test -s ${{ matrix.name }}.npz && tail -1 ${{ matrix.name }}.log | grep -q done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            photoreal/tools/objects/jets-2/${{ matrix.name }}.npz
+            photoreal/tools/objects/jets-2/${{ matrix.name }}.log
+          retention-days: 7
