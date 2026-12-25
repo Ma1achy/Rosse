@@ -18,7 +18,7 @@ import { NEBULAE_AT, STIR_STRETCH } from '../../src/photometric/volume/tiles';
 import { findScenario } from '../../src/photometric/presets';
 import { generateProceduralSplats } from '../../src/photometric/procedural';
 import { VT_SHELL_BUILD_WGSL } from '../../src/photometric/volume/fill';
-import { PnRows, ShellRows, VT_FRAME_ROWS as F, VT_PN_ROWS, VT_SHELL_ROWS, VT_SYSTEM_ROWS, VtFrameRow } from '../../src/photometric/volume/layout';
+import { PnRows, ShellRows, VT_FRAME_ROWS as F, VT_NODE_WORDS, VT_PN_ROWS, VT_SHELL_ROWS, VT_SYSTEM_ROWS, VtFrameRow } from '../../src/photometric/volume/layout';
 import { lightBox, lightRow, SHELL_ATLAS, shapeBox, shapeRow, SHELL_SIZES, shellCellBytes, shellJob, shellPasses, shellRows, shellWorkFloats, sizeRow } from '../../src/photometric/volume/remnant-gpu';
 import { coarseAt, globuleRows, pnGalaxy, pnPrims, pnSlots, PN_ATLAS, PN_GLOBULE_ROWS } from '../../src/photometric/volume/pn-gpu';
 import { PN_FLOATS } from '../../src/photometric/physics/planetary/population';
@@ -116,5 +116,5 @@ tables.set(dustFieldUniform(sceneDust(ctx)), 4 * F); tables.set([0, 1, kpc, 1], 
 const tree = new VtTree();
 tree.addSystem({ rotation: [1, 0, 0, 0, 1, 0, 0, 0, 1], scale: 1, translation: [0, 0, 0], aabbLo: [-4, -4, -1], aabbHi: [4, 4, 1], rootLevel: -2, maxLevel: 4, kpcPerUnit: kpc, tableRow: F, eyeRow: F });
 process.stdout.write(JSON.stringify({ common: [fieldSrc, traverseSrc, nebSrc, dustIrSrc, gatherSrc, sampleSrc].map(strip).join('\n') + '\n', march: marches, build: VT_SHELL_BUILD_WGSL, objects: list, pcPerUnit: pc, far: FAR, units: lightUnits(),
-  tables: b64(tables), tableRows: base + Math.max(VT_SHELL_ROWS * slots.length, VT_PN_ROWS + PN_GLOBULE_ROWS), primsMax: slots.length, placeRow: VtFrameRow.places, shellAtlas: [SHELL_ATLAS.width, SHELL_ATLAS.height], tiles: [PN_ATLAS[0], NEBULAE_AT + PN_ATLAS[1], Math.max(NEBULAE_AT, PN_ATLAS[2])], nebulaeAt: NEBULAE_AT,
+  tables: b64(tables), tableRows: base + Math.max(VT_SHELL_ROWS * slots.length, VT_PN_ROWS + PN_GLOBULE_ROWS), primsMax: slots.length, nodeWords: VT_NODE_WORDS, placeRow: VtFrameRow.places, shellAtlas: [SHELL_ATLAS.width, SHELL_ATLAS.height], tiles: [PN_ATLAS[0], NEBULAE_AT + PN_ATLAS[1], Math.max(NEBULAE_AT, PN_ATLAS[2])], nebulaeAt: NEBULAE_AT,
   systems: Array.from(new Uint32Array(tree.systemBuffer().buffer)), lut: Array.from(gamerLut(GAMER_DEFAULTS)), stir: Array.from(stirTile(STIR_STRETCH)), flow: Array.from(stirFlow(stirTile(STIR_STRETCH))), stirN: STIR_N }));
