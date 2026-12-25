@@ -10,7 +10,7 @@ import { type Part, MOST_MATS, coarser, gather, matsOf, pack, placeOn, spanOf } 
 import type { LaidCopy, LaidMaker, LaidMaterial, LaidMesh, LaidScene, Rows, V3 } from './scene';
 import wgsl from './laid.wgsl?raw';
 
-/** Parts of the scene that `ask` gives, or a body its maker cuts at each level; `side`: of its cells at level 0 to 3, m. */
+/** Parts of the scene that `ask` gives, or a body its maker cuts at each level; `cellsM`: of its cells at level 0 to 3, m. A cut may say in which order its materials stand (`mats`). */
 export type Source = { ask: unknown; parts: readonly Part[] } | { cut: unknown; cellsM: readonly number[] };
 /** `mats`: its materials, as dress.ts packs them. `mid`, `half`: the ball that stands for it from afar. */
 export interface Shape { of: Source; mid: V3; half: V3; mats: readonly number[] }
@@ -60,20 +60,24 @@ export function item(n: number, place: { frame: string; offset: [number, number,
     const mids = l.map(c => placeOn(c.m, ...shape.mid)), at = [0, 1, 2].map(k => { const v = mids.map(q => q[k]!); return (Math.min(...v) + Math.max(...v)) / 2; }) as unknown as V3;
     return { count: l.length, at, reachM: Math.max(...l.map((c, i) => 1.01 * r * stretch(c.m) + Math.hypot(mids[i]![0] - at[0], mids[i]![1] - at[1], mids[i]![2] - at[2]))) };
   });
-  return { n, place, data: { ...shape, spanM: Math.max(...groups.map(g => Math.hypot(...g.at) + g.reachM), ...(mists ?? []).map(q => Math.hypot(...q.at) + (q.is === 'fall' ? 2 * q.high + 33 * Math.hypot(...q.wind) + 2 * q.half : Math.hypot(...q.half))), ...(lamps ?? []).map(q => Math.hypot(...q.p))), grow: Math.max(...copies.map(c => stretch(c.m))), ...mists?.length && { mists }, ...lamps?.length && { lamps } }, pieces: parts.flat(), groups };
+  return { n, place, data: { ...shape, spanM: Math.max(...groups.map(g => Math.hypot(...g.at) + g.reachM), ...(mists ?? []).map(q => Math.hypot(...q.at) + (q.is === 'drop' ? 2 * q.high + q.half + 6 : q.is === 'fall' ? 2 * q.high + 33 * Math.hypot(...q.wind) + 2 * q.half : Math.hypot(...q.half))), ...(lamps ?? []).map(q => Math.hypot(...q.p))), grow: Math.max(...copies.map(c => stretch(c.m))), ...mists?.length && { mists }, ...lamps?.length && { lamps } }, pieces: parts.flat(), groups };
 }
 /** What a level is off by, m: half a cell. */
 const offBy = (t: Thing, l: number) => t.grow * ('cut' in t.of ? 0.3 * t.of.cellsM[l]! : l === LEVELS - 1 ? 1e-5 * Math.max(...t.half) : Math.max(...t.half) / COARSE[l]!);
 const keys = new Map<string, Source>(), keyOf = (t: Thing): Source => { const k = JSON.stringify(t.of); return keys.get(k) ?? keys.set(k, t.of).get(k)!; };
 
-export function wordsOf(maker: LaidMaker, q: Source, level: number) {
-  if ('cut' in q) return pack(gather([maker.cut!(q.cut, level)], [{ mesh: 0 }]));
+export function wordsOf(maker: LaidMaker, q: Source, level: number, skied = false) {
+  if ('cut' in q) {
+    const all = gather([maker.cut!(q.cut, level)], [{ mesh: 0 }], (q.cut as { mats?: readonly number[] }).mats); let o = all;
+    for (let n = 400; o.index.length / 3 > (maker.most ?? Infinity); n *= 0.7) o = coarser(all, spanOf(all) / n);
+    return pack(o, skied);
+  }
   const whole = gather(maker.scene(q.ask).meshes, q.parts);
-  return pack(level === LEVELS - 1 ? whole : coarser(whole, spanOf(whole) / COARSE[level]!));
+  return pack(level === LEVELS - 1 ? whole : coarser(whole, spanOf(whole) / COARSE[level]!), skied);
 }
 
 const NAMES = Array.from({ length: MOST_MATS * OLD_MAT }, (_, i) => `m${i}`);
-export function laidKind<T extends SettingsSpec = Record<never, never>>(id: string, maker: LaidMaker, o: Pick<Kind, 'under'> & Partial<Pick<Kind, 'imagined' | 'fields' | 'wanted'>> & { settings?: T; layers: NonNullable<Kind['place']>['layers']; items(ctx: PlaceContext<any>, cell: Cell): Iterable<Item<Thing, Copy>>; /** The first job of a worker makes the whole scene: how long that takes. */ sceneMs?: number }) {
+export function laidKind<T extends SettingsSpec = Record<never, never>>(id: string, maker: LaidMaker, o: Pick<Kind, 'under'> & Partial<Pick<Kind, 'imagined' | 'fields' | 'wanted'>> & { /** Its meshes say how much of the sky each corner sees, and one looks through its panes. */ skied?: boolean; settings?: T; layers: NonNullable<Kind['place']>['layers']; items(ctx: PlaceContext<any>, cell: Cell): Iterable<Item<Thing, Copy>>; /** The first job of a worker makes the whole scene: how long that takes. */ sceneMs?: number }) {
   return kind({
     id, under: o.under, ...o.imagined && { imagined: true as const }, ...o.settings && { settings: o.settings }, ...o.fields && { fields: o.fields }, ...o.wanted && { wanted: o.wanted as never },
     place: { layers: o.layers, items: o.items },
@@ -88,8 +92,8 @@ export function laidKind<T extends SettingsSpec = Record<never, never>>(id: stri
     row: { fixed: { mid: 'vec3f', half: 'vec3f', ...Object.fromEntries(NAMES.map(n => [n, 'f32' as const])) } },
     fixed: (t: Thing) => ({ mid: t.mid, half: t.half, ...Object.fromEntries(NAMES.map((n, i) => [n, t.mats[i] ?? 0])) }) as never,
     piece: { row: { fixed: { a: 'vec4f', b: 'vec4f', c: 'vec4f', tint: 'vec3f' } }, values: (c: Copy) => ({ a: c.m.slice(0, 4), b: c.m.slice(4, 8), c: c.m.slice(8, 12), tint: c.tint }) },
-    jobs: Object.fromEntries(Array.from({ length: LEVELS }, (_, l) => [`cut${l}`, { estimateMs: o.sceneMs ?? 8000, keep: `${maker.version}|laid-1`, of: keyOf, run: (q: Source) => wordsOf(maker, q, l) }])),
-    gpu: { wgsl: `${oldWgsl}\nconst LAID_MATS = 6u;\nconst OLD_MAT_WORDS = ${OLD_MAT}u;\n${wgsl.replaceAll('KIND_', `${wgslName(id)}_`)}` },
+    jobs: Object.fromEntries(Array.from({ length: LEVELS }, (_, l) => [`cut${l}`, { estimateMs: o.sceneMs ?? 8000, keep: `${maker.version}|laid-${o.skied ? 2 : 1}`, of: keyOf, run: (q: Source) => wordsOf(maker, q, l, o.skied) }])),
+    gpu: { ...o.skied && { sky: true as const, panes: true as const }, wgsl: `${oldWgsl}\nconst LAID_SKIED = ${!!o.skied};\nconst LAID_MATS = 6u;\nconst OLD_MAT_WORDS = ${OLD_MAT}u;\n${wgsl.replaceAll('KIND_', `${wgslName(id)}_`)}` },
   });
 }
 export type { LaidCopy };
