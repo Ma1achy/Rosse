@@ -2,6 +2,7 @@
  * The star system a session is at: made from its record, placed anew for every moment and eye, and handed to the renderer. A star of the galaxy has a system only from
  * the time one sets out for it. On the way the star is one of the star field's points; where the field ends in front of the eye, the system's own suns take over.
  */
+import { DISCS } from '../universe/systems/hole';
 import { cameraEye, cameraPlace, cameraRotationMatrix, computeAdaptiveNearClipHr, cameraFocalPx } from '../core/camera';
 import { convert, type Frame } from '../core/frames';
 import { pcg4d } from '../core/rng';
@@ -13,11 +14,14 @@ import { RADIATIVE_SPLAT_3D_FLOATS, Word } from '../photometric/types';
 import { edited, readEdits, type Edits } from '../universe/systems/edit';
 import { makeSystem } from '../universe/systems/make';
 import { path, places } from '../universe/systems/orbit';
+import { YOUNG_DISCS } from '../universe/systems/young';
 import { bodyOf, gravity, massOf, periodOf, type Spec, type StarSystem, type V3 } from '../universe/systems/record';
 import type { RendererSession } from './renderer-session';
+import { bentScene, readBent } from '../photometric/lens/places';
+import type { Bent } from '../photometric/lens/scene';
 
 /** What a link keeps of a system: the seed's numbers, where it stands (scene units), and what was changed. */
-export interface SavedSystem extends Spec { at: V3; edits?: Edits; /** Most bodies in a picture of it, where a person chose. */ most?: number; /** Its star is one of the galaxy's own points, seen until one is near. */ star?: boolean }
+export interface SavedSystem extends Spec { at: V3; edits?: Edits; /** Most bodies in a picture of it, where a person chose. */ most?: number; /** Its star is one of the galaxy's own points, seen until one is near. */ star?: boolean; /** What bends its light or how one flies through it (photometric/lens/scene.ts). */ bent?: Bent }
 export interface HeldStar { at: V3; /** of the Sun's red light */ light: number; /** Gyr */ age: number; metals: number; word: number; pixels: number; distance: number }
 
 const half = (h: number) => { const e = h >> 10 & 31, m = h & 1023, s = h & 32768 ? -1 : 1; return s * (e === 0 ? m * 2 ** -24 : (1 + m / 1024) * 2 ** (e - 15)); };
@@ -32,9 +36,11 @@ const finite = (x: unknown): x is number => typeof x === 'number' && Number.isFi
 /** A link's words about a system, or null when they are not sound. */
 export function readSystem(x: unknown): SavedSystem | null {
   const s = x as SavedSystem | null;
-  if (!s || typeof s !== 'object' || !finite(s.seed) || s.seed < 0 || s.seed > Number.MAX_SAFE_INTEGER || !finite(s.mass) || s.mass < .05 || s.mass > (s.fed ? 1e11 : 150) || s.fed !== undefined && !(finite(s.fed) && s.fed >= 1e-6 && s.fed <= 1e-2 && s.mass >= 3) || !finite(s.age) || s.age <= 0 || s.age > 14 || !finite(s.metals) || Math.abs(s.metals) > 4) return null;
+  if (!s || typeof s !== 'object' || !finite(s.seed) || s.seed < 0 || s.seed > Number.MAX_SAFE_INTEGER || !finite(s.mass) || s.mass < .05 || s.mass > (s.fed ? 1e11 : 150) || s.fed !== undefined && !(finite(s.fed) && s.fed >= 1e-6 && s.fed <= 1 && s.mass >= 3) || s.disc !== undefined && !(s.fed !== undefined && Object.hasOwn(DISCS, s.disc)) || s.birth !== undefined && !(typeof s.birth === 'string' && Object.hasOwn(YOUNG_DISCS, s.birth) && (s.since === undefined || typeof s.since === 'string' && /^-?\d{1,40}$/.test(s.since))) || !finite(s.age) || s.age <= 0 || s.age > 14 || !finite(s.metals) || Math.abs(s.metals) > 4) return null;
   if (!Array.isArray(s.at) || s.at.length !== 3 || !s.at.every(v => finite(v) && Math.abs(v) < 1e3)) return null;
-  return { seed: Math.floor(s.seed), mass: s.mass, age: s.age, metals: s.metals, at: [s.at[0], s.at[1], s.at[2]], ...(finite(s.stars) ? { stars: s.stars } : {}), ...(finite(s.light) && s.light > 0 ? { light: s.light } : {}), ...(s.star ? { star: true } : {}), ...(s.fed ? { fed: s.fed } : {}), ...(finite(s.most) ? { most: Math.min(MOST_EVER, Math.max(2, Math.round(s.most))) } : {}), edits: readEdits(s.edits) };
+  const bent = s.bent === undefined ? undefined : readBent(s.bent);
+  if (bent === null) return null;
+  return { ...(bent ? { bent } : {}), seed: Math.floor(s.seed), mass: s.mass, age: s.age, metals: s.metals, at: [s.at[0], s.at[1], s.at[2]], ...(finite(s.stars) ? { stars: s.stars } : {}), ...(finite(s.light) && s.light > 0 ? { light: s.light } : {}), ...(s.star ? { star: true } : {}), ...(s.fed ? { fed: s.fed } : {}), ...(s.disc !== undefined ? { disc: s.disc } : {}), ...(s.birth ? { birth: s.birth, ...(s.since ? { since: s.since } : {}) } : {}), ...(finite(s.most) ? { most: Math.min(MOST_EVER, Math.max(2, Math.round(s.most))) } : {}), edits: readEdits(s.edits) };
 }
 /** Every star's own seed: from the galaxy's, the star's number and its place. */
 export function seedOf(galaxy: number, word: number, at: V3): number {
@@ -86,7 +92,9 @@ export class StarSystemHost {
     const { camera, clock } = this.session, eye = this.eye(), key = JSON.stringify([String(clock.now), eye, this.most, camera.flyQuat, camera.mode]);
     if (key === this.key) return;
     this.key = key;
-    const scene = placed(this.system, this.frame, clock.now, eye, this.most, this.kept), near = this.near(eye);
+    const plain = placed(this.system, this.frame, clock.now, eye, this.most, this.kept), scene = this.saved?.bent ? bentScene(plain, this.saved.bent, clock.now) : plain, near = this.near(eye);
+    // The sand one has gone down to stays while its world is in the picture (ui/engine.ts, goSand).
+    const lies = this.scene?.small?.filter(t => t.name && scene.spheres.some(b => b.id === t.on)); if (lies?.length) scene.small = [...(scene.small ?? []).filter(t => !t.name), ...lies];
     this.scene = scene; this.shown = near;
     this.session.showSystem(scene, near);
     // The camera rode along with the ball it is at: that is no change to answer.
@@ -155,12 +163,11 @@ export class StarSystemHost {
     if (!s) return null;
     let up = id;
     for (let k = 0; k < 8 && bodyOf(s, up)?.about; k++) up = bodyOf(s, up)!.about!;
-    const reach = Math.max(...s.bodies.filter(b => b.about === up && b.orbit && b.kind === 'planet').map(b => b.orbit!.a * (1 + b.orbit!.e)), 0) || Math.max(...s.bodies.map(b => b.orbit?.a ?? (b.fed ? 10 * b.radius : 0)), 1e11);
+    const reach = Math.max(...s.bodies.filter(b => b.about === up && b.orbit && b.kind === 'planet').map(b => b.orbit!.a * (1 + b.orbit!.e)), 0) || Math.max(...s.bodies.map(b => b.orbit?.a ?? (b.fed ? 10 * b.radius : b.birth ? 1.5e13 : 0)), 1e11);
     return { at: outward(s)(places(s, this.session.clock.now).get(up)!), reach };
   }
   /** For the map: orbits as places in m on the system's axes, with names, and the belts as pairs of circles. Data only; the interface draws. */
-  map(): SystemMap | null {
-    const s = this.system;
+  map(s = this.system): SystemMap | null {
     if (!s) return null;
     const flip = outward(s), where = places(s, this.session.clock.now), at = (id: string) => flip(where.get(id)!), from = (id: string | null, p: V3[]) => { const c = id ? at(id) : [0, 0, 0]; return p.map(q => { const v = flip(q); return [v[0] + c[0]!, v[1] + c[1]!, v[2] + c[2]!] as V3; }); };
     const orbits: OrbitLine[] = s.bodies.filter(b => b.orbit).map(b => ({ id: b.id, name: b.name, kind: b.kind, about: b.about!, points: from(b.about, path(s, b.about, b.orbit!, b.orbit!.e > .7 ? 192 : 96)), days: periodOf(s, b.id) / 86400 }));
