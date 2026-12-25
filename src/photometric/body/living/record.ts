@@ -20,6 +20,8 @@ export interface Planet {
   pressure: number; gases: Gases;
   /** Depth of its haze or dust at 0.55 um over level ground, and what it is. */
   haze: number; hazeKind: 'salt' | 'dust' | 'tar' | 'damp' | 'fine' | 'clear' | 'spray' | 'ice' | 'red' | 'soot' | 'sulphur';
+  /** What lies in its lakes and rivers, where that is not water: how it bends light, and the warmth, K, below which it is ice. */
+  liquid?: { index: number; freezes: number };
   /** Seconds a turn, and the pole's tilt, rad. */
   day: number; tilt: number;
   /** One face always to its star: the sun stands in its sky. */

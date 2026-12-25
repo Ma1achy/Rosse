@@ -23,7 +23,7 @@ export type PaintKind = 'first-earth' | WorldKind;
 /** `GeoWorld`: a world of cloud/planet-geology (land-makers/geology). */
 export type MadeKind = SoilKind | PaintKind | GeoWorld | SiteWorld;
 /** An old landform laid on a world of this size (land-makers/site.ts). `soil`: its ground sends light back as loose soil does. */
-export interface SiteWorld { site: string; radiusM: number; gravity: number; star?: { T: number; radius: number; flux: number }; soil?: true; /** It has water, whose colour from below is painted; and its air, where it is not thin as on Mars or none. */ wet?: true; /** Some of it glows. */ hot?: true; air?: 'earth' | 'dusty' | 'titan' | 'mars' }
+export interface SiteWorld { site: string; radiusM: number; gravity: number; star?: { T: number; radius: number; flux: number }; soil?: true; /** It has water, whose colour from below is painted; and its air, where it is not thin as on Mars or none. */ wet?: true; /** Some of it glows. */ hot?: true; air?: 'earth' | 'dusty' | 'titan' | 'thick' | 'mars' }
 /** What a maker has for a round piece of ground: its height, m, and channels at a direction on its own axes, from the broad fields there. */
 interface Piece { focus(d: V3, rad: number): void; at(d: V3, fields: Float64Array, out: { h: number; c: Float64Array }): void; broad?(d: V3, fields: Float64Array, ask?: boolean): number | null; known?: number | null }
 export interface MadeWorld { kind: MadeKind; old: { R: number; kind: Kind }; channels: number; broad: (d: V3, out: Float64Array, at?: number) => void; piece: (mid: V3, rad: number, texel: number) => Piece; /** Of a mix of soils. */ colour?: Colour }

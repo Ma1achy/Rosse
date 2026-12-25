@@ -13,7 +13,7 @@ const thing = (mists: readonly Mist[], at = [0, 0, -500], key = 'a') => ({ at, a
 const HAZE = 'struct Haze { light: vec3f, soft: vec3f, sharp: vec3f }', forms = mistWgsl.slice(mistWgsl.indexOf('const MIST_FALL_STEPS'), mistWgsl.indexOf('// Depth of all mist')), met = mistWgsl.slice(mistWgsl.indexOf('fn mist_met('));
 function run(m: Mist | null, points: number[][], main: string): Float32Array {
   const rows = mistRows(m ? mistsOf([thing([m])]) : [], () => 1, 100), out = new Float32Array(points.length * 4), at = new Float32Array(points.flatMap(p => [...p, 0].slice(0, 4)));
-  new WgslExec(new WgslParser().parse(`struct AirData { mist: vec4f, mists: array<vec4f, ${MOST_MIST * 6}> }
+  new WgslExec(new WgslParser().parse(`struct AirData { mist: vec4f, mists: array<vec4f, ${MOST_MIST * 6}>, store: array<u32> }
 ${HAZE}
 @group(0) @binding(0) var<storage, read> air: AirData;
 @group(0) @binding(1) var<storage, read> at: array<vec4f>;

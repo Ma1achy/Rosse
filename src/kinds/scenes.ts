@@ -6,6 +6,7 @@ import { scenes as alienThings } from './alien-things/scenes';
 import { scenes as fern } from './fern/scenes';
 import { scenes as floatingIsle } from './floating-isle/scenes';
 import { scenes as groundPieces } from './ground-pieces/scenes';
+import { scenes as hangingRock } from './hanging-rock/scenes';
 import { scenes as herb } from './herb/scenes';
 import { scenes as laidBuilding } from './laid-building/scenes';
 import { scenes as looseStones } from './loose-stones/scenes';
@@ -15,4 +16,4 @@ import { scenes as spaceStation } from './space-station/scenes';
 import { scenes as tree } from './tree/scenes';
 import { scenes as template } from './template/scenes';
 
-export const SCENES: Readonly<Record<string, readonly KindScene[]>> = { template, 'loose-stones': looseStones, 'ground-pieces': groundPieces, 'laid-building': laidBuilding, tree, 'far-wood': farWood, fern, 'space-station': spaceStation, 'space-ship': spaceShip, herb, 'rock-wall': rockWall, 'floating-isle': floatingIsle, 'alien-things': alienThings, 'alien-animal': alienAnimal };
+export const SCENES: Readonly<Record<string, readonly KindScene[]>> = { template, 'loose-stones': looseStones, 'ground-pieces': groundPieces, 'laid-building': laidBuilding, tree, 'far-wood': farWood, fern, 'space-station': spaceStation, 'space-ship': spaceShip, herb, 'rock-wall': rockWall, 'floating-isle': floatingIsle, 'alien-things': alienThings, 'alien-animal': alienAnimal, 'hanging-rock': hangingRock };
