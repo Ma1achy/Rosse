@@ -5,6 +5,7 @@
 import type { Digicam } from './digicam';
 import type { Picture, Row } from './rows';
 import type { Made } from './universes';
+import { commonIn, type Settings } from '../universe/common';
 
 export class UniversePage {
   /** The one that is being thought up. `words`: what was typed for its seed; they stay here, only the number is kept. */
@@ -62,22 +63,22 @@ export class UniversePage {
     const all = this.picturesOf(u); return { made: u, last: u.last?.name ?? '', pictures: all.length, small: all.find(x => x.small) };
   }
   /** Notes where one is in the universe that is open, for the next time. Also when the page goes away. */
-  stamp() { const e = this.m.engine, u = e?.shelf.list.find(x => x.seed === e.universe); if (e && u && !this.making) { u.last = e.saved(); e.shelf.write(); } }
+  stamp() { const e = this.m.engine, u = e?.madeHere(); if (e && u && !this.making) { u.last = e.saved(); e.shelf.write(); } }
   private create() {
     const e = this.m.engine!, d = this.draft!, u = { name: d.name || (d.words || 'Universe ' + d.seed), seed: d.seed, start: d.start };
-    this.goInto(u.name, u.seed, u.start, () => { e.shelf.add(u); this.draft = null; });
+    this.goInto(u.name, u.seed, u.start, () => { e.entered = e.shelf.add(u).id; this.draft = null; });
   }
   private enter(u: Made) {
     const e = this.m.engine!;
-    if (!u.last) return this.goInto(u.name, u.seed, u.start);
+    if (!u.last) return this.goInto(u.name, u.seed, u.start, () => { e.entered = u.id; }, u);
     this.stamp(); this.m.closePage();
-    if (e.restore({ ...u.last, universe: u.seed })) { this.m.mode = e.mode; this.m.sound('ok'); this.m.tell(u.name, 'green'); } else this.goInto(u.name, u.seed, u.start);
+    if (e.restore({ ...u.last, universe: u.seed }, false, commonIn(u))) { e.entered = u.id; this.m.mode = e.mode; this.m.sound('ok'); this.m.tell(u.name, 'green'); } else this.goInto(u.name, u.seed, u.start, () => { e.entered = u.id; }, u);
   }
   /** The scene goes on until the first galaxy of the other universe is there. */
-  private goInto(name: string, seed: number, start: Made['start'], then?: () => void) {
+  private goInto(name: string, seed: number, start: Made['start'], then?: () => void, how: Settings = {}) {
     const e = this.m.engine!; if (this.making) return this.m.sound('no');
     this.stamp(); this.making = true; this.m.closePage(); this.m.sound('ok'); this.m.tell('Making ' + name, 'white', 120000);
-    e.begin(seed, start).then(() => { this.making = false; then?.(); this.m.mode = e.mode; this.m.sound('ok'); this.m.tell(name, 'green'); },
+    e.begin(seed, start, how).then(() => { this.making = false; then?.(); this.m.mode = e.mode; this.m.sound('ok'); this.m.tell(name, 'green'); },
       (x: unknown) => { console.error(x); this.making = false; e.history.undo(); this.m.sound('no'); this.m.tell(/Nothing like that within reach/.test(String(x)) ? 'No such galaxy near the middle. Try another start' : name + ' could not be made', 'amber', 8000); });
   }
   /** A universe from a file. False when it is none. */
