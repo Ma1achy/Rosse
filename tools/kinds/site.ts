@@ -7,10 +7,11 @@ import { mat3ToQuat, type CameraState } from '../../src/core/camera';
 import { convert, convertVector, PC_PER_KM } from '../../src/core/frames';
 import { groundOf } from '../../src/engine/surface/frame';
 import type { Maker } from '../../src/ground/makers';
-import { direction, faceOf } from '../../src/photometric/body/land/cube';
+import { direction, faceOf, finestLevel } from '../../src/photometric/body/land/cube';
+import { groundHeight, world as worldOf } from '../../src/photometric/body/land/relief';
 import { systemFrames, type BodyScene } from '../../src/photometric/body/scene';
 import { flightFrames } from '../../src/photometric/scene/frames';
-import { onOrbit } from '../../src/craft/orbit';
+import { onOrbit } from '../../src/made/orbit';
 import { placeAt } from '../../src/engine/way';
 import { G, type StarSystem } from '../../src/universe/systems/record';
 
@@ -32,7 +33,7 @@ export function onWorld(scene: BodyScene, kpcPerUnit: number, k: AnyKind, s: Kin
   const flat = (q: ReturnType<typeof standing>) => { const e = inFrame(q, [1, 0, 0]), n = inFrame(q, [0, 1, 0]); return Math.atan2(to.reduce((a, x, i) => a + x * e[i]!, 0), to.reduce((a, x, i) => a + x * n[i]!, 0)); };
   const heading = s.sun.azimuthDeg * Math.PI / 180 - flat(standing(up, 0));
   if (s.maker) { const a = faceOf(up), at = s.site ?? [a.face, a.u, a.v]; ball.land = { ...ball.land!, place: { maker: s.maker, at, heading } }; solid = systemFrames(scene).solid; }
-  const g = solid.find(x => x.ground.id === g0.ground.id)!, turn = standing(up, heading), foot = ball.radiusM + (g.height?.(up) ?? 0) + lift;
+  const g = solid.find(x => x.ground.id === g0.ground.id)!, turn = standing(up, heading), foot = ball.radiusM + (s.maker ? groundHeight(worldOf(ball.land!, ball.radiusM), finestLevel(ball.radiusM))(up) : g.height?.(up) ?? 0) + lift;
   const put = (v: readonly number[]): V3 => { const d = inFrame(turn, v as V3); return d.map((x, i) => x + up[i]! * foot) as V3; };
   const moon = s.moon && scene.spheres.find(x => x.id === 'moon');
   if (s.moon && moon) {

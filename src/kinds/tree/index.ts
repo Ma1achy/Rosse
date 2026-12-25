@@ -8,7 +8,8 @@ import { TURNED } from '../../engine/matter/growing';
 import { LEAF_M, substance } from '../../engine/matter/substances';
 import { madeCell } from '../../engine/made-land';
 import { standing } from '../../engine/stand';
-import { livingPlace } from '../../flora/sites/all';
+import { grownAt } from '../../flora/sites/all';
+import { hasBank } from '../../flora/sites/bank';
 import { grownFor, type Stem, type Turn } from '../../flora/sites/wood';
 import { isLiving } from '../../ground/makers';
 import floraWgsl from '../../flora/flora.wgsl?raw';
@@ -77,7 +78,7 @@ export const tree = kind({
   id: 'tree',
   under: ['body'],
   // Only where a place made by hand has them, until the pictures of the free ones hold: then by the climate too.
-  wanted: s => s.spheres.some(x => x.land?.place && (isLiving(x.land.place.maker) || x.land.place.alien)) ? {} : null,
+  wanted: s => s.spheres.some(x => x.land?.place && (isLiving(x.land.place.maker) || hasBank(x.land.place.maker) || x.land.place.alien)) ? {} : null,
   settings: { amount: { default: 1, range: [0, 1], help: 'Share of the trees that the climate would bear.' }, sorts: { default: 'oak', choices: ['oak', 'all', 'river'], help: 'Oaks alone; every tree where the place suits it; or the trees of a river bank.' } },
   place: {
     layers: BANDS.map(b => ({ cellM: b.cellM, reachM: handOverM(b.to) })),
@@ -88,9 +89,10 @@ export const tree = kind({
       for (const t of treesIn(ctx, cell, band.from >= 20)) if (t.tallM >= band.from && t.tallM < band.to) yield treeAt(k++, { frame: cell.frame, offset: [t.at[0], t.at[1], t.at[2]], turn: standing(t.up, t.turn) }, t.form, t.size, t.own, t.turned);
       const place = body.land?.place;
       // Logs lie with the trees of the middle band.
-      if (cell.layer !== LOGS || !place || !isLiving(place.maker)) return;
+      if (cell.layer !== LOGS || !place) return;
+      const grown = grownAt(place.maker); if (!grown) return;
       const made = madeCell(body, cell);
-      if (made) for (const g of livingPlace(place.maker).logs(...made.box)) {
+      if (made) for (const g of grown.logs(...made.box)) {
         const p = made.there(g.x, g.y, g.z), l = Math.hypot(...p);
         if (made.uv(p) && Math.hypot(g.x, g.y) < made.wholeM) yield treeAt(k++, { frame: cell.frame, offset: [p[0], p[1], p[2]], turn: standing([p[0] / l, p[1] / l, p[2] / l], place.heading + g.turn) }, { species: g.species, stand: 0, g: 10, log: g.log }, 1, 0.5);
       }

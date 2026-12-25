@@ -95,6 +95,8 @@ export class RendererOwner {
   get ready() { return !this.gpu.paused && ((this.fallback && this.gpu.phase === 'starting') || this.gpu.phase === 'ready'); }
   get generation() { return this.gpu.generation; }
   get device() { return this.gpu.lease?.device; }
+  /** The stage of the drawn looks, once one has been drawn. */
+  get drawing() { return this.resources?.drawing ?? null; }
   get filmReading() { return this.resources?.filmReading; }
   get telescope() { return this.resources?.telescope; }
   get maxTilePairs() { return this.current.maxTilePairs; }
@@ -131,6 +133,7 @@ export class RendererOwner {
   getDebugOctreeBoxes() { return this.resources?.getDebugOctreeBoxes() ?? []; }
   getDebugOctree(channel: 'dust' | 'gas' | 'ionised') { return this.resources?.getDebugOctree(channel) ?? { nodes: [], rootLevel: 0 }; }
   probeOctree(eye: [number, number, number], dir: [number, number, number], pix: number) { return this.resources?.probeOctree(eye, dir, pix) ?? null; }
+  get structure() { return this.resources?.structure ?? null; }
   getStructureAnchors() { return this.resources?.getStructureAnchors() ?? []; }
   isGpuQueueSaturated(edit = false) { return !this.ready || !!this.resources?.isGpuQueueSaturated(edit); }
   async waitForGpuIdle() { await this.current.waitForGpuIdle(); }
@@ -217,11 +220,13 @@ export class RendererOwner {
 
   private bounded(requested: ProceduralGalaxyParams): ProceduralGalaxyParams {
     const tier = this.gpu.lease?.tier ?? 0;
-    const cap = tier === 2 ? 1800 : tier ? 32000 : 200000;
+    // A usual catalogue (8400) stays whole on every level: with its stars it takes 5.5 MB. Another count is another galaxy, since the young
+    // stars are drawn as a share of it: with 1800 one of the twenty brightest regions was left where it was. A level saves pixels and faint stars.
+    const cap = tier ? 32000 : 200000;
     const count = (n: number) => Math.min(cap, Math.max(0, Number.isFinite(n) ? n : 0));
     const {nStellar, nDustEmit, nFgStars} = requested;
     const limited = [nStellar, nDustEmit, nFgStars].some(n => count(n) !== n);
-    const actual = tier || limited ? {...requested, qualityTier: 'laptop_32k' as const,
+    const actual = limited ? {...requested, qualityTier: 'laptop_32k' as const,
       nStellar: count(nStellar), nDustEmit: count(nDustEmit), nFgStars: count(nFgStars)} : requested;
     // Record the inputs to procedural generation, independent of visible LOD counts.
     if (limited && (!this.catalogueReduced || this.requestedStars !== nStellar ||
@@ -242,7 +247,7 @@ export class RendererOwner {
   /** The scene the session will ask for first. */
   first?: ProceduralGalaxyParams;
   /** What comes next is another scene, not an edit of this one. */
-  freshScene() { this.resources?.freshScene(); }
+  freshScene() { this.gpu.unseen(); this.resources?.freshScene(); }
 
   prepareEdit(params: ProceduralGalaxyParams, epoch: number, moving: boolean, ready?: () => void) {
     return this.bounded(params) === params ? this.current.prepareEdit(params, epoch, moving, ready) : params;

@@ -10,12 +10,14 @@ import { EARTH_KG, EARTH_M, SUN_KG, SUN_M, type Body, type StarSystem } from '..
 import { Namer } from '../names/name';
 import { isNumber, numberOf, readNumber } from '../names/number';
 import { REAL } from '../names/real';
-import { isAddress, worldKind, type GalaxyAt, type StarAt, type V3, type Where } from '../names/where';
+import { soundStar, isAddress, worldKind, type GalaxyAt, type StarAt, type V3, type Where } from '../names/where';
 import { read, type Order, type Question, type StarKind } from './ask';
 
 export interface Hit { name: string; full: string; /** As one reads it out; null in a built-in scene. */ number: string | null; kind: string; /** pc from the eye, or null where it is not known. */ distance: number | null; where: Where }
 /** Something the page should say beside the results. */
 export interface Told { note: string }
+/** How many of each kind, and among how many stars or galaxies. */
+export interface Count { counts: number[]; of: number }
 export interface SceneEntry { id: string; label: string; seed: number }
 /** Where one is, and what is at hand. */
 export interface Look {
@@ -33,7 +35,6 @@ const len = (v: readonly number[]) => Math.hypot(...v), within = (v: number, r?:
 export const starKind = (b: Pick<Body, 'temperature' | 'radius'>): StarKind => b.radius > 6 * SUN_M && b.temperature < 7000 ? 'giant star' : b.temperature < 3900 ? 'red dwarf' : b.temperature < 7300 ? 'sunlike star' : b.temperature < 10000 ? 'white star' : 'blue star';
 /** `ofStar` of session/star-system.ts: what a star's system is made from. */
 export const specOf = (s: StarAt) => ({ seed: s.seed, mass: 1, light: s.light, age: s.age, metals: s.metals });
-const soundStar = (s: StarAt) => Number.isSafeInteger(s?.seed) && s.seed >= 0 && Array.isArray(s.at) && s.at.length === 3 && [...s.at, s.light, s.age, s.metals].every(Number.isFinite) && s.light > 0 && s.age > 0 && s.age <= 14 && Math.abs(s.metals) <= 4;
 
 export class Finder {
   readonly namer: Namer;
@@ -86,6 +87,35 @@ export class Finder {
     }
     if (late) yield { note: 'Stopped after ' + Math.round((o.time ?? LIMITS.time) / 1000) + ' s' };
     else if (!sent) yield { note: 'Nothing found' };
+  }
+  /**
+   * How many there are of each kind of thing asked for: worlds among the nearest stars at hand, galaxies among the nearest of the catalogue, out to where
+   * a question looks first. `of`: what was looked at, stars or galaxies. Null where nothing can be counted, or when told to stop.
+   */
+  async count(texts: readonly string[], signal?: AbortSignal): Promise<Count | null> {
+    const asked = texts.map(t => read(t).question), of = asked[0]?.aim.of; if (!of || asked.some(q => !q || (q.aim.of === 'galaxy') !== (of === 'galaxy'))) return null;
+    const counts = asked.map(() => 0), end = performance.now() + LIMITS.time; let n = 0, rested = performance.now();
+    const rest = async () => { if (performance.now() - rested > 8) { await new Promise(r => setTimeout(r, 0)); rested = performance.now(); } return !signal?.aborted && performance.now() < end; };
+    if (of === 'galaxy') {
+      const from = this.look?.place; if (!this.sky || !from) return null;
+      for (const { address } of this.haloes(from, 4, 1e10)) {
+        if (n >= LIMITS.galaxies || !await rest()) break;
+        const kind = this.sky.recordNow(address, ETA_NOW).galaxy.kind; n++;
+        asked.forEach((q, i) => { const k = q!.aim.of === 'galaxy' ? q!.aim.kinds : undefined; if (!k || k.includes(kind)) counts[i]!++; });
+      }
+    } else for (const s of this.atHand()) {
+      if (n >= LIMITS.systems || !await rest()) break;
+      const sys = this.system(s); n++;
+      for (const b of sys.bodies) asked.forEach((q, i) => { if (this.fits(q!, b, sys) !== null) counts[i]!++; });
+    }
+    return n && !signal?.aborted ? { counts, of: n } : null;
+  }
+  private atHand(): StarAt[] { const l = this.look; return l ? [...l.star ? [l.star] : [], ...l.stars] : []; }
+  /** Galaxies round a place, the nearest first: out to `r` Mpc, of haloes from `least` Suns. */
+  private haloes(from: Place, r: number, least: number): { address: Address; d: number }[] {
+    const clock = { etaNow: ETA_NOW, s: 0, origin: { cell: [0, 0, 0] as Vec3, offset: [0, 0, 0] as Vec3 } }, e = this.sky!.around(from, r, clock, least), v = new DataView(e.gpu);
+    return Array.from({ length: e.count }, (_, i) => ({ i, d: len([0, 1, 2].map(a => (v.getInt32(i * 64 + 4 * a, true) - from.cell[a]!) + e.offset[3 * i + a]! - from.offset[a]! / 1e6)) })).filter(x => x.d <= r).sort((a, b) => a.d - b.d)
+      .map(({ i, d }) => ({ d, address: { level: e.address[7 * i]!, cell: [e.address[7 * i + 1]!, e.address[7 * i + 2]!, e.address[7 * i + 3]!], path: [...e.address.subarray(7 * i + 4, 7 * i + 7)].filter(x => x >= 0) } }));
   }
   /** Results in order; null is a chance to rest. */
   private *run(text: string): Generator<Hit | Told | null> {
@@ -142,14 +172,14 @@ export class Finder {
     const l = this.look, from = l?.place;
     if (!this.sky || !from) { yield { note: 'This scene has no place among the galaxies. Switch on Real places.' }; return; }
     const kinds = q.aim.of === 'galaxy' ? q.aim.kinds : undefined, reach = Math.min(LIMITS.reach, (q.range.distance?.[1] ?? Infinity) / 1e6), near = q.order === 'near';
-    const clock = { etaNow: ETA_NOW, s: 0, origin: { cell: [0, 0, 0] as Vec3, offset: [0, 0, 0] as Vec3 } }, done = new Set<string>(), all: { value: number; hit: Hit }[] = [];
+    const done = new Set<string>(), all: { value: number; hit: Hit }[] = [];
     let looked = 0;
     for (let r = Math.min(near ? 2 : 16, reach); ; r = Math.min(2 * r, near ? reach : Math.min(reach, 16))) {
       // Small haloes only near by: they are most of what there is.
-      const e = this.sky.around(from, r, clock, r <= 4 ? 1e10 : r <= 16 ? 1e11 : 1e12), v = new DataView(e.gpu), rows = Array.from({ length: e.count }, (_, i) => ({ i, d: len([0, 1, 2].map(a => (v.getInt32(i * 64 + 4 * a, true) - from.cell[a]!) + e.offset[3 * i + a]! - from.offset[a]! / 1e6)) })).filter(x => x.d <= r).sort((a, b) => a.d - b.d);
+      const rows = this.haloes(from, r, r <= 4 ? 1e10 : r <= 16 ? 1e11 : 1e12);
       yield null;
-      for (const { i, d } of rows) {
-        const a: Address = { level: e.address[7 * i]!, cell: [e.address[7 * i + 1]!, e.address[7 * i + 2]!, e.address[7 * i + 3]!], path: [...e.address.subarray(7 * i + 4, 7 * i + 7)].filter(x => x >= 0) }, k = JSON.stringify(a);
+      for (const { address: a, d } of rows) {
+        const k = JSON.stringify(a);
         if (done.has(k)) continue;
         done.add(k);
         if (++looked > LIMITS.galaxies) { yield* this.ordered(all); yield { note: `Looked at the nearest ${LIMITS.galaxies} galaxies` }; return; }
@@ -171,7 +201,7 @@ export class Finder {
   private *ordered(all: { value: number; hit: Hit }[]) { for (const x of all.sort((a, b) => b.value - a.value)) yield x.hit; }
 
   private *bodies(q: Question): Generator<Hit | Told | null> {
-    const l = this.look, stars = l ? [...l.star ? [l.star] : [], ...l.stars] : [];
+    const l = this.look, stars = this.atHand();
     if (!l || !stars.length) { yield { note: 'No stars at hand here. Fly into a galaxy.' }; return; }
     const far = q.range.distance?.[1] ?? Infinity, near = q.order === 'near', all: { value: number; hit: Hit }[] = [];
     let n = 0;
