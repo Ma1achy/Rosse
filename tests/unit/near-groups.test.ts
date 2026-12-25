@@ -239,7 +239,7 @@ it('takes from the glow what the points bring, band by band', async () => {
 it('keeps a copy of its stars for a sky read by direction, and asks once also where there are none', () => {
   let answer: (e: object) => void = () => {}; let asked = 0;
   vi.stubGlobal('Worker', class { postMessage(m: { view?: unknown }) { if (m.view) asked++; } terminate() {} set onmessage(f: (e: object) => void) { answer = f; } });
-  const ctx = generateProceduralSplats(SCENARIO_BY_ID.get('milky_way')!.params).structureCtx, near = new NearGroups(ctx), view: NearView = { eye: [2.5, 0, 2.9], ahead: [1, 0, 0], half: Math.PI, limit: 11 }, reply = (count: number) => { answer({ data: { records: new Float32Array(count * STRIDE + 40).fill(3), count, limit: 11 } }); near.update(view, false); };
+  const ctx = generateProceduralSplats(withGenerator(SCENARIO_BY_ID.get('milky_way')!.params, 'measured')).structureCtx, near = new NearGroups(ctx), view: NearView = { eye: [2.5, 0, 2.9], ahead: [1, 0, 0], half: Math.PI, limit: 11 }, reply = (count: number) => { answer({ data: { records: new Float32Array(count * STRIDE + 40).fill(3), count, limit: 11 } }); near.update(view, false); };
   near.copies = true; near.update(view, false); expect(asked).toBe(1); reply(0); expect(near.copy!.length).toBe(0); expect(near.pending).toBe(false); near.update(view, false); expect(asked).toBe(1);
   // The list is still here: it need not be asked for again.
   near.copies = false; near.update(view, false); expect(near.copy).toBeNull(); near.copies = true; near.update(view, false); expect(near.copy!.length).toBe(0); expect(asked).toBe(1);
