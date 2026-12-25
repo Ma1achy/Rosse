@@ -7,7 +7,7 @@ import { sheetView } from '../../../src/photometric/body/small';
 import { u01 } from '../../../src/small/noise';
 import { ROD } from '../../../src/small/ladder';
 
-const half = Math.tan(27.5 * Math.PI / 180), view = (id: 'leaf' | 'pond', field: number, off: readonly [number, number] = [0, 0], tall = 0.75) => { const l = LADDERS[id], p = poseAt(l, field, half, off); return sheetView(p.at, p.rows, half, half * tall, l.half)!; };
+const half = Math.tan(27.5 * Math.PI / 180), view = (id: 'leaf' | 'pond', field: number, off: readonly [number, number] = [0, 0], tall = 0.75) => { const l = LADDERS[id], p = poseAt(l, field, half, off); return sheetView(p.at, p.rows, half, half * tall, l)!; };
 /** The old ladder's widths, m, and the maker's own window there: its width, its middle at 0. */
 const OLD = [['against', 0.115, 115000], ['against', 0.0115, 11500], ['dic', 900e-6, 900], ['dic', 150e-6, 150], ['glow', 34e-6, 34], ['plastid', 6.4e-6, 6.4], ['plastid', 1e-6, 1], ['frozen', 150e-9, 150], ['membrane', 85e-9, 85], ['metal', 6.6e-10, 6.6], ['metal', 17e-15, 17e-5]] as const;
 describe('the way inward', () => {
@@ -44,7 +44,7 @@ describe('the way inward', () => {
   it('holds a pixel in its place at every width, also for an eye that stands aslant', () => {
     for (const field of [1e-2, 1e-6, 1e-10, 1e-14]) {
       const p = poseAt(LADDERS.leaf, field, half), t = 0.4, tip = (v: readonly number[]) => [v[0]! * Math.cos(t) + v[2]! * Math.sin(t), v[1]!, v[2]! * Math.cos(t) - v[0]! * Math.sin(t)] as [number, number, number], a = aimAt(LADDERS.leaf, field), rel = tip([p.at[0] - a.x, p.at[1] - a.y, p.at[2]]);
-      const v = sheetView([rel[0] + a.x, rel[1] + a.y, rel[2]], [tip(p.rows[0]), tip(p.rows[1]), tip(p.rows[2])], half, half * 0.75, LADDERS.leaf.half)!, f = Math.fround;
+      const v = sheetView([rel[0] + a.x, rel[1] + a.y, rel[2]], [tip(p.rows[0]), tip(p.rows[1]), tip(p.rows[2])], half, half * 0.75, LADDERS.leaf)!, f = Math.fround;
       for (const [x, y] of [[0.3, 0.2], [-0.5, 0.37], [0.51, -0.38]]) {
         // In single precision, as the shader has it, against the plain way in double.
         const z = f(f(v.plane[0]) + f(f(v.plane[1]) * f(x!)) + f(f(v.plane[2]) * f(y!))), u = f(f(f(v.move[0]) * f(x!) + f(v.move[2]) * f(y!)) / z);

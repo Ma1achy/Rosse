@@ -9,7 +9,7 @@ import type { Eye } from './eyes';
 export interface Stage { id: string; unit: number; at: readonly [number, number]; turn: number; down: number; wide: number; /** By width of view, m, from the widest: eye, and what is seen, in plain words. */ says: readonly (readonly [from: number, eye: Eye, what: string])[]; /** Worked out for the view, not a page. */ live?: true; /** Its own light, whatever the hour; without it the sun's. */ lamp?: false }
 /** Where the middle of the old picture lies at a width of view, m on the sheet; the turn follows the stage. `lean`: how far the eye stands below the upright, radians. */
 interface Key { field: number; x: number; y: number; turn: number; lean?: number }
-export interface Ladder { id: ThingId; name: string; /** Width of the widest page, m, and half the sheet that is anything, m. */ widest: number; half: readonly [number, number]; stages: readonly Stage[]; keys: readonly Key[]; /** Narrowest view with a picture, m. */ least: number }
+export interface Ladder { id: ThingId; name: string; /** Width of the widest page, m, and half the sheet that is anything, m. */ widest: number; half: readonly [number, number]; /** Its middle, m from the address. */ middle: readonly [number, number]; stages: readonly Stage[]; keys: readonly Key[]; /** Narrowest view with a picture, m. */ least: number }
 export type ThingId = 'leaf' | 'pond';
 
 const turned = (x: number, y: number, a: number): [number, number] => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
@@ -22,7 +22,7 @@ const ORIGIN = [PLASTID.x + inSkin[0], PLASTID.y + inSkin[1]] as const, slice = 
 const MOLECULE = { field: 59.98152313762127, x: -0.08018042658294755, y: -12.072758385539958 }, whole = turned(MOLECULE.x * 1e-10, MOLECULE.y * 1e-10, PLASTID.turn);
 const T = PLASTID.turn;
 const LEAF: Ladder = {
-  id: 'leaf', name: 'Leaf', widest: 0.23, half: [0.07, 0.07], least: 1.7e-14,
+  id: 'leaf', name: 'Leaf', widest: 0.23, half: [0.07, 0.07], middle: [-0.023, -0.006], least: 1.7e-14,
   stages: [
     { id: 'against', unit: 1e-6, at: ORIGIN, turn: 0, down: 3.2e-3, wide: 0.6, lamp: false, says: [[1, 'camera', 'A leaf against a low sun'], [0.03, 'macro', 'The net of veins: no green cell far from water']] },
     { id: 'dic', unit: 1e-6, at: ORIGIN, turn: 0, down: 71e-6, wide: 0.4, says: [[1, 'light', 'The under side: skin cells like a jigsaw, breathing pores'], [3.7e-4, 'light', 'Pores, each held by two green guard cells']] },
@@ -41,7 +41,7 @@ export const ROD = { i: 812, x: 212.86340692313388, y: -35.75804352294654, turn:
 /** The middle of the bacterium in its own old picture, nm: on its axis, which lies 20 nm under that maker's own. */
 const CELL = [-40 + 20 * Math.sin(0.5), -30 - 20 * Math.cos(0.5)] as const, R = ROD.turn - 0.5, ice = turned(-CELL[0] * 1e-9, -CELL[1] * 1e-9, R);
 const POND: Ladder = {
-  id: 'pond', name: 'Pond water', widest: 2.4e-3, half: [0.75e-3, 0.5e-3], least: 2e-8,
+  id: 'pond', name: 'Pond water', widest: 2.4e-3, half: [0.75e-3, 0.5e-3], middle: [-ROD.x * 1e-6, -ROD.y * 1e-6], least: 2e-8,
   stages: [
     { id: 'pond', unit: 1e-6, at: [ROD.x, ROD.y], turn: 0, down: 4e-6, wide: 0.5, says: [[1, 'dark field', 'A drop of pond water: green threads, a rolling colony, desmids, diatoms, a hunter with cilia'], [4e-5, 'dark field', 'Bacteria: light cannot show more of them']] },
     { id: 'ice', unit: 1e-9, at: CELL, turn: R, down: 0.24e-6, wide: 0.2, says: [[1, 'cryo', 'A bacterium, and the viruses that hunt it']] },

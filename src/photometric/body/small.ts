@@ -51,20 +51,20 @@ export interface SheetView {
   /** On the image plane, the ray that stands for the middle. */ from: readonly [number, number]; heightM: number; eye: V3; axes: readonly [V3, V3, V3];
 }
 /** `eye`, `axes` (right, down, back): on the sheet's axes. `a`, `b`: tangents of half the picture. Null where the sheet is not before the eye. */
-export function sheetView(eye: V3, axes: readonly [V3, V3, V3], a: number, b: number, half: readonly [number, number]): SheetView | null {
+export function sheetView(eye: V3, axes: readonly [V3, V3, V3], a: number, b: number, { half, middle }: Pick<Ladder, 'half' | 'middle'>): SheetView | null {
   const [R, D, B] = axes, h = eye[2], ray = (x: number, y: number): V3 => [R[0] * x + D[0] * y - B[0], R[1] * x + D[1] * y - B[1], R[2] * x + D[2] * y - B[2]], hits = (r: V3) => h * r[2] < 0;
   if (!h) return null;
-  let from: [number, number] = [0, 0], m = ray(0, 0); const at = (r: V3) => [eye[0] - h * r[0] / r[2], eye[1] - h * r[1] / r[2]] as const, inside = (p: readonly [number, number]) => Math.abs(p[0]) < 1.5 * half[0] && Math.abs(p[1]) < 1.5 * half[1];
+  let from: [number, number] = [0, 0], m = ray(0, 0); const at = (r: V3) => [eye[0] - h * r[0] / r[2], eye[1] - h * r[1] / r[2]] as const, inside = (p: readonly [number, number]) => Math.abs(p[0] - middle[0]) < 1.5 * half[0] && Math.abs(p[1] - middle[1]) < 1.5 * half[1];
   if (!hits(m) || !inside(at(m))) {
     // The middle of the picture misses it: the ray to the sheet's own middle stands in.
-    const v = [0, 1, 2].map(i => -(axes[i]![0] * eye[0] + axes[i]![1] * eye[1] + axes[i]![2] * eye[2]));
+    const v = [0, 1, 2].map(i => -(axes[i]![0] * (eye[0] - middle[0]) + axes[i]![1] * (eye[1] - middle[1]) + axes[i]![2] * eye[2]));
     if (!(v[2]! < 0)) return null;
     from = [-v[0]! / v[2]!, -v[1]! / v[2]!]; m = ray(...from);
     if (!hits(m)) return null;
   }
   const [x, y] = at(m), step = (q: V3) => [-h * (q[0] * m[2] - m[0] * q[2]) / m[2], -h * (q[1] * m[2] - m[1] * q[2]) / m[2]] as const, u = step(R), v = step(D), place = (px: number, py: number): [number, number] | null => { const p = px - from[0], q = py - from[1], z = m[2] + R[2] * p + D[2] * q; return z * m[2] > 1e-6 * m[2] * m[2] ? [(u[0] * p + v[0] * q) / z, (u[1] * p + v[1] * q) / z] : null; };
   // Past the sheet's edge nothing is asked of a page.
-  const reach = 1.05 * Math.hypot(half[0], half[1]) + Math.hypot(x, y), corners = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([p, q]) => { const c = place(p!, q!), l = c ? Math.hypot(...c) : Infinity; if (c && l <= reach) return c; const r = ray(p!, q!), flat = Math.hypot(r[0], r[1]) || 1; return c ? [c[0] * reach / l, c[1] * reach / l] as [number, number] : [r[0] / flat * reach, r[1] / flat * reach] as [number, number]; });
+  const reach = 1.05 * Math.hypot(half[0], half[1]) + Math.hypot(x - middle[0], y - middle[1]), corners = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([p, q]) => { const c = place(p!, q!), l = c ? Math.hypot(...c) : Infinity; if (c && l <= reach) return c; const r = ray(p!, q!), flat = Math.hypot(r[0], r[1]) || 1; return c ? [c[0] * reach / l, c[1] * reach / l] as [number, number] : [r[0] / flat * reach, r[1] / flat * reach] as [number, number]; });
   const field = 2 * a * Math.hypot(...step(R)) / Math.abs(m[2]), S = field;
   return { look: { x, y, corners, field }, plane: [m[2], R[2], D[2]], move: [u[0] / S, u[1] / S, v[0] / S, v[1] / S], from, heightM: Math.abs(h), eye, axes };
 }
@@ -122,7 +122,7 @@ export class SmallLayer implements PartLayer {
       });
       const lights = this.white(f, bands, l, w, best), wide = look.field;
       // While pages are few their shares are raised to fill the picture; the first one still comes in softly.
-      SmallRows.writeSome({ plane: { ...xyz(view.plane), count: total > 0 ? parts.length : 0 }, move: { ax: view.move[0], ay: view.move[1], bx: view.move[2], by: view.move[3] }, middle: { x: look.x / wide, y: look.y / wide, halfX: l.half[0] / wide, halfY: l.half[1] / wide },
+      SmallRows.writeSome({ plane: { ...xyz(view.plane), count: total > 0 ? parts.length : 0 }, move: { ax: view.move[0], ay: view.move[1], bx: view.move[2], by: view.move[3] }, middle: { x: (look.x - l.middle[0]) / wide, y: (look.y - l.middle[1]) / wide, halfX: l.half[0] / wide, halfY: l.half[1] / wide },
         from: { x: view.from[0], y: view.from[1], height: -view.eye[2] / 1e3, near: Math.min(1, Math.max(0, (0.32 - wide) / 0.18)) }, red: { ...rgb(lights[0]!), cell: size && this.crowd?.any ? cw / Math.max(total, 1e-6) : 0 }, green: { ...rgb(lights[1]!), width: size ? size[0] / SHEET.width : 1 }, blue: { ...rgb(lights[2]!), height: size ? size[1] / SHEET.height : 1 } }, out);
       // Work under way tells of itself when it is done; only a view that has not stood still long enough must be looked at again.
       if (this.timing) this.ready();
@@ -141,7 +141,7 @@ export class SmallLayer implements PartLayer {
       if (!frame) continue;
       const eye = onSheet(convert(cameraPlace(from.camera, from.frames), frame).offset), far = Math.hypot(...eye);
       if (far >= least) continue;
-      const axes = viewAxes(from.camera, from.frames, frame).map(v => onSheet(v)) as unknown as [V3, V3, V3], view = sheetView(eye, axes, f.width / 2 / f.focal, f.height / 2 / f.focal, LADDERS[thing.id].half);
+      const axes = viewAxes(from.camera, from.frames, frame).map(v => onSheet(v)) as unknown as [V3, V3, V3], view = sheetView(eye, axes, f.width / 2 / f.focal, f.height / 2 / f.focal, LADDERS[thing.id]);
       if (view) { best = { thing, view, ground }; least = far; }
     }
     return best;

@@ -11,7 +11,7 @@ struct SmallPage {
 struct Small {
   plane: vec3f, count: f32,   // height over the sheet along the middle ray's axis, and its change along the picture
   slide: vec4f,               // offsets, in units of the view's width
-  middle: vec2f, half: vec2f, // on the sheet, in the same units, and the sheet's half width
+  middle: vec2f, half: vec2f, // from the sheet's own middle, in the same units, and the sheet's half width
   from_: vec2f, height: f32, near: f32,   // the ray that stands for the middle; km over the sheet; 1: a lens so near leaves nothing sharp behind the thing
   red: vec3f, cell: f32, green: vec3f, cell_w: f32, blue: vec3f, cell_h: f32,   // light of a white page in each band; share of the picture of a cell, and what of its layer it fills
   pages: array<SmallPage, 12>,

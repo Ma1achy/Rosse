@@ -19,4 +19,4 @@ export function smallFrame(ground: Frame, t: SmallThing, radiusM: number): Frame
 /** Between the frame's numbers and the sheet's x, y and height. */
 export const onSheet = (v: V3): Vec3 => [v[0], v[1], -v[2]];
 /** Way from a place on the sheet's axes to the sheet, m; what the speed of flight goes by. */
-export const wayTo = (id: ThingId, p: V3): number => { const [a, b] = LADDERS[id].half; return Math.max(LADDERS[id].least * 0.2, Math.hypot(Math.max(Math.abs(p[0]) - a, 0), Math.max(Math.abs(p[1]) - b, 0), p[2])); };
+export const wayTo = (id: ThingId, p: V3): number => { const { half: [a, b], middle: [x, y] } = LADDERS[id]; return Math.max(LADDERS[id].least * 0.2, Math.hypot(Math.max(Math.abs(p[0] - x) - a, 0), Math.max(Math.abs(p[1] - y) - b, 0), p[2])); };
