@@ -2,7 +2,7 @@
  * A piece of land made by hand put into a world: a place of cloud/ground-close or of living-ground, each by its own maker, whole (src/ground/makers.ts). The pages of the ground hold it like all
  * other ground, so ray, shadow, horizon and levels are the same. Its colours are the maker's own three; they go into the page instead of the shares of soils.
  */
-import { GROUND } from '../../../ground/core';
+import { GROUND, isRiver } from '../../../ground/core';
 import { broadAt, deepAt, fullAt, makerHere, reachOf, type Maker } from '../../../ground/makers';
 import type { AlienView } from '../../../alien/places';
 import { inFrame, standing } from '../../../engine/stand';
@@ -50,8 +50,8 @@ export function paint(p: PlacedLand, l: Lie, level: number, radiusM: number, tex
   for (let i = 0; i < n; i++) { const q = onPlace(l, at(i), radiusM); if (q.share > 0) { which.push(i); out.share[i] = q.share; points.push(q.x, q.y); } }
   if (!which.length) return out;
   // Only a living planet draws water: elsewhere its bed is dry.
-  const g = fullAt(p.maker, points, texel), deep = wet ? deepAt(p.maker, points) : null;
-  which.forEach((i, k) => { const o = GROUND * k; out.h[i] = level + g[o]!; for (let c = 0; c < 3; c++) out.sent[3 * i + c] = g[o + 1 + c]!; out.way[i] = g[o + 5]!; if (deep && deep[k]! > 0) { out.water[i] = waterCode(deep[k]!); out.h[i]! += deep[k]!; } });
+  const g = fullAt(p.maker, points, texel), own = isRiver(p.maker), deep = wet && !own ? deepAt(p.maker, points) : null;
+  which.forEach((i, k) => { const o = GROUND * k; out.h[i] = level + g[o]!; for (let c = 0; c < 3; c++) out.sent[3 * i + c] = g[o + 1 + c]!; out.way[i] = g[o + 5]!; if (deep && deep[k]! > 0) { out.water[i] = waterCode(deep[k]!); out.h[i]! += deep[k]!; } if (own && wet) out.water[i] = g[o + 6]! > 0 ? Math.max(waterCode(g[o + 6]!), 0.5) : 0.5 * g[o + 7]!; });
   return out;
 }
 /** How much of the light of each of the three colours a band sees: straight between them, held on beyond. */

@@ -1,0 +1,33 @@
+/** Places opened by name stand in the light of their old pictures. */
+import { expect, it } from 'vitest';
+import { convertVector } from '../../../src/core/frames';
+import { inFrame, standing } from '../../../src/engine/stand';
+import { LIVING, livingPlace } from '../../../src/flora/sites/all';
+import { MAKERS as STONY, aboutPlace, groundSoon } from '../../../src/ground/core';
+import type { Maker } from '../../../src/ground/makers';
+import { direction } from '../../../src/photometric/body/land/cube';
+import { systemFrames, type BodyScene } from '../../../src/photometric/body/scene';
+import { STONY_SUNS, namedPlace, oldLight } from '../../../src/ui/by-name';
+
+type V3 = [number, number, number];
+const unit = (v: readonly number[]) => { const l = Math.hypot(...v); return v.map(x => x / l); }, dot = (a: readonly number[], b: readonly number[]) => a.reduce((s, x, i) => s + x * b[i]!, 0);
+/** The sun of a scene as one sees it who stands on the place: on the place's own axes. */
+function seen(s: BodyScene): number[] {
+  const w = s.spheres.find(x => x.id === 'world')!, p = w.land!.place!, g = systemFrames(s).solid.find(x => x.ground.id.endsWith('/world/ground'))!.ground, up = direction(...p.at), turn = standing(up, p.heading), axis = (v: V3) => unit(convertVector(v, g, s.frame));
+  const foot = axis([...up] as V3), to = unit(s.spheres.find(x => x.id === 'sun a')!.position.map((x, i) => x - w.position[i]! - foot[i]! * w.radiusM));
+  return ([[1, 0, 0], [0, 1, 0], [0, 0, 1]] as V3[]).map(a => dot(to, axis([...inFrame(turn, a)] as V3)));
+}
+it('has every living place under the sun, haze and air of its record, at any moment', () => {
+  for (const m of LIVING) {
+    const { sun, haze, thick } = livingPlace(m).sky, id = 'place-' + m.replaceAll(' ', '-'), [az, el] = sun!.map(x => x * Math.PI / 180) as [number, number]; expect(sun, m).toHaveLength(2);
+    for (const t of [0n, 123456789012345n]) { const s = namedPlace(id)!.make(t as BodyScene['time']), on = seen(s); [Math.cos(az) * Math.cos(el), Math.sin(az) * Math.cos(el), Math.sin(el)].forEach((x, i) => expect(on[i], `${m} ${i}`).toBeCloseTo(x, 4)); }
+    const { planet } = oldLight(m); expect(planet.haze, m).toBe(haze ?? 0.12); expect(planet.pressure, m).toBeCloseTo(101325 * (thick ?? 1), 3);
+  }
+}, 300000);
+it('has every stony place under the sun its maker says, and has one for all', async () => {
+  for (const m of STONY) { await groundSoon(m); const a = aboutPlace(m).sun, b = STONY_SUNS[m]; expect(b, m).toBeDefined(); expect(Math.hypot(...b!), m).toBeCloseTo(1, 2); if (a) a.forEach((x, i) => expect(Math.abs(x - b![i]!), m).toBeLessThan(0.001)); const on = seen(namedPlace('ground-' + m.replaceAll(' ', '-'))!.make(0n as BodyScene['time'])); unit(b!).forEach((x, i) => expect(on[i], m).toBeCloseTo(x, 3)); }
+  // valley.rs and wood.rs count as a compass does.
+  expect(STONY_SUNS.valley![2]).toBeCloseTo(Math.sin(31 * Math.PI / 180), 6); expect(STONY_SUNS.valley![0]).toBeCloseTo(Math.sin(218 * Math.PI / 180) * Math.cos(31 * Math.PI / 180), 6); expect(STONY_SUNS['beech wood']![0]).toBeCloseTo(Math.sin(292 * Math.PI / 180) * Math.cos(43 * Math.PI / 180), 6);
+}, 300000);
+it('lights the autumn wood from the left, as its picture shows', () => { const [az] = livingPlace('autumn wood').sky.sun!, v = livingPlace('autumn wood').view, look = Math.atan2(v.look[1] - v.eye[1], v.look[0] - v.eye[0]) * 180 / Math.PI; expect(az - look).toBeCloseTo(75, 0); });
+it('has air only where there is some', () => { const air = (m: Maker) => namedPlace('ground-' + m)!.make(0n as BodyScene['time']).spheres.find(s => s.id === 'world')!.air; for (const m of ['moon', 'europa', 'io'] as const) expect(air(m), m).toBeUndefined(); for (const m of ['mars', 'titan', 'valley'] as const) expect(air(m), m).toBeDefined(); });

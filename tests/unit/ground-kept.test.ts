@@ -1,0 +1,31 @@
+/** What the page keeps of each living and stony place (src/ground/kept.ts): GROUND_KEPT=1 npx vitest run tests/unit/ground-kept.test.ts writes src/ground/kept.json from the makers. */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { LIVING, livingPlace } from '../../src/flora/sites/all';
+import { MAKERS as STONY, groundSoon } from '../../src/ground/core';
+import { keptOf, type Kept } from '../../src/ground/kept';
+import { isLiving, viewOf, type Maker } from '../../src/ground/makers';
+import { world } from '../../src/photometric/body/land/relief';
+import { keyOf } from '../../src/photometric/body/living/relief';
+import { wet } from '../../src/photometric/body/living/record';
+import { spotOn, type At } from '../../tools/ground/spots';
+import { placeBall } from '../../src/ui/by-name';
+
+const FILE = new URL('../../src/ground/kept.json', import.meta.url), ALL: readonly Maker[] = [...STONY, ...LIVING], fine = (v: readonly number[]) => v.map(x => Math.round(x * 1e5) / 1e5) as [number, number, number];
+/** Places on one globe have one spot and one level. Its key leaves out who is put there, and the airs that do not move the land. */
+const spots = new Map<string, { at: At; level: number; rise: number }>();
+async function said(m: Maker): Promise<Kept> {
+  if (!isLiving(m)) await groundSoon(m as (typeof STONY)[number]);
+  const sky = isLiving(m) ? livingPlace(m).sky : undefined, of = (at: At) => placeBall(m, { at, sky }), { land, radiusM } = of([0, 0, 0]), sea = !!land!.planet && wet(land!.planet), key = JSON.stringify([land!.planet ? keyOf(land!.planet, radiusM) : [land!.seed, land!.gravity, land!.oldestGyr, radiusM]]);
+  let spot = spots.get(key);
+  if (!spot) { const { at, rise } = process.env.GROUND_KEPT ? spotOn(land!, radiusM, sea) : { at: keptOf(m).at, rise: 0 }; spots.set(key, spot = { at, rise, level: Math.round(world(of(at).land!, radiusM).placed!.level * 1000) / 1000 }); console.log('globe', m, at.join(' '), 'level', spot.level, 'steepest', spot.rise.toFixed(4)); }
+  // Dry land where there is a sea, which covers what lies lower; elsewhere near the zero that its air is counted from.
+  const { at, level } = spot; if (sea) expect(level, m).toBeGreaterThan(50); expect(Math.abs(level), m).toBeLessThan(800);
+  const v = viewOf(m); return { at, level, eye: fine(v.eye), look: fine(v.look), fov: v.fov, ...sky && { sky: Object.fromEntries((['sun', 'haze', 'thick', 'mist', 'mistg', 'fog'] as const).filter(k => sky[k] !== undefined).map(k => [k, sky[k]])) } };
+}
+it('is what the makers say, for every place', async () => {
+  const out: Record<string, Kept> = {}; for (const m of ALL) out[m] = await said(m);
+  if (process.env.GROUND_KEPT) writeFileSync(FILE, `{\n${ALL.map(m => `${JSON.stringify(m)}:${JSON.stringify(out[m])}`).join(',\n')}\n}\n`);
+  const had = JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, Kept>; expect(Object.keys(had).sort()).toEqual([...ALL].sort());
+  for (const m of ALL) { const a = out[m]!, b = had[m]!; expect(b.at, m).toEqual(a.at); expect(b.level, m).toBeCloseTo(a.level, 2); for (const k of ['eye', 'look'] as const) a[k].forEach((x, i) => expect(b[k][i], `${m} ${k}`).toBeCloseTo(x, 4)); expect(b.fov, m).toBeCloseTo(a.fov, 4); expect(b.sky, m).toEqual(a.sky); }
+}, 600_000);
