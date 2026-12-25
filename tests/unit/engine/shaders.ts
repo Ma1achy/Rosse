@@ -11,6 +11,10 @@ import { skyStandIn } from './sky-stand-in';
 import { fillCode, marchCode } from '../../../src/photometric/body/hole/layer';
 import { mixes } from './trace-parts';
 import { bakeCode } from '../../../src/engine/matter/tiles';
+import firstLightWgsl from '../../../src/shaders/photometric/first-light.wgsl?raw';
+import earlyWebWgsl from '../../../src/shaders/photometric/early-web.wgsl?raw';
+import earlyStampsWgsl from '../../../src/shaders/photometric/early-stamps.wgsl?raw';
+import firstGasWgsl from '../../../src/shaders/photometric/first-gas.wgsl?raw';
 
 export const shaders = (): Record<string, string> => ({
   'hole-gas': fillCode(), 'hole-march': marchCode(), 'hole-march-sky': marchCode(skyStandIn), 'hole-stars': `@group(0) @binding(0) var<uniform> star_bend: StarBend;\n@group(0) @binding(1) var<storage, read_write> stars: array<vec4f>;\n${holeStarsWgsl}\n@compute @workgroup_size(1) fn place(@builtin(global_invocation_id) g: vec3u) { let s = star_seen(stars[g.x].xyz); stars[g.x] = vec4f(s.at, s.gain); }`,
@@ -26,6 +30,6 @@ export const shaders = (): Record<string, string> => ({
   seen[0] = vec4f(matter_sun(s, vec3f(0.0, 0.0, 1.0), 0.005, vec3f(0.0, 0.0, 1.0)) + matter_sky(s, vec3f(1.0), vec3f(0.0, 0.0, 1.0)) + matter_warm(s, 300.0), 1.0);
 }`,
   mirror: mirrorCode(), ground: groundCode(), join: joinCode(), 'join-points': joinCode(true), points: pointsCode(), 'points-draw': spotsCode(),
-  'matter-tiles': bakeCode(),
+  'matter-tiles': bakeCode(), 'early-first-light': firstLightWgsl, 'early-web': earlyWebWgsl, 'early-stamps': earlyStampsWgsl, 'early-first-gas': firstGasWgsl,
   ...Object.fromEntries(KINDS.flatMap(k => [[`see-${k.id}`, seeCode(k)], [`light-${k.id}`, lightCode(k)], [`shade-${k.id}`, shadeCode(k)]])),
 });
