@@ -4,14 +4,18 @@ import { PLACES, salinaPools } from './old/wild-worlds/places.ts';
 import { wild } from './old/wild-worlds/record.ts';
 import type { Land } from './old/wild-worlds/land.ts';
 import type { Bare } from './old/living-ground/place.ts';
-import { type AlienId, type LifeId, type StudioId, bareOf, isLife, isStudio, lifeLand, isWild, oldView, sameWorld, stageOf, studioLand } from './places';
+import { FLOOD_M, type AlienId, type LifeId, type StudioId, bareOf, isLife, isStudio, lifeLand, isWild, oldView, sameWorld, stageOf, studioLand } from './places';
+import { isCousin } from './cousins';
+import { type IsleId, isIsle, isleHigh, isleOf } from '../alien-seas/isles';
+import { tableHigh, tableTone } from './sky-isles';
+import { type DarkId, isDark, rockHigh, rockPlaceOf, rockTone } from './rock-world';
 import { drawNoise, earthTone, rockColour } from './rock';
 import type { World } from './old/other-life/matter.ts';
 import { readPlace } from './old/studio-life/place.ts';
 
 /** As far as the land of a place is its maker's own, m. */
-const REACH: Record<ReturnType<typeof sameWorld>, number> = { limn: 26000, tethra: 26000, dyad: 30000, halyard: 30000, mere: 20000, salina: 22000, ebb: 26000, nox: 20000, aloft: 1000, sel: 1500, vesper: 1200, lyre: 1200, rove: 3000, pane: 3000, keel: 1200, umbra: 1500, floor: 285, fungus: 225, patch: 24, belt: 17000 };
-export const alienReach = (id: AlienId): number => isLife(id) ? 17000 : isStudio(id) ? Math.min(26000, stageOf(id).cam.far ?? 26000) : REACH[sameWorld(id)];
+const REACH: Record<ReturnType<typeof sameWorld>, number> = { limn: 26000, tethra: 26000, dyad: 30000, halyard: 30000, mere: 20000, salina: 22000, ebb: 26000, flood: 26000, nox: 20000, aloft: 1000, sel: 1500, vesper: 1200, lyre: 1200, rove: 3000, pane: 3000, keel: 1200, umbra: 1500, floor: 285, fungus: 225, patch: 24, belt: 17000, table: 6900 };
+export const alienReach = (id: AlienId): number => isDark(id) ? 1500 : isIsle(id) ? 3000 : isCousin(id) ? 5200 : isLife(id) ? 17000 : isStudio(id) ? Math.min(26000, stageOf(id).cam.far ?? 26000) : REACH[sameWorld(id)];
 export interface AlienGround {
   /** Height, m, for samples `fp` m wide: the bed, where there is water. */ bed(x: number, y: number, fp: number): number;
   /** Level of the water there, m; null: dry. */ water(x: number, y: number, fp: number): number | null;
@@ -21,7 +25,7 @@ export interface AlienGround {
 type Pools = (x: number, y: number, fp: number) => { z: number; water: number } | null;
 class LandGround implements AlienGround {
   constructor(private readonly id: AlienId, private readonly land: Land, private readonly level: number | null, private readonly pools?: Pools) {}
-  static wild(id: AlienId): LandGround { const P = PLACES[id]!, w = wild(P.world, { imaginedLife: true, imaginedLand: true }); return new LandGround(id, P.ground(w, {}), ['limn', 'tethra', 'mere', 'ebb'].includes(id) ? 0 : null, id === 'salina' ? (x, y, fp) => Math.hypot(x, y - 90) < 200 ? salinaPools(w, x, y, fp) : null : undefined); }
+  static wild(id: AlienId): LandGround { const P = PLACES[id]!, w = wild(P.world, { imaginedLife: true, imaginedLand: true }); return new LandGround(id, P.ground(w, {}), id === 'flood' ? FLOOD_M : ['limn', 'tethra', 'mere', 'ebb'].includes(id) ? 0 : null, id === 'salina' ? (x, y, fp) => Math.hypot(x, y - 90) < 200 ? salinaPools(w, x, y, fp) : null : undefined); }
   static studio(id: StudioId): LandGround { const { land, pools } = studioLand(id), s = stageOf(id); return new LandGround(id, land!, s.water?.z ?? null, pools); }
   bed(x: number, y: number, fp: number): number { const p = this.pools?.(x, y, fp); return p && p.water > p.z ? p.z : this.land.h(x, y, fp); }
   water(x: number, y: number, fp: number): number | null {
@@ -39,7 +43,7 @@ class LandGround implements AlienGround {
 /** Of alien-lands: what the scene was told of its bare ground. */
 class BareGround implements AlienGround {
   private readonly bare?: Bare; private readonly level: number | null; private readonly id: AlienId;
-  constructor(id: Exclude<AlienId, StudioId | LifeId>) { this.id = id; const { bare, level } = bareOf(id); this.bare = bare; this.level = level; }
+  constructor(id: Exclude<AlienId, StudioId | LifeId | DarkId | IsleId>) { this.id = id; const { bare, level } = bareOf(id); this.bare = bare; this.level = level; }
   /** Two places have their ground among their things, a gorge and a sheet of glass: what lies under it is out of sight. */
   bed(x: number, y: number, fp: number): number { return !this.bare ? -14 : this.bare.site.at(x, y).z + (this.bare.relief && fp < 1 ? this.bare.relief(x, y) : 0) + (this.bare.lift?.(x, y, this.bare.site.at(x, y), fp) ?? 0); }
   water(): number | null { return this.level; }
@@ -59,6 +63,29 @@ class LifeGround implements AlienGround {
   }
   get view() { return viewOf(this.id); }
 }
+/** Of the dark world: what lies round the ground its maker laid (kinds/rock-place), and a little under it. */
+class DarkGround implements AlienGround {
+  constructor(private readonly id: DarkId) {}
+  bed(x: number, y: number, fp: number): number { return rockHigh(rockPlaceOf(this.id), x, y, fp) - 0.15; }
+  water(): number | null { return null; }
+  colour(x: number, y: number, z: number, gx: number, gy: number, fp: number): V3 { return [...rockTone(rockPlaceOf(this.id), x, y, z, gx, gy, fp)] as V3; }
+  get view() { return viewOf(this.id); }
+}
+/** Of the floating islands: their tops, a little under what their maker laid (kinds/sea-isle), in a deep sea. */
+class IsleGround implements AlienGround {
+  constructor(private readonly id: IsleId) {}
+  bed(x: number, y: number): number { return isleHigh(isleOf(this.id), x, y); }
+  water(): number { return 0; }
+  colour(_x: number, _y: number, z: number): V3 { return z > 0.8 ? [0.2, 0.17, 0.13] : [0.52, 0.47, 0.39]; }
+  get view() { return viewOf(this.id); }
+}
+/** The wooded land under the Sundered Table. */
+class TableGround implements AlienGround {
+  bed(x: number, y: number): number { return tableHigh(x, y); }
+  water(): number | null { return null; }
+  colour(x: number, y: number, z: number, gx: number, gy: number, fp: number): V3 { return tableTone(x, y, z, gx, gy, fp); }
+  get view() { return viewOf('table'); }
+}
 function viewOf(id: AlienId) { const view = oldView({ id }); return { eye: view.eye, look: view.look, fov: view.fov }; }
 const made = new Map<AlienId, AlienGround>();
-export function alienGround(id: AlienId): AlienGround { let g = made.get(id); if (!g) made.set(id, g = isWild(id) ? LandGround.wild(id) : isStudio(id) ? LandGround.studio(id) : isLife(id) ? new LifeGround(id) : new BareGround(id)); return g; }
+export function alienGround(id: AlienId): AlienGround { let g = made.get(id); if (!g) made.set(id, g = isDark(id) ? new DarkGround(id) : id === 'table' ? new TableGround() : isIsle(id) ? new IsleGround(id) : isWild(id) ? LandGround.wild(id) : isStudio(id) ? LandGround.studio(id) : isLife(id) ? new LifeGround(id) : new BareGround(id)); return g; }

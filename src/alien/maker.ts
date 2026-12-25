@@ -92,6 +92,12 @@ export function alienLaid(view: AlienView): Laid[] { const { scene, view: old } 
 export const mistOf = (f: Fog): Mist => { const at = [...f.c] as unknown as V3, q = f.q ?? []; return f.kind === 1 ? { is: 'fall', at, out: [q[0]!, q[1]!, 0], half: f.r[0]!, high: f.r[2]!, flow: f.dens, speed: f.size, pull: q[2]!, wind: [q[4]!, q[5]!], seed: f.seed } : f.kind === 2 ? { is: 'layer', at, half: f.r, loss: f.dens, lumps: f.size, seed: f.seed } : { is: 'puff', at, half: f.r, loss: f.dens, lumps: f.size, seed: f.seed, under: q[0] ?? 0 }; };
 /** The even mist of a view, as far from its eye as the old program followed it: 160 m (living-ground/draw main.rs `beam`). */
 export function hazeOf({ eye, mist, mistg }: OldView): Mist[] { const m = mist as number[] | undefined; return m ? [{ is: 'even', at: [...eye], half: [160, 160, 160], loss: (m[0]! + m[1]! + m[2]!) / 3, g: (mistg as number | undefined) ?? 0.72 }] : []; }
+/** The cloud deck of a view: its floor and top, loss for each metre, width of its heaps, seed, colour of three, cover (wild-worlds/draw/wild.rs `Deck`), out to where the air has taken it. */
+export function decksOf({ eye, deck }: OldView, radiusM: number): Mist[] {
+  if (typeof deck !== 'string') return [];
+  const [low, top, loss, lumps, seed, , , , cover] = deck.split(' ').map(Number) as [number, number, number, number, number, number, number, number, number];
+  return [{ is: 'deck', at: [eye[0], eye[1], (low + top) / 2], half: [30000, 30000, (top - low) / 2], loss, lumps, seed, cover, radiusM }];
+}
 /** Its small lamps, as awake as they are in the picture. */
 export const lampsIn = ({ scene, view }: AlienScene): Lamp[] => scene.lamps.map(l => { const a = awake(view, ...(l.p as unknown as [number, number, number])); return { p: l.p, r: l.r, i: l.i.map(x => x * a) as unknown as V3 }; });
 /** Clouds that a place of studio-life strewed as many puffs, each cloud as one body that holds as much. */

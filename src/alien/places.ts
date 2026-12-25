@@ -2,7 +2,7 @@
  * The places of the old makers of alien worlds (old/wild-worlds, old/alien-lands), by name, for the engine: each is asked once for a scene, which holds its things and says what ground, water,
  * trees and rock it wants. All on the axes of its own land, m, z up; far ground sinks from the old eye on as its globe does.
  */
-import { Enough, LOOK, type Scene } from './old/living-ground/kit.ts';
+import { Enough, LOOK, Scene } from './old/living-ground/kit.ts';
 import { VIEWS } from './old/alien-lands/views.ts';
 import { type Stage, build } from './old/studio-worlds/stage.ts';
 import { STAGES } from './old/studio-worlds/stages.ts';
@@ -13,14 +13,22 @@ import { PLACES } from './old/wild-worlds/places.ts';
 import { view } from './old/wild-worlds/views.ts';
 import { wild } from './old/wild-worlds/record.ts';
 import { world } from './old/alien-lands/world.ts';
+import { WORLDS as NEAR } from './old/earth-cousins/worlds.ts';
 import { siteHere, siteSoon } from './old/living-ground/sites.ts';
 import type { Bare } from './old/living-ground/place.ts';
+import { ORBITS, orbitView } from './globe';
 import { rim, shine } from './hung';
 import kept from './views.json';
 import { VIEWS as DESIGNED } from './old/aliens-2/places.ts';
 import { VIEWS as VESPER } from './old/aliens-vesper/places.ts';
 import { stage } from './old/alien-beasts/cases.ts';
 import { staging } from './animals';
+import { COUSINS, type CousinId, isCousin } from './cousins';
+import { ISLE_IDS, ISLE_WORLD, type IsleId, isIsle, isleCamera, isleOf, isleSky } from '../alien-seas/isles';
+import { seasCore } from '../alien-seas/seas';
+import { TABLE, type TableView, tableHere, tableScene, tableSoon } from './sky-isles';
+import { DARK, type DarkId, isDark, rockHere, rockPlaceOf, rockSoon, rockView } from './rock-world';
+import { cousinView } from './cousin-view';
 
 /** Places of studio-worlds: each one strong idea (old/studio-worlds/stages.ts). */
 export const STUDIO = ['blanch', 'launder', 'rondel', 'hassock', 'lampstone', 'clerel', 'foreday', 'roundel', 'sizzle', 'burgeon', 'dither', 'foil', 'lapbow', 'octomoss', 'burnel', 'rowel', 'sift', 'staylight', 'druse', 'setfog', 'dangle', 'rimesun', 'seam', 'nilmoor', 'thickair', 'slake', 'nettle', 'loudfall', 'wheeltide', 'aerfrost'] as const;
@@ -34,9 +42,11 @@ export const LIFE = ['cord', 'dawnplain', 'drycharge', 'duskhills', 'falsefloor'
 export type LifeId = (typeof LIFE)[number];
 export const isLife = (id: string): id is LifeId => (LIFE as readonly string[]).includes(id);
 /** A place made over a ground that another maker of alien-lands told of. */
-type Told = Exclude<AlienId, StudioId | LifeId>;
-type Base = 'limn' | 'tethra' | 'dyad' | 'halyard' | 'mere' | 'salina' | 'ebb' | 'nox' | 'aloft' | 'sel' | 'vesper' | 'lyre' | 'rove' | 'pane' | 'keel' | 'umbra' | 'floor' | 'fungus' | 'patch' | 'belt';
-const BASES: readonly Base[] = ['limn', 'tethra', 'dyad', 'halyard', 'mere', 'salina', 'ebb', 'nox', 'aloft', 'sel', 'vesper', 'lyre', 'rove', 'pane', 'keel', 'umbra', 'floor', 'fungus', 'patch', 'belt'];
+type Told = Exclude<AlienId, StudioId | LifeId | DarkId | IsleId>;
+/** A place whose world is one of alien-lands'. */
+type OfLands = Exclude<Told, CousinId>;
+type Base = 'limn' | 'tethra' | 'dyad' | 'halyard' | 'mere' | 'salina' | 'ebb' | 'nox' | 'aloft' | 'sel' | 'vesper' | 'lyre' | 'rove' | 'pane' | 'keel' | 'umbra' | 'floor' | 'fungus' | 'patch' | 'belt' | 'table' | 'flood';
+const BASES: readonly Base[] = ['limn', 'tethra', 'dyad', 'halyard', 'mere', 'salina', 'ebb', 'nox', 'aloft', 'sel', 'vesper', 'lyre', 'rove', 'pane', 'keel', 'umbra', 'floor', 'fungus', 'patch', 'belt', 'table', 'flood'];
 /** Places of the makers of animals (aliens-2, aliens-vesper, alien-beasts), each with animals of its own on ground of its own, and the world of alien-lands it is on. */
 const ON = {
   plain: 'sel', garden: 'sel', gorge: 'lyre', shade: 'vesper', edge: 'vesper',
@@ -45,23 +55,29 @@ const ON = {
 } as const;
 export type AnimalPlace = keyof typeof ON;
 export const ANIMAL_PLACES = Object.keys(ON) as readonly AnimalPlace[];
-export type AlienId = Base | AnimalPlace | StudioId | LifeId;
-export const ALIENS: readonly AlienId[] = [...BASES, ...ANIMAL_PLACES, ...STUDIO, ...LIFE];
+export type AlienId = Base | AnimalPlace | StudioId | LifeId | CousinId | DarkId | IsleId;
+export const ALIENS: readonly AlienId[] = [...BASES, ...ANIMAL_PLACES, ...STUDIO, ...LIFE, ...COUSINS, ...DARK, ...ISLE_IDS];
 export const hasAnimals = (id: AlienId): id is AnimalPlace => id in ON;
 /** Places of the world of floating islands (alien-lands/views.ts), with the pictures of each, the first where none is asked for: the floor of the great forest, the fungus wood, a log in it, and the belt. */
-export const OF_HOLM: Partial<Record<AlienId, readonly string[]>> = { floor: ['floor-day', 'floor-night'], fungus: ['fungus'], patch: ['patch'], belt: ['dawn', 'below', 'stand', 'falls'] };
+export const OF_HOLM: Partial<Record<AlienId, readonly string[]>> = { floor: ['floor-day', 'floor-night'], fungus: ['fungus'], patch: ['patch'], belt: ['dawn', 'below', 'stand', 'falls'], table: TABLE };
 /** Whether a place can be asked now; if not, its land is sent for. */
-export const alienHere = (id: AlienId, onHere?: () => void): boolean => id !== 'belt' || siteHere(onHere);
+export const alienHere = (id: AlienId, onHere?: () => void): boolean => isDark(id) ? rockHere(onHere) : id === 'table' ? tableHere(onHere) : isIsle(id) ? seasCore.here(onHere) : id !== 'belt' || siteHere(onHere);
 /** Until it can. */
-export const alienSoon = async (id: AlienId): Promise<void> => { if (id === 'belt') await siteSoon(); };
+export const alienSoon = async (id: AlienId): Promise<void> => { if (id === 'belt') await siteSoon(); if (isDark(id)) await rockSoon(); if (id === 'table') await tableSoon(); if (isIsle(id)) await seasCore.soon(); };
 /** The world of alien-lands a place is on, by its old name; for the places of that maker and of the animals' makers. */
 export const homeWorld = (id: AlienId): string => hasAnimals(id) ? ON[id] : id === 'umbra' || id in OF_HOLM ? 'holm' : id;
 /** The place of alien-lands that is on the same world: what holds for the world is told there. */
-export const sameWorld = (id: Told): Base => hasAnimals(id) ? ON[id] === 'holm' ? 'umbra' : ON[id] : id;
+export const sameWorld = (id: OfLands): Base => hasAnimals(id) ? ON[id] === 'holm' ? 'umbra' : ON[id] : id;
 /** Which of a place's old pictures, and the old words that change it. */
 export interface AlienView { id: AlienId; /** `wide` when left out; places of alien-lands have one picture, those of `OF_HOLM` the pictures named there. Of alien-beasts: `body`, `face` for a camera at the animal. */ cam?: string; words?: Readonly<Record<string, string>>; /** Also what lies beside and behind that picture. */ around?: boolean }
 export interface OldView { eye: [number, number, number]; look: [number, number, number]; fov: number; size: [number, number]; suns: number[]; [word: string]: unknown }
 export interface AlienScene { scene: Scene; view: OldView; /** Of its globe, m. */ radiusM: number }
+/** Radius of the dark world (old/rock-world/world.ts `HOME`). */
+export const DARK_RADIUS_M = 1.7 * 6.371e6;
+/** A place of the dark world: its camera. What stands there is of its own kind (kinds/rock-place). By night, for hardly any day comes down to its ground. */
+const darkView = (id: DarkId): { scene: Scene; view: Record<string, unknown> } => ({ scene: new Scene(), view: { ...rockView(rockPlaceOf(id)), size: [1600, 1000], sun: [200, -40], suns: [] } });
+/** A view of the floating islands: its camera and sun. What stands there is of its own kind (kinds/sea-isle). */
+const isleView = (id: IsleId): { scene: Scene; view: Record<string, unknown> } => { const v = isleOf(id), { el, az, gain } = isleSky(v); return { scene: new Scene(), view: { ...isleCamera(v), size: [1920, 1080], sun: [az, el], suns: [], gain } }; };
 function animalView(id: AnimalPlace, cam: string | undefined, words: Record<string, string>) {
   const made = DESIGNED[id] ?? VESPER[id]; if (made) return made(words);
   const shot = (cam ?? 'place') as 'place';
@@ -69,7 +85,13 @@ function animalView(id: AnimalPlace, cam: string | undefined, words: Record<stri
 }
 /** Their records tell no size of the world. */
 export const LIFE_RADIUS_M = 6e6;
+/** Of a world near to Earth, by its pull; its record tells no size either. */
+export const cousinRadius = (id: CousinId): number => 6.371e6 * Math.sqrt(NEAR[id]!.g);
 const lifeShot = (id: LifeId, cam?: string): { scene: World; view: Record<string, unknown> } => { const { w, view } = shot(readPlace(id), { ...cam && { cam } }); return { scene: w, view }; };
+/** Ebb thirteen metres under its flood, its cups shut: a place of its own here, for the ground of a place has one level of water. */
+const ebb = PLACES.ebb!;
+PLACES.flood = { ...ebb, cams: { wide: ebb.cams.flood! }, build: (sc, w, c, o) => ebb.build(sc, w, c, { ...o, flood: '1' }) };
+export const FLOOD_M = 13;
 export const isWild = (id: AlienId): boolean => id in PLACES;
 const made = new Map<string, AlienScene>(), MOST = 2;
 export const sceneKey = (v: AlienView): string => JSON.stringify([v.id, v.cam ?? '', v.words ?? {}, !!v.around]);
@@ -78,7 +100,7 @@ export function alienScene(v: AlienView): AlienScene {
   if (had) return had;
   return quietly(() => {
     LOOK.around = !!v.around;
-    const words = { ...v.words }, old = hasAnimals(v.id) ? animalView(v.id, v.cam, words) : isStudio(v.id) ? built(v.id) : isLife(v.id) ? lifeShot(v.id, v.cam) : isWild(v.id) ? view(`${v.id}-${v.cam ?? 'wide'}`, words) : v.id in OF_HOLM ? VIEWS[v.cam ?? OF_HOLM[v.id]![0]!]!(words) : WORLDVIEWS[v.id]!(words), radiusM = isStudio(v.id) ? stageOf(v.id).R : isLife(v.id) ? LIFE_RADIUS_M : isWild(v.id) ? wild(PLACES[v.id]!.world).radius : world(homeWorld(v.id)).radius;
+    const words = { ...v.words }, old = isDark(v.id) ? darkView(v.id) : v.id === 'table' ? tableScene((v.cam ?? 'wide') as TableView, words) : isIsle(v.id) ? isleView(v.id) : isCousin(v.id) ? cousinView(v.id, v.cam) : hasAnimals(v.id) ? animalView(v.id, v.cam, words) : isStudio(v.id) ? built(v.id) : isLife(v.id) ? lifeShot(v.id, v.cam) : isWild(v.id) ? view(`${v.id}-${!v.cam || v.cam === 'orbit' ? 'wide' : v.cam}`, words) : v.id in OF_HOLM ? VIEWS[v.cam ?? OF_HOLM[v.id]![0]!]!(words) : WORLDVIEWS[v.id]!(words), radiusM = isDark(v.id) ? DARK_RADIUS_M : isIsle(v.id) ? ISLE_WORLD.radiusM : isCousin(v.id) ? cousinRadius(v.id) : isStudio(v.id) ? stageOf(v.id).R : isLife(v.id) ? LIFE_RADIUS_M : isWild(v.id) ? wild(PLACES[v.id]!.world).radius : world(homeWorld(v.id)).radius;
     const s: AlienScene = { scene: old.scene, view: old.view as unknown as OldView, radiusM };
     if (s.view.orb && s.view.star) rim(s.scene, s.view as unknown as Parameters<typeof rim>[1]);
     if (isStudio(v.id)) shine(s.scene, stageOf(v.id), s.view.eye);
@@ -91,11 +113,11 @@ export function alienScene(v: AlienView): AlienScene {
 function quietly<T>(f: () => T): T { const say = console.log; console.log = () => {}; try { return f(); } finally { console.log = say; LOOK.around = false; LOOK.last = undefined; } }
 /** The bare ground of a place of alien-lands and the level of its water, without its things. A gorge and a sheet of glass have none: they are among their things. */
 export function bareOf(id: Told): { bare?: Bare; level: number | null } {
-  if (id === 'lyre' || id === 'pane') return { level: null };
+  if (id === 'lyre' || id === 'pane' || id === 'table') return { level: null };
   return quietly(() => {
-    LOOK.last = sameWorld(id) === 'rove' ? 'water' : 'ground';
+    LOOK.last = !isCousin(id) && sameWorld(id) === 'rove' ? 'water' : 'ground';
     const said = (scene: Scene) => ({ bare: scene.bare, level: scene.waters[0]?.z ?? null });
-    try { return said((hasAnimals(id) ? animalView(id, undefined, {}) : id in OF_HOLM ? VIEWS[OF_HOLM[id]![0]!]!({}) : WORLDVIEWS[id]!({})).scene); } catch (e) { if (e instanceof Enough) return said(e.scene); throw e; }
+    try { return said((isCousin(id) ? cousinView(id) : hasAnimals(id) ? animalView(id, undefined, {}) : id in OF_HOLM ? VIEWS[OF_HOLM[id]![0]!]!({}) : WORLDVIEWS[id]!({})).scene); } catch (e) { if (e instanceof Enough) return said(e.scene); throw e; }
   });
 }
 /** The land of a place of studio-worlds with what its things did to it, and its water. */
@@ -103,4 +125,4 @@ export function studioLand(id: StudioId): Pick<Scene, 'land' | 'pools'> { return
 /** Ground and liquid of a place of studio-life, as its maker asked for them. */
 export function lifeLand(id: LifeId): World { return quietly(() => { LOOK.last = 'ground'; try { lifeShot(id); } catch (e) { if (e instanceof Enough) return e.scene as World; throw e; } throw new Error(`${id} told nothing of its ground`); }); }
 /** Camera and lights of an old picture. Kept, for a scene takes long to make (tools/alien/views.ts). */
-export const oldView = (v: AlienView): OldView => (kept as unknown as Record<string, OldView>)[Object.keys(v.words ?? {}).length ? '' : `${v.id}-${v.cam ?? (isWild(v.id) ? 'wide' : OF_HOLM[v.id]?.[0] ?? '')}`] ?? alienScene(v).view;
+export const oldView = (v: AlienView): OldView => v.cam === 'orbit' && v.id in ORBITS ? { ...orbitView(v.id, wild(PLACES[v.id]!.world).radius) } : (kept as unknown as Record<string, OldView>)[Object.keys(v.words ?? {}).length ? '' : `${v.id}-${v.cam ?? (isWild(v.id) ? 'wide' : isCousin(v.id) ? 'eye' : OF_HOLM[v.id]?.[0] ?? '')}`] ?? alienScene(v).view;

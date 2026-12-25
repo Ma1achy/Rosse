@@ -7,6 +7,10 @@ import { type Form, formed } from '../beasts/form';
 import { stagedBeast } from '../../alien/stages';
 import type { Home } from '../../alien/old/life-core/genome';
 import { living, show } from '../beasts/cast';
+import { swims, type Swims } from '../reef/reef';
+import { aloft, type Aloft } from '../aloft/aloft';
+import { CASTS } from '../cast/casts';
+import { bred, grown as castGrown, seaBody, sizeOf, type Bred, type InCast, type OfSea, type Cousin, cousinBody } from '../cast/cast';
 import { bonesOf, limbs, type Bone, type Limb, type Plan } from './anatomy';
 import { body, design } from './bodies';
 import { wear, type Plate, type Rest, type Wear } from './cover';
@@ -22,6 +26,12 @@ export interface Being {
   design: string;
   /** Instead of a design (`design` is then only a name): an animal of the first makers (src/fauna/beasts). Either the one that this seed gives on this world, at a moment of its own way of moving, s; or number `n` of a picture of theirs (src/alien/stages.ts). */
   beast?: { home: Home; seed: number; size?: number; t?: number } | { stage: string; words: Readonly<Record<string, string>>; n: number };
+  /** Instead of a design: an animal of a cast (src/fauna/cast), grown from a record of bones and flesh. */ cast?: InCast;
+  /** Instead of a design: what a world of the creature generator has for a seed. */ bred?: Bred;
+  /** Instead of a design: life of the air (src/fauna/aloft). */ aloft?: Aloft;
+  /** Instead of a design: a swimmer of the reef (src/fauna/reef). */ swims?: Swims;
+  /** Instead of a design: a herring of a school, a great whale or a turtle (cloud/earth-animals). */ sea?: OfSea;
+  /** Instead of a design: a grazer of a world near to Earth (cloud/earth-cousins). */ cousin?: Cousin;
   /** Its stance in numbers, over the pose's; and how high the ground lies under each foot, m. */ stance?: Omit<Stance, 'ground' | 'joints'>; heights?: Readonly<Record<string, number>>;
   /** Of chance in its coat: which scale, which hair; `seed` when left out. */ coatSeed?: number;
   /** One of the design's poses; `clip`: its movement instead, over and over, by the clock. */ pose: string;
@@ -29,8 +39,8 @@ export interface Being {
   wet?: number; dust?: number; soil?: V3;
 }
 /** Skin cells so many times as wide as the design's own; share of the hairs, which are then as much wider as covers the same. `plain`: without its finer skin of face and hands, and without scales. */
-export interface Fine { cell: number; hairs: number; plain?: boolean }
-export const HEAD = 16, CORNER = 17, ROW = OLD_MAT, STRAND = 8, PLATE = 17, /** Triangles a scale is drawn out to. */ PLATE_TRIANGLES = 60;
+export interface Fine { cell: number; hairs: number; plain?: boolean; /** 0 coarsest to 3. */ level?: number }
+export const HEAD = 16, CORNER = 17, ROW = OLD_MAT, STRAND = 9, PLATE = 17, /** Triangles a scale is drawn out to. */ PLATE_TRIANGLES = 60;
 export const COLOURS = [1, 2, 3].map(k => substance(`maker colour ${k}`)).concat(substance('maker dark'));
 
 /** Its record: the design, or one near it. */
@@ -82,6 +92,21 @@ function dressedBeast(b: OwnBeast, f: Fine): Dressed {
   for (const r of scene.rods) { r.p = r.p.map(x => x * g.size); r.w = r.w.map(x => x * g.size); r.hold = Float32Array.from({ length: 8 * r.n }, (_, i) => still[i % 8]!); }
   return { scene, plates: [], clip: new Uint32Array(0), frames: 0, bones: 1 };
 }
+/** A cell of the skins of animals-2 at `fine=1`, m, about. */
+const PELT_CELL = 0.008;
+/** As its makers grew, coated and bent it for this moment. `cell`: times its finest cut. */
+function dressedCast(b: InCast, f: Fine): Dressed {
+  const { scene } = castGrown(b, CASTS[b.file]?.pelts ? { px: 1e-5, fine: Math.max(1, sizeOf(b).px * f.cell / PELT_CELL), hairs: f.hairs } : { px: sizeOf(b).px * f.cell }), still = [0, 1, 0, 0, 0, 0, 0, 0];
+  for (const m of scene.mesh) for (let i = 0; i < m.nv; i++) m.hold.push(...still);
+  return { scene, plates: [], clip: new Uint32Array(0), frames: 0, bones: 1 };
+}
+/** The generator's most hairs. Its finest skin is that of `fine=1`. */
+const BRED_HAIRS = 60000;
+function dressedBred(b: Bred, f: Fine): Dressed {
+  const { scene } = bred(b, { fine: f.cell, hair: f.plain ? 0 : Math.round(BRED_HAIRS * f.hairs) }), still = [0, 1, 0, 0, 0, 0, 0, 0];
+  for (const m of scene.mesh) for (let i = 0; i < m.nv; i++) m.hold.push(...still);
+  return { scene, plates: [], clip: new Uint32Array(0), frames: 0, bones: 1 };
+}
 /** Its limbs as it stands: each foot is lifted by the ground that lay under it. */
 export function standing(b: Being, P: Plan): Limb[] {
   const s: Stance = { ...design(b.design).poses[b.pose], ...b.stance }, h = b.heights; let key = '';
@@ -96,6 +121,9 @@ function under(h: Readonly<Record<string, number>>, L: Limb[]): (x: number, y: n
 export function dressed(b: Being, f: Fine): Dressed {
   const key = JSON.stringify([b, f]), had = kept.get(key); if (had) return had;
   if (b.beast) { const made = dressedBeast(b.beast, f); kept.clear(); kept.set(key, made); return made; }
+  if (b.cast) { const made = dressedCast(b.cast, f); kept.clear(); kept.set(key, made); return made; }
+  if (b.aloft || b.swims || b.sea || b.cousin) { const scene = b.cousin ? cousinBody(b.cousin, f.cell, f.plain ? 0 : f.hairs) : b.sea ? seaBody(b.sea) : b.aloft ? aloft(b.aloft, f.cell) : swims(b.swims!, f.level ?? 3); for (const m of scene.mesh) for (let i = 0; i < m.nv; i++) m.hold.push(0, 1, 0, 0, 0, 0, 0, 0); const made = { scene, plates: [], clip: new Uint32Array(0), frames: 0, bones: 1 }; kept.clear(); kept.set(key, made); return made; }
+  if (b.bred) { const made = dressedBred(b.bred, f); kept.clear(); kept.set(key, made); return made; }
   const d = design(b.design), P0 = planOf(b), P: Plan = { ...P0, cell: P0.cell * f.cell, fine: f.plain ? [] : P0.fine }, R: Rest = body(JSON.stringify([b.design, b.far, b.seed, b.who, f.cell, !!f.plain]), undefined, P), moves = b.pose === 'clip';
   const coat = b.far && d.coat ? dye(d.coat, b.seed ?? 1, b.far) : d.coat ?? {}, scene = new Scene(), plates: Plate[] = [], o: Wear = { seed: b.coatSeed ?? b.seed ?? 1, wet: b.wet ?? 0, dust: b.dust ?? 0, soil: b.soil ?? d.soil, hairs: f.hairs, glow: d.glow, plates };
   if (!moves && !d.poses[b.pose]) throw new Error(`'${b.design}' has no pose '${b.pose}'`);
@@ -132,13 +160,13 @@ export function skinWords(b: Being, f: Fine, pieces: number): Made {
     for (let i = 0; i < m.nt; i++) { words[t++] = (m.f.a[3 * i]! + v | m.m[i]! << 24) >>> 0; words[t++] = m.f.a[3 * i + 1]! + v; words[t++] = m.f.a[3 * i + 2]! + v; }
     v += m.nv;
   }
-  S.mat.forEach((m, i) => F.set(packOld(m), at[2]! + ROW * i));
+  S.mat.forEach((m, i) => F.set(m.raw ?? packOld(m), at[2]! + ROW * i));
   return { index: none(), words, corners };
 }
 const packed3 = (v: V3, step: number) => { const q = v.map(x => Math.round(Math.min(Math.max(x / step, -1), 1) * 511) & 1023); return (q[0]! | q[1]! << 10 | q[2]! << 20) >>> 0; };
 /** Fur and bristles. */
 export function hairWords(b: Being, f: Fine, pieces: number): Made {
-  const d = dressed(b, f), r = d.scene.rods, n = r.reduce((s, x) => s + x.n, 0), { words, f: F, at, corners } = begun(d, n, pieces, 6, [STRAND * n]); words[5] = at[0]!;
+  const d = dressed(b, f), r = d.scene.rods, n = r.reduce((s, x) => s + x.n, 0), { words, f: F, at, corners } = begun(d, n, pieces, 6, [STRAND * n, ROW * (r.some(x => x.tip) ? d.scene.mat.length : 0)]); words[5] = at[0]!; const pelt = r.some(x => x.tip); if (pelt) { words[4] = at[1]!; d.scene.mat.forEach((m, i) => F.set(packOld(m), at[1]! + ROW * i)); }
   const lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]; let step = 1e-9, wide = 1e-9;
   for (const x of r) for (let i = 0; i < x.n; i++) { wide = Math.max(wide, x.w[i]!); for (let k = 0; k < 3; k++) { const p = x.p[12 * i + k]!; lo[k] = Math.min(lo[k]!, p); hi[k] = Math.max(hi[k]!, p); for (let j = 0; j < 3; j++) step = Math.max(step, Math.abs(x.p[12 * i + 3 * j + 3 + k]! - x.p[12 * i + 3 * j + k]!)); } }
   const span = n ? Math.max(1e-6, hi[0]! - lo[0]!, hi[1]! - lo[1]!, hi[2]! - lo[2]!) : 1; F.set(n ? [...lo, span, step, wide] : [0, 0, 0, 1, 1, 1], 8); let o = at[0]!;
@@ -147,6 +175,8 @@ export function hairWords(b: Being, f: Fine, pieces: number): Made {
     words[o] = u16(e[0]!, e[1]!); words[o + 1] = (Math.round(e[2]! * 65535) | u8(x.w[i]! / wide) << 16 | s[0] << 24) >>> 0;
     for (let j = 0; j < 3; j++) words[o + 2 + j] = packed3(sub(p(j + 1), p(j)), step);
     words[o + 5] = (c[8 * i]! | c[8 * i + 1]! << 8 | c[8 * i + 2]! << 16 | s[1] << 24) >>> 0; words[o + 6] = (c[8 * i + 4]! | c[8 * i + 5]! << 8 | c[8 * i + 6]! << 16 | s[2] << 24) >>> 0; words[o + 7] = bones8(h);
+    // A pelt's hairs keep what is in them at four points, and their tip's width; they stand as they are.
+    if (x.tip) { words[o + 5] = bytes(c, 8 * i); words[o + 6] = bytes(c, 8 * i + 4); words[o + 8] = u8(x.tip[i]! / Math.max(x.w[i]!, 1e-12)) | x.mat << 8; }
   }
   return { index: none(), words, corners: n ? corners : 3 };
 }

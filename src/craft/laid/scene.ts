@@ -15,7 +15,7 @@ export interface LaidMesh { corners: number; triangles: number; p: ArrayLike<num
  * 6 clear crystal (tran: loss per metre, spot: cloudy share), 7 melt glass (tran: its dust, nv: width of its plates, m, moss: how dusty), 8 soft tissue (nv: its size, m, vein 1 for stems, spot: how scaly).
  */
 export interface LaidMaterial { kind: number; refl: V3; /** Light let through. */ tran?: V3; rough?: number; f0?: number; /** 1 feather veins, 2 parallel, 3 fan, 4 petal. */ vein?: number; nv?: number; tex?: number; bump?: number; moss?: number; spot?: number; lichen?: number;
-  /** Light given off, per steradian and square metre, where full sun on a card is 19.6. */ emit?: V3; held?: boolean }
+  /** Light given off, per steradian and square metre, where full sun on a card is 19.6. */ emit?: V3; held?: boolean; /** Of kinds 71, skins of the alien seas (sea.wgsl), and 72, ground of floating islands (isle.wgsl): its numbers after the kind, nineteen at most. */ raw?: readonly number[] }
 export interface LaidCopy { mesh: number; m: Rows; tint: V3 }
 export interface LaidScene { meshes: readonly LaidMesh[]; materials: readonly LaidMaterial[]; copies: Iterable<LaidCopy> }
 
