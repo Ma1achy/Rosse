@@ -3,6 +3,7 @@
 // A job: {id, pose? (tests/body/poses.ts), far? [direction, pc, radii], sun? [l, b], view? (a camera), bodies? (false: none), spheres? {id: patch}, hour? (of the scene), coarse? (only the pages of the whole globe), query? (of the page's address),
 //   thing? {kind, scene, over? (parts of the scene, other ones), with? [{kind, scene, at?}] (on the same site), chosen? {kind: settings} (kinds that fill the ground), lift? (m above the ground), round? {heightM, incRad?, craft: 'station' or 'ship'} (on an orbit, the scene's eye beside it), gone? (put and taken away again)}: a scene of src/kinds on that world,
 //   alien? {id, cam?, words?, around?, chosen?} (an old alien world at the camera of its old picture: src/alien/places.ts),
+//   age? the name of an old cast in its place ('hell-creek'), or 'orbit ' and a moment of the fall ('orbit 3 minutes'), at the camera of its old picture: src/fauna/cast/worlds.ts,
 //   init? (a script put in the page before its own), read? (an expression, for the line printed), poll? (one printed every 5 s from the start),
 //   Every picture is first drawn at a quarter and half its width, each in a page of its own; the job is refused if a pass would hold the card for over 100 ms at the next size (../gpu-safe).
 //   A timed job (time) is not: the same view must have been drawn by another job before it.
@@ -92,6 +93,10 @@ try {
           s.setBodies(scene); s.setCamera(a.alienCamera(scene, view, u.galaxyScale(s.state().params)));
           if (chosen) s.renderer.things.chosen = chosen;
           window.__scene = scene; info = s.state().camera.fovYDeg;
+        } else if (j.age) {
+          const [a, u] = await Promise.all(['/src/fauna/cast/worlds.ts', '/src/photometric/scene/units.ts'].map((x) => import(x))), k = u.galaxyScale(s.state().params), moment = j.age.startsWith('orbit ') && j.age.slice(6);
+          const scene = moment ? a.fallWorld(moment) : a.ageWorld(j.age); s.setBodies(scene); s.setCamera(moment ? a.fallCamera(scene, k) : a.ageCamera(scene, j.age, k));
+          window.__scene = scene; info = s.state().camera.fovYDeg;
         } else if (j.pose || j.far || j.thing) {
           const [m, b, u] = await Promise.all(['/tests/body/poses.ts', '/src/photometric/body/scene.ts', '/src/photometric/scene/units.ts'].map((x) => import(x)));
           const scene = j.world ? (await import('/src/photometric/body/living/scenes.ts')).livingScene(j.world, j.change) : b.twoSuns(), k = u.galaxyScale(s.state().params);
@@ -104,7 +109,8 @@ try {
           if (j.thing) {
             const [t, l, c] = await Promise.all(['/tools/kinds/site.ts', '/src/kinds/index.ts', '/src/kinds/scenes.ts'].map((x) => import(x))), kind = l.KINDS.find((x) => x.id === j.thing.kind);
             { const g = await import('/src/ground/core.ts'), m = j.thing.over?.maker; if (g.MAKERS.includes(m)) await g.groundSoon(m); }
-            const shown = { ...c.SCENES[j.thing.kind].find((x) => x.name === j.thing.scene), ...j.thing.over };
+            if (j.thing.kind === 'made-thing') await (await import('/src/made/core.ts')).madeSoon();
+            const shown = { ...(c.SCENES[j.thing.kind].find((x) => x.name === j.thing.scene) ?? c.MORE[j.thing.kind]?.().find((x) => x.name === j.thing.scene)), ...j.thing.over };
             s.setCamera(j.thing.round ? t.onRound(scene, k, kind, shown, s.renderer.things, j.thing.round) : t.onWorld(scene, k, kind, shown, s.renderer.things, 'world', j.thing.lift));
             // Others on the same site, moved by `at`; and kinds that fill the ground by themselves.
             for (const w of j.thing.with ?? []) {

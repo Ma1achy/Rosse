@@ -7,6 +7,7 @@ import { REACH, basins, exposure, gather, lostCraterSlope, secondaries, stamp, t
 import { add, clamp, cross, dot, fbm, hash4, len, lost, mix, noise, ridges, sat, scale, shown, smooth, unit } from './noise';
 import type { Substance } from './spectra';
 import { climateOf, lies, weathered, type Weathered } from './weathered';
+import { globeLevel } from '../../../alien/globe';
 import { broaden, lieOf, type Lie, type PlacedLand } from './placed';
 import { showsStrewn, strew, type Strewn } from './strewn';
 import type { V3 } from '../light';
@@ -29,7 +30,7 @@ export function world(land: Land, radiusM: number): World {
 /** With the place made by hand, if there is one. */
 function settled(w: World): World {
   // The place stands as high as the land round its middle, taken over some hundred metres.
-  if (w.place) { const lie = lieOf(w.place, direction), { radiusM } = w; w.placed = { lie, level: groundHeight(w, Math.max(0, Math.round(Math.log2(texelM(radiusM, 0) / 100))))(lie.mid) }; }
+  if (w.place) { const lie = lieOf(w.place, direction), { radiusM } = w; w.placed = { lie, level: (w.place.alien && globeLevel(w.place.alien.id)) ?? groundHeight(w, Math.max(0, Math.round(Math.log2(texelM(radiusM, 0) / 100))))(lie.mid) }; }
   return w;
 }
 /** Bounds of the height, m: the shell in which a ray looks for the ground. */
