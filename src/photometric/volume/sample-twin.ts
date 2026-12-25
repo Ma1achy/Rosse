@@ -348,7 +348,7 @@ export class VtTwin {
       }
       const edge = clamp((1 - u) * geom[2], 0, 1) * geo[1];
       for (let ch = 0; ch < 4; ch++) g.a[ch] = g.a[ch]! + map[ch]! * edge;
-      g.clumped += aux[3] * edge;
+      g.clumped += aux[3] * edge * (1 + this.row(this.sysU(sys, VtSystemFloat.tables) + VtSysRow.afar)[0]);
       g.young += aux[2] * edge * geo[0] ** 2;
       g.dig += aux[1] * edge * geo[0] ** 2;
       if (info[1]! & 1) g.d = (q[2] - aux[0]) / geo[0];
@@ -503,7 +503,7 @@ export class VtTwin {
       if (span.n === 0 || (allEmpty && !seeEmpty)) continue;
       const s0 = span.sys[0]!, n0 = span.node[0]!, lw = this.localPerWorld(s0);
       const kb = f16Unpack(this.nodeW(n0, VtNodeWord.kappa)), cv = f16Unpack(this.nodeW(n0, VtNodeWord.curv));
-      span.kappaMin = kb[0] * lw; span.kappaMax = kb[1] * lw;
+      span.kappaMin = kb[0] * lw; span.kappaMax = kb[1] * lw * (1 + this.row(this.sysU(s0, VtSystemFloat.tables) + VtSysRow.afar)[0]);
       span.emisMax = f16Unpack(this.nodeW(n0, VtNodeWord.emis))[0];
       span.stepDust = cv[0] / lw; span.stepStar = cv[1] / lw;
       span.level = this.vtLevel(fp * lw, s0);
@@ -545,7 +545,7 @@ export class VtTwin {
         if (mask & VT_DUST) {
           const kap = [gd.a[0] * VtTwin.sech2(d, h[0]), gd.a[1] * VtTwin.sech2(d, h[1]), gd.a[2] * VtTwin.sech2(d, h[2]), gd.a[3] * VtTwin.expp(d, h[3])];
           const layer = cav.blend > 0 ? VtTwin.solarLayer(cav, pl[2], hs.h[3]) : [0, 0, 0, 0];
-          const calm = [0, 0, VT_CALM * Math.exp(-this.row(this.sysU(sys, VtSystemFloat.tables) + VtSysRow.dig)[1] * gd.young), 0];
+          const calm = [0, 0, this.field!.flat ? 0 : VT_CALM * Math.exp(-this.row(this.sysU(sys, VtSystemFloat.tables) + VtSysRow.dig)[1] * gd.young), 0];
           const of = (f: number[], i: number) => mix(f[0]!, f[1]!, calm[i]!);   // vt_phase_phi
           kap.forEach((v, i) => { x.kappa[i] = x.kappa[i]! + (v * of(phi, i) * (1 - cav.blend) + layer[i]! * of(detail, i)) * cav.f * lw; });
           x.kappaClumped += gd.clumped * VtTwin.sech2(d, h[0]) * phi[0]! * (1 - cav.blend) * cav.f * lw;
