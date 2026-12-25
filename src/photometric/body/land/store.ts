@@ -2,6 +2,7 @@
 import { Table } from '../../../engine/table';
 import { SOURCE_FLOATS, SourceRows } from '../frame';
 import { retire } from '../../gpu/retired';
+import { takeTurn, turnFree } from '../../gpu/turns';
 import { noteFault, spawn } from '../../../core/spawn';
 import { PC_PER_KM, convert, convertVector } from '../../../core/frames';
 import { cameraFocalPx, cameraPlace, type CameraState, type FlightFrames } from '../../../core/camera';
@@ -21,14 +22,14 @@ import { livingHeat } from '../living/heat';
 import { mapNote, waitsForMap } from '../living/relief';
 import { PAINT_UM, paintIn } from './placed';
 import { DROWNED_KM, wetGround } from '../living/record';
-import { BOTTOM_M, TOP_M, listOf, type Land } from './relief';
-import { brightOf, geologyOf, inWorker, lawOf, siteOf } from './made';
+import { endsOf, listOf, unevenOf, type Land } from './relief';
+import { brightOf, geologyOf, lawOf, siteOf } from './made';
 import { holdPage } from './held';
-import { SUBSTANCES, reflectance, sentBack, type Substance } from './spectra';
+import { SUBSTANCES, groundSent, reflectance, sentBack, type Substance } from './spectra';
 import { BALLS, PageTable, type PageName } from './table';
 import type { PageJob } from './worker';
 
-/** Pages a side of an atlas layer, and layers: 66 MB each. */
+/** Pages a side of an atlas layer, and the most layers: 66 MB each. It begins with one and grows when the views at hand want more pages than fit. */
 const SIDE = 30, PER_LAYER = SIDE * SIDE, LAYERS = 4, GLOWS = 64, COLDEST = 20, HOTTEST = 4000;
 /** Seconds looked ahead: LOOK times what a page takes to come, within these bounds. */
 const LOOK = 2, SOONEST = 0.5, FARTHEST = 3;
@@ -40,6 +41,7 @@ const NOW = 0.7;
 const PACE = 1.5, LATE = 0.01, SLOWEST = 16, WIDER = 3;
 /** Times a page is asked for that fails. After that the coarser one stands for good. */
 const TRIES = 3;
+const TURN_MS = 1000;
 const SUNS = 8, SOILS = 8;
 /** Struct Soil of body/land.wgsl. */
 export const SoilRows = new Table('SOIL', { sent: ['r', 'g', 'b', 'inertia'], takes: SUNS / 4 } as const);
@@ -131,6 +133,8 @@ export class LandStore {
   readonly table: PageTable;
   /** Changes when `data` is another buffer. */
   version = 0;
+  /** Pages taken in since the start: what was worked out from the ground (sunview.ts) is worked out again when it changes. */
+  count = 0;
   /** Pages kept besides what the picture reads: for tests. */
   keep: readonly PageName[] = [];
   private grounds: Ground[] = [];
@@ -160,10 +164,8 @@ export class LandStore {
     private readonly options: LandOptions = {}) {
     const layers = Math.min(Math.max(Math.round(options.layers ?? LAYERS), 1), LAYERS);
     const any = spheres.length > 0, side = any ? SIDE * STORE : 1, room = any ? layers * PER_LAYER : 1;
-    const texture = (label: string, format: GPUTextureFormat) => device.createTexture({ label: `ground ${label}`, format, size: [side, side, any ? layers : 1],
-      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
-    this.tiles = { height: texture('height', 'rg16float'), share: texture('share', 'rgba8unorm'), state: texture('state', 'rgba8unorm'), cover: texture('cover', 'rgba8unorm') };
-    this.table = new PageTable(room);
+    this.tiles = Object.fromEntries(TILES.map(t => [t, this.texture(t, side, 1)])) as Record<(typeof TILES)[number], GPUTexture>;
+    this.table = new PageTable(room, Math.min(room, PER_LAYER));
     this.low = new Float32Array(room); this.high = new Float32Array(room); this.steep = new Float32Array(room);
     this.mid = new Float64Array(3 * room); this.reach = new Float64Array(room);
     this.heights = { low: this.low, high: this.high, mid: this.mid, reach: this.reach };
@@ -173,6 +175,37 @@ export class LandStore {
     this.sampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
     this.scene(spheres);
   }
+  private texture(tile: (typeof TILES)[number], side: number, layers: number): GPUTexture {
+    return this.device.createTexture({ label: `ground ${tile}`, format: tile === 'height' ? 'rg16float' : 'rgba8unorm', size: [side, side, layers],
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC });
+  }
+  /** Room for so many wanted pages, with a tenth to spare. One texture after the other, so that no more than one is held twice, and not while another maker holds something twice: then the coarser pages stay until it is this one's turn. Before a frame is recorded. */
+  private makeRoom(wanted: number): void {
+    const { table, device } = this, layers = Math.min(Math.ceil(wanted / 0.9 / PER_LAYER), table.capacity / PER_LAYER);
+    if (layers * PER_LAYER <= table.limit) { this.giveTurn(); return; }
+    if (!this.turn && !turnFree(device)) { this.askTurn(); this.changed = true; return; }
+    for (const t of TILES) {
+      const old = this.tiles[t], next = this.texture(t, old.width, layers), enc = device.createCommandEncoder({ label: 'ground' });
+      enc.copyTextureToTexture({ texture: old }, { texture: next }, [old.width, old.height, old.depthOrArrayLayers]);
+      device.queue.submit([enc.finish()]);
+      this.tiles[t] = next; old.destroy();
+    }
+    table.grow(layers * PER_LAYER);
+    this.version++;
+    this.giveTurn();
+  }
+  /** Its turn to hold something twice (gpu/turns.ts), from when it comes until the next picture has used it; without a picture it goes back after `TURN_MS`. */
+  private turn: (() => void) | null = null; private asksTurn = false; private gone = false; private turnEnds: ReturnType<typeof setTimeout> | undefined;
+  private askTurn(): void {
+    if (this.asksTurn) return;
+    this.asksTurn = true;
+    void takeTurn(this.device).then(give => {
+      this.asksTurn = false;
+      if (this.gone) { give(); return; }
+      this.turn = give; this.turnEnds = setTimeout(() => this.giveTurn(), TURN_MS); this.changed = true; this.onPage();
+    });
+  }
+  private giveTurn(): void { clearTimeout(this.turnEnds); this.turn?.(); this.turn = null; }
   /** Bytes on the graphics card. */
   get bytes(): number { return Object.values(this.tiles).reduce((a, t) => a + t.width * t.height * t.depthOrArrayLayers * 4, this.heads.size + this.data.size); }
 
@@ -239,7 +272,7 @@ export class LandStore {
       for (const name of this.queue.splice(0)) this.early.push({ name, page: make(this.job(name)!) });
     }
     if (cut) table.settle();
-    this.moving = table.tend(this.picture, Math.ceil(SPARE * table.capacity));
+    this.moving = table.tend(this.picture, Math.ceil(SPARE * table.limit));
     this.send();
     this.next();
     Object.assign(this.made, { held: table.used, deepest: table.byLevel.reduce((a, n, l) => n ? l : a, 0), texelPx: this.texelPx });
@@ -290,6 +323,7 @@ export class LandStore {
       coarser = Math.max(coarser, levels);
     }
     Object.assign(this.made, { read, late, coarser });
+    this.makeRoom(all + this.keep.length);
     // More is read than fits, or there is room again: another width of texels, and one more picture.
     if (!rest) {
       this.narrower = this.found = false;
@@ -308,7 +342,7 @@ export class LandStore {
     this.queue = missing.filter(r => !early.has(text(r.name)) && !this.asked.has(text(r.name))).sort((a, b) => a.when - b.when || a.name.level - b.name.level).map(r => r.name);
   }
   /** What says which pages of a ground are read, besides the view: the same for the picture and for the width at rest. */
-  private heightsOf(g: Ground): Heights { return wetGround(g.sphere.land!) ? { ...this.heights, drowned: DROWNED_KM } : this.heights; }
+  private heightsOf(g: Ground): Heights { return wetGround(g.sphere.land!) ? { ...this.heights, drowned: DROWNED_KM } : unevenOf(g.sphere.land!, g.sphere.radiusM) ? { ...this.heights, uneven: true } : this.heights; }
   private readonly heights: Heights;
   /**
    * The narrowest texels of a fixed row of widths whose pages fit: the same whatever was drawn before. It goes on from the width it had, one
@@ -389,7 +423,7 @@ export class LandStore {
       const slot = this.table.take(e.name, this.picture, g.faces < 6);
       if (slot >= 0) { this.put(g, slot, e.name, e.page); came++; }
     }
-    this.early = wait;
+    this.early = wait; this.count += came;
     return came > 0;
   }
 
@@ -397,7 +431,7 @@ export class LandStore {
     const at = [slot % SIDE * STORE, Math.floor(slot / SIDE) % SIDE * STORE, Math.floor(slot / PER_LAYER)] as const, q = this.device.queue;
     const texels = { height: halves(page.height), share: page.share, state: page.state, cover: page.cover };
     for (const tile of TILES) q.writeTexture({ texture: this.tiles[tile], origin: at }, texels[tile] as Uint8Array<ArrayBuffer>, { bytesPerRow: STORE * 4 }, [STORE, STORE]);
-    if (inWorker(g.sphere.land!)) holdPage(g.sphere.land!, g.sphere.radiusM, name, page);
+    holdPage(g.sphere.land!, g.sphere.radiusM, name, page);
     const { low, high } = boundsKm(page), o = slot * HEAD_FLOATS, patch = patchOf(g.sphere.radiusM / 1e3, name.face, name.level, name.i, name.j);
     this.mid.set(patch.mid, 3 * slot); this.reach[slot] = patch.reach;
     this.low[slot] = low; this.high[slot] = high + 1e-6 * Math.abs(high); this.steep[slot] = page.steepest;
@@ -435,7 +469,7 @@ export class LandStore {
     const g = this.of(id);
     if (!g || g.faces < 6) return null;
     const all = g.sum.reduce((a, b) => a + b, 0);
-    return [0, 1, 2].map(c => brightOf(g.sphere.land!) * listOf(g.sphere.land!).reduce((a, name, n) => a + g.sum[n]! / all * inBand(bands, c, um => reflectance(name, um)), 0)) as V3;
+    return [0, 1, 2].map(c => brightOf(g.sphere.land!) * listOf(g.sphere.land!).reduce((a, name, n) => a + g.sum[n]! / all * inBand(bands, c, um => groundSent(name, um, g.sphere.land!.planet?.ground)), 0)) as V3;
   }
 
   /** What a whole sphere sends out by its heat at every place, its soils mixed as on all of it; `name` says when it is another. */
@@ -470,8 +504,8 @@ export class LandStore {
     const n = eye.map(x => x / far) as V3;
     g.eye = { n, highM: far * 1e3 - s.radiusM };
     LandBodyRows.writeSome({
-      pole: { ...xyz(on(day.pole)), radius: s.radiusM / 1e3 }, noon: { ...xyz(on(day.noon)), top: TOP_M / 1e3 },
-      measure: { bottom: BOTTOM_M / 1e3, pixel: pixelAngle, levels: Math.min(finestLevel(s.radiusM), Math.max(0, this.made.deepest)), shade: shadeS(s) },
+      pole: { ...xyz(on(day.pole)), radius: s.radiusM / 1e3 }, noon: { ...xyz(on(day.noon)), top: endsOf(s.land!).top / 1e3 },
+      measure: { bottom: endsOf(s.land!).bottom / 1e3, pixel: pixelAngle, levels: Math.min(finestLevel(s.radiusM), Math.max(0, this.made.deepest)), shade: shadeS(s) },
       under: { ...xyz(n), above: far - s.radiusM / 1e3 }, texel: { px: this.texelPx, ...lawOf(s.land!) },
     }, d);
     const green = SourceRows.float('flux', 'g'), watts = LandBodyRows.float('watts');
@@ -480,7 +514,7 @@ export class LandStore {
     // Its soils: what they send back and take in, and, when the bands are new, what they send out at every heat.
     const list = listOf(s.land!), much = brightOf(s.land!);
     list.forEach((name, n) => {
-      const [r, green_, b] = [0, 1, 2].map(c => much * inBand(bands, c, um => reflectance(name, um))) as [number, number, number], row = LandBodyRows.at.soils + n * SoilRows.rows;
+      const [r, green_, b] = [0, 1, 2].map(c => much * inBand(bands, c, um => groundSent(name, um, s.land!.planet?.ground))) as [number, number, number], row = LandBodyRows.at.soils + n * SoilRows.rows;
       SoilRows.writeSome({ sent: { r, g: green_, b, inertia: SUBSTANCES[warmAs(name, list)].rock ? ROCK : LOOSE } }, d, row);
       d.set(suns.slice(0, SUNS).map(x => x.albedo === undefined ? 1 - sentBack(warmAs(name, list), x.temperatureK) : 0), 4 * row + SoilRows.float('takes'));
     });
@@ -499,6 +533,7 @@ export class LandStore {
   }
 
   destroy(): void {
+    this.gone = true; this.giveTurn();
     for (const w of this.makers) w.maker.stop();
     for (const name of TILES) this.tiles[name].destroy();
     this.data.destroy(); this.heads.destroy();

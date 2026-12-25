@@ -16,10 +16,11 @@ export interface Patch { mid: V3; reach: number; low: number; high: number }
  * Whether texels `voxel` km wide are read on this ground. `texelPx`: TEXEL_PX, or more where that would not fit the store. `floor`: the lowest
  * ground of the ball over its radius, km: what lies behind the round of that is not seen.
  */
-export function reads(v: GroundView, radius: number, floor: number, texelPx: number, g: Patch, voxel: number): boolean {
-  const m = radius + (g.low + g.high) / 2, r = Math.hypot(g.reach, (g.high - g.low) / 2), to = g.mid.map((x, i) => x * m - v.eye[i]!) as V3, l = Math.hypot(...to), d = Math.hypot(...v.eye);
+export function reads(v: GroundView, radius: number, floor: number, texelPx: number, g: Patch, voxel: number, uneven = false): boolean {
+  // On a body that is no ball (land.wgsl land_uneven) a page is as much wider than on its ball as it lies farther from the middle.
+  const m = radius + (g.low + g.high) / 2, wider = uneven ? Math.max(m / radius, 0.05) : 1, r = Math.hypot(uneven ? g.reach * Math.max(1, 1 + g.high / radius) : g.reach, (g.high - g.low) / 2), to = g.mid.map((x, i) => x * m - v.eye[i]!) as V3, l = Math.hypot(...to), d = Math.hypot(...v.eye);
   // Texels grow smaller away from the middle of a face, as the shader's land_level has it.
-  const near = Math.max(l - r, 0), width = voxel * Math.max(...g.mid.map(Math.abs)) ** 1.5, fine = (angle: number) => width > 0.5 * angle * near;
+  const near = Math.max(l - r, 0), width = voxel * wider * Math.max(...g.mid.map(Math.abs)) ** 1.5, fine = (angle: number) => width > 0.5 * angle * near;
   if (!fine(texelPx / v.focalPx)) return false;
   if (l <= r) return true;
   const bottom = radius + floor, off = Math.acos(Math.min(1, Math.max(-1, dot(v.eye, g.mid) / d))) - g.reach / radius;
