@@ -1,3 +1,5 @@
+import { FIRST_LIGHT_KEYS } from '../../src/early/settings';
+import { WEB_KEYS } from '../../src/early/web-view';
 import {filmDevice} from '../../src/photometric/film/device';
 import {choices} from '../../src/ui/device-picker';
 import {createSchema} from '../../src/ui/schema';
@@ -132,11 +134,11 @@ it('frames the field and resets the creative look when leaving Cinematic',()=>{
   expect(s.obs).toMatchObject({autoExposure:false,meteringMode:'matrix'});
 });
 
-it('assigns the 58 inventory controls once and omits merged and retired widgets',()=>{
+it('assigns the 42 inventory controls once and omits merged and retired widgets',()=>{
   const ids=graph(library[0]!).nodes.flatMap(n=>n.controls);
-  const added=['whiteBalance','whiteKelvin','unlockOptics','zoomLens','gainEPerAdu','compactBackground','universeSky','farSky','enableForegroundStars','iso','focalLength_mm','fullWellElectrons','readNoiseElectrons','halphaNarrowbandWeight'];
+  const added=['whiteBalance','whiteKelvin','unlockOptics','zoomLens','gainEPerAdu','compactBackground','universeSky','farSky',...FIRST_LIGHT_KEYS,...WEB_KEYS,'enableForegroundStars','iso','focalLength_mm','fullWellElectrons','readNoiseElectrons','halphaNarrowbandWeight'];
   const moved=ids.filter(id=>!added.includes(id));
-  expect(moved).toHaveLength(58);
+  expect(moved).toHaveLength(42);
   expect(new Set(moved).size).toBe(42);
   for (const key of ['viewSurveyMode','surveyPreset','cameraPreset','enableDetectorNoise','ccdBleed','artefactMode','adaptationTimeSec'])
     expect(ids).not.toContain(key);
