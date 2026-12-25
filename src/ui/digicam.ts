@@ -562,7 +562,7 @@ export class Digicam {
   goTo(id: string, name: string) { this.page = null; this.back = []; this.sound('ok'); this.engine!.go(id); this.tell(name); if (this.settings.marks === 0 && !this.settings.marksSet) this.change({ marks: 1, marksSet: true }); }
   sceneRows(): Row[] {
     const e = this.engine!, now = e.record ? 'system' : e.system ? e.system.frame.id : e.session.activeScenario.id, open = (id: string, name: string) => { this.sound('ok'); e.loadScene(id); this.mode = e.mode; this.page = null; this.back = []; this.tell(name, 'green'); };
-    const stars = e.systems.map((s): Row => ({ id: 'scene-' + s.id, name: s.name, text: 'Star system', lit: now === s.id, run: () => open(s.id, s.name), does: 'Go' }));
+    const stars = e.systems.map((s): Row => ({ id: 'scene-' + s.id, name: s.name, text: s.text ?? 'Star system', lit: now === s.id, run: () => open(s.id, s.name), does: 'Go' }));
     const n = e.record?.spec.seed ?? e.session.params.seed, own: Row = { id: 'scene-system', name: 'Star system', text: 'Seed ' + n, lit: now === 'system', run: () => open('system:' + n, 'Star system'), does: 'Go', step: d => open('system:' + Math.max(1, (e.record ? n : 0) + d), 'Star system') };
     const places = e.places.map((p): Row => ({ id: 'scene-' + p.id, name: p.name, text: p.kind, run: () => open(p.id, p.name), does: 'Go' }));
     return [...(this.universe ? [this.universe.entry()] : []), ...stars, own, ...places, ...e.scenes.map((s, i): Row => ({ id: 'scene-' + s.id, name: e.nameOf(s), text: FAMILY[s.family], lit: now === s.id, run: () => open(s.id, e.nameOf(s)), does: 'Go', apart: !i }))];

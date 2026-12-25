@@ -1,4 +1,5 @@
 /** Draws the interface into its field of dots and lists what can be pressed, where. Everything in dots; the same for tests and browsers. */
+import { scaleBar } from './measure-page';
 import { ICONS, type Icon } from './dots';
 import type { ActionId } from '../controls/actions';
 import { AMBER, BLACK, DIM, FAINT, GREEN, GREY, WHITE, fit, ink, measure, type Box, type Dots } from './screen';
@@ -49,7 +50,7 @@ export function paint(d: Dots, m: Digicam): Laid {
     }
     if (m.page?.id === 'find' && !e.mapped) m.search!.mark(d, e, f);
     if (m.looking) m.facts!.draw(d, e, f, laid);
-    if (m.beginning) firstKeys(d, m, f);
+    if (m.beginning) firstKeys(d, m, f); else if (!m.page && !m.measure && !e.mapped) says(d, e, f);
   }
   if (e && m.awake) m.facts!.chosen(d, e, laid);
   const begun = laid.zones.length;
@@ -401,6 +402,12 @@ function gauge(d: Dots, m: Digicam, e: Engine, f: Frame, laid: Laid) {
 // ---------------------------------------------------------------- look and marks
 
 /** Name and the few facts, all beginning at one line. */
+/** Of a leaf or a drop near by: what carries the picture, what is seen, and a length to go by. No picture of the small world is without them. */
+function says(d: Dots, e: Engine, f: Frame) {
+  const s = e.says(); if (!s) return;
+  const x = 10, y = f.H - (f.narrow ? 150 : 48), most = f.narrow ? f.W - 20 : f.right - 130;
+  d.text(fit(s.eye, most), x, y); d.text(fit(s.what, most), x, y + 12, GREY); scaleBar(d, e, x, y + 26);
+}
 /** The five keys to begin with, lower left, until something is pressed. */
 function firstKeys(d: Dots, m: Digicam, f: Frame) {
   if (f.narrow || f.H < 330) return;

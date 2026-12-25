@@ -87,7 +87,7 @@ export class SmallLayer implements PartLayer {
   /** The pages of their own that the present view asks for, by stage. */
   private readonly own = new Map<string, Page>();
   private readonly rests: (Held | null)[] = [null, null];
-  private clock = 0; private still = 0; private lastLook = ''; private frame = 0; private lacking = false; private deaf?: () => void; private queue: Jobs | null = null;
+  private clock = 0; private still = 0; private lastLook = ''; private frame = 0; private lacking = false; private told = true; private deaf?: () => void; private queue: Jobs | null = null;
   private crowd: Crowd | null = null;
   constructor(private readonly device: GPUDevice, private readonly ready: () => void, private readonly jobs: () => Jobs) {
     this.data = device.createBuffer({ label: 'small world', size: 16 * (SmallRows.rows + MOST_PAGES * PageRows.rows), usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -128,6 +128,7 @@ export class SmallLayer implements PartLayer {
     }
     this.device.queue.writeBuffer(this.data, 0, out);
     this.queue?.begin(smallWork);
+    if (this.told !== !this.lacking) Object.assign(globalThis, { __smallReady: this.told = !this.lacking });
   }
 
   /** Deep inside a cell its picture is all there is, however the eye turns. */
@@ -220,7 +221,7 @@ export class SmallLayer implements PartLayer {
     return size;
   }
   encode(enc: GPUCommandEncoder, between?: () => void): void { this.crowd?.encode(enc, between); }
-  destroy(): void { this.deaf?.(); this.data.destroy(); this.sheets.destroy(); this.crowd?.destroy(); }
+  destroy(): void { Object.assign(globalThis, { __smallReady: true }); this.deaf?.(); this.data.destroy(); this.sheets.destroy(); this.crowd?.destroy(); }
 }
 
 /** The inside of a cell (small/cell.wgsl): one pass of light paths a picture until there are PATHS a pixel. */

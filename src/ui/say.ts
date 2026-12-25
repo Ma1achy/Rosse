@@ -18,7 +18,8 @@ const large = (n: number) => n >= 1e12 ? three(n / 1e12) + ' trillion' : n >= 1e
 export function length(m: number): string {
   if (!Number.isFinite(m)) return '';
   const a = Math.abs(m);
-  if (units[0] && a < 3e10) return a < .3048 ? three(m / .0254) + ' in' : a < 400 ? three(m / .3048) + ' ft' : large(m / 1609.344) + ' miles';
+  if (units[0] && a >= .01 && a < 3e10) return a < .3048 ? three(m / .0254) + ' in' : a < 400 ? three(m / .3048) + ' ft' : large(m / 1609.344) + ' miles';
+  if (a > 0 && a < .01) return wavelength(m * 1e6);
   if (a < 1) return three(m * 100) + ' cm';
   if (a < 1000) return three(m) + ' m';
   if (a < 3e10) return large(m / 1000) + ' km';

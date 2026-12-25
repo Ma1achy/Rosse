@@ -73,7 +73,7 @@ export class MeasurePage {
 
 const NICE = [1, 2, 5];
 /** A round length no longer than `most` dots at the distance looked at. */
-function scaleBar(d: Dots, e: Engine, x: number, y: number) {
+export function scaleBar(d: Dots, e: Engine, x: number, y: number) {
   const each = e.perPixel() * e.session.camera.height / d.h;
   if (!(each > 0) || !Number.isFinite(each)) return;
   const LY = 9.4607304725808e15, u = each * 80 > .5 * LY ? LY : each * 80 > 3e10 ? 149597870700 : each * 80 > 1000 ? 1000 : 1, most = each * 80 / u, ten = 10 ** Math.floor(Math.log10(most)), n = [...NICE].reverse().find(k => k * ten <= most)! * ten, w = Math.round(n * u / each);

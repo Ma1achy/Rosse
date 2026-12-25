@@ -10,7 +10,7 @@ struct SmallPage {
 }
 struct Small {
   plane: vec3f, count: f32,   // height over the sheet along the middle ray's axis, and its change along the picture
-  move: vec4f,                // offsets, in units of the view's width
+  slide: vec4f,               // offsets, in units of the view's width
   middle: vec2f, half: vec2f, // on the sheet, in the same units, and the sheet's half width
   from_: vec2f, height: f32, near: f32,   // the ray that stands for the middle; km over the sheet; 1: a lens so near leaves nothing sharp behind the thing
   red: vec3f, cell: f32, green: vec3f, cell_w: f32, blue: vec3f, cell_h: f32,   // light of a white page in each band; share of the picture of a cell, and what of its layer it fills
@@ -39,10 +39,10 @@ fn small_seen(p0: vec2f, id: vec2u) -> SmallSeen {
   let p = p0 - small.from_;
   let z = small.plane.x + dot(small.plane.yz, p);
   if (z * small.plane.x <= 1e-6 * small.plane.x * small.plane.x || small.height * z <= 0.0) { return out; }
-  let o = (small.move.xy * p.x + small.move.zw * p.y) / z;
+  let o = (small.slide.xy * p.x + small.slide.zw * p.y) / z;
   let on_sheet = small.middle + o;
   if (any(abs(on_sheet) > small.half)) { return out; }
-  let pixel = length(small.move.xy) / abs(z) / view.focal;   // width of a pixel there, in units of the view's width
+  let pixel = length(small.slide.xy) / abs(z) / view.focal;   // width of a pixel there, in units of the view's width
   var all = vec4f(0.0);
   var one = vec4f(0.0);
   var share = 0.0;

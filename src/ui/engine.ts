@@ -56,7 +56,12 @@ import { readLink, type ViewerHistory } from './history';
 import * as say from './say';
 import { JETS, PLACES, type Place } from './places';
 import { seededJets } from '../photometric/volume/flow';
-import { SYSTEMS, systemOf } from '../photometric/body/living/scenes';
+import { SYSTEMS, systemOf as worldOf } from '../photometric/body/living/scenes';
+import { SMALL_SCENES, cameraAt, frameOf, sceneOf, smallScene, viewOf } from '../small/scenes';
+import { LADDERS } from '../small/ladder';
+import { onSheet } from '../small/thing';
+import { wayIn } from '../small/way';
+import { moved, smallNow, told, type SmallNow } from './small';
 import { nextFlare } from '../photometric/body/star';
 import { DISC_RG, SHADOW_RG } from '../universe/systems/hole';
 import { add, cross, dot, facing, flight, len, round, turned, unit, type Flight, type Pose, type Rows, type V3 } from './travel';
@@ -85,6 +90,10 @@ export const sceneName = (s: GalaxyScenarioSpec) => s.label.replace(/ · [a-z].*
 
 interface Trip { way: Flight; u: number; frame: Frame; name: string; speed: number; end?: () => void }
 
+/** The list's one entry that is a flight, and how far off it begins, m: 100,000 light years. */
+const GALAXY_TO_ATOM = 'galaxy-to-atom', AFAR_M = 9.5e20;
+/** A system of the scene list by its name, those of the small world with it. */
+const opened = (id: unknown): BodyScene | null => worldOf(id) ?? (s => s ? smallScene(s) : null)(sceneOf(id === GALAXY_TO_ATOM ? 'leaf-to-atom' : id));
 export class Engine {
   trip: Trip | null = null;
   walking = false;
@@ -109,7 +118,7 @@ export class Engine {
   /** Set out as soon as the galaxy's young clusters are known. */
   private toJet = false;
   /** Star systems that can be opened by name. */
-  readonly systems = SYSTEMS;
+  readonly systems: readonly { id: string; name: string; text?: string }[] = [...SYSTEMS, ...SMALL_SCENES.map(s => ({ id: s.id, name: s.name, text: s.thing === 'leaf' ? 'Leaf' : 'Water' })), { id: GALAXY_TO_ATOM, name: 'Galaxy to atom', text: 'Flight' }];
   readonly nameOf = sceneName;
   /** What the present bands leave out, in words. */
   missing() { return missingLight(this.session); }
@@ -152,7 +161,7 @@ export class Engine {
   private noSystem() { if (this.host?.system) this.host.close(); else this.session.setBodies(null); }
   /** Puts a system from a link or a list in the scene, at the clock's time. */
   private openSystem(x: unknown) {
-    const named = systemOf(x), own = named ? null : readSystem(x);
+    const named = opened(x), own = named ? null : readSystem(x);
     if (own) { this.host.open(own); return; }
     if (this.host?.system) this.host.close();
     this.session.setBodies(named && { ...named, time: this.session.clock.now });
@@ -190,6 +199,24 @@ export class Engine {
     const o = this.here(solid.ground).offset as V3, d = len(o), u = unit(o), h = d - solid.radius;
     return { height: solid.height && h < .05 * solid.radius ? h - solid.height(u) : h, lat: Math.asin(u[2]) * 180 / Math.PI, lon: Math.atan2(u[1], u[0]) * 180 / Math.PI };
   }
+  /** The leaf or the drop one is at. */
+  smallHere(): SmallNow | null { return this.system?.small ? smallNow(this.system, this.session.camera, this.frames) : null; }
+  /** What the picture of a small thing says of itself. */
+  says() { const n = this.smallHere(); return n && { ...told(n), field: n.field }; }
+  private putSmall(p: Parameters<typeof cameraAt>[0], n: Pick<SmallNow, 'frame'>) {
+    Object.assign(this.session.camera, cameraAt(p, n.frame, this.frames), { flyVel: [0, 0, 0], goToFlight: null, aim: undefined, flyBankRad: 0 });
+    this.session.markDirty();
+  }
+  /** From here to the nucleus of one atom of the leaf, or into the cell in the drop, in one flight. */
+  goInward() {
+    const scene = this.system, thing = scene?.small?.[0]; if (!thing) return;
+    const frames = this.frames, frame = frameOf(scene!, frames, thing), from = smallNow(scene!, this.session.camera, frames, Infinity)!, up = convertVector([...thing.up] as V3, frame.parent!, frame), front: V3 = [0, 0, -1], l = len(up), over = onSheet([front[0] + up[0] / l, front[1] + up[1] / l, front[2] + up[2] / l]);
+    const way = wayIn(from.pose, thing.id, thing.id === 'leaf' ? LADDERS.leaf.least : 130e-9, from.half, over);
+    this.about = null; this.walking = false; this.playing = false; this.landing = null;
+    // The flight's own places are told in the thing's frame, where they lose nothing.
+    this.trip = { way: { seconds: way.seconds, at: u => { const c = cameraAt(way.at(u), frame, frames), m = cameraRotationMatrix({ ...this.session.camera, ...c }); return { at: [...c.place!.at.offset] as V3, rows: [0, 3, 6].map(k => [m[k]!, m[k + 1]!, m[k + 2]!]) as Rows }; } }, u: 0, frame, name: LADDERS[thing.id].name, speed: 0, end: () => { this.about = { id: thing.id }; } };
+    this.changed();
+  }
   private near(): { s: Sphere; height: number; up: V3 } | null {
     const s = this.nearest();
     if (!s || s.albedo === undefined || !this.solid(s.id)) return null;
@@ -204,11 +231,13 @@ export class Engine {
   get mode(): 'orbit' | 'fly' | 'walk' { return this.walking ? 'walk' : this.about || (this.session.camera.mode ?? 'orbit') === 'orbit' ? 'orbit' : 'fly'; }
   private outside() { return len(cameraEye(this.session.camera) as V3) > 6; }
   name(): string {
+    const t = this.smallHere(); if (t) return t.ladder.name;
     const n = this.nearest();
     if (n) { const d = len(add(this.here(this.system!.frame).offset as V3, n.position, -1)); if (d < 60 * n.radiusM) return this.called(n.id); if (!this.outside() && (d < 6e13 || this.record)) return this.sysName(); }
     return this.made ?? sceneName(this.session.activeScenario);
   }
   kind(): string {
+    const t = this.smallHere(); if (t) return told(t).eye;
     const p = this.session.params, o = this.session.obs, n = this.nearest();
     if (n && this.name() === this.called(n.id)) return kindOf(n, this.record);
     if (n && this.name() === this.sysName()) return 'Star system';
@@ -221,6 +250,7 @@ export class Engine {
   }
   /** m from the eye to what is looked at. */
   distance(): number {
+    const t = this.smallHere(); if (t) return t.field / 2 / t.half;
     const n = this.nearest(), c = this.session.camera;
     if (n && this.kind() !== 'Star system') { const h = this.over(n).height; if (this.name() === this.called(n.id)) return h; }
     // Between the worlds: from the star that they go round.
@@ -228,6 +258,7 @@ export class Engine {
     return (c.mode === 'fly' ? len(cameraEye(c) as V3) : c.orbitDistance ?? 0) * galaxyScale(this.session.params) * 1000 * M_PER_PC;
   }
   facts(): string[] {
+    const t = this.smallHere(); if (t) { const w = told(t); return [w.eye, w.what, say.length(t.field) + ' across']; }
     const n = this.nearest(), p = this.session.params, out = [this.kind()];
     if (n && this.name() === this.called(n.id)) {
       if (out[0] === this.name()) out.pop();
@@ -241,7 +272,7 @@ export class Engine {
     return out;
   }
   /** On the ground of a world, or low over it. */
-  get onGround() { return this.walking || (this.near()?.height ?? Infinity) < 2e4; }
+  get onGround() { return !this.smallHere() && (this.walking || (this.near()?.height ?? Infinity) < 2e4); }
   /** Where on the ground, as one can type it: 12.41° N 63.07° E. */
   placeText(typed = false): string { const n = this.nearest(); if (!n) return ''; const { lat, lon, height } = this.over(n), one = (v: number, p: string, m: string) => Math.abs(v).toFixed(2) + (typed ? ' ' : '° ') + (v < 0 ? m : p); return one(lat, 'N', 'S') + ' ' + one(lon, 'E', 'W') + (typed ? ' ' + (height < 10 ? height.toFixed(1) : Math.round(height)) + ' m' : ''); }
   /** The number of the galaxy one is in, where the catalogue has it. */
@@ -254,6 +285,7 @@ export class Engine {
   }
   /** What else is known of it: only what its record or its values hold. */
   further(): string[] {
+    if (this.smallHere()) return [];
     const n = this.nearest(), r = this.record, p = this.session.params, out: string[] = [], years = (gyr: number) => gyr >= 1 ? say.value(gyr) + ' billion years' : say.value(gyr * 1000) + ' million years';
     if (n && this.name() === this.called(n.id)) {
       const b = r && bodyOf(r, n.id);
@@ -304,6 +336,7 @@ export class Engine {
   private fit(radius: number, share = .74) { const c = this.view(), half = Math.atan(Math.min(c.width, c.height) / 2 / this.focal()); return Math.max(1.15 * radius, radius / Math.sin(share * half)); }
   /** m covered by a pixel at the distance of what is looked at. */
   perPixel(): number {
+    const t = this.smallHere(); if (t) return t.field / this.view().width;
     const n = this.nearest(), about = this.system && (this.mapped ? this.mapStep : this.kind() === 'Star system') ? len(add(this.here().offset as V3, this.mapMiddle(), -1)) : n && this.kind() !== 'Star system' && this.name() === this.called(n.id) ? Math.max(this.over(n).height, this.mapped ? n.radiusM : 0) : 0;
     return (about || this.distance()) / this.focal();
   }
@@ -341,13 +374,14 @@ export class Engine {
   private leaveAll() { this.toJet = false; this.landing = null; this.glide = this.yaw = this.pitch = 0; this.trip = null; this.walking = false; this.about = null; this.playing = false; this.mapped = false; this.home = null; }
   loadScene(id: string) {
     this.wants();
-    const own = /^system:(\d{1,15})$/.exec(id), place = PLACES.find(p => p.id === id), now = id === JETS.id ? JETS.galaxy : systemOf(id) || own || place ? MILKY_WAY_SCENARIO_ID : id;
+    const own = /^system:(\d{1,15})$/.exec(id), place = PLACES.find(p => p.id === id), now = id === JETS.id ? JETS.galaxy : opened(id) || own || place ? MILKY_WAY_SCENARIO_ID : id;
     this.history.edit(() => {
       this.leaveAll();
       this.noSystem();
       this.session.applyPreset(now);
       this.made = null;
-      if (systemOf(id)) this.enterSystem(id);
+      if (opened(id)) this.enterSystem(id);
+      if (id === GALAXY_TO_ATOM) this.fromAfar();
       if (place) this.enterPlace(place);
       if (id === JETS.id) { this.session.setParams({ jets: JETS.count }); this.toJet = true; }
       if (own) this.enterSystem({ seed: Number(own[1]), mass: 1, age: 4.6, metals: 0, at: this.besideSun() });
@@ -360,10 +394,22 @@ export class Engine {
   private enterSystem(own: string | SavedSystem) {
     this.openSystem(own);
     this.session.camera.freeZeroGFly = true;
+    const small = sceneOf(own === GALAXY_TO_ATOM ? 'leaf-to-atom' : own), scene = this.system;
+    if (small && scene?.small) {
+      const c = this.session.camera; if (c.mode !== 'fly') this.session.setCameraMode('fly');
+      Object.assign(c, { fovYDeg: small.fov, focalLength_mm: undefined }); this.putSmall(viewOf(small, c.width, c.height), { frame: frameOf(scene, this.frames, scene.small[0]!) }); this.about = { id: small.thing }; return;
+    }
     const w = this.sphere(this.world)!, look = this.system?.look;
     if (look) { this.put({ at: look.eye, rows: facing(look.fwd, look.up) }); Object.assign(this.session.camera, { fovYDeg: look.fov, focalLength_mm: undefined }); }
     else this.put(this.near2(w, 3.2, 40));
     this.about = { id: w.id };
+  }
+  /** Where the flight from a galaxy to an atom begins: outside the galaxy, looking at the leaf that is too small to be seen by twenty-two powers of ten. */
+  private fromAfar() {
+    const scene = this.system!, thing = scene.small![0]!, frames = this.frames, frame = frameOf(scene, frames, thing), up = onSheet(convertVector([...thing.up] as V3, frame.parent!, frame)), dir = unit(add(unit(up as V3), [0, 0, 1])), rows = facing([-dir[0], -dir[1], -dir[2]], [0, 1, 0]).map(r => [...r]) as Rows;
+    // facing() works on left-handed axes, the sheet's are not.
+    rows[0] = [-rows[0][0], -rows[0][1], -rows[0][2]]; if (rows[1][1] > 0) { rows[0] = [-rows[0][0], -rows[0][1], -rows[0][2]]; rows[1] = [-rows[1][0], -rows[1][1], -rows[1][2]]; }
+    this.putSmall({ at: [dir[0] * AFAR_M, dir[1] * AFAR_M, dir[2] * AFAR_M], rows }, { frame }); this.goInward();
   }
   private besideJet() {
     const p = this.session.params, jet = seededJets(this.session.renderer.getStructureAnchors(), p.seed, p.jets ?? 0)[0];
@@ -608,6 +654,7 @@ export class Engine {
     if (this.trip) return;
     const c = this.session.camera;
     if (!this.system && (c.mode ?? 'orbit') === 'orbit') { if (pan) { const v = this.view(); panOrbitScreenDelta(v, dx, dy); c.panGal = v.panGal; } else orbitDragScreenDelta(c, dx, dy); this.session.markDirty(); return; }
+    if (this.system && this.about && pan && this.smallHere()) return this.turnAbout(0, 0, 1, -dx / c.width, -dy / c.width);
     if (this.system && this.about) return this.turnAbout(-dx * .006, -dy * .006, 1);
     if (this.system) {
       const near = this.near(), r = this.rows(), k = .0024, up: V3 = near ? near.up : [-r[1][0], -r[1][1], -r[1][2]];
@@ -628,7 +675,8 @@ export class Engine {
   }
   private yaw = 0;
   private pitch = 0;
-  private turnAbout(yaw: number, pitch: number, zoom: number) {
+  private turnAbout(yaw: number, pitch: number, zoom: number, right = 0, down = 0) {
+    const t = this.smallHere(); if (t) { this.putSmall(moved(t, yaw, pitch, zoom, right, down), t); return; }
     const b = this.sphere(this.about!.id);
     if (!b) return;
     this.put(round(this.pose(), b.position, yaw, pitch, zoom, b.radiusM * 1.001, b.radiusM * .002));

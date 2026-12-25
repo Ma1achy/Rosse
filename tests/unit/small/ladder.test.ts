@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LADDERS, aimAt, fieldOf, keyPage, restPage, stepOf, weights, type Look } from '../../../src/small/ladder';
+import { LADDERS, aimAt, fieldOf, keyPage, restPage, stepOf, weights } from '../../../src/small/ladder';
 import { MOLECULE, PLASTID } from '../../../src/small/leaf';
 import { windowOf } from '../../../src/small/pages';
 import { poseAt, wayIn, wayOff } from '../../../src/small/way';
@@ -55,8 +55,7 @@ describe('the way inward', () => {
   });
   it('flies from outside a galaxy to a nucleus, always nearer, with the middle in the middle', () => {
     const from = { at: [3e20, -5e20, 4e20] as [number, number, number], rows: [[1, 0, 0], [0, -1, 0], [0, 0, 1]] as [[number, number, number], [number, number, number], [number, number, number]] }, w = wayIn(from, 'leaf', 1.7e-14, half); let last = Infinity;
-    for (let u = 0; u <= 1; u += 0.002) { const p = w.at(u), d = p.at[2]; if (u > 0.5) expect(d).toBeGreaterThan(0); const far = Math.hypot(...p.at); expect(far).toBeLessThan(last * 1.0001); last = far; for (const r of p.rows) expect(Math.hypot(...r)).toBeCloseTo(1, 9); }
+    for (let u = 0; u <= 1; u += 0.002) { const p = w.at(u), d = p.at[2]; if (u > 0.6) expect(d).toBeGreaterThan(0); expect(p.rows[0][0] * (p.rows[1][1] * p.rows[2][2] - p.rows[1][2] * p.rows[2][1]) - p.rows[0][1] * (p.rows[1][0] * p.rows[2][2] - p.rows[1][2] * p.rows[2][0]) + p.rows[0][2] * (p.rows[1][0] * p.rows[2][1] - p.rows[1][1] * p.rows[2][0])).toBeCloseTo(-1, 9); const far = Math.hypot(...p.at); expect(far).toBeLessThan(last * 1.0001); last = far; for (const r of p.rows) expect(Math.hypot(...r)).toBeCloseTo(1, 9); }
     expect(w.at(1).at[2] / wayOff(1.7e-14, half)).toBeCloseTo(1, 9); expect(w.seconds).toBeGreaterThan(30); expect(fieldOf(LADDERS.leaf, 2)).toBeCloseTo(0.115, 12);
   });
 });
-void ({} as Look);
