@@ -19,7 +19,7 @@ export function check(text: string): string {
 const groups = (s: string) => { const n = Math.max(1, Math.ceil(s.length / 4)), out: string[] = []; for (let i = 0, a = 0; i < n; i++) { const b = a + Math.ceil((s.length - a) / (n - i)); out.push(s.slice(a, b)); a = b; } return out.join(' '); };
 const BODY = /^[A-Z]{1,6}(?:[dc]?\d{1,3}[a-p]?)?$/;
 /** Null for what lies in a built-in scene: it has no address. */
-export function numberOf(w: Where): string | null {
+export function numberOf(w: Pick<Where, 'galaxy' | 'body'> & { star?: { seed: number } }): string | null {
   if (!isAddress(w.galaxy)) return null;
   const c = w.star ? 'S' : 'G', parts = [digits(packGalaxy(w.galaxy)), ...w.star ? [digits(BigInt(w.star.seed))] : [], ...w.star && w.body ? [w.body.replace('-', '')] : []];
   if (parts[2] && !BODY.test(parts[2])) return null;

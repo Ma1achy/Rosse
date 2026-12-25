@@ -71,10 +71,10 @@ describe('flights', () => {
 });
 
 describe('keys', () => {
-  it('change by the page of keys: swap with whoever has it, reset, remember', () => {
+  it('change by the page of keys: whoever had it goes without and says so, reset, remember', () => {
     const { m, engine, kept, hold } = rig(); m.attach(engine); m.act('settings');
     m.choose(m.rows().findIndex(r => r.id === 'bind-map')); m.act('accept'); expect(m.listen?.slot).toBe('map');
-    hold('KeyL'); expect(m.listen?.clash?.with).toBe('Light'); m.act('accept'); expect([m.sign('map'), m.sign('light')]).toEqual(['L', 'M']); expect(kept.get('almagest.controls')).toContain('KeyL');
+    hold('KeyL'); expect(m.listen).toBeNull(); expect([m.sign('map'), m.sign('light')]).toEqual(['L', '']); expect(m.rows().find(r => r.id === 'bind-light')).toMatchObject({ caps: ['None'], none: true }); expect(kept.get('almagest.controls')).toContain('KeyL');
     m.act('erase'); expect(m.sign('map')).toBe('M');
     m.act('accept'); hold('Escape'); expect(m.listen).toBeNull(); expect(m.sign('map')).toBe('M');
   });

@@ -1,0 +1,18 @@
+/** The camera look a scene asks for, and the one that comes back after it. */
+import { installLook } from '../graph/observe';
+import type { LookId } from '../graph/looks';
+import type { ObsState } from '../photometric/types';
+
+export interface Lent { /** Put on by a scene. */ on: LookId; /** What was in use before. */ before: ObsState }
+/**
+ * Settings for the scene that opens, or null where they stay as they are. A scene that names a look gets it; the next one that names none gets back what was there before,
+ * unless the look was changed by hand in between: then that choice stays.
+ */
+export function lookOf(seenIn: LookId | undefined, now: ObsState, lent: Lent | null): { obs: ObsState | null; lent: Lent | null } {
+  const kept = lent && now.look === lent.on ? lent : null;
+  // A camera or look the visitor chose goes before that of any scene.
+  if (now.lookChosen) return { obs: null, lent: null };
+  if (!seenIn) return { obs: kept?.before ?? null, lent: null };
+  if (now.look === seenIn) return { obs: null, lent: kept };
+  const obs = structuredClone(now); installLook(obs, seenIn); return { obs, lent: { on: seenIn, before: kept?.before ?? structuredClone(now) } };
+}
