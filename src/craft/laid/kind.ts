@@ -3,6 +3,8 @@
  * `laidKind` makes one for a lane's own makers; its `place` says which scene belongs to a cell and how the scene's axes lie there.
  */
 import { kind, type Item, type Kind, type PieceGroup, type PlaceContext, type Cell, type Quat, type SettingsSpec, wgslName } from '../../engine/kind';
+import { type Moment, phase, rate } from '../../universe/clock';
+import { mat3ToQuat } from '../../core/camera';
 import type { Lamp } from '../../engine/surface/lamps';
 import type { Mist } from '../../engine/surface/mist';
 import { OLD_MAT, oldWgsl, packOld } from './dress';
@@ -17,7 +19,23 @@ export interface Shape { of: Source; mid: V3; half: V3; mats: readonly number[] 
 export interface Copy { m: Rows; tint: V3 }
 export interface Laid { shape: Shape; copies: readonly Copy[] }
 /** `spanM`: holds all copies; `grow`: how much the largest copy is larger than its shape. */
-export interface Thing extends Shape { spanM: number; grow: number; mists?: readonly Mist[]; lamps?: readonly Lamp[] }
+export interface Thing extends Shape { spanM: number; grow: number; mists?: readonly Mist[]; lamps?: readonly Lamp[]; /** It moves as one, and begins anew: seconds, and for each moment of the round the eight words of a joint, from where it lies at the first. */ film?: { secs: number; at: readonly number[] } }
+
+/** The film of a thing by its matrices, moment by moment, rows of twelve; `by`: where its axes lie on the item's. */
+export function filmBy(secs: number, m: readonly (readonly number[])[], by: V3 = [0, 0, 0]): NonNullable<Thing['film']> {
+  const a = m[0]!, at = m.flatMap(b => {
+    // Away from where it lies first and to where it lies then: both only turned and moved, and as large as one another.
+    const s = (a[0]! ** 2 + a[4]! ** 2 + a[8]! ** 2), r = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => (b[4 * i]! * a[4 * j]! + b[4 * i + 1]! * a[4 * j + 1]! + b[4 * i + 2]! * a[4 * j + 2]!) / s)), p = [0, 1, 2].map(k => a[4 * k + 3]! + by[k]!);
+    return [...mat3ToQuat(r), ...[0, 1, 2].map(i => b[4 * i + 3]! + by[i]! - r[3 * i]! * p[0]! - r[3 * i + 1]! * p[1]! - r[3 * i + 2]! * p[2]!), 1];
+  });
+  return { secs, at };
+}
+/** An item on film, with room for its whole way. */
+export function moving(i: Item<Thing, Copy>, film: NonNullable<Thing['film']>): Item<Thing, Copy> {
+  let far = 0; for (let k = 0; k < film.at.length; k += 8) { const q = film.at.slice(k, k + 4); for (const g of i.groups ?? []) { const p = turnedBy(g.at as unknown as V3, q); far = Math.max(far, Math.hypot(...p.map((v, c) => v + film.at[k + 4 + c]! - g.at[c]!))); } }
+  return { ...i, data: { ...i.data, spanM: i.data.spanM + far, film }, groups: i.groups?.map(g => ({ ...g, reachM: g.reachM + far })) };
+}
+const turnedBy = (v: V3, q: readonly number[]): V3 => { const [x, y, z, w] = q as [number, number, number, number], a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return [v[0] + w * a + y * c - z * b, v[1] + w * b + z * a - x * c, v[2] + w * c + x * b - y * a]; };
 
 /** Copies that are chosen and left out together. */
 const RUN = 40;
@@ -60,22 +78,25 @@ export function item(n: number, place: { frame: string; offset: [number, number,
     const mids = l.map(c => placeOn(c.m, ...shape.mid)), at = [0, 1, 2].map(k => { const v = mids.map(q => q[k]!); return (Math.min(...v) + Math.max(...v)) / 2; }) as unknown as V3;
     return { count: l.length, at, reachM: Math.max(...l.map((c, i) => 1.01 * r * stretch(c.m) + Math.hypot(mids[i]![0] - at[0], mids[i]![1] - at[1], mids[i]![2] - at[2]))) };
   });
-  return { n, place, data: { ...shape, spanM: Math.max(...groups.map(g => Math.hypot(...g.at) + g.reachM), ...(mists ?? []).map(q => Math.hypot(...q.at) + (q.is === 'fall' ? 2 * q.high + 33 * Math.hypot(...q.wind) + 2 * q.half : Math.hypot(...q.half))), ...(lamps ?? []).map(q => Math.hypot(...q.p))), grow: Math.max(...copies.map(c => stretch(c.m))), ...mists?.length && { mists }, ...lamps?.length && { lamps } }, pieces: parts.flat(), groups };
+  return { n, place, data: { ...shape, spanM: Math.max(...groups.map(g => Math.hypot(...g.at) + g.reachM), ...(mists ?? []).map(q => Math.hypot(...q.at) + (q.is === 'drop' ? 2 * q.high + q.half + 6 : q.is === 'fall' ? 2 * q.high + 33 * Math.hypot(...q.wind) + 2 * q.half : Math.hypot(...q.half))), ...(lamps ?? []).map(q => Math.hypot(...q.p))), grow: Math.max(...copies.map(c => stretch(c.m))), ...mists?.length && { mists }, ...lamps?.length && { lamps } }, pieces: parts.flat(), groups };
 }
 /** What a level is off by, m: half a cell. */
 const offBy = (t: Thing, l: number) => t.grow * ('cut' in t.of ? 0.3 * t.of.cellsM[l]! : l === LEVELS - 1 ? 1e-5 * Math.max(...t.half) : Math.max(...t.half) / COARSE[l]!);
 const keys = new Map<string, Source>(), keyOf = (t: Thing): Source => { const k = JSON.stringify(t.of); return keys.get(k) ?? keys.set(k, t.of).get(k)!; };
 
-export function wordsOf(maker: LaidMaker, q: Source, level: number) {
-  if ('cut' in q) return pack(gather([maker.cut!(q.cut, level)], [{ mesh: 0 }]));
+export function wordsOf(maker: LaidMaker, q: Source, level: number, skied = false) {
+  if ('cut' in q) return pack(gather([maker.cut!(q.cut, level)], [{ mesh: 0 }]), skied);
   const whole = gather(maker.scene(q.ask).meshes, q.parts);
-  return pack(level === LEVELS - 1 ? whole : coarser(whole, spanOf(whole) / COARSE[level]!));
+  return pack(level === LEVELS - 1 ? whole : coarser(whole, spanOf(whole) / COARSE[level]!), skied);
 }
 
+/** Where a corner is by the clock, and which way it looks. */
+const STANDS = 'fn KIND_gone(it: Head, p: vec3f) -> vec3f { return p; }\nfn KIND_faced(it: Head, n: vec3f) -> vec3f { return n; }', MOVES = 'fn KIND_gone(it: Head, p: vec3f) -> vec3f { return jointed(joint(it, 0u), p); }\nfn KIND_faced(it: Head, n: vec3f) -> vec3f { return turned(n, joint(it, 0u).turn); }';
 const NAMES = Array.from({ length: MOST_MATS * OLD_MAT }, (_, i) => `m${i}`);
-export function laidKind<T extends SettingsSpec = Record<never, never>>(id: string, maker: LaidMaker, o: Pick<Kind, 'under'> & Partial<Pick<Kind, 'imagined' | 'fields' | 'wanted'>> & { settings?: T; layers: NonNullable<Kind['place']>['layers']; items(ctx: PlaceContext<any>, cell: Cell): Iterable<Item<Thing, Copy>>; /** The first job of a worker makes the whole scene: how long that takes. */ sceneMs?: number }) {
+export function laidKind<T extends SettingsSpec = Record<never, never>>(id: string, maker: LaidMaker, o: Pick<Kind, 'under'> & Partial<Pick<Kind, 'imagined' | 'fields' | 'wanted'>> & { /** Its meshes say how much of the sky each corner sees, and one looks through its panes. */ skied?: boolean; settings?: T; layers: NonNullable<Kind['place']>['layers']; items(ctx: PlaceContext<any>, cell: Cell): Iterable<Item<Thing, Copy>>; /** The first job of a worker makes the whole scene: how long that takes. */ sceneMs?: number; /** Things of it may have a `film`. */ moving?: true; /** Its corners say how warm they are: thousands of K, in place of their first uv. */ heat?: true }) {
+  const still = [0, 0, 0, 1, 0, 0, 0, 1];
   return kind({
-    id, under: o.under, ...o.imagined && { imagined: true as const }, ...o.settings && { settings: o.settings }, ...o.fields && { fields: o.fields }, ...o.wanted && { wanted: o.wanted as never },
+    id, under: o.under, ...o.moving && { joints: { count: () => 1, at: (t: Thing, m: Moment, out: Float32Array) => { const f = t.film, n = f ? f.at.length / 8 : 0, i = f ? 8 * Math.min(n - 1, Math.floor(phase(m, rate(f.secs)) * n)) : 0; out.set(f ? f.at.slice(i, i + 8) : still); } } }, ...o.imagined && { imagined: true as const }, ...o.settings && { settings: o.settings }, ...o.fields && { fields: o.fields }, ...o.wanted && { wanted: o.wanted as never },
     place: { layers: o.layers, items: o.items },
     reachM: (i: Item<Thing, Copy>) => i.data.spanM,
     mist: (t: Thing) => t.mists ?? [],
@@ -88,8 +109,8 @@ export function laidKind<T extends SettingsSpec = Record<never, never>>(id: stri
     row: { fixed: { mid: 'vec3f', half: 'vec3f', ...Object.fromEntries(NAMES.map(n => [n, 'f32' as const])) } },
     fixed: (t: Thing) => ({ mid: t.mid, half: t.half, ...Object.fromEntries(NAMES.map((n, i) => [n, t.mats[i] ?? 0])) }) as never,
     piece: { row: { fixed: { a: 'vec4f', b: 'vec4f', c: 'vec4f', tint: 'vec3f' } }, values: (c: Copy) => ({ a: c.m.slice(0, 4), b: c.m.slice(4, 8), c: c.m.slice(8, 12), tint: c.tint }) },
-    jobs: Object.fromEntries(Array.from({ length: LEVELS }, (_, l) => [`cut${l}`, { estimateMs: o.sceneMs ?? 8000, keep: `${maker.version}|laid-1`, of: keyOf, run: (q: Source) => wordsOf(maker, q, l) }])),
-    gpu: { wgsl: `${oldWgsl}\nconst LAID_MATS = 6u;\nconst OLD_MAT_WORDS = ${OLD_MAT}u;\n${wgsl.replaceAll('KIND_', `${wgslName(id)}_`)}` },
+    jobs: Object.fromEntries(Array.from({ length: LEVELS }, (_, l) => [`cut${l}`, { estimateMs: o.sceneMs ?? 8000, keep: `${maker.version}|laid-${o.skied ? 2 : 1}`, of: keyOf, run: (q: Source) => wordsOf(maker, q, l, o.skied) }])),
+    gpu: { gloss: true, ...o.skied && { sky: true as const, panes: true as const }, wgsl: `${oldWgsl}\nconst LAID_SKIED = ${!!o.skied};\nconst LAID_MATS = 6u;\nconst OLD_MAT_WORDS = ${OLD_MAT}u;\n${wgsl.replace('KIND_MOVING', o.moving ? MOVES : STANDS).replace('  KIND_HEAT\n', o.heat ? '  made.kelvin = 1000.0 * h.uv.x;\n  heard_as = u32(8.0 * h.uv.y + 0.5);\n' : '').replaceAll('KIND_', `${wgslName(id)}_`)}` },
   });
 }
 export type { LaidCopy };

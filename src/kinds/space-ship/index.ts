@@ -25,7 +25,7 @@ export const spaceShip = kind({
   time: (s, t) => ({ way: 2 * Math.PI * phase(t, rate(60 / s.spinRpm)) }),
   piece: { row: PIECE_ROW, values: pieceValues },
   jobs: jobsOf(MESHES, OFF, 100, build),
-  gpu: { wgsl: `${STUFF_WORDS}\n${craftWgsl}\n${stuffCode('space_ship')}\n${wgsl}` },
+  gpu: { gloss: true, wgsl: `${STUFF_WORDS}\n${craftWgsl}\n${stuffCode('space_ship')}\n${wgsl}` },
 });
 
 /** The makers' own one, `mars-spin`: six people, 30 t of goods, 700 days, a third of their weight on the way. */
