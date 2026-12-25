@@ -5,7 +5,7 @@
  * Holds, and only while a band shows it (`held` says how much there is now): map of the sky 9.4 MB, bending 1.2 MB, polarisation 18.9 MB when asked for, patch 4.1 MB when asked for,
  * cluster 2.1 MB when asked for, slab 28 (near), 50 (middle) or 58 MB (far), tables 0.1 MB, plane 16 bytes for each four points of the picture (23 MB at 3024 x 1890).
  */
-import { EARLY, PART, PIECE, BAKED, slabSize, type BakeAsk, type PatchAsk, type PieceAsk } from '../../early/jobs';
+import { EARLY, PART, PIECE, BAKED, slabSize, type BakeAsk, type PatchAsk, type PieceAsk } from '../../early/ask';
 import type { Slab, Triple } from '../../early/core';
 import { AXIS, LAYER, LUT, MOTION, PATCH, PATCH_STEP, QUALITY, SLABS, T0, frameFor, ghzOf, lightTable, mapShare, motionWay, patchWay, polarise, slabFor, stepAt, szShape, unit, type V3 } from '../../early/sky';
 import { opacity, zAt } from '../../early/far';

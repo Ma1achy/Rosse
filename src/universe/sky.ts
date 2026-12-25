@@ -285,7 +285,7 @@ export function pickSpot(all: readonly Spot[], x: number, y: number, slack = 12)
 export interface SkySource {
   /** Nothing of the scene is drawn: the eye is between galaxies, or the next one is still being made. */ readonly empty: boolean;
   /** Where the eye stands from home, Mpc in the universe's axes, and the scene's axes there: for the first light. */
-  stands?(position: ArrayLike<number>, unitKpc: number): { at: Vec3; axes: readonly [Vec3, Vec3, Vec3] } | null;
+  stands?(position: ArrayLike<number>, unitKpc: number): { at: Vec3; /** The same from the universe's own zero. */ place: Vec3; axes: readonly [Vec3, Vec3, Vec3] } | null;
   /** Density of the painted field for the uniform. */ readonly density: number;
   /** `position`: the eye in scene units; `unitKpc`: comoving kpc in one. `key` changes with the data. */
   sky(eye: { width: number; height: number; focal: number; rotation: ArrayLike<number>; position: ArrayLike<number>; unitKpc: number }, waves: readonly number[], base: number): { key: string; mean: number[]; data: Float32Array<ArrayBuffer> };

@@ -200,7 +200,8 @@ export class Universe implements SkySource {
   stands(p: ArrayLike<number>, unitKpc: number) {
     if (!this.stage) return null;
     const a = this.stage.axes, k = unitKpc / 1000, from = between(this.home ??= this.stage.place, this.stage.place);
-    return { axes: a, at: from.map((x, i) => x + k * (p[0]! * a[0][i]! + p[1]! * a[1][i]! + p[2]! * a[2][i]!)) as Vec3 };
+    const off = [0, 1, 2].map(i => k * (p[0]! * a[0][i]! + p[1]! * a[1][i]! + p[2]! * a[2][i]!)), zero = between({ cell: [0, 0, 0], offset: [0, 0, 0] }, this.stage.place);
+    return { axes: a, at: from.map((x, i) => x + off[i]!) as Vec3, place: zero.map((x, i) => x + off[i]!) as Vec3 };
   }
   // --- the sky, for the renderer ----------------------------------------------------
   private cached: { key: string; mean: number[]; data: Float32Array<ArrayBuffer> } | null = null;

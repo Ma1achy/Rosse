@@ -193,6 +193,9 @@ import { DarkMatterPass } from './gpu/dark-matter';
 import { FirstLight, type Eye as FirstEye } from './gpu/first-light';
 import { firstLightOf, standsAt, type FirstLightSettings } from '../early/settings';
 import { zAt } from '../early/far';
+import { EarlyWeb } from './gpu/early-web';
+import { webViewOf, type WebView } from '../early/web-view';
+import { seedOf } from '../names/universe';
 import { NumbersPass } from './gpu/numbers';
 import { darkOnly, darkSettings, darkShutter } from './observe/dark-matter-look';
 import { buildDarkScene, type DarkScene } from './scene/dark-matter-scene';
@@ -678,6 +681,7 @@ export class RenderResources {
   private lookPass!: LookPass;
   private darkPass?: DarkMatterPass;
   private firstLight?: FirstLight;
+  private earlyWeb?: EarlyWeb; private webDrawn: WebView | null = null;
   /** How the first light is drawn in this frame, and from where; null when no band shows it. */
   private firstDrawn: { settings: FirstLightSettings; eye: FirstEye; waves: number[] } | null = null;
   /** The views of the numbers (observe/numbers.ts), made when one is first asked for. */
@@ -731,9 +735,13 @@ export class RenderResources {
   private get firstLights(): FirstLight { return this.firstLight ??= this.lease!.scope('First light', () => new FirstLight(this.device!, () => { this.invalidateBindGroups(); this.dustVolume.onReady?.(); })); }
   /** The first light in this frame's bands: made, or given back when none shows it (early/settings.ts). */
   private followFirstLight(obs: ObsState, camera: CameraState, waves: number[], r: ArrayLike<number>, focal: number, position: ArrayLike<number>, fixture: boolean, scale: number): void {
-    const place = this.owner.universe?.stands?.(position, scale * (1 + obs.redshiftZ)), at = standsAt(obs, place?.at ?? null), settings = fixture ? null : firstLightOf(obs, obs.surveyPreset === 'custom_lambda', waves, zAt(Math.hypot(...at)), at);
+    const place = this.owner.universe?.stands?.(position, scale * (1 + obs.redshiftZ)), axes = place?.axes ?? [[1, 0, 0], [0, 1, 0], [0, 0, 1]], row = (o: number): [number, number, number] => [0, 1, 2].map(i => r[o]! * axes[0]![i]! + r[o + 1]! * axes[1]![i]! + r[o + 2]! * axes[2]![i]!) as [number, number, number];
+    // The web, over the picture: without the universe's sky, from the place of its usual home.
+    this.webDrawn = fixture ? null : webViewOf(obs, seedOf(obs), { eye: place?.place ?? [136.5, 224, 123.5], rows: [row(0), row(3), row(6)], tan: camera.width / 2 / focal });
+    if (this.webDrawn) (this.earlyWeb ??= this.lease!.scope('The web', () => new EarlyWeb(this.device!))).update(this.jobs, this.webDrawn, camera.width, camera.height, this.dustVolume.converge);
+    else if (this.earlyWeb) { this.earlyWeb.destroy(); this.earlyWeb = undefined; }
+    const at = standsAt(obs, place?.at ?? null), settings = fixture ? null : firstLightOf(obs, obs.surveyPreset === 'custom_lambda', waves, zAt(Math.hypot(...at)), at);
     if (!settings) { this.firstDrawn = null; if (this.firstLight?.drop()) this.invalidateBindGroups(); return; }
-    const axes = place?.axes ?? [[1, 0, 0], [0, 1, 0], [0, 0, 1]], row = (o: number) => [0, 1, 2].map(i => r[o]! * axes[0]![i]! + r[o + 1]! * axes[1]![i]! + r[o + 2]! * axes[2]![i]!);
     const eye: FirstEye = { rows: [row(0), row(3), row(6)], focal, width: camera.width, height: camera.height, at };
     this.firstDrawn = { settings, eye, waves };
     if (this.firstLights.update(this.jobs, settings, eye, waves, this.dustVolume.converge)) this.invalidateBindGroups();
@@ -821,7 +829,7 @@ export class RenderResources {
   /** Wait until all submitted WebGPU command buffers have finished executing. */
   /** The dust march is still adding frames to its running mean (the display keeps drawing until it holds). */
   get dustAccumulating(): boolean {
-    if (this.nearGroups.pending || this.firstLight?.pending) return true;
+    if (this.nearGroups.pending || this.firstLight?.pending || this.earlyWeb?.pending) return true;
     // A sky drawn as its mean light while it raced past needs one more frame once it stops.
     return this.dustVolume.accumulating || this.sky.share < 1;
   }
@@ -938,6 +946,7 @@ export class RenderResources {
         if (this.darkPass) { this.darkPass.destroy(); this.darkPass = undefined; gone.push('dark matter view'); }
         if (this.numbersPass) { this.numbersPass.destroy(); this.numbersPass = undefined; gone.push('views of the numbers'); }
         if (this.firstLight?.drop()) { this.invalidateBindGroups(); gone.push('first light'); }
+        if (this.earlyWeb) { this.earlyWeb.destroy(); this.earlyWeb = undefined; gone.push('the web'); }
         this.history.clear();
         gone.push('earlier scenes', 'transfer plans');
       } else if (step === 1) {
@@ -3427,6 +3436,10 @@ export class RenderResources {
       const guard = this.frameCtx.guard, draw = () => this.encodeDarkMatter(enc, handFirst ? canvas() : target(), params, camera, obs);
       if (darkOnly(obs) || !guard) draw();
       else if (!guard.skips('dark matter')) guard.run('dark matter', draw);
+    }
+    if (this.webDrawn && this.earlyWeb && !this.holding && !this.lack.none && !idle) {
+      const { guard } = this.frameCtx, view = this.webDrawn, draw = () => this.earlyWeb!.encode(enc, target(), this.format, view, w, h);
+      if (!guard) draw(); else if (!guard.skips('early web')) guard.run('early web', draw);
     }
     if (this.firstDrawn?.settings.sheet && !this.holding && !this.lack.none && !idle) {
       const { guard } = this.frameCtx, { settings, eye, waves } = this.firstDrawn, draw = () => this.firstLights.encodeSheet(enc, target(), this.format, settings, eye, waves);
