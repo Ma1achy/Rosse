@@ -13,6 +13,7 @@ import { cameraEye, cameraFocalPx, cameraRotationMatrix, defaultCamera, mat3ToQu
 import { ensureParamDefaults } from '../session/defaults';
 import { readSystem, type SavedSystem } from '../session/star-system';
 import type { Address } from '../universe/interface';
+import { BORN } from '../universe/systems/remnant';
 import { BadRecord, BitReader, BitWriter, crc } from './picture/bits';
 import { ROOM } from './picture/tile';
 import type { Layers } from './picture/words';
@@ -21,7 +22,7 @@ import { mix } from './sounds';
 import type { SceneAt, V3 } from './where';
 
 /** Raised when a rule changes what a seed makes (docs/clock.md). */
-export const WORLD = 2;
+export const WORLD = 3;
 export interface PlaceCamera {
   /** Id of the frame `offset` is given in: `system-5`, `two-suns/world/ground`; without it the scene's own, in its units. */ frame?: string; offset: V3;
   /** The whole orientation, roll included: scene axes to camera, x y z w. */ turn: [number, number, number, number];
@@ -112,10 +113,10 @@ function getTurn(r: BitReader): PlaceCamera['turn'] {
   need(left > .2, 'Not a direction'); q[big] = Math.sqrt(left); return q;
 }
 /** `scene` is said by leaving the frame out; a system's own frames by the body and whether its ground is meant. */
-const frameParts = (f: string) => { const m = /^(?:system-\d+|[a-z][a-z-]{1,14})(?:\/([^/]+)(\/ground)?)?$/.exec(f); if (!m) throw new RangeError('Not a frame of the scene'); return { body: m[1], ground: !!m[2] }; };
+const frameParts = (f: string) => { const m = /^(?:system-\d+|[a-z][a-z0-9 -]{1,30})(?:\/([^/]+)(\/ground)?)?$/.exec(f); if (!m) throw new RangeError('Not a frame of the scene'); return { body: m[1], ground: !!m[2] }; };
 const root = (s: PlaceRecord['system']) => typeof s === 'string' ? s : `system-${s!.seed}`;
 /** The name of a listed system. Whether there is one of that name is for the engine to say. */
-const NAMED = /^(?!system-|two-suns$)[a-z][a-z-]{1,14}$/;
+const NAMED = /^(?!system-|two-suns$)[a-z][a-z0-9 -]{1,30}$/;
 const sceneKey = (id: string) => mix(...Array.from(id, c => c.codePointAt(0)!));
 let keys: Map<number, string> | undefined;
 /** Scenes by the 32 bits that stand for them. A scene taken out of the engine is not found, rather than mistaken. */
@@ -141,7 +142,10 @@ function first(r: PlaceRecord): Uint8Array {
   const s = r.moment >> 32n; w.put(s < 0n ? 1 : 0, 1); putBig(w, s < 0n ? -s : s, 6);
   // Last, where records before it end in zeros: those of the usual universe keep their bytes, and an old reader refuses the others.
   const u = r.universe ?? USUAL_UNIVERSE; if (!isUniverse(u)) throw new RangeError('Not the seed of a universe');
-  if (u !== USUAL_UNIVERSE) w.put(1, 1).put(u, 31);
+  const own = r.system && typeof r.system !== 'string' && r.system.crowd !== undefined ? r.system : null;
+  if (u !== USUAL_UNIVERSE) w.put(1, 1).put(u, 31); else if (own) w.put(0, 1);
+  // What its place gave a star, and the mass it had where it is dead.
+  if (own) { w.put(1, 1).put(own.crowd!, 5).put(own.dead ? 1 : 0, 1); if (own.dead) w.put(BORN.indexOf(own.dead), 8); }
   const size = ROOM.core.find(n => n * 8 >= w.length); if (!size) throw new RangeError('The place does not fit in a picture');
   return w.bytes(size);
 }
@@ -157,6 +161,7 @@ function readFirst(b: Uint8Array): PlaceRecord {
   let frame: string | undefined; if (r.flag()) { const body = getText(r), ground = r.flag(); need(!!system && !body.includes('/') && (!!body || !ground), 'Not a frame'); frame = root(system) + (body ? `/${body}${ground ? '/ground' : ''}` : ''); }
   const offset = getOffset(r), turn = getTurn(r), orbit = r.flag(), walking = r.flag(), level = r.flag(), mirror = r.flag(), before = r.flag(), s = getBig(r, 6, 63);
   let universe: number | undefined; if (r.left && r.flag()) { universe = r.get(31); need(isUniverse(universe) && universe !== USUAL_UNIVERSE, 'Not a universe'); }
+  if (r.left && r.flag()) { need(!!system && typeof system !== 'string', 'No star'); const crowd = r.get(5), dead = r.flag() ? BORN[r.get(8)]! : undefined; system = { ...system as SavedSystem, crowd, ...dead ? { dead } : {} }; }
   end(r);
   return { world, ...universe !== undefined ? { universe } : {}, scene, ...system ? { system } : {}, ...changed ? { changed } : {}, moment: (before ? -s : s) << 32n, camera: { ...frame !== undefined ? { frame } : {}, offset, turn, fov: USUAL, mode: orbit ? 'orbit' : 'fly', ...walking ? { walking } : {}, ...level ? { level } : {}, ...mirror ? { mirror } : {} } };
 }
