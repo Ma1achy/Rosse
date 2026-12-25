@@ -9,7 +9,7 @@ export const MOST_MATS = 6, WORDS = 6;
 /** One mesh, or several small ones put together. */
 export interface Part { mesh: number; m?: Rows; tint?: V3 }
 /** Corners with one material each. */
-export interface Corners { p: number[]; n: number[]; uv: number[]; c: number[]; mat: number[]; index: number[] }
+export interface Corners { p: number[]; n: number[]; uv: number[]; c: number[]; mat: number[]; index: number[]; /** The same corners at the later moments of its beat. */ later?: { p: number[]; n: number[] }[] }
 
 export const placeOn = (m: Rows, x: number, y: number, z: number): [number, number, number] => [m[0]! * x + m[1]! * y + m[2]! * z + m[3]!, m[4]! * x + m[5]! * y + m[6]! * z + m[7]!, m[8]! * x + m[9]! * y + m[10]! * z + m[11]!];
 /** Normals go by the other three sides of the matrix: right also where it is stretched or leans. */
@@ -55,22 +55,27 @@ export function coarser(o: Corners, cell: number): Corners {
     for (let c = 0; c < 4; c++) r.c[4 * k + c]! += o.c[4 * i + c]!;
   }
   many.forEach((m, k) => { const l = Math.hypot(r.n[3 * k]!, r.n[3 * k + 1]!, r.n[3 * k + 2]!); if (l < 1e-6) r.n[3 * k + 2] = 1; for (let c = 0; c < 3; c++) { r.p[3 * k + c]! /= m; if (l >= 1e-6) r.n[3 * k + c]! /= l; } for (let c = 0; c < 4; c++) r.c[4 * k + c]! /= m; });
+  if (o.later) r.later = o.later.map(q => {
+    const p = new Array<number>(r.p.length).fill(0), n = new Array<number>(r.p.length).fill(0); for (let i = 0; i < to.length; i++) for (let c = 0; c < 3; c++) { p[3 * to[i]! + c]! += q.p[3 * i + c]!; n[3 * to[i]! + c]! += q.n[3 * i + c]!; }
+    many.forEach((m, k) => { const l = Math.hypot(n[3 * k]!, n[3 * k + 1]!, n[3 * k + 2]!); for (let c = 0; c < 3; c++) { p[3 * k + c]! /= m; n[3 * k + c] = l < 1e-6 ? r.n[3 * k + c]! : n[3 * k + c]! / l; } }); return { p, n };
+  });
   const seen = new Set<string>();
   for (let t = 0; t < o.index.length; t += 3) { const a = to[o.index[t]!]!, b = to[o.index[t + 1]!]!, c = to[o.index[t + 2]!]!; if (a === b || b === c || a === c) continue; const key = [a, b, c].sort((x, y) => x - y).join(); if (seen.has(key)) continue; seen.add(key); r.index.push(a, b, c); }
   return r;
 }
 /** Length of its longest side, m. */
 export function spanOf(o: Corners): number { let s = 0; for (let c = 0; c < 3; c++) { let a = Infinity, b = -Infinity; for (let i = c; i < o.p.length; i += 3) { a = Math.min(a, o.p[i]!); b = Math.max(b, o.p[i]!); } s = Math.max(s, b - a); } return s || 1; }
-/** Place, normal, uv, colour with openness, and which of the shape's materials (laid.wgsl). */
+/** Place, normal, uv, colour with openness, and which of the shape's materials (laid.wgsl); then place and normal at each later moment of its beat. */
 export function pack(o: Corners): Made {
-  const n = o.mat.length, words = new Uint32Array(n * WORDS), f = new Float32Array(words.buffer), byte = (x: number) => Math.round(255 * Math.min(Math.max(x, 0), 1)), half = (x: number) => f32ToF16Bits(x) & 0xffff;
+  const n = o.mat.length, later = o.later ?? [], each = WORDS + 4 * later.length, words = new Uint32Array(n * each), f = new Float32Array(words.buffer), byte = (x: number) => Math.round(255 * Math.min(Math.max(x, 0), 1)), half = (x: number) => f32ToF16Bits(x) & 0xffff;
   for (let i = 0; i < n; i++) {
-    const w = i * WORDS, p = 3 * i, c = 4 * i;
+    const w = i * each, p = 3 * i, c = 4 * i;
     f[w] = o.p[p]!; f[w + 1] = o.p[p + 1]!; f[w + 2] = o.p[p + 2]!;
     words[w + 3] = packNormal([o.n[p]!, o.n[p + 1]!, o.n[p + 2]!]);
     words[w + 4] = (half(o.uv[2 * i]!) | half(o.uv[2 * i + 1]!) << 16) >>> 0;
     // Colours 0 to 2 as the old file kept them; openness in five bits, the material in three.
     words[w + 5] = (byte(o.c[c]! / 2) | byte(o.c[c + 1]! / 2) << 8 | byte(o.c[c + 2]! / 2) << 16 | (Math.round(31 * Math.min(Math.max(o.c[c + 3]!, 0), 1)) | o.mat[i]! << 5) << 24) >>> 0;
+    later.forEach((q, k) => { const v = w + WORDS + 4 * k; f[v] = q.p[p]!; f[v + 1] = q.p[p + 1]!; f[v + 2] = q.p[p + 2]!; words[v + 3] = packNormal([q.n[p]!, q.n[p + 1]!, q.n[p + 2]!]); });
   }
   return { index: Uint32Array.from(o.index), words };
 }

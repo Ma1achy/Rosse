@@ -6,14 +6,17 @@ import * as say from './say';
 
 export class DatePage {
   /** Where and when one was before each jump, the last first. They last as long as the page. */
-  been: SavedView[] = [];
+  been: (SavedView & { small?: CanvasImageSource })[] = [];
+  private now: CanvasImageSource | undefined; private asked = false;
   constructor(private readonly m: Digicam) {}
   rows(): Row[] { const e = this.m.engine!; return e.time().kind !== 'system' ? [] : this.m.page!.tab ? this.before() : this.date(); }
   /** Notes where and when one is, before a jump to elsewhere. */
-  leave() { this.been = [this.m.engine!.saved(), ...this.been].slice(0, 12); }
+  leave(small?: CanvasImageSource) { this.been = [{ ...this.m.engine!.saved(), ...small ? { small } : {} }, ...this.been].slice(0, 12); }
   private before(): Row[] {
     const e = this.m.engine!, when = (v: SavedView) => say.brief(e.unixOf(v.moment));
-    return [{ id: 'been-now', name: 'Now', text: say.brief(e.unix()), lit: true }, ...this.been.map((v, i): Row => ({ id: 'been-' + i, name: v.name || 'Here', text: v.system ? when(v) : 'Galaxy', run: () => this.m.openPicture(v), does: 'Go', apart: !i }))];
+    // How it looks now, asked for once each time the list is opened.
+    if (!this.asked) { this.asked = true; this.m.out.peek?.(s => { this.now = s; this.m.touch(); }); this.m.later('been', 2000, () => { this.asked = false; }); }
+    return [{ id: 'been-now', name: 'Now', text: say.brief(e.unix()), image: () => this.now, run: () => { this.m.closePage(); }, does: 'Go' }, ...this.been.map((v, i): Row => ({ id: 'been-' + i, name: v.name || 'Here', text: v.system ? when(v) : 'Galaxy', image: () => v.small, run: () => this.m.openPicture(v), does: 'Go' }))];
   }
   /** Each part of the date on a line. A day that is typed, or that the new month does not have, becomes its last; a step past the end carries on into the next. */
   private date(): Row[] {

@@ -1,0 +1,15 @@
+[
+  { "id": "saturn-lit", "old": "saturn-lit" },
+  { "id": "saturn-unlit", "old": "saturn-unlit" },
+  { "id": "saturn-bands", "old": "saturn-bands" },
+  { "id": "jupiter-full", "old": "jupiter-full" },
+  { "id": "neptune-full", "old": "neptune-full" },
+  { "id": "neptune", "old": "neptune" },
+  { "id": "uranus", "old": "uranus" },
+  { "id": "hot-full", "old": "hot-full" },
+  { "id": "veiled-full", "old": "veiled-full" },
+  { "id": "puffy-full", "old": "puffy-full" },
+  { "id": "helium-full", "old": "helium-full" },
+  { "id": "spinner-full", "old": "spinner-full" },
+  { "id": "dwarf-full", "old": "dwarf-full" }
+]

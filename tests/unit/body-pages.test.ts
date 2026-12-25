@@ -125,10 +125,10 @@ it('holds what a picture reads at any depth in the same store, on a world and it
 
 /** A graphics card that keeps nothing. */
 const card = () => {
-  Object.assign(globalThis, { GPUTextureUsage: { TEXTURE_BINDING: 4, COPY_DST: 2 }, GPUBufferUsage: { STORAGE: 128, COPY_DST: 8 } });
+  Object.assign(globalThis, { GPUTextureUsage: { TEXTURE_BINDING: 4, COPY_DST: 2, COPY_SRC: 1 }, GPUBufferUsage: { STORAGE: 128, COPY_DST: 8 } });
   const none = () => {};
-  return { createTexture: ({ size: [width, height, depthOrArrayLayers] }: { size: number[] }) => ({ width, height, depthOrArrayLayers, destroy: none }), createBuffer: ({ size }: { size: number }) => ({ size, destroy: none }), createSampler: none,
-    queue: { writeTexture: none, writeBuffer: none } } as unknown as GPUDevice;
+  return { createTexture: ({ size: [width, height, depthOrArrayLayers] }: { size: number[] }) => ({ width, height, depthOrArrayLayers, destroy: none }), createBuffer: ({ size }: { size: number }) => ({ size, destroy: none }), createSampler: none, createCommandEncoder: () => ({ copyTextureToTexture: none, finish: none }),
+    queue: { writeTexture: none, writeBuffer: none, submit: none } } as unknown as GPUDevice;
 };
 const nothing = STORE * STORE, plain: Page = { height: new Float32Array(2 * nothing), share: new Uint8Array(4 * nothing), state: new Uint8Array(4 * nothing), cover: new Uint8Array(4 * nothing), horizon: new Int8Array(0),
   midM: 0, lowM: -1, highM: 1, steepest: 0.1, names: [0, 1, 2, 3, 4], rest: new Float32Array(8) };
@@ -165,6 +165,21 @@ function descent(seconds: number, makers: number, ms: number, layers: number, al
   store.destroy();
   return { made, perSecond: made / seconds, pictures: pictures / steps, late, worst, area, coarsest, widest, after: after / 60, taken: store.table.faults.taken, ms: cost / steps };
 }
+
+it('begins with one layer of pages and grows when a view reads more, with every page where it was', () => {
+  const scene = twoSuns(), k = MILKY_WAY_KPC_PER_UNIT, frames = flightFrames(k, systemFrames(scene)), W = sphere(scene, 'world'), n = unit([0.31, -0.52, 0.79]), east = unit(cross([0, 0, 1], n));
+  const look = (store: LandStore, w: number, h: number, up: number) => { const cam = defaultCamera(w, h); Object.assign(cam, place(scene, k, n.map((x, i) => W.position[i]! + x * (W.radiusM + up)) as V3, east.map((x, i) => x * Math.cos(0.4) - n[i]! * Math.sin(0.4)) as V3, n, 60)); store.update(scene, cam, frames, Infinity); };
+  const store = new LandStore(card(), [W], () => {}, { make: () => plain }), layers = () => Object.values(store.tiles).map(t => t.depthOrArrayLayers), version = store.version;
+  look(store, 400, 250, 4e5);
+  expect(layers()).toEqual([1, 1, 1, 1]); expect(store.version).toBe(version);
+  const was = store.table.slots().map(s => [s, store.table.nameOf(s)] as const);
+  look(store, 3024, 1890, 4e5);
+  expect(layers()[0]).toBeGreaterThan(1); expect(new Set(layers()).size).toBe(1); expect(store.version).toBeGreaterThan(version);
+  expect(store.table.limit).toBe(900 * layers()[0]!); expect(store.table.used).toBeGreaterThanOrEqual(store.made.read); expect(store.table.used).toBeLessThanOrEqual(store.table.limit);
+  for (const [s, name] of was) expect(store.table.find(name)).toBe(s);
+  expect(store.table.faults).toEqual({ taken: 0, refused: 0 }); sound(store.table);
+  console.log('400x250:', was.length, 'pages; 3024x1890:', store.made.read, 'pages in', layers()[0], 'layers');
+});
 
 it('says how much of the ground comes late on a descent from orbit to 2 m', () => {
   for (const [seconds, makers, ms, layers, along] of [[60, 4, 50, 4, 0], [30, 4, 50, 4, 300], [30, 8, 8, 4, 0], [30, 4, 5, 1, 0]] as const) {
