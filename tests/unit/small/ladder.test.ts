@@ -15,20 +15,20 @@ describe('the way inward', () => {
     const l = LADDERS.leaf, s = l.stages.find(s => s.id === 'plastid')!, m = MOLECULE(), aim = aimAt(l, m.field * 1e-10);
     expect(Math.abs(s.turn - PLASTID.turn)).toBeLessThan(1e-12);
     const w = windowOf({ thing: 'leaf', stage: 'metal', x: aim.x, y: aim.y, turn: s.turn, field: m.field * 1e-10, w: 4, h: 3 });
-    expect(Math.abs(w.cx - m.x) + Math.abs(w.cy - m.y)).toBeLessThan(1e-9);
+    expect(Math.abs(w.cx - m.x) + Math.abs(w.cy - m.y)).toBeLessThan(1e-6);
     // The chloroplast lies in the guard cell's picture where that maker puts it.
     const q = windowOf({ thing: 'leaf', stage: 'glow', x: aimAt(l, 6.4e-6).x, y: aimAt(l, 6.4e-6).y, turn: 0, field: 1e-5, w: 4, h: 3 });
-    expect(Math.hypot(q.cx - PLASTID.x, q.cy - PLASTID.y)).toBeLessThan(1e-9);
+    expect(Math.hypot(q.cx - PLASTID.x, q.cy - PLASTID.y)).toBeLessThan(1e-6);
     const at = [(u01(7, ROD.i, 1) - 0.5) * 1500, (u01(7, ROD.i, 2) - 0.5) * 1000]; expect(Math.hypot(at[0]! - ROD.x, at[1]! - ROD.y)).toBeLessThan(1e-9);
     expect(Math.sin(6.28 * u01(7, ROD.i, 3) - ROD.turn)).toBeCloseTo(0, 9);
   });
   it('asks at rest for the old picture itself, at each of its widths', () => {
     for (const [id, field, own] of OLD) {
-      const v = view('leaf', field), l = LADDERS.leaf, i = l.stages.findIndex(s => s.id === id), w = windowOf(restPage(l, l.stages[i]!, v.look, 640, 480, 3e6));
+      const v = view('leaf', field), l = LADDERS.leaf, i = l.stages.findIndex(s => s.id === id), w = windowOf(restPage(l, l.stages[i]!, v.look, 640, 3e6));
       expect(weights(l, field)[i], id).toBeGreaterThan(0.999); expect([w.w, w.h], id).toEqual([640, 480]);
       expect(Math.abs(w.field / own - 1), id).toBeLessThan(1e-6); expect(Math.hypot(w.cx, w.cy) / own, id).toBeLessThan(1e-4);
     }
-    const p = view('pond', 1.5e-3, [0, 0], 2 / 3), w = windowOf(restPage(LADDERS.pond, LADDERS.pond.stages[0]!, p.look, 1200, 800, 3e6)); expect([w.w, w.h]).toEqual([1200, 800]); expect(Math.abs(w.field - 1500)).toBeLessThan(1e-3); expect(Math.hypot(w.cx, w.cy)).toBeLessThan(0.1);
+    const p = view('pond', 1.5e-3, [0, 0], 2 / 3), w = windowOf(restPage(LADDERS.pond, LADDERS.pond.stages[0]!, p.look, 1200, 3e6)); expect([w.w, w.h]).toEqual([1200, 800]); expect(Math.abs(w.field - 1500)).toBeLessThan(1e-3); expect(Math.hypot(w.cx, w.cy)).toBeLessThan(0.1);
   });
   it('never jumps: shares, middles and pages change by little from view to view', () => {
     for (const id of ['leaf', 'pond'] as const) {

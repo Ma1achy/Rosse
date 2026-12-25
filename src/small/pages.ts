@@ -10,8 +10,8 @@ import type { Picture, Window } from './scope';
 const MAKERS: Readonly<Record<string, (w: Window) => Picture>> = { against: againstLight, dic: w => skin(w, 'dic'), glow: w => skin(w, 'glow'), plastid, frozen, membrane, metal, pond, ice: inIce };
 /** The page's window in the maker's own lengths. */
 export function windowOf(p: Page): Window {
-  const s = LADDERS[p.thing].stages.find(s => s.id === p.stage)!, c = Math.cos(s.turn), n = Math.sin(s.turn);
-  return { field: p.field / s.unit, w: p.w, h: p.h, cx: (p.x * c + p.y * n) / s.unit + s.at[0], cy: (p.y * c - p.x * n) / s.unit + s.at[1] };
+  const s = LADDERS[p.thing].stages.find(s => s.id === p.stage)!, c = Math.cos(s.turn), n = Math.sin(s.turn), round = (x: number) => Math.round(x / (p.field / s.unit) * 1e8) * (p.field / s.unit) / 1e8;
+  return { field: p.field / s.unit, w: p.w, h: p.h, cx: round((p.x * c + p.y * n) / s.unit + s.at[0]), cy: round((p.y * c - p.x * n) / s.unit + s.at[1]) };
 }
 /** `rgba`: as shown on a screen, and the share of the pixel that is the thing. `tone`: mean and spread, 0 to 255, of the whole and of the middle that the next key page covers (clip.py, frames). */
 export interface MadePage { rgba: Uint8Array<ArrayBuffer>; tone: Float32Array<ArrayBuffer> }

@@ -97,9 +97,10 @@ export function stepOf(l: Ladder, s: Stage, v: Look): { k: number; on: number } 
   return { k, on: Math.min(1, Math.max(0, Math.log(fieldOf(l, k) / Math.max(need(k), 1e-300)) / Math.log(STEP))) };
 }
 /** The page of a view at rest: exactly what it covers, with as many pixels as it has, up to `most`. */
-export function restPage(l: Ladder, s: Stage, v: Look, w: number, h: number, most: number): Page {
+export function restPage(l: Ladder, s: Stage, v: Look, w: number, most: number): Page {
   const c = Math.cos(s.turn), n = Math.sin(s.turn), p = v.corners.map(([a, b]) => [a * c + b * n, b * c - a * n] as const), lim = (i: 0 | 1) => [Math.min(...p.map(q => q[i])), Math.max(...p.map(q => q[i]))] as const, [x0, x1] = lim(0), [y0, y1] = lim(1);
-  const field = Number((x1 - x0).toPrecision(9)), tall = y1 - y0, scale = Math.min(w / v.field, Math.sqrt(most / (field * tall))), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, W = Math.max(2, 2 * Math.round(field * scale / 2)), round = (x: number) => Math.round(x / field * 1e5) / 1e5 * field;
-  void h;
-  return { thing: l.id, stage: s.id, x: round(v.x + mx * c - my * n), y: round(v.y + mx * n + my * c), turn: s.turn, field, w: W, h: Math.max(2, 2 * Math.round(W * tall / field / 2)) };
+  // A view on the way's own middle gets the old picture's very window: a hair beside it the grain of the picture would fall otherwise.
+  const field = Number((x1 - x0).toPrecision(6)), tall = y1 - y0, scale = Math.min(w / v.field, Math.sqrt(most / (field * tall))), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, W = Math.max(2, 2 * Math.round(field * scale / 2)), round = (x: number) => Math.round(x / field * 1e5) / 1e5 * field;
+  const a = aimAt(l, field), x = v.x + mx * c - my * n, y = v.y + mx * n + my * c, on = Math.hypot(x - a.x, y - a.y) < 1e-4 * field;
+  return { thing: l.id, stage: s.id, x: on ? a.x : round(x), y: on ? a.y : round(y), turn: s.turn, field, w: W, h: Math.max(2, 2 * Math.round(W * tall / field / 2)) };
 }

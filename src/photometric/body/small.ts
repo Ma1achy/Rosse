@@ -87,7 +87,7 @@ export class SmallLayer implements PartLayer {
   /** The pages of their own that the present view asks for, by stage. */
   private readonly own = new Map<string, Page>();
   private readonly rests: (Held | null)[] = [null, null];
-  private clock = 0; private still = 0; private lastLook = ''; private frame = 0; private lacking = false; private told = true; private deaf?: () => void; private queue: Jobs | null = null;
+  private clock = 0; private still = 0; private lastLook = ''; private frame = 0; private lacking = false; private timing = false; private told = true; private deaf?: () => void; private queue: Jobs | null = null;
   private crowd: Crowd | null = null;
   constructor(private readonly device: GPUDevice, private readonly ready: () => void, private readonly jobs: () => Jobs) {
     this.data = device.createBuffer({ label: 'small world', size: 16 * (SmallRows.rows + MOST_PAGES * PageRows.rows), usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -101,7 +101,7 @@ export class SmallLayer implements PartLayer {
 
   write(f: BodyFrame, bands: Bands, scene: BodyScene, from: { camera: CameraState; frames: FlightFrames; seconds?: number }): void {
     const cut = !Number.isFinite(from.seconds ?? 0), dt = Math.min(Math.max(from.seconds ?? 0, 0), 0.1), now = this.clock += dt; this.frame++;
-    this.lacking = false; this.crowd?.rest();
+    this.lacking = this.timing = false; this.crowd?.rest();
     const best = this.nearest(scene, from, f), out = new Float32Array(this.data.size / 4);
     if (best) {
       const { thing, view } = best, l = LADDERS[thing.id], w = this.weightsOf(l, view), look = view.look, sign = [look.x, look.y, look.field, ...look.corners.flat()].map(x => (x / look.field).toFixed(4)).join() + look.field.toPrecision(5) + f.width;
@@ -124,7 +124,8 @@ export class SmallLayer implements PartLayer {
       // While pages are few their shares are raised to fill the picture; the first one still comes in softly.
       SmallRows.writeSome({ plane: { ...xyz(view.plane), count: total > 0 ? parts.length : 0 }, move: { ax: view.move[0], ay: view.move[1], bx: view.move[2], by: view.move[3] }, middle: { x: look.x / wide, y: look.y / wide, halfX: l.half[0] / wide, halfY: l.half[1] / wide },
         from: { x: view.from[0], y: view.from[1], height: -view.eye[2] / 1e3, near: Math.min(1, Math.max(0, (0.32 - wide) / 0.18)) }, red: { ...rgb(lights[0]!), cell: size && this.crowd?.any ? cw / Math.max(total, 1e-6) : 0 }, green: { ...rgb(lights[1]!), width: size ? size[0] / SHEET.width : 1 }, blue: { ...rgb(lights[2]!), height: size ? size[1] / SHEET.height : 1 } }, out);
-      if (this.lacking) this.ready();
+      // Work under way tells of itself when it is done; only a view that has not stood still long enough must be looked at again.
+      if (this.timing) this.ready();
     }
     this.device.queue.writeBuffer(this.data, 0, out);
     this.queue?.begin(smallWork);
@@ -183,12 +184,12 @@ export class SmallLayer implements PartLayer {
         out.push({ page: outer.p, kind: 0, share: w[i]!, first: true, on, gain: t?.[0] ?? ONE, shift: t?.[1] ?? NONE });
         if (inner?.had && on > 0) out.push({ page: inner.p, kind: 1, share: w[i]!, first: false, on, gain: t![2], shift: t![3] });
       }
-      const rest = this.own.get(s.id) ?? restPage(l, s, look, f.width, f.height, REST_PIXELS[s.id] ?? REST_MOST); this.own.set(s.id, rest);
+      const rest = this.own.get(s.id) ?? restPage(l, s, look, f.width, REST_PIXELS[s.id] ?? REST_MOST); this.own.set(s.id, rest);
       // On a small screen it may be a key page itself.
       if (this.keys.has(nameOf(rest))) return;
       const own = this.rests.find(r => r && nameOf(r.page) === nameOf(rest));
       if (own) out.push({ page: rest, kind: 2, share: w[i]!, first: !outer.had, on: 0, gain: ONE, shift: NONE });
-      else if (rest.w > 1 && rest.h > 1) { this.lacking = true; if (this.still >= REST_S) this.ask(rest, 10 * w[i]!); }
+      else if (rest.w > 1 && rest.h > 1) { this.lacking = true; if (this.still >= REST_S) this.ask(rest, 10 * w[i]!); else this.timing = true; }
     });
     // The road ahead: the next steps inward, for whoever goes on.
     for (let n = 1; n <= 5; n++) {
