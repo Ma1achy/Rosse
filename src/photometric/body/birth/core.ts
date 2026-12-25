@@ -5,9 +5,9 @@ import { recordOf, type Birth, type Cells, type Flow } from './record';
 interface Core {
   memory: WebAssembly.Memory; room(n: number): number; at(): number; size(): number;
   scene(): void; scene_row(j: number, nr: number, scale: number, fr: number, ft: number, ff: number): void; scene_map(which: number): number;
-  coarse(): void; fly(packets: number, seed: number): void; finish(packets: number): void;
+  coarse(): void; fly(packets: number, seed: number): void; finish(packets: number, second: number): void;
 }
-export const CORE = wasmCore<Core>('planet-disc', () => new URL('./planet-disc.wasm', import.meta.url), 'dfa7b83d4736');
+export const CORE = wasmCore<Core>('planet-disc', () => new URL('./planet-disc.wasm', import.meta.url), 'cf20d7c6b0fc');
 const put = (c: Core, v: ArrayLike<number>) => { const p = c.room(v.length); new Float64Array(c.memory.buffer, p, v.length).set(v); };
 const out = (c: Core) => { const p = c.at(); return c.memory.buffer.slice(p, p + c.size()); };
 
@@ -20,7 +20,7 @@ export function readFlow(b: ArrayBuffer): Flow {
 }
 /** What the core lays a system out from. */
 export function sceneNumbers(b: Birth, c: Cells, f: Flow | null): Float64Array<ArrayBuffer> {
-  return Float64Array.from([...recordOf(b), b.r0, b.rmax, ...c.shape, c.octaves, b.streams.length, b.streams[0]?.length ?? 0, ...f ? [f.nr, f.nf, f.nt, f.nq, f.edge, +f.cavity, b.blur ?? 0, f.planets.length] : [0, 0, 0, 0, 0, 0, 0, 0],
+  return Float64Array.from([...recordOf(b), b.r0, b.rmax, ...c.shape, c.octaves, b.streams.length, b.streams[0]?.length ?? 0, ...f ? [f.nr, f.nf, f.nt, f.nq, f.edge, +f.cavity, b.blur ?? 0, f.planets.length] : [0, 0, 0, 0, 0, 0, 0, 0], +!!b.second,
     ...f ? f.planets.flat() : [], ...f?.rc ?? [], ...b.streams.flat(2), ...f ? [...f.s, ...f.d, ...f.t] : []]);
 }
 let laid: unknown = null, copied: unknown = null;
@@ -45,6 +45,6 @@ const copy = (c: Core, numbers: Float64Array) => { if (copied !== numbers) { put
 /** A share of the packets at one wavelength. `optics`: k_abs, k_sca, g of small and of medium grains, cm2/g. */
 export const flyOf = (coarse: Float64Array, optics: readonly number[], packets: number, seed: number): Float64Array<ArrayBuffer> => CORE.ask(c => { copy(c, coarse); put(c, optics); c.fly(packets, seed); return new Float64Array(out(c)); });
 /** The table of light the march reads, from the added sums of three bands: ln J of each, then flux over J outward, along theta, round. */
-export const finishOf = (coarse: Float64Array, flown: Float64Array, packets: number): Float32Array<ArrayBuffer> => CORE.ask(c => { copy(c, coarse); put(c, flown); c.finish(packets); return new Float32Array(out(c)); });
+export const finishOf = (coarse: Float64Array, flown: Float64Array, packets: number, second = false): Float32Array<ArrayBuffer> => CORE.ask(c => { copy(c, coarse); put(c, flown); c.finish(packets, +second); return new Float32Array(out(c)); });
 /** Threads of the old program, each with its own chain of random numbers, and the first one's seed. */
 export const THREADS = 4, SEED = 11;

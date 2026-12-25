@@ -6,7 +6,8 @@ use std::f64::consts::PI;
 
 /// A solved flow as flow.py left it. `cavity`, `edge`: of its entry in flow.LIBRARY.
 pub struct Flow { pub nr: usize, pub nf: usize, pub nt: usize, pub nq: usize, pub edge: f64, pub cavity: bool, pub blur: f64, pub rc: Vec<f64>, pub s: Vec<f32>, pub d: Vec<f32>, pub t: Vec<f32>, pub planets: Vec<[f64; 3]> }
-pub struct Scene { pub p: Rec, pub m: Map, pub d: Map, pub ht: Map, pub st: Vec<Stream>, pub r0: f64, pub dl: f64, pub shape: [usize; 3], pub octaves: i64, pub rout: f64, pub around: bool }
+pub struct Scene { pub p: Rec, pub m: Map, pub d: Map, pub ht: Map, pub st: Vec<Stream>, pub r0: f64, pub dl: f64, pub shape: [usize; 3], pub octaves: i64, pub rout: f64, pub around: bool, /// Drawn by the second pass's law. 
+    pub second: bool }
 
 fn sm(a: f64) -> f64 { a * a * (3.0 - 2.0 * a) }
 /// scipy's gaussian_filter1d along one axis of (outer, n, inner), four widths far; edges held or going round.
@@ -24,8 +25,8 @@ pub fn blur1(v: &mut [f64], outer: usize, n: usize, inner: usize, sigma: f64, wr
 }
 
 impl Scene {
-    pub fn new(p: Rec, flow: Option<Flow>, st: Vec<Stream>, r0: f64, rmax: f64, shape: [usize; 3], octaves: i64) -> Scene {
-        let one = || Map { n: 2, m: 2, v: vec![1.0; 4] }; let mut s = Scene { m: one(), d: one(), ht: Map { n: 1, m: 1, v: vec![1.0] }, r0, dl: (rmax / r0).ln() / shape[0] as f64, shape, octaves, rout: p[RD] * 5.0, around: p[ENV] + p[CLOUD] > 0.0 || !st.is_empty(), st, p };
+    pub fn new(p: Rec, flow: Option<Flow>, st: Vec<Stream>, r0: f64, rmax: f64, shape: [usize; 3], octaves: i64, second: bool) -> Scene {
+        let one = || Map { n: 2, m: 2, v: vec![1.0; 4] }; let mut s = Scene { m: one(), d: one(), ht: Map { n: 1, m: 1, v: vec![1.0] }, r0, dl: (rmax / r0).ln() / shape[0] as f64, shape, octaves, rout: p[RD] * if second { 7.0 } else { 5.0 }, second, around: second || p[ENV] + p[CLOUD] > 0.0 || !st.is_empty(), st, p };
         if let Some(f) = flow { s.lay(f); }
         if s.p[SNOWD] > 0.0 {
             let (n, m) = (320, 512); let mut v = Vec::with_capacity(n * m); let sd = s.p[SEED] as i64;
@@ -43,7 +44,7 @@ impl Scene {
         let near = (0..n).fold(0, |a, i| if (f.rc[i] - 1.0).abs() < (f.rc[a] - 1.0).abs() { i } else { a }); let b1 = b[near]; for x in &mut b { *x /= b1; }
         let mut mm = vec![0f64; n * m]; let mut d = vec![0f32; n * m];
         for i in 0..n {
-            let rc = f.rc[i]; let wide = if f.cavity { 1.0 } else { ((rc - 0.26) / 0.08).max(0.0).min(1.0) } * sm(((3.9 - rc) / 1.6).max(0.0).min(1.0)); let k = sm(((rc - 0.24) / 0.16).max(0.0).min(1.0));
+            let rc = f.rc[i]; let wide = if f.cavity { 1.0 } else { ((rc - 0.26) / 0.08).max(0.0).min(1.0) } * sm(((3.9 - rc) / 1.6).max(0.0).min(1.0)); let k = if self.second { 1.0 } else { sm(((rc - 0.24) / 0.16).max(0.0).min(1.0)) };
             for j in 0..m {
                 let o = i * m + j; let q = 1.0 + (f.s[o] as f64 / b[i].max(2e-3) - 1.0) * wide;
                 mm[o] = (if q > 3.0 { 3.0 + 3.0 * ((q - 3.0) / 3.0).tanh() } else { q }) as f32 as f64;
@@ -58,7 +59,7 @@ impl Scene {
                 let mut row: Vec<f64> = mm[i * m..(i + 1) * m].to_vec(); row.sort_by(f64::total_cmp); let med = if m % 2 == 1 { row[m / 2] } else { 0.5 * (row[m / 2 - 1] + row[m / 2]) };
                 for j in 0..m {
                     let ph = (j as f64 + 0.5) / m as f64 * 2.0 * PI; let dd = f64::hypot(f.rc[i] * ph.cos() - a * p.cos(), f.rc[i] * ph.sin() - a * p.sin()) / hill;
-                    let k = if q < 0.05 { (1.6 - dd).max(0.0).min(1.0) } else { (2.5 - 2.0 * dd).max(0.0).min(1.0) }; let v = mm[i * m + j]; mm[i * m + j] = (v * (1.0 - k) + v.min(med) * k) as f32 as f64;
+                    let k = if q < 0.05 || self.second { (1.6 - dd).max(0.0).min(1.0) } else { (2.5 - 2.0 * dd).max(0.0).min(1.0) }; let v = mm[i * m + j]; mm[i * m + j] = (v * (1.0 - k) + v.min(med) * k) as f32 as f64;
                 }
             }
         }
@@ -72,7 +73,7 @@ impl Scene {
             let mut n0 = inner_column(p, lat, phi); let mut n1 = 0.3 * n0; let mut so = 0.0;
             for i in 0..nr {
                 let r = self.r0 * (self.dl * (i as f64 + 0.5)).exp(); let (x, y, z) = (r * cx, r * sx, r * sl); let (mut a, mut b) = (0.0, 0.0);
-                if r < self.rout { (a, b) = disc_at(p, &self.m, &self.ht, x, y, z, r, 0, self.octaves); }
+                if r < self.rout { (a, b) = (if self.second { crate::second::disc_at } else { disc_at })(p, &self.m, &self.ht, x, y, z, r, 0, self.octaves); }
                 if self.around && r > 12.0 {
                     if i % 2 == 0 { let e = if so == 0.0 { 1.0 } else { 0.5 }; let sn = surroundings(p, &self.st, x, y, z, r, 5); a += e * sn + (1.0 - e) * so; so = sn; } else { a += so; }
                 }

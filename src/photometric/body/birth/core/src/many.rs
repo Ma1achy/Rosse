@@ -127,15 +127,15 @@ fn lstsq(mut a: Vec<f64>, mut b: Vec<f64>, m: usize) -> Vec<f64> {
 }
 /// The table the march reads: `flown` holds the sums of `fly` for each of three bands. Six numbers a cell (radius, latitude from the south, azimuth): ln J of three bands, flux over J of the
 /// middle band outward, along theta and round; the old code gives all bands the middle one's.
-pub fn finish(c: &Coarse, flown: &[f64], packets: usize) -> Vec<f32> {
+pub fn finish(c: &Coarse, flown: &[f64], packets: usize, second: bool) -> Vec<f32> {
     let (nr, nt, nf) = (c.nr, c.nt, c.nf); let n = nr * nt * nf; let mut out = vec![0f32; n * 6]; let mut mean = vec![vec![0.0; nr * nt]; 3]; let at = |i: usize, j: usize, k: usize| (i * nt + j) * nf + k;
     for b in 0..3 {
         let mut tot = [vec![0.0; n], vec![0.0; n], vec![0.0; n], vec![0.0; n]];
         for i in 0..nr { for j in 0..nt { let v = (c.r[i + 1].powi(3) - c.r[i].powi(3)) / 3.0 * (c.th[j].cos() - c.th[j + 1].cos()) * (2.0 * PI / nf as f64); for k in 0..nf { for (q, t) in tot.iter_mut().enumerate() { t[at(i, j, k)] = flown[(b * n + at(i, j, k)) * 4 + q] / (v * packets as f64); } } } }
         let soft = |t: &mut Vec<f64>, s: [f64; 3]| { blur1(t, 1, nr, nt * nf, s[0], false); blur1(t, nr, nt, nf, s[1], false); blur1(t, nr * nt, nf, 1, s[2], true); };
-        for t in &mut tot { soft(t, [0.7, 0.6, 1.0]); }
+        for t in &mut tot { soft(t, if second { [0.6, 0.5, 0.8] } else { [0.7, 0.6, 1.0] }); }
         for q in 0..4 { let k = f64::max(0.0, 1.0 - q as f64 / 4.0); for a in [q, nt - 1 - q] { for t in &mut tot { for i in 0..nr { let o = at(i, a, 0); let m = t[o..o + nf].iter().sum::<f64>() / nf as f64; for x in &mut t[o..o + nf] { *x = *x * (1.0 - k) + m * k; } } } } }
-        let mut wide = tot[0].clone(); soft(&mut wide, [1.5, 0.8, 3.0]); let most = tot[0].iter().cloned().fold(0.0, f64::max);
+        let mut wide = tot[0].clone(); soft(&mut wide, [1.5, if second { 0.7 } else { 0.8 }, 3.0]); let most = tot[0].iter().cloned().fold(0.0, f64::max);
         for i in 0..nr { for j in 0..nt {
             let o = at(i, j, 0); let m = tot[0][o..o + nf].iter().sum::<f64>() / nf as f64; mean[b][i * nt + j] = m;
             for k in 0..nf { let o = at(i, j, k); let jj = tot[0][o].max(0.35 * wide[o].min(3.0 * m)).max(1e-12 * most); let to = at(i, nt - 1 - j, k) * 6; out[to + b] = jj.ln() as f32; if b == 1 { for q in 0..3 { out[to + 3 + q] = (tot[q + 1][o] / jj) as f32; } } }

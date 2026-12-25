@@ -14,6 +14,7 @@ struct March {
   sand: vec4f, sand_b: vec4f, tilt: vec4f, spin: vec4f, // surface density, opacity, glow, outer radius; scale height, r_s, root of the star's light, beam in texels; break, tilt, node, warp; r_map, turn, inner edge, rows of its map
   unit: vec4f, turn: vec4u,                           // light of 1 in the layer; passes done, first row, planets, sand instead of light
   planets: array<Planet, 4>,
+  painted: array<vec4f, 4>,                           // of the second pass: jet (light, half width; how it opens, knots, reach), wind (light, slope; core, reach)
 }
 @group(0) @binding(0) var<uniform> m: March;
 @group(0) @binding(1) var grid: texture_3d<f32>;      // azimuth, latitude, radius: small, medium, columns, times 65536
@@ -201,4 +202,74 @@ fn clear(@builtin(global_invocation_id) id: vec3u) {
   }
   if (id.x == 0u) { let e = points.eye.xyz; t += inner_column(asin(clamp(e.z / length(e), -1.0, 1.0)), phi_of(e)) * small; }
   textureStore(out_points, id.xy, vec4f(exp(-min(t, vec3f(80.0))), 1.0));
+}
+
+// ---- the second pass: `glow` and `march` of planet-discs-2/light.py, with its painted jet and wind ----
+fn painted(p: vec3f, r: f32) -> vec3f {
+  var sum = vec3f(0.0); let az = abs(p.z); let side = select(1.0, 0.0, p.z > 0.0); let sd = i32(points.eye.w);
+  let j = m.painted[0]; let k = m.painted[1];
+  if (j.x + j.y + j.z > 0.0 && az >= 4.0) {
+    let wb = 0.7 * sin(az / 700.0 + side) * az * 0.03; let w = j.w + k.x * az; let d2 = ((p.x - wb) * (p.x - wb) + p.y * p.y) / (w * w);
+    if (d2 <= 9.0) {
+      let q = (az + 0.9 * w * d2) / k.y; let kn = 0.22 + 2.3 * pow(max(gnoise(vec3f(q * 0.6, 3.7 + side * 11.0, 0.5), sd + 700) + 0.55 * gnoise(vec3f(q * 3.3, side * 5.1, d2), sd + 701), 0.0), 1.3);
+      sum += j.xyz * exp(-d2) * kn / (w * w) * exp(-az / k.z) * select(1.0, 0.45, side > 0.5);
+    }
+  }
+  let c = m.painted[2]; let e = m.painted[3];
+  if (c.x + c.y + c.z > 0.0 && az >= 3.0) {
+    let s = length(p.xy) / (az + e.x); let q = (s - c.w) / 0.07;
+    if (abs(q) <= 4.0) { sum += c.xyz * exp(-0.5 * q * q) * exp(2.6 * fbm(vec3f(atan2(p.y, p.x) * 1.4, log(r) * 2.4, s * 6.0), 4, sd + 720)) / (1.0 + pow(r / e.y, 2.2)) / (e.y * 0.1); }
+  }
+  return sum;
+}
+@compute @workgroup_size(8, 4)
+fn second(@builtin(global_invocation_id) id: vec3u) {
+  let texel = vec2u(id.x, id.y + m.turn.y);
+  if (f32(texel.x) >= m.up.w || f32(texel.y) >= m.fwd.w) { return; }
+  cast_dice(texel, m.turn.x);
+  let ray = ray_of(vec2f(texel) + vec2f(chance(), chance())); let d = ray.d; let rmax = m.grid.z;
+  let b = dot(ray.q, d); let half2 = b * b - (dot(ray.q, ray.q) - rmax * rmax); let from_eye = m.near.w * ray.len;
+  if (half2 <= 0.0) { keep(texel, m.turn.x, vec3f(0.0), vec3f(1.0), 0.0); return; }
+  let half = sqrt(half2); var s = max(-b - half, -from_eye); let end = -b + half;
+  var T = vec3f(1.0); var c = vec3f(0.0); var first = true; var grow = 1.0; var dist = 0.0; let rd = m.kv.z; let jets = m.painted[0].x + m.painted[0].y + m.painted[0].z > 0.0; let thermal = m.warm.w > 0.0;
+  let abs_s = vec3f(m.small[0].x, m.small[1].x, m.small[2].x); let sca_s = vec3f(m.small[0].y, m.small[1].y, m.small[2].y); let g_s = vec3f(m.small[0].z, m.small[1].z, m.small[2].z);
+  let abs_m = vec3f(m.medium[0].x, m.medium[1].x, m.medium[2].x); let sca_m = vec3f(m.medium[0].y, m.medium[1].y, m.medium[2].y); let g_m = vec3f(m.medium[0].z, m.medium[1].z, m.medium[2].z);
+  for (var ns = 0; ns < 6000 && s < end; ns++) {
+    var p = ray.q + s * d; var r = length(p) + 1e-6; let t = s + from_eye;
+    var ds = select(2.2, 1.0, abs(p.z) / r < 0.55 && r < rd * 4.0) * grow * m.grid.y * max(r, 0.7 * m.grid.x);
+    if (t < 60.0) { ds = min(ds, 0.02 + 0.03 * t); }
+    if (jets) { let wj = m.painted[0].w + m.painted[1].x * abs(p.z); ds = min(ds, max(0.4 * wj, 0.5 * (length(p.xy) - 3.2 * wj))); }
+    for (var k = 0u; k < m.turn.z; k++) { let o = m.planets[k]; if (o.light.w > 0.0) { ds = min(ds, max(0.05 * o.light.w, 0.4 * (length(p - o.at.xyz) - 2.2 * o.light.w))); } }
+    if (first) { s += ds * chance(); first = false; continue; }
+    p = ray.q + (s + ds * (chance() - 0.5) * 0.9) * d; r = length(p) + 1e-6; s += ds;
+    if (r < m.grid.x) { continue; }
+    let lat = asin(clamp(p.z / r, -1.0, 1.0)); var phi = atan2(p.y, p.x); if (phi < 0.0) { phi += 2.0 * PI; }
+    let g = read_grid(r, lat, phi); var a = g.x; let med = g.y;
+    for (var k = 0u; k < m.turn.z; k++) {
+      let o = m.planets[k]; let big = o.light.w;
+      if (big > 0.0) {
+        let q = p - o.at.xyz; let rp = length(q.xy) / big;
+        if (rp < 2.2 && abs(q.z) < big) { let hp = big * 0.13 * pow(rp + 0.05, 1.2) + 0.004; let f = atan2(q.y, q.x) + 2.2 * log(rp + 0.05); a += 7e-4 / big * exp(-rp * rp * 1.6) / (rp + 0.12) * (1.0 + 0.55 * cos(2.0 * f)) * exp(-0.5 * (q.z / hp) * (q.z / hp)); }
+      }
+    }
+    let gl = painted(p, r); let shines = gl.x + gl.y + gl.z > 0.0;
+    if ((a * (abs_s.z + sca_s.z) + med * (abs_m.z + sca_m.z)) * ds < select(3e-8, 1e-9, thermal) && !shines) { if (a + med >= 1e-30) { grow = min(grow * 1.25, 2.6); } continue; }
+    let j = read_many(r, lat, phi); let mu = -dot(p, d) / r; let R = length(p.xy) + 1e-9; let et = -((p.x * d.x + p.y * d.y) * p.z / (R * r) - R / r * d.z); let ef = -(p.x * d.y - p.y * d.x) / R;
+    let ks = a * sca_s; let km = med * sca_m; let kt = ks + km + a * abs_s + med * abs_m; var em = gl;
+    if (a + med > 0.0) {
+      let l = m.star.xyz / (r * r) * exp(-min(g.z * (abs_s + sca_s) + g.w * (abs_m + sca_m), vec3f(80.0))); em += l * 12.566371 * (ks * hg(vec3f(mu), g_s) + km * hg(vec3f(mu), g_m));
+      let f = length(j.flux) + 1e-30; let an = min(f, 0.95); let ca = vec3f(dot(vec3f(mu, et, ef), j.flux) / f);
+      em += m.star.xyz * exp(j.ln_j) * 157.91367 * (ks * hg(ca, g_s * an) + km * hg(ca, g_m * an));
+      for (var k = 0u; k < m.turn.z; k++) { let o = m.planets[k]; let q = p - o.at.xyz; let soft = o.at.w; let d2 = dot(q, q) + soft * soft; if (d2 < 1600.0 * soft * soft) { em += o.light.xyz / d2 * exp(-d2 / (196.0 * soft * soft)) * (ks + km); } }
+      if (thermal) {
+        let tv = m.kv.x * g.z + m.kv.y * g.w; let a4 = pow(m.heat.x * pow(r, -0.42), 4.0); let b4 = pow(m.heat.y * pow(r, -0.41), 4.0);
+        let tk = pow(a4 * exp(-min(tv * 0.6, 60.0)) + b4 * (0.55 + 0.45 * exp(-min(tv * 0.02, 50.0))) + pow(m.heat.z, 4.0), 0.25); em += (a * abs_s + med * abs_m) * glow(tk);
+      }
+    }
+    let dt = kt * ds; let w1 = select(dt, 1.0 - exp(-dt), dt > vec3f(1e-3)); c += T * em * select(vec3f(1.0), w1 / max(dt, vec3f(1e-30)), dt > vec3f(1e-3)) * ds; T *= 1.0 - w1;
+    if (dist == 0.0 && T.y < 0.7) { dist = max(s + from_eye, 1e-6); }
+    let most = max(dt.x, max(dt.y, dt.z)); grow = select(max(grow * 0.6, 1.0), min(grow * 1.25, 2.6), most < 3e-4);
+    if (max(T.x, max(T.y, T.z)) < 3e-3) { T = vec3f(0.0); break; }
+  }
+  keep(texel, m.turn.x, c / m.unit.xyz, T, dist);
 }

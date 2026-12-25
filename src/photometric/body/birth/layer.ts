@@ -29,7 +29,7 @@ export const MarchRows = new Table('MARCH', {
   near: ['x', 'y', 'z', 'away'], right: ['x', 'y', 'z', 'pixel'], up: ['x', 'y', 'z', 'width'], fwd: ['x', 'y', 'z', 'height'],
   grid: ['r0', 'dl', 'rmax', 'rout'], cells: ['radii', 'from', 'rows', 'all'], many: ['dl', 'nr', 'nt', 'nf'], small: 3, medium: 3, star: ['r', 'g', 'b'], wind: ['r', 'g', 'b'], jet: ['dx', 'near', 'throat', 'on'],
   jetCells: ['x', 'y', 'z', 'light'], lines: 3, warm: ['r', 'g', 'b', 'on'], kv: ['small', 'medium', 'rd'], heat: ['skin', 'middle', 'least'],
-  sand: ['sigma', 'opacity', 'glow', 'rout'], sandB: ['height', 'rs', 'light', 'beam'], tilt: ['break', 'tilt', 'node', 'warp'], spin: ['rmap', 'turn', 'rin'], unit: ['r', 'g', 'b'], turn: ['done:u32', 'first:u32', 'planets:u32', 'sand:u32'], planets: 8,
+  sand: ['sigma', 'opacity', 'glow', 'rout'], sandB: ['height', 'rs', 'light', 'beam'], tilt: ['break', 'tilt', 'node', 'warp'], spin: ['rmap', 'turn', 'rin'], unit: ['r', 'g', 'b'], turn: ['done:u32', 'first:u32', 'planets:u32', 'sand:u32'], planets: 8, painted: 4,
 } as const);
 /** Struct Points. */
 export const PointRows = new Table('POINTS', { count: ['n'], eye: ['x', 'y', 'z', 'seed'], rim: ['tau', 'hin', 'rag', 'tilt'], rimB: ['node', 'time'], at: 6 } as const);
@@ -57,6 +57,10 @@ const EYE = 0, STAR_SHOWN = .02;
 /** Which band sees which line: rows are the three channels, columns hydrogen, [S II], [O III]. By the first band, as in light.py. */
 const LINES = [[[1, 1, .10], [.035, .09, 1], [.16, .02, .62]], [[.10, .5, 0], [0, 1.2, 0], [.4, .3, 0]], [[0, .0004, 0], [.001, .003, 0], [0, .0004, 0]]] as const;
 const WIND = [[2.2e-16, 1.6e-17, 4e-17], [6e-14, 1.5e-14, 5e-15], [0, 2e-12, 1e-12]] as const;
+/** Jet and wind that the second pass painted: light by wavelength (um) in the old unit, then their shapes (scenes.py JET, WIND). Between its wavelengths, the nearest within 8 %; else none. */
+const JET_2 = { light: { .66: 2.2e-11, .55: 3e-12, .45: 5e-12, 1.65: 6e-12, 2.0: 5e-12, 12.8: 2e-13 }, shape: [1.4, .012, 24, 600] }, WIND_2 = { light: { 2.2: 3e-14, 2.0: 3e-14, 12.8: 2e-13, 7.7: 1.5e-13 }, shape: [.70, 25, 160, 0] } as const;
+const lineAt = (t: Readonly<Record<string, number>>, um: number) => { const k = Object.keys(t).map(Number).sort((a, b) => Math.abs(Math.log(a / um)) - Math.abs(Math.log(b / um)))[0]!; return Math.abs(Math.log(k / um)) < .08 ? t[k]! : 0; };
+const paintedOf = (b: Birth, um: readonly number[]) => ([[b.second?.jet, JET_2], [b.second?.wind, WIND_2]] as const).flatMap(([on, g]) => [...um.map(u => on ? lineAt(g.light, u) : 0), ...g.shape, 0]);
 const bandOf = (um: number) => um < 1 ? EYE : um < 5 ? 1 : 2;
 /** One wavelength for each channel, at the source: the mean of the channel's. The old code took one each. */
 export const waves = (bands: Bands): number[] => bands.channels.map(c => { const w = c.reduce((a, [, x]) => a + x, 0); return Number(((w ? c.reduce((a, [um, x]) => a + um * x, 0) / w : .55) / (1 + bands.z)).toPrecision(5)); });
@@ -87,26 +91,28 @@ export function marchNumbers(b: Birth, t: Pick<BirthTables, 'dust' | 'light' | '
     lines: LINES[k]!.flatMap(r => [...r, 0]), warm: { ...rgb(warm), on: Number(thermal) }, kv: { small: v[0][0] + v[0][1], medium: v[1][0] + v[1][1], rd: at(b, 'rd') }, heat: { skin: 285 * L, middle: 88 * L, least: 11 },
     sand: { sigma: 45 * 5.9722e27 / (2 * Math.PI * rs ** .8 * rout ** 1.2 / 1.2 * au ** 2), opacity: s[0], glow: eps, rout }, sandB: { height: .008, rs, light: b.lum ** .25, beam: sand && e.away > 0 ? 3 / 2.355 / (e.away * e.pixel) : 0 },
     tilt: { break: at(b, 'rbreak'), tilt: at(b, 'tiltin'), node: at(b, 'tiltnode'), warp: at(b, 'warp') }, spin: { rmap: at(b, 'rmap'), turn: at(b, 'rot'), rin: at(b, 'rin') }, unit: rgb(unit), turn: { done: 0, first: 0, planets: planets.length, sand: Number(sand) },
-    planets: [...planets.flatMap(p => [...p.pos, .05, ...planetLight(um).map(x => x / (4 * Math.PI)), p.disc]), ...Array<number>(32).fill(0)].slice(0, 32),
+    planets: [...planets.flatMap(p => [...p.pos, b.second ? .2 : .05, ...planetLight(um, !!b.second).map(x => x / (4 * Math.PI) * (b.second ? .15 : 1)), p.disc]), ...Array<number>(32).fill(0)].slice(0, 32),
+    painted: paintedOf(b, um),
   }).data;
   return { data: data as Float32Array<ArrayBuffer>, unit, sand };
 }
 /** Light and place of its points: what the star's warm rim adds to the star, its planets, a second star. Flux times au^2 in old units. */
+export const shownOf = (b: Birth, um: readonly number[]) => b.second ? b.second.shown[um[0]! < 1 ? 0 : 1] : STAR_SHOWN;
 export function pointsOf(b: Birth, flow: BirthTables['flow'], um: readonly number[]): { at: V3; flux: number[] }[] {
-  const bare = starSpec({ ...b, rim: 0 }, um), rim = starSpec(b, um).map((x, i) => 4 * Math.PI * (x - bare[i]!) * STAR_SHOWN), all: { at: V3; flux: number[] }[] = [{ at: [0, 0, 0], flux: rim }], young = flow ? bodies(b, flow) : [];
-  if (b.planets) for (const p of young) all.push({ at: p.pos, flux: planetLight(um) });
+  const bare = starSpec({ ...b, rim: 0 }, um), rim = starSpec(b, um).map((x, i) => 4 * Math.PI * (x - bare[i]!) * shownOf(b, um)), all: { at: V3; flux: number[] }[] = [{ at: [0, 0, 0], flux: rim }], young = flow ? bodies(b, flow) : [];
+  if (b.planets) for (const p of young) all.push({ at: p.pos, flux: planetLight(um, !!b.second) });
   if (b.other && young[0]) all.push({ at: young[0].pos, flux: otherStar(b.other.lum, b.other.teff, um) });
   return all.slice(0, 6);
 }
 
-interface Job { width: number; height: number; done: number; data: Float32Array<ArrayBuffer>; points: boolean; boiled: boolean }
+interface Job { width: number; height: number; done: number; data: Float32Array<ArrayBuffer>; points: boolean; boiled: boolean; sand: boolean }
 interface View { centre: V3; e: ReturnType<typeof eyeOf>; w: { x: number; y: number; w: number; h: number }; near: V3; away: number; fwd: V3; texel: number; wide: number; high: number; still: boolean }
 type Bound = GPUBuffer | GPUBindingResource;
 export class BirthLayer implements PartLayer {
   readonly part = birthPart;
   private readonly head: GPUBuffer; private readonly points: GPUBuffer; private readonly clear: GPUTexture; private readonly none3: GPUTexture; private readonly none2: GPUTexture; private readonly sampler: GPUSampler;
   private seen: GPUTexture[] = []; private readonly strips: GPUBuffer[] = [];
-  private pipes?: { march: GPUComputePipeline; clear: GPUComputePipeline }; private asked = false; private failed = false; private boil?: GPUComputePipeline; private boilAsked = false;
+  private pipes?: { march: GPUComputePipeline; second: GPUComputePipeline; clear: GPUComputePipeline }; private asked = false; private failed = false; private boil?: GPUComputePipeline; private boilAsked = false;
   private tables: BirthTables | null = null; private next: BirthTables | null = null; private of = '';
   private jet: JetPiece | null = null; private jetV: GPUTexture | null = null; private jetAsked = false; private jetTries = 0; private jetLost = false;
   private shown = ''; private done = 0; private most = PASSES; private last = ''; private turn = 0; private job: Job | null = null;
@@ -137,7 +143,7 @@ export class BirthLayer implements PartLayer {
   private ask(): void {
     if (this.asked) return;
     this.asked = true; const d = this.device, module = d.createShaderModule({ label: 'birth march', code: birthMarchCode() }), make = (entryPoint: string) => computePipeline(d, `birth ${entryPoint}`, { label: `birth ${entryPoint}`, layout: 'auto', compute: { module, entryPoint } });
-    void Promise.all([make('march'), make('clear')]).then(([march, clear]) => { this.pipes = { march, clear }; this.ready(); }, (e: unknown) => { this.failed = true; console.error('A disc in which planets form cannot be drawn: its shaders.', e); this.ready(); });
+    void Promise.all([make('march'), make('second'), make('clear')]).then(([march, second, clear]) => { this.pipes = { march, second, clear }; this.ready(); }, (e: unknown) => { this.failed = true; console.error('A disc in which planets form cannot be drawn: its shaders.', e); this.ready(); });
   }
   private askJet(): void {
     if (this.jetAsked) return;
@@ -170,7 +176,7 @@ export class BirthLayer implements PartLayer {
     return { centre, e, w, near, away, fwd, texel, wide, high, still };
   }
   /** Head of the trace's part, and the next pass if one is to be made. True: the trace must bind it again. */
-  private give(v: View, row: number, data: Float32Array<ArrayBuffer>, light: number[], points: { at: V3; flux: number[]; which: number }[], shown: number, of: string, boiled: boolean): boolean {
+  private give(v: View, row: number, data: Float32Array<ArrayBuffer>, light: number[], points: { at: V3; flux: number[]; which: number }[], shown: number, of: string, boiled: boolean, sand = false): boolean {
     const q = this.device.queue, now = `${data.join()} ${of}`, fresh = this.room(v.wide, v.high);
     if (now !== this.shown || fresh) { this.shown = now; this.done = 0; }
     const on = points.flatMap(p => {
@@ -179,7 +185,7 @@ export class BirthLayer implements PartLayer {
     });
     q.writeBuffer(this.head, 0, BirthRows.patch({ unit: { ...rgb(light), ball: row }, place: { x: v.w.x, y: v.w.y, texel: v.texel, km: AU_M / 1e3 }, used: { width: v.wide, height: v.high, ready: 1, points: points.length }, points: [...on, ...Array<number>(96).fill(0)].slice(0, 96) }).data as Float32Array<ArrayBuffer>);
     if (this.done < this.most) {
-      this.job = { width: v.wide, height: v.high, done: this.done, data, points: this.done === 0 && !boiled, boiled }; this.turn = 1 - this.turn; this.done++;
+      this.job = { width: v.wide, height: v.high, done: this.done, data, points: this.done === 0 && !boiled, boiled, sand }; this.turn = 1 - this.turn; this.done++;
       queueMicrotask(this.ready); return true;
     }
     if (!v.still) queueMicrotask(this.ready);
@@ -203,7 +209,7 @@ export class BirthLayer implements PartLayer {
     this.most = m.sand ? SAND_PASSES : PASSES;
     this.device.queue.writeBuffer(this.points, 0, PointRows.patch({ count: { n: pts.length }, eye: { ...xyz(v.e.eye), seed: at(b, 'seed') }, rim: { tau: at(b, 'tau_in'), hin: at(b, 'hin'), rag: at(b, 'inner_rag'), tilt: at(b, 'inner_tilt') }, rimB: { node: at(b, 'inner_node'), time: at(b, 'time') },
       at: [...pts.flatMap(p => [...p.at, 0]), ...Array<number>(24).fill(0)].slice(0, 24) }).data as Float32Array<ArrayBuffer>);
-    return this.give(v, row, m.data, m.unit.map((x, c) => x * W[c]!), pts.map((p, i) => ({ at: p.at, flux: p.flux.map((x, c) => x * W[c]!), which: i })), m.sand ? 0 : STAR_SHOWN, `${t.dust?.which} ${t.light?.key} ${this.of} ${!!this.jet}`, false);
+    return this.give(v, row, m.data, m.unit.map((x, c) => x * W[c]!), pts.map((p, i) => ({ at: p.at, flux: p.flux.map((x, c) => x * W[c]!), which: i })), m.sand ? 0 : shownOf(b, um), `${t.dust?.which} ${t.light?.key} ${this.of} ${!!this.jet}`, false, m.sand);
   }
   private askBoil(): void {
     if (this.boilAsked) return;
@@ -223,7 +229,9 @@ export class BirthLayer implements PartLayer {
       if (j.boiled) run(this.boil!, 'birth boiled', { 0: strip(i), ...out }, size);
       else if (this.pipes && t) {
         if (!i && j.points) run(this.pipes.clear, 'birth points', { 0: strip(0), 1: grid, 5: this.sampler, 9: this.points, 10: this.clear.createView() }, [6, 1, 1]);
-        run(this.pipes.march, 'birth march', { 0: strip(i), 1: grid, 2: (t.light?.a ?? this.none3).createView(), 3: (t.light?.b ?? this.none3).createView(), 4: (this.jetV ?? this.none3).createView(), 5: this.sampler, ...out, 8: (t.sand ?? this.none2).createView() }, size);
+        const light = { 0: strip(i), 1: grid, 2: (t.light?.a ?? this.none3).createView(), 3: (t.light?.b ?? this.none3).createView(), 5: this.sampler, ...out };
+        if (t.birth.second && t.light && !j.sand) run(this.pipes.second, 'birth second march', { ...light, 9: this.points }, size);
+        else run(this.pipes.march, 'birth march', { ...light, 4: (this.jetV ?? this.none3).createView(), 8: (t.sand ?? this.none2).createView() }, size);
       }
       between?.();
     }

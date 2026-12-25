@@ -3,6 +3,7 @@ pub mod disc;
 pub mod grid;
 pub mod many;
 pub mod noise;
+pub mod second;
 
 use disc::{Rec, COUNT};
 use grid::{Flow, Scene};
@@ -20,15 +21,15 @@ fn give(h: &mut Held, floats: &[f32]) { h.out.clear(); for x in floats { h.out.e
 #[no_mangle] pub extern "C" fn size() -> usize { with(|h| h.out.len()) }
 
 /// One system. In the room: the record; r0, rmax, three numbers of cells, octaves; how many streams and rows in each; of the flow its cells (0: none), cells of its heat, edge, cavity, blur, number of
-/// planets; the planets; its radii; the streams; the three maps.
+/// planets, whether the second pass's law holds; the planets; its radii; the streams; the three maps.
 #[no_mangle] pub extern "C" fn scene() { with(|h| {
     let v = std::mem::take(&mut h.room); let mut o = 0; let mut take = |n: usize| { o += n; &v[o - n..o] };
-    let mut rec = [0.0; COUNT]; rec.copy_from_slice(take(COUNT)); let a = take(16); let u = |i: usize| a[i] as usize;
+    let mut rec = [0.0; COUNT]; rec.copy_from_slice(take(COUNT)); let a = take(17); let u = |i: usize| a[i] as usize;
     let planets = take(3 * u(15)).chunks(3).map(|q| [q[0], q[1], q[2]]).collect(); let rc = take(u(8)).to_vec();
     let st = (0..u(6)).map(|_| take(4 * u(7)).chunks(4).map(|q| [q[0], q[1], q[2], q[3]]).collect()).collect();
     let mut map = |n: usize| take(n).iter().map(|&x| x as f32).collect::<Vec<f32>>(); let n = u(8) * u(9);
     let flow = if n > 0 { Some(Flow { nr: u(8), nf: u(9), nt: u(10), nq: u(11), edge: a[12], cavity: a[13] > 0.0, blur: a[14], rc, s: map(n), d: map(n), t: map(u(10) * u(11)), planets }) } else { None };
-    h.scene = Some(Scene::new(Rec(rec), flow, st, a[0], a[1], [u(2), u(3), u(4)], a[5] as i64));
+    h.scene = Some(Scene::new(Rec(rec), flow, st, a[0], a[1], [u(2), u(3), u(4)], a[5] as i64, a[16] > 0.0));
 }) }
 /// Row j of the grid, radii below `nr`. `scale` 0: numbers of 32 bits as they are; else half floats of `scale` times them. Behind them, at a multiple of 8 bytes, what the row adds to the coarse copy.
 #[no_mangle] pub extern "C" fn scene_row(j: usize, nr: usize, scale: f64, fr: usize, ft: usize, ff: usize) { with(|h| {
@@ -43,7 +44,7 @@ fn give(h: &mut Held, floats: &[f32]) { h.out.clear(); for x in floats { h.out.e
 /// One share of the packets at one wavelength; the room holds its optics: k_abs, k_sca, g of small and medium grains. Numbers of 64 bits.
 #[no_mangle] pub extern "C" fn fly(packets: usize, seed: u32) { with(|h| { let v = std::mem::take(&mut h.room); let a = h.coarse.as_ref().unwrap().fly(&[[v[0], v[1], v[2]], [v[3], v[4], v[5]]], packets, seed); h.out.clear(); for x in a { h.out.extend_from_slice(&x.to_le_bytes()); } }) }
 /// The table of light from the flown sums of three bands in the room.
-#[no_mangle] pub extern "C" fn finish(packets: usize) { with(|h| { let v = std::mem::take(&mut h.room); let a = many::finish(h.coarse.as_ref().unwrap(), &v, packets); give(h, &a); }) }
+#[no_mangle] pub extern "C" fn finish(packets: usize, second: usize) { with(|h| { let v = std::mem::take(&mut h.room); let a = many::finish(h.coarse.as_ref().unwrap(), &v, packets, second > 0); give(h, &a); }) }
 
 /// Half float, to the nearest even, no larger than the largest finite.
 fn half(f: f32) -> u16 {

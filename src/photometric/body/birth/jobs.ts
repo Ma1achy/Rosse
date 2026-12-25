@@ -13,5 +13,5 @@ export const BIRTH_JOBS: JobSource = { id: 'birth', jobs: {
   row: { estimateMs: 3000, run: (a: RowAsk) => rowOf(the('system'), a.j, a.kept, SCALE, a.by, a.wide) },
   sand: { estimateMs: 300, run: () => mapOf(the('system'), 'sand') },
   fly: { estimateMs: 20000, run: (a: { optics: number[]; packets: number; seed: number }) => ({ flown: flyOf(the('copy'), a.optics, a.packets, a.seed) }) },
-  finish: { estimateMs: 2000, run: (a: { flown: Float64Array; packets: number }) => ({ table: finishOf(the('copy'), a.flown, a.packets) }) },
+  finish: { estimateMs: 2000, run: (a: { flown: Float64Array; packets: number; second: boolean }) => ({ table: finishOf(the('copy'), a.flown, a.packets, a.second) }) },
 } };

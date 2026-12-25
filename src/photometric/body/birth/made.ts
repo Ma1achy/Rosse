@@ -18,7 +18,7 @@ export interface Kept { radii: number; from: number; rows: number }
 const U = (lat: number) => { const y = Math.abs(lat) / (Math.PI / 2), p = .42 / .58, q = y / .58, a = Math.cbrt(q / 2 + Math.sqrt(q * q / 4 + p * p * p / 27)); return Math.sign(lat) * (a - p / (3 * a)); };
 export function keptOf(b: Birth, c: Cells): Kept {
   const [nr, nt] = c.shape, dl = Math.log(b.rmax / b.r0) / nr, far = 5 * at(b, 'rd');
-  if (at(b, 'env') + at(b, 'cloud') > 0 || b.streams.length || at(b, 'rbreak') > 0 || at(b, 'warp') !== 0) return { radii: nr, from: 0, rows: nt };
+  if (b.second || at(b, 'env') + at(b, 'cloud') > 0 || b.streams.length || at(b, 'rbreak') > 0 || at(b, 'warp') !== 0) return { radii: nr, from: 0, rows: nt };
   // No dust past 6.6 heights of the gas (disc_at).
   const flat = (R: number) => Math.atan(6.6 * at(b, 'h100') / 100 * (R / 100) ** at(b, 'flare')), u = U(Math.max(flat(far), flat(at(b, 'rin')))), from = Math.max(0, Math.floor((1 - u) / 2 * nt - .5) - 2);
   return { radii: Math.min(nr, Math.ceil(Math.log(far / b.r0) / dl) + 2), from, rows: nt - 2 * from };
@@ -88,7 +88,7 @@ export class BirthTables {
       for (let i = 0; i < n; i++) all[b * n + i]! += r.flown[i]!;
     })));
     if (this.gone) return null;
-    const { table } = await this.crew!.run('birth', 'finish', { flown: all, packets }, jobs.finish!.estimateMs) as { table: Float32Array };
+    const { table } = await this.crew!.run('birth', 'finish', { flown: all, packets, second: !!this.birth.second }, jobs.finish!.estimateMs) as { table: Float32Array };
     if (this.gone) return null;
     const a = new Uint16Array(n), b = new Uint16Array(n), size = [cells[2], cells[1], cells[0]] as const;
     for (let i = 0; 4 * i < n; i++) for (let k = 0; k < 6; k++) (k < 4 ? a : b)[4 * i + (k & 3)] = toHalf(table[6 * i + k]!);

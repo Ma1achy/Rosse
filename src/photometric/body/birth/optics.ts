@@ -74,5 +74,5 @@ export function starSpec(b: { lum: number; teff: number; rim: number }, um: read
 }
 /** Another star: flux times au^2. */
 export const otherStar = (lum: number, teff: number, um: readonly number[]): number[] => { const a = Math.PI * (Math.sqrt(lum) * (5772 / teff) ** 2 * RSUN_AU) ** 2; return um.map(u => over(teff, u) * a); };
-/** A young planet: its own heat, a hot spot where gas lands, its warm small disc, and hydrogen's red line. Flux times au^2. */
-export const planetLight = (um: readonly number[]): number[] => { const a = Math.PI * (1.6 * 7.1492e7 / 1.495978707e11) ** 2; return um.map(u => (over(1500, u) + .0001 * over(9000, u) + 60 * over(600, u) + (u > .6 && u < .68 ? .0003 : 0)) * a); };
+/** A young planet: its own heat, a hot spot where gas lands, its warm small disc, and hydrogen's red line; `second`: as the second pass had it. Flux times au^2. */
+export const planetLight = (um: readonly number[], second = false): number[] => { const a = Math.PI * (1.6 * 7.1492e7 / 1.495978707e11) ** 2; return um.map(u => (over(second ? 1400 : 1500, u) + (second ? .002 : .0001) * over(9000, u) + 60 * over(600, u) + (u > .6 && u < .68 ? second ? .006 : .0003 : 0)) * a); };
