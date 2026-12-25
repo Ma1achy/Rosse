@@ -1,0 +1,5 @@
+[{"id":"haze-1-now","sun":0.9,"high":1.2,"turn":20,"pitch":-4,"width":640,"height":400,"dusty":3,"plain":true},
+{"id":"haze-2-shadows","sun":0.9,"high":1.2,"turn":20,"pitch":-4,"width":640,"height":400,"dusty":3},
+{"id":"town-at-night","sun":-8,"high":0.4,"heading":0,"pitch":-8,"width":480,"height":300,"town":20000},
+{"id":"shadows-dusk","ask":"compareShadows","sun":0.9,"high":0.5,"turn":50},
+{"id":"shadows-low","ask":"compareShadows","sun":4.6,"high":0.5,"turn":50}]
