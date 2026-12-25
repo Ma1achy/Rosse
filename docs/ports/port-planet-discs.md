@@ -74,3 +74,7 @@ Every one is an entry of the scene list (`src/ui/places.ts`, `DISC_PLACES`), whi
 | `disc-age-10`, `-age-100`, `-age-5000` | 55, 20, 839, 8.5 degrees across | eye; 1250 | `one-system-five-ages.jpg`, rows 3 to 5 |
 
 The scenes open in the bands one is in: those of the infrared and the millimetres must be set.
+
+## Checks
+
+25 December 2026, on a cloud machine with four processor cores. Types, build, naga and Chrome's compiler on all joined shader texts (187): clean. The whole unit suite found two faults of this port (a texture too many in the trace, a missing line in the table of work): both mended. Tests that ran past their time limit there were run again alone, with a longer one, and hold. Two do not pass on that machine: `soft-browser` (it finds the machine's own browser where it expects none) and `made-worlds`, one old view over its ground, which took 43 minutes against a limit of 2; this port changes nothing in either. `compile-wgsl` still reports 13 faults, the same as on `foundation-next`.
