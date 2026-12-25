@@ -3,18 +3,21 @@
 // #import ./air.wgsl
 // #import ./mist.wgsl
 // #import ./land.wgsl
+// #import ./land-about.wgsl
 
 // The spheres of a star system, suns included, as one layer in front of the galaxy: its light, the share of what is
 // behind that passes, and its distance (docs/planet-architecture.md 2.11).
 
 struct View {
   size: vec2f, focal: f32, omega: f32,   // pixels; steradians of the middle pixel
-  balls: u32, sources: u32, pad0: u32, pad1: u32,
+  balls: u32, sources: u32, sun: u32, giant: u32,   // sun, giant: layers of the shared tables where the rows of body/sun.wgsl and body/giant.wgsl begin
+  towns: u32, birth: u32, things: u32, aurora: u32,   // layers among the tables: of the lamps of towns, of a disc in which planets form, of the sun view of things (engine/light/things.wgsl); 0 without any; where the aurora's words begin in the air's store, from 1
+  remnants: u32, pad0: u32, pad1: u32, pad2: u32,   // layers of neutron stars, feeding pairs, stars of gas and coronae, eight bits each; 0 without any
 }
 @group(0) @binding(0) var<uniform> view: View;
 @group(1) @binding(0) var<uniform> strip: vec4u;   // y: the first row of this part of the picture
 @group(0) @binding(5) var layer_light: texture_storage_2d<r32uint, write>;      // packed, nMgy a pixel
-@group(0) @binding(6) var layer_through: texture_storage_2d<rgba8unorm, write>; // rgb = share passing, a = coverage
+@group(0) @binding(6) var layer_through: texture_storage_2d<rgba8unorm, write>; // rgb = share passing, a: see `part`
 @group(0) @binding(7) var layer_dist: texture_storage_2d<r32float, write>;      // km along the ray, 0 = none
 
 const EDGE_PX = 2.5;
@@ -45,11 +48,13 @@ fn leaving(b: Ball, normal: vec3f, mu: f32) -> vec3f {
   if (b.star > 0.5) { return b.glow * (1.0 - b.albedo * (1.0 - mu)); }
   var sum = vec3f(0.0);
   for (var k = 0u; k < view.sources; k++) {
-    let l = light_at(BodyPoint(b.id, normal, 0.0, 0.0), k);
+    var l = light_at(BodyPoint(b.id, normal, 0.0, 0.0), k);
+    // #place ball_sun
     let up = max(dot(normal, l.dir), 0.0);
-    if (has_air(b.id)) { sum += l.light * air_beam(0.0, up, b.radius) * up + l.whole * air_sky(0.0, dot(normal, l.dir)); }
+    if (has_air(b.id)) { sum += l.light * air_beam(0.0, up, b.radius) * up + l.soft * air_sky(0.0, dot(normal, l.dir)); }
     else { sum += l.light * up; }
   }
+  // #place ball_more
   return warm(b, normal) + b.albedo * sum / 3.14159265;
 }
 
@@ -85,11 +90,14 @@ fn edge(b: Ball, side: vec3f, d: vec3f, inside: f32, pixel: f32) -> vec3f {
 fn body_trace(@builtin(global_invocation_id) place: vec3u) {
   let id = place + vec3u(0u, strip.y, 0u);
   if (any(vec2f(id.xy) >= view.size)) { return; }
-  let p = (vec2f(id.xy) + 0.5 - 0.5 * view.size) / view.focal;
+  var p = (vec2f(id.xy) + 0.5 - 0.5 * view.size) / view.focal;
   let q = vec3f(p, -1.0);
-  let len = length(q);
-  let d = q / len;
-  let pixel = 1.0 / (view.focal * len * sqrt(len));   // root of the pixel's solid angle
+  var len = length(q);
+  var d = q / len;
+  var pixel = 1.0 / (view.focal * len * sqrt(len));   // root of the pixel's solid angle
+  let shot = view.omega / (len * len * len);
+  var ahead = true;   // the ray meets the plane of the picture: small balls are told by their place on it
+  // #place way
   var light = vec3f(0.0);
   var through = vec3f(1.0);
   var dist = 0.0;
@@ -99,7 +107,7 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
     // #place ball
     // The angle from the centre comes from the offset on the image plane, which holds in the narrowest field.
     var m = cross(d, b.dir);
-    if (b.ahead > 0.5) {
+    if (ahead && b.ahead > 0.5) {
       let k = vec3f(b.at, -1.0);
       let o = p - b.at;
       m = vec3f(-o.y, o.x, o.x * k.y - o.y * k.x) / (len * length(k));
@@ -109,7 +117,7 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
     let r_px = asin(b.sin_a) / pixel;
     if (r_px < POINT_PX) {
       let o = (p - b.at) * view.focal;
-      if (b.ahead < 0.5 || any(abs(o) >= vec2f(2.0))) { continue; }
+      if (!ahead || b.ahead < 0.5 || any(abs(o) >= vec2f(2.0))) { continue; }
       let c = 3.14159265 * r_px * r_px * spline(o.x) * spline(o.y);
       light += through * c * whole_face(b);
       if (dist == 0.0) { dist = b.dist; }
@@ -136,6 +144,10 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
       }
       if (hit.cover <= 0.0) { continue; }
       var seen = land_light(hit, b.id, d);
+      if (airy && land_gloss.w > 1e-4) {
+        let up = hit.at * (b.radius + hit.h);
+        seen += land_gloss.w * air_on(b, up, normalize(land_gloss.xyz + hit.at * max(0.03 - dot(land_gloss.xyz, hit.at), 0.0)), 0.0, 1e30).light;
+      }
       if (inside < EDGE_PX && lands.bodies[ground].top < b.dist * pixel) {
         // Seen from far off, where the hills are under a pixel: the mean over the pixel at the edge, as a plain sphere has it.
         let mu = sqrt(clamp(half2, 0.0, 1.0)) * b.dist / b.radius;
@@ -147,6 +159,7 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
       let far = hit.far;
       if (airy) { let haze = air_on(b, eye, d, 0.0, far); seen = seen * haze.soft + haze.light; }
       light += through * hit.cover * seen;
+      // #place ground_seen
       if (dist == 0.0) { dist = far; }
       through *= 1.0 - hit.cover;
       continue;
@@ -177,7 +190,9 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
   }
   // #place end
   if (dist == 0.0 && any(through < vec3f(1.0))) { dist = balls[0].dist; }   // air alone
-  textureStore(layer_light, id.xy, vec4u(pack_light(light * view.omega / (len * len * len)), 0u, 0u, 0u));
-  textureStore(layer_through, id.xy, vec4f(through, 1.0 - dot(through, vec3f(1.0 / 3.0))));
+  textureStore(layer_light, id.xy, vec4u(pack_light(light * shot), 0u, 0u, 0u));
+  var part = 1.0 - dot(through, vec3f(1.0 / 3.0));   // the share hidden; or, of the light that is the first sun's straight on what is seen, second band; 1: not said
+  // #place sun_part
+  textureStore(layer_through, id.xy, vec4f(through, part));
   textureStore(layer_dist, id.xy, vec4f(dist, 0.0, 0.0, 0.0));
 }
