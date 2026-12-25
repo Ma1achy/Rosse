@@ -38,3 +38,9 @@ def lens(c, name, bodies):
 
 json.dump([lens(C.Cluster(), 'cluster', dict(seed=11, dens=.34, lum=1., wide_arcsec=110, exposure=2.)), lens(C.Cluster(stars=False), 'dark', dict(seed=11, dens=.34, lum=1., wide_arcsec=110, exposure=2.)),
            lens(C.Cluster(zl=.3, m200=1.6e13, c=8, n=0, bcg=5.5e11, second=0, subhaloes=False, q=.86, bcg_a=.0045, bcg_re=.0035), 'ring', dict(seed=23, dens=.10, lum=.55, wide_arcsec=7.5, exposure=1.5))], open(f'{OUT}/cluster.json', 'w'), separators=(',', ':'))
+
+# Pixels of sheets 05 and 06 as the old program renders them: one ray each at 60 x 50 places, linear light in its three bands.
+px = {}; k = dict(w=60, h=50, ss=1)
+for n, c, a in (('cluster', C.Cluster(), dict(fov=110)), ('dark', C.Cluster(stars=False), dict(fov=110)), ('ring', C.Cluster(zl=.3, m200=1.6e13, c=8, n=0, bcg=5.5e11, second=0, subhaloes=False, q=.86, bcg_a=.0045, bcg_re=.0035), dict(fov=7.5, seed=23, dens=.10, lum=.55, extra=[(.03, .009, 2, .10, 9500, 1.5, .7)]))):
+    px[n] = [float('%.6g' % v) for v in C.picture(c, **a, **k).ravel()]
+json.dump(px, open(f'{OUT}/cluster-pixels.json', 'w'), separators=(',', ':'))
