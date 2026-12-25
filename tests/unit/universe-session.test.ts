@@ -72,6 +72,14 @@ describe('the scene among the galaxies of the catalogue', () => {
     h.camera.flyPos = near; u.tick(0.05); expect(u.empty).toBe(false);
     u.close();
   });
+  it('sends the points of a turning camera nothing new, and of another lens only their weights', async () => {
+    const h = host(), u = new Universe(h, () => fake(), 1); await u.open(); await until(u, () => u.last.count > 0);
+    const look = (turn: number, focal: number, x = 0) => u.sky({ width: 640, height: 400, focal, rotation: [Math.cos(turn), 0, Math.sin(turn), 0, 1, 0, -Math.sin(turn), 0, Math.cos(turn)], position: [x, 0, 0], unitKpc: 4.7 }, [.65, .55, .45], 5000, { reach2: 1e8 }).points!;
+    const a = look(0, 600), b = look(.3, 600), c = look(.3, 900), d = look(.3, 900, 40);
+    expect(a.records.length / 16).toBe(a.weights.length); expect(a.weights.length).toBeGreaterThan(0);
+    expect(b.records).toBe(a.records); expect(b.weights).toBe(a.weights); expect(c.records).toBe(a.records); expect(c.weightKey).not.toBe(a.weightKey); expect(d.records).toBe(a.records); expect(d.weightKey).not.toBe(c.weightKey);
+    u.close();
+  });
   it('asks less of a wide field than of a narrow one', () => {
     expect(firstDepth(0.9)).toBe(11); expect(firstDepth(0.01)).toBeGreaterThan(firstDepth(0.1)); expect(firstDepth(1e-5)).toBe(20);
   });
