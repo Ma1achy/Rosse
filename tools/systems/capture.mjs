@@ -1,9 +1,10 @@
 // Star systems from seeds in the real engine, without a page: SOFT=1 node tools/systems/capture.mjs OUTPUT_DIR jobs.json
 // A job: {id, seed, spec? (mass, age, metals, stars), edits? (as in the link), most?, days? (of the clock), at? (id of a body), radii? (from its middle), side? (degrees from its sun's direction),
 //   star? ([l, b]: a star of the galaxy that way from the Sun, picked by the first such job with gap or world; needs STARS=1), gap? (pc before it), world? (beside a planet of it),
-//   suns? (instead of a seed: the built-in system from this pose of tests/body/poses.ts), hash? (also the SHA-256 of the linear light),
+//   wait? (ms more, for a scene whose exposure or telescope pattern still settles), scene? (instead of a seed: a ready scene of the interface by its id; bent?: changes to what bends its light), suns? (instead of a seed: the built-in system from this pose of tests/body/poses.ts), hash? (also the SHA-256 of the linear light),
 //   up? (degrees over its orbit), fov?, look? (id of another body to look at), from? (m on the system's axes, with look), obs?, read? (an expression for the line printed)}.
 // The galaxy's march takes many minutes to compile in software: unless WHOLE=1 its long shaders get an empty body, and the galaxy next to no stars: the sky is black. STARS=1: its stars, without glow and dust.
+// READY=ms: how long to wait for a picture to settle, 400000 where it is not said; a galaxy seen by direction takes software half an hour.
 // All jobs share one page, so the shaders are made once. Prints a JSON line a job.
 import { chromium } from '@playwright/test';
 import { createServer, transformWithEsbuild } from 'vite';
@@ -50,7 +51,7 @@ try {
   await page.waitForFunction(() => window.__galaxySession, null, { timeout: 180000 });
   const ready = () => page.waitForFunction(whole => { const s = window.__galaxySession, t = s.telemetry(), now = performance.now(), f = s.renderer.gpu.frames;
     const ok = !s.renderer.resources?.body?.partsWaited && (!globalThis.__scene || s.renderer.resources?.body?.scene === globalThis.__scene) && globalThis.__landReady !== false && f >= globalThis.__from + 1 && (!whole || globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && t?.dustAccumulating === false && !t.opticsPending);
-    if (!ok) globalThis.__since = 0; else globalThis.__since ||= now; return ok && now - globalThis.__since > (whole ? 1500 : 200); }, process.env.WHOLE === '1', { timeout: 400000, polling: 250 });
+    if (!ok) globalThis.__since = 0; else globalThis.__since ||= now; return ok && now - globalThis.__since > (whole ? 1500 : 200); }, process.env.WHOLE === '1', { timeout: Number(process.env.READY ?? 400000), polling: 250 });
   for (const job of JSON.parse(readFileSync(jobFile, 'utf8'))) {
     const t0 = Date.now(); let note = '';
     try {
@@ -69,6 +70,13 @@ try {
           const p = o.place({ frame: H.frame, spheres: [], time: 0n }, k, eye, look, up, fov);
           s.setCamera({ ...s.state().camera, ...p, focalLength_mm: undefined, freeZeroGFly: true, width: innerWidth, height: innerHeight }); H.update();
           return { star: { light: t.light, age: t.age, pc: t.distance * k * 1000 }, seed: sys.spec.seed, bodies: sys.bodies.length, shown: H.inPicture };
+        }
+        // One of the interface's ready scenes, from where it is first seen (src/ui/places.ts); needs WHOLE=1 for a galaxy behind it.
+        if (j.scene) {
+          const { PLACES } = await get('/src/ui/places.ts'), H = s.starSystem, place = PLACES.find(q => q.id === j.scene); if (!place) throw Error(`no scene ${j.scene}`);
+          H.open({ ...place.system, ...(j.bent ? { bent: { ...place.system.bent, ...j.bent } } : {}) }); const at = H.scene.look; if (!at) throw Error('that scene says nothing of where one stands');
+          const p = o.place({ frame: H.frame, spheres: [], time: 0n }, r.MILKY_WAY_KPC_PER_UNIT, at.eye, at.fwd, at.up, j.fov ?? at.fov); globalThis.__from = s.renderer.gpu.frames;
+          s.setCamera({ ...s.state().camera, ...p, focalLength_mm: undefined, freeZeroGFly: true, width: innerWidth, height: innerHeight }); H.update(); globalThis.__scene = H.scene; return { scene: place.name, sphere: H.scene.spheres.length };
         }
         if (j.suns) {
           const [y, U] = await Promise.all(['/src/photometric/body/scene.ts', '/src/photometric/scene/units.ts'].map(get)), scene = y.twoSuns(); s.setBodies(scene); globalThis.__scene = scene; globalThis.__from = s.renderer.gpu.frames;
@@ -90,7 +98,7 @@ try {
         s.setCamera({ ...s.state().camera, ...o.place(scene, k, eye, look, up, j.fov ?? 30), focalLength_mm: undefined, width: innerWidth, height: innerHeight });
         return { bodies: scene.spheres.length, land: scene.spheres.filter(x => x.land).map(x => x.id), of: sys.bodies.length };
       }, job);
-      await ready().catch(() => { note = 'not ready'; });
+      await ready().catch(() => { note = 'not ready'; }); if (job.wait) await page.waitForTimeout(job.wait);
       writeFileSync(join(out, `${job.id}.png`), Buffer.from(await page.evaluate(async () => { await window.__galaxySession.picture(); const p = await globalThis.__offscreen.readOffscreen(document.getElementById('galaxy-canvas')), to = new OffscreenCanvas(p.width, p.height); to.getContext('2d').putImageData(new ImageData(p.data, p.width, p.height), 0, 0); const b = new Uint8Array(await (await to.convertToBlob({ type: 'image/png' })).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t); }), 'base64'));
       console.log(JSON.stringify({ id: job.id, ...info, note, s: Math.round((Date.now() - t0) / 1000), ...job.hash && { linear: createHash('sha256').update(Buffer.from(await page.evaluate(async () => (await window.__galaxySession.readback({ stage: 'scene' })).b64), 'base64')).digest('hex').slice(0, 24) }, ...job.read && { read: await page.evaluate(job.read) } }));
     } catch (e) { bad++; console.log(job.id, 'FAILED', e.message.slice(0, 1500)); }

@@ -14,6 +14,7 @@ import type { StarLook } from './star';
 import { DISC_RG, FEEDING } from '../../universe/systems/hole';
 import { gravityM, SHADOW_RG, thinDisc, type HoleDisc } from './hole/index';
 import type { SystemDust } from './zodiac';
+import type { Bent } from '../lens/scene';
 import type { Ring } from '../../universe/systems/record';
 import { finestLevel } from './land/cube';
 import { waitsForPlace } from './land/placed';
@@ -63,6 +64,8 @@ export interface BodyScene {
   dust?: SystemDust[];
   /** From where it is first seen: m and directions on the system's axes, degrees from the picture's bottom to its top. Absent: beside its first world. */
   look?: { eye: V3; fwd: V3; up: V3; fov: number };
+  /** What bends its light, or how fast the eye flies in it (lens/scene.ts). */
+  bent?: Bent;
   /** Hours of the made weather at the scene's moment, where a scene fixes them. */
   hours?: number;
   /** Heat maps are made again only when a sun's light has changed by more than this share (warm.ts). Absent: at every watt. */

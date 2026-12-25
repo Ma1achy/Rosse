@@ -152,7 +152,9 @@ export class Engine {
   private names(r: StarSystem) { if (this.named.of !== r || this.named.seed !== this.universe) this.named = { of: r, seed: this.universe, names: new Namer(null, this.universe).bodyNames(this.galaxy(), r.spec, r) }; return this.named.names; }
   /** The galaxy one is in: its address in the catalogue, or the scene. */
   private galaxy(): GalaxyAt { const { obs, params, activeScenario } = this.session; return obs.universeSky && obs.universeAt ? addressOf(obs.universeAt) : { scene: activeScenario.id, seed: params.seed }; }
-  private sysName() { const r = this.record; return r ? r.spec.fed ? 'Black hole' : this.called(r.bodies[0]!.id).replace(/ A$/, '') + "'s system" : 'Two suns'; }
+  /** A scene of bent light or flight goes by its own name, and says where it is made up. */
+  private bentName() { const b = this.session.starSystem?.saved?.bent, key = (x: unknown) => JSON.stringify({ ...x as object, at: undefined }), p = b && PLACES.find(q => q.system.bent && key(q.system.bent) === key(b)); return p ? p.name + (p.kind.startsWith('Hypothetical') ? ' (hypothetical)' : '') : null; }
+  private sysName() { const r = this.record, bent = this.bentName(); if (bent) return bent; return r ? r.spec.fed ? 'Black hole' : this.called(r.bodies[0]!.id).replace(/ A$/, '') + "'s system" : 'Two suns'; }
   /** The sun that gives a place most light. */
   private sunOf(at: V3): Sphere { const all = this.system!.spheres.filter(s => s.albedo === undefined), light = (s: Sphere) => { const d = add(s.position, at, -1); return s.radiusM ** 2 * s.temperatureK ** 4 / (dot(d, d) || 1); }; return this.sphere('sun a') ?? all.reduce((a, b) => light(b) > light(a) ? b : a); }
   /** The world to go to when none is named: one with a sea, else ground to stand on, else the first. */
@@ -382,9 +384,13 @@ export class Engine {
     this.changed();
   }
   private enterPlace(p: Place) {
-    this.openSystem(p.system);
+    const bent = p.system.bent;
+    // What falls or passes begins now, from where its picture was taken.
+    this.openSystem(bent?.kind === 'fall' || bent?.kind === 'path' && bent.balls.length ? { ...p.system, bent: { ...bent, at: String(this.session.clock.now) } } : p.system);
     this.session.camera.freeZeroGFly = true;
-    const id = this.record!.bodies[0]!.id, star = () => this.sphere(id)!, look = star().star;
+    const id = this.record!.bodies[0]!.id, seen = this.system?.look;
+    if (p.system.bent && seen) { this.put({ at: seen.eye, rows: facing(seen.fwd, seen.up) }); Object.assign(this.session.camera, { fovYDeg: seen.fov, focalLength_mm: undefined }); this.about = { id }; return; }
+    const star = () => this.sphere(id)!, look = star().star;
     let side: V3 | null = null;
     if (p.flare && look) {
       const f = nextFlare(look, star().temperatureK, this.session.clock.now);

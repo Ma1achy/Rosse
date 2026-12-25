@@ -85,11 +85,14 @@ fn edge(b: Ball, side: vec3f, d: vec3f, inside: f32, pixel: f32) -> vec3f {
 fn body_trace(@builtin(global_invocation_id) place: vec3u) {
   let id = place + vec3u(0u, strip.y, 0u);
   if (any(vec2f(id.xy) >= view.size)) { return; }
-  let p = (vec2f(id.xy) + 0.5 - 0.5 * view.size) / view.focal;
+  var p = (vec2f(id.xy) + 0.5 - 0.5 * view.size) / view.focal;
   let q = vec3f(p, -1.0);
-  let len = length(q);
-  let d = q / len;
-  let pixel = 1.0 / (view.focal * len * sqrt(len));   // root of the pixel's solid angle
+  var len = length(q);
+  var d = q / len;
+  var pixel = 1.0 / (view.focal * len * sqrt(len));   // root of the pixel's solid angle
+  let shot = view.omega / (len * len * len);
+  var ahead = true;   // the ray meets the plane of the picture: small balls are told by their place on it
+  // #place way
   var light = vec3f(0.0);
   var through = vec3f(1.0);
   var dist = 0.0;
@@ -99,7 +102,7 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
     // #place ball
     // The angle from the centre comes from the offset on the image plane, which holds in the narrowest field.
     var m = cross(d, b.dir);
-    if (b.ahead > 0.5) {
+    if (ahead && b.ahead > 0.5) {
       let k = vec3f(b.at, -1.0);
       let o = p - b.at;
       m = vec3f(-o.y, o.x, o.x * k.y - o.y * k.x) / (len * length(k));
@@ -109,7 +112,7 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
     let r_px = asin(b.sin_a) / pixel;
     if (r_px < POINT_PX) {
       let o = (p - b.at) * view.focal;
-      if (b.ahead < 0.5 || any(abs(o) >= vec2f(2.0))) { continue; }
+      if (!ahead || b.ahead < 0.5 || any(abs(o) >= vec2f(2.0))) { continue; }
       let c = 3.14159265 * r_px * r_px * spline(o.x) * spline(o.y);
       light += through * c * whole_face(b);
       if (dist == 0.0) { dist = b.dist; }
@@ -177,7 +180,7 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
   }
   // #place end
   if (dist == 0.0 && any(through < vec3f(1.0))) { dist = balls[0].dist; }   // air alone
-  textureStore(layer_light, id.xy, vec4u(pack_light(light * view.omega / (len * len * len)), 0u, 0u, 0u));
+  textureStore(layer_light, id.xy, vec4u(pack_light(light * shot), 0u, 0u, 0u));
   textureStore(layer_through, id.xy, vec4f(through, 1.0 - dot(through, vec3f(1.0 / 3.0))));
   textureStore(layer_dist, id.xy, vec4f(dist, 0.0, 0.0, 0.0));
 }

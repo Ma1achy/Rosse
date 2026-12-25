@@ -71,6 +71,13 @@ import dustVolumeSpatialWgsl from '../shaders/photometric/dust-volume-spatial.wg
 import dustClosureWgsl from '../shaders/photometric/dust-closure.wgsl?raw';
 import dustClosureMarchWgsl from '../shaders/photometric/dust-closure-march.wgsl?raw';
 import dustClosureReadWgsl from '../shaders/photometric/dust-closure-read.wgsl?raw';
+import { behindCode, galaxyBehind } from './lens/galaxy-behind';
+import { COPIES, withSecond } from './lens/second-images';
+import { pointRows, starSky } from './lens/points';
+import { readsSky } from './lens/scene';
+import { slideOf } from './lens/slide';
+import type { SkyReader } from './body/hole/layer';
+import { faceAxes, placeOf, type FarSky } from './volume/far-sky';
 import farSkyWgsl from '../shaders/photometric/far-sky.wgsl?raw';
 import farSkyLightWgsl from '../shaders/photometric/far-sky-light.wgsl?raw';
 import farSkyReadWgsl from '../shaders/photometric/far-sky-read.wgsl?raw';
@@ -100,7 +107,7 @@ import tileRadiativeRasterWgsl from '../shaders/photometric/tile-radiative-raste
 import lookPassWgsl from '../shaders/photometric/look.wgsl?raw';
 import tileSortWgsl from '../shaders/photometric/tile-sort.wgsl?raw';
 import defaultsRaw from './procedural_defaults.json';
-import {
+import { mat3ToQuat,
   cameraAhead,
   cameraEye,
   cameraFocalPx,
@@ -1643,6 +1650,7 @@ export class RenderResources {
     const weights = this.populationWeights.compute(this.currentData!.resolvedStarLum1e6LsunR,
       this.residentStars!, this.dynamicStarsCpu, this.lodWeightsCpu, first, end, members);
     this.clusters.writeWeights(weights, end);
+    this.pointWeights = weights;
     const dirty = this.dustVolume.noteLodWeights(weights, weights.length);
     const same = this.weightBuffer === this.lodWeightsBuf;
     const lo = same ? dirty.first : 0, hi = same ? dirty.end : weights.length;
@@ -1823,7 +1831,8 @@ export class RenderResources {
     const points = !!this.currentData && !fixture && !(obs.presentMode === 1 && obs.shaderDebugMode);
     if (points) {
       const r = cameraRotationMatrix(camera), co = this.camOpticsF32;
-      this.nearGroups.update({ eye: cameraEye(camera), ahead: [-r[6]!, -r[7]!, -r[8]!], half: Math.atan(.5 * Math.hypot(camera.width, camera.height) / cameraFocalPx(camera)) + (this.body.starBend?.past ?? 0),
+      this.nearGroups.copies = readsSky(this.body.scene?.bent);
+      this.nearGroups.update({ eye: cameraEye(camera), ahead: [-r[6]!, -r[7]!, -r[8]!], half: this.nearGroups.copies ? Math.PI : Math.atan(.5 * Math.hypot(camera.width, camera.height) / cameraFocalPx(camera)) + (this.body.starBend?.past ?? 0),
         limit: pictureLimit(grid.solidAngleArcsec2, detectionLimit(co, Math.max(4, co[1]! ** 2 / grid.solidAngleArcsec2))) }, !this.deferOptics);
     }
     else this.nearGroups.pending = false;
@@ -1903,6 +1912,7 @@ export class RenderResources {
     f32.set(lensSky.skyCfg, 56);
 
     const dbgMode = obs.presentMode === 1 ? (obs.shaderDebugMode ?? 0) : 0;
+    this.membersAt = activeSlots;
     if (this.clusters.sources.length) {
       const co = this.camOpticsF32;
       const beam = Math.max(4, co[1]! ** 2 / grid.solidAngleArcsec2);
@@ -1935,6 +1945,7 @@ export class RenderResources {
         this.device.queue.writeBuffer(this.lodWeightsBuf!, activeSlots * 4, this.lodWeightsCpu.buffer,
           activeSlots * 4, n * 4);
         activeSlots += n;
+        activeSlots += this.secondImages(n, activeSlots, effCamera, params);
       }
       f32[71] = 1 - this.stellarField.residual;
     }
@@ -1975,6 +1986,7 @@ export class RenderResources {
       this.camOpticsF32[8] === 0 && this.camOpticsF32[9] === 0);
     f32[67] = Math.min(2, Math.hypot(.5, guiding));
     const flight = flightFrames(scale, this.body.scene ? systemFrames(this.body.scene) : undefined), bands = { channels: channelBands(obs), z: bandRedshift(obs) };
+    this.bendGalaxy(params, obs, effCamera, f32);
     this.body.write(effCamera, flight, nearClip, grid.solidAngleArcsec2, bands, this.frameSeconds);
     if (this.items.write(effCamera, flight, bands, grid.solidAngleArcsec2 * (Math.PI / 648000) ** 2, this.frameSeconds)) this.invalidateBindGroups();
     this.bendStars(params);
@@ -2484,6 +2496,48 @@ export class RenderResources {
     this.dustVolume.markInputsChanged();
   }
   private cullBends = false;
+  private behind: { of: FarSky; reader: SkyReader } | null = null;
+  private behindWgsl = '';
+  /** Behind a hole the galaxy's light and dust are read in the direction from which each bent ray comes. The store for that is kept only while there is a hole. */
+  private bendGalaxy(params: ProceduralGalaxyParams, obs: ObsState, camera: CameraState, f32: Float32Array): void {
+    this.dustVolume.bentRays = !!this.body.scene?.spheres.some(s => s.hole) || readsSky(this.body.scene?.bent);
+    const sky = this.dustVolume.bentSky;
+    if (!sky) this.behind = null;
+    else if (this.behind?.of !== sky) this.behind = { of: sky, reader: galaxyBehind(sky, this.behindWgsl ||= behindCode(resolveShaderImports(farSkyLightWgsl))) };
+    this.body.sky = this.behind?.reader ?? null;
+    this.starsRound(params, obs, camera, f32);
+  }
+  /** Where the cluster members stand in the frame's list, and the weights that list was last given. */
+  private membersAt = 0;
+  private pointWeights: Float32Array | null = null;
+  private pointsOf: { data: GeneratedSplatBuffers; rows: Uint32Array } | null = null;
+  /** The points that are not field stars, in the order of the frame's list: the model's own, the resident and the sought stars, members of clusters, the young groups near the eye. */
+  private listedPoints(data: GeneratedSplatBuffers) {
+    const weights = this.pointWeights, first = data.count + this.hierarchy.childPoolCapacity, resident = this.residentStars, n = resident ? resident.length / RADIATIVE_SPLAT_3D_FLOATS : 0, near = this.nearGroups.copy;
+    if (this.pointsOf?.data !== data) this.pointsOf = { data, rows: pointRows(data.splats, data.count) };
+    const from = (at: number) => (i: number) => weights?.[at + i] ?? 1, members = this.clusters.sources.length ? this.clusters.members.count : 0;
+    return [{ records: data.splats, count: data.count, rows: this.pointsOf.rows, weight: from(0) }, ...resident ? [{ records: resident, count: n, weight: from(first) }] : [],
+      { records: this.dynamicStarsCpu, count: Math.max(0, this.membersAt - first - n), weight: from(first + n) }, { records: new Float32Array(this.clusters.members.buf.buffer), count: members, weight: from(this.membersAt) }, ...near ? [{ records: near, count: near.length / RADIATIVE_SPLAT_3D_FLOATS }] : []];
+  }
+  private skyField: StellarField | null = null;
+  /** For a sky through bent space: every single star round the eye, not only those in the picture, sought as the picture's own are, by six looks of a right angle (lens/points.ts). */
+  private starsRound(params: ProceduralGalaxyParams, obs: ObsState, camera: CameraState, f32: Float32Array): void {
+    const data = this.currentData;
+    if (!data || !readsSky(this.body.scene?.bent)) { this.body.stars = null; this.skyField = null; return; }
+    const points = this.listedPoints(data), eye = cameraEye(camera), focal = cameraFocalPx(camera), key = JSON.stringify([this.lastModelKey, eye, focal, transportKey(obs), obs.showAtRest, [...this.camOpticsF32.subarray(16, 28)].map(x => x.toPrecision(3)), this.camOpticsF32[1], f32[28], this.nearGroups.copy?.length, this.nearGroups.key, points.map(l => { let sum = 0; for (let j = 0, n = l.rows?.length ?? l.count; j < n; j++) sum += l.weight?.(l.rows ? l.rows[j]! : j) ?? 1; return sum.toPrecision(4); })]);
+    if (this.body.stars?.key === key) return;
+    const detector = { optics: this.camOpticsF32.slice(), pixel: f32[28]! };
+    const field = this.skyField ??= new StellarField(), reserved = resolvedStarFracOf(params, data.structureCtx), far = Math.sqrt(f32[29]!) * f32[49]!;
+    this.body.stars = { key, slide: () => slideOf(obs), stars: () => {
+      const { lut, kExt } = compileBandLut(obs), lists = Array.from({ length: 6 }, (_, face) => {
+        const side = Math.min(2 * focal, 8192), look = { ...camera, mode: 'fly', flyPos: [...eye], flyQuat: mat3ToQuat(faceAxes(face)), flyVel: undefined, flyBankRad: 0, goToFlight: null, aim: undefined, winding: 1, sensorShortMm: undefined, focalLength_mm: undefined, fovYDeg: 90, width: side, height: side } as unknown as CameraState;
+        // Two faces share the stars on their edge: each keeps those that are most along its own axis.
+        const count = field.project(data, look, reserved), records = field.list.slice(0, count * RADIATIVE_SPLAT_3D_FLOATS), of = (i: number) => placeOf([0, 1, 2].map(k => records[i * RADIATIVE_SPLAT_3D_FLOATS + Word.pos + k]! - eye[k]!)).face;
+        return { records, count, weight: (i: number) => +(of(i) === face) };
+      });
+      return starSky([...lists, ...points], eye, lut, kExt, far, this.body.cfg[2], detector);
+    } };
+  }
   private starBendBuf: GPUBuffer | null = null;
   private starsSought = 0;
   /** Behind a hole a star is put where it is seen (lens/stars.wgsl). The pass for that is made in the background when the first hole comes, and until then the stars stand where they are. */
@@ -2508,6 +2562,20 @@ export class RenderResources {
     this.takeCull(true);
   }
   private starBendRows: Float32Array | null = null;
+  /** Copies of the stars that are seen a second time, inside the ring of a hole, at the end of the list. Returns how many. The hole is that of the picture before: at rest the same. */
+  private secondImages(count: number, to: number, camera: CameraState, params: ProceduralGalaxyParams): number {
+    const bend = this.body.starBend;
+    if (!bend || !this.cullBends) return 0;
+    const units = PC_PER_KM / 1e3 / galaxyScale(params), hole = bend.holeKm.map(x => x * units), s = this.stellarField.list, stride = RADIATIVE_SPLAT_3D_FLOATS, eye = cameraEye(camera), r = cameraRotationMatrix(camera);
+    const at = (i: number) => { const o = i * stride + Word.pos, p = [0, 1, 2].map(k => s[o + k]! - eye[k]!); return [0, 1, 2].map(k => r[3 * k]! * p[0]! + r[3 * k + 1]! * p[1]! + r[3 * k + 2]! * p[2]!); };
+    const list = withSecond(count, at, hole, bend.rays);
+    if (!list.length) return 0;
+    const copy = new Float32Array(list.length * stride);
+    list.forEach((i, k) => copy.set(s.subarray(i * stride, (i + 1) * stride), k * stride));
+    this.lodWeightsCpu.fill(-1, to, to + list.length);
+    this.device!.queue.writeBuffer(this.splatsBuf!, to * stride * 4, copy); this.device!.queue.writeBuffer(this.lodWeightsBuf!, to * 4, this.lodWeightsCpu.buffer, to * 4, list.length * 4);
+    return list.length;
+  }
   /** The camera with a near plane that does not cut the stored flow in front of it. */
   private nearFlows(camera: CameraState): CameraState {
     if (!this.flowSpecs.length) return camera;
@@ -2588,7 +2656,7 @@ export class RenderResources {
     this.nearGroups = new NearGroups(own ? data.structureCtx : undefined, data.splats, data.count);
     this.clusters = new ClusterFrame(data.splats, data.structureCtx, own);
     const totalSlots = macroAndLodSlots + baseCount + this.currentDynamicCap + this.clusters.members.capacity;
-    this.ensureSplatBuffers(totalSlots + (USE_GAS_FIELD ? FIELD_CAP + NEAR_CAP : 0) + this.flowSlots);
+    this.ensureSplatBuffers(totalSlots + (USE_GAS_FIELD ? FIELD_CAP + NEAR_CAP + COPIES : 0) + this.flowSlots);
 
     // Bound the temporary copy made by writeBuffer for a large catalogue.
     sanitiseSplats(data.splats, data.count, this.owner.notice);

@@ -10,7 +10,7 @@ afterEach(() => vi.unstubAllGlobals());
 const TEXTURES: Record<string, readonly string[]> = {
   trace: ['ball_warm', 'land_height', 'land_share', 'land_state', 'land_cover'],
   living: ['t_weather', 't_cloud', 't_cloud_place', 't_cloud_sun', 't_patch', 't_waves'],
-  star: [], rings: [], hole: ['hole_seen'], close: [], thrown: [], zodiac: [],
+  star: [], rings: [], hole: ['hole_seen'], close: [], thrown: [], zodiac: [], bent: ['hole_seen'],
 };
 /** Of the portable 8 storage and 12 uniform buffers a stage. */
 const MOST = { textures: 12, storage: 7, uniforms: 11, written: 3, samplers: 6 };
@@ -25,7 +25,7 @@ function bound(code: string) {
 it('no mix of parts binds more than its budget, and no part a texture that is not on the list', () => {
   for (const [name, code] of Object.entries(mixes())) {
     const b = bound(code), on = name.split('-');
-    expect(b.textures.sort(), name).toEqual(on.flatMap(p => TEXTURES[p]!).sort());
+    expect(b.textures.sort(), name).toEqual([...new Set(on.flatMap(p => TEXTURES[p]!))].sort());
     for (const k of ['textures', 'storage', 'uniforms', 'written', 'samplers'] as const) expect(b[k].length, `${name}: ${k} ${b[k].join(' ')}`).toBeLessThanOrEqual(most(k, on));
   }
   expect(Object.keys(TEXTURES).sort()).toEqual(['trace', ...parts.map(p => p.id)].sort());

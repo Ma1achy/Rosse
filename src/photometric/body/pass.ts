@@ -30,6 +30,7 @@ import { HoleLayer, type SkyReader } from './hole/layer';
 import { CloseGround } from './land/close';
 import { ZodiacLayer } from './zodiac';
 import { ThrownLayer } from './thrown';
+import { BentLayer, type SkyStars } from '../lens/view';
 
 /** Struct View of body/trace.wgsl. */
 export const ViewRows = new Table('VIEW', { size: ['width', 'height', 'focal', 'omega'], count: ['balls:u32', 'sources:u32'] } as const);
@@ -49,11 +50,13 @@ const WATERS = new Kept<Float32Array<ArrayBuffer>>(4), AIRS = new Kept<AirParts>
 const PARTS: { id: string; wanted(scene: BodyScene): boolean; make(device: GPUDevice, ready: () => void): PartLayer }[] = [
   { id: 'rings', wanted: s => s.spheres.some(x => x.ring), make: d => new RingLayer(d) },
   { id: 'star', wanted: StarLayer.wanted, make: d => new StarLayer(d) },
-  { id: 'hole', wanted: HoleLayer.wanted, make: (d, ready) => new HoleLayer(d, ready) },
+  // In a scene of bent light the sky's layer has the hole's slot (lens/look.wgsl): a hole with a disc is then an even ball.
+  { id: 'hole', wanted: s => HoleLayer.wanted(s) && !s.bent, make: (d, ready) => new HoleLayer(d, ready) },
   { id: 'living', wanted: LivingPass.wanted, make: (d, ready) => new LivingPass(d, ready) },
   { id: 'close', wanted: CloseGround.wanted, make: d => new CloseGround(d) },
   { id: 'thrown', wanted: ThrownLayer.wanted, make: () => new ThrownLayer() },
   { id: 'zodiac', wanted: ZodiacLayer.wanted, make: d => new ZodiacLayer(d) },
+  { id: 'bent', wanted: BentLayer.wanted, make: (d, ready) => new BentLayer(d, ready) },
 ];
 
 /** The tables of a sphere's air for whoever else lights things in it. Null while they are not there: they are then made in slices, never here at once, and `ready` is told; not where they cannot be made. */
@@ -69,6 +72,8 @@ export class BodyPass {
   frame: BodyFrame | null = null;
   /** The galaxy by direction (volume/far-sky.ts), where it is kept: what bent rays read. */
   sky: SkyReader | null = null;
+  /** Every star round the eye, for a sky through bent space (lens/view.ts). */
+  stars: SkyStars | null = null;
   light!: GPUTexture; through!: GPUTexture; dist!: GPUTexture;
   /** One texel: dust column and light in front of the system (front.wgsl). */
   readonly front: GPUTexture;
@@ -248,7 +253,7 @@ export class BodyPass {
     const air = this.writeAir(f, bands);
     this.land.write(this.scene, camera, frames, f, bands, 1 / focal);
     this.writeWarm(f, bands);
-    for (const l of this.drawn) { if ('sky' in l) l.sky = this.sky; if (l instanceof CloseGround) l.land = this.land; if (l.write(f, bands, this.scene, { camera, frames, seconds }, air, l.part.tables ? this.tables.room(l.part.id) : undefined)) this.bg = null; }
+    for (const l of this.drawn) { if ('sky' in l) l.sky = this.sky; if ('stars' in l) l.stars = this.stars; if (l instanceof CloseGround) l.land = this.land; if (l.write(f, bands, this.scene, { camera, frames, seconds }, air, l.part.tables ? this.tables.room(l.part.id) : undefined)) this.bg = null; }
     withoutDiscs(f, this.drawn.find((l): l is HoleLayer => l.part.id === 'hole')?.row ?? -1, !this.without('hole'));
     data.forEach((d, i) => dev.queue.writeBuffer(this.buffers[i]!, 0, d.buffer as ArrayBuffer));
     this.bg ??= dev.createBindGroup({ layout: this.pipe.getBindGroupLayout(0), entries: [
@@ -269,7 +274,7 @@ export class BodyPass {
       const d = Math.hypot(...c), margin = MARGIN_PX / focal;
       return { c, d, a: Math.asin(Math.min(f.order[i]!.radiusM / 1e3 / d, 1)) - margin };
     })
-      .filter((x, i) => !f.order[i]!.hole && x.a > 0 && x.d * 1e3 < near * unitM).sort((x, y) => y.a - x.a);
+      .filter((x, i) => !f.order[i]!.hole && !this.scene!.bent && x.a > 0 && x.d * 1e3 < near * unitM).sort((x, y) => y.a - x.a);
     wide.slice(0, 2).forEach(({ c, d, a }, i) =>
       this.hidden.set([0, 1, 2].map(k => (r[k]! * c[0] + r[3 + k]! * c[1] + r[6 + k]! * c[2]) / d).concat(Math.cos(a)), 4 * i));
   }

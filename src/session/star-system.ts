@@ -15,9 +15,11 @@ import { makeSystem } from '../universe/systems/make';
 import { path, places } from '../universe/systems/orbit';
 import { bodyOf, gravity, massOf, periodOf, type Spec, type StarSystem, type V3 } from '../universe/systems/record';
 import type { RendererSession } from './renderer-session';
+import { bentScene, readBent } from '../photometric/lens/places';
+import type { Bent } from '../photometric/lens/scene';
 
 /** What a link keeps of a system: the seed's numbers, where it stands (scene units), and what was changed. */
-export interface SavedSystem extends Spec { at: V3; edits?: Edits; /** Most bodies in a picture of it, where a person chose. */ most?: number; /** Its star is one of the galaxy's own points, seen until one is near. */ star?: boolean }
+export interface SavedSystem extends Spec { at: V3; edits?: Edits; /** Most bodies in a picture of it, where a person chose. */ most?: number; /** Its star is one of the galaxy's own points, seen until one is near. */ star?: boolean; /** What bends its light or how one flies through it (photometric/lens/scene.ts). */ bent?: Bent }
 export interface HeldStar { at: V3; /** of the Sun's red light */ light: number; /** Gyr */ age: number; metals: number; word: number; pixels: number; distance: number }
 
 const half = (h: number) => { const e = h >> 10 & 31, m = h & 1023, s = h & 32768 ? -1 : 1; return s * (e === 0 ? m * 2 ** -24 : (1 + m / 1024) * 2 ** (e - 15)); };
@@ -34,7 +36,9 @@ export function readSystem(x: unknown): SavedSystem | null {
   const s = x as SavedSystem | null;
   if (!s || typeof s !== 'object' || !finite(s.seed) || s.seed < 0 || s.seed > Number.MAX_SAFE_INTEGER || !finite(s.mass) || s.mass < .05 || s.mass > (s.fed ? 1e11 : 150) || s.fed !== undefined && !(finite(s.fed) && s.fed >= 1e-6 && s.fed <= 1e-2 && s.mass >= 3) || !finite(s.age) || s.age <= 0 || s.age > 14 || !finite(s.metals) || Math.abs(s.metals) > 4) return null;
   if (!Array.isArray(s.at) || s.at.length !== 3 || !s.at.every(v => finite(v) && Math.abs(v) < 1e3)) return null;
-  return { seed: Math.floor(s.seed), mass: s.mass, age: s.age, metals: s.metals, at: [s.at[0], s.at[1], s.at[2]], ...(finite(s.stars) ? { stars: s.stars } : {}), ...(finite(s.light) && s.light > 0 ? { light: s.light } : {}), ...(s.star ? { star: true } : {}), ...(s.fed ? { fed: s.fed } : {}), ...(finite(s.most) ? { most: Math.min(MOST_EVER, Math.max(2, Math.round(s.most))) } : {}), edits: readEdits(s.edits) };
+  const bent = s.bent === undefined ? undefined : readBent(s.bent);
+  if (bent === null) return null;
+  return { ...(bent ? { bent } : {}), seed: Math.floor(s.seed), mass: s.mass, age: s.age, metals: s.metals, at: [s.at[0], s.at[1], s.at[2]], ...(finite(s.stars) ? { stars: s.stars } : {}), ...(finite(s.light) && s.light > 0 ? { light: s.light } : {}), ...(s.star ? { star: true } : {}), ...(s.fed ? { fed: s.fed } : {}), ...(finite(s.most) ? { most: Math.min(MOST_EVER, Math.max(2, Math.round(s.most))) } : {}), edits: readEdits(s.edits) };
 }
 /** Every star's own seed: from the galaxy's, the star's number and its place. */
 export function seedOf(galaxy: number, word: number, at: V3): number {
@@ -86,7 +90,7 @@ export class StarSystemHost {
     const { camera, clock } = this.session, eye = this.eye(), key = JSON.stringify([String(clock.now), eye, this.most, camera.flyQuat, camera.mode]);
     if (key === this.key) return;
     this.key = key;
-    const scene = placed(this.system, this.frame, clock.now, eye, this.most, this.kept), near = this.near(eye);
+    const plain = placed(this.system, this.frame, clock.now, eye, this.most, this.kept), scene = this.saved?.bent ? bentScene(plain, this.saved.bent, clock.now) : plain, near = this.near(eye);
     this.scene = scene; this.shown = near;
     this.session.showSystem(scene, near);
     // The camera rode along with the ball it is at: that is no change to answer.
