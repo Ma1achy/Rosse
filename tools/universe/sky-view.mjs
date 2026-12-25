@@ -81,13 +81,12 @@ try {
     await page.waitForFunction(([bare, frames, before]) => {
       const g = window.__galaxySession, d = g.renderer.resources?.dustVolume, held = frames && g.renderer.resources.sceneState(g.state().params) === 'shown' && d?.vt?.sceneKey !== before && d?.accFrames >= frames && !d.awaitsCarried && !d.facesAsked && !d.mapDirty && !d.waiting && !d.making;
       const ok = g.telemetry() && (bare || (globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && (held || g.telemetry().dustAccumulating === false))), now = performance.now();
-      // While a new scene is built the last one is not drawn on: it would take the processor from the building.
+      // While a new scene is built the last one is not drawn on, and nothing is drawn behind the frame that is wanted: in software each
+      // takes minutes. In every other case the page draws, for what it waits for may be a frame.
       if (globalThis.__asks !== globalThis.__frames) { globalThis.__asks = globalThis.__frames; globalThis.__asksAt = performance.now(); }
-      const works = performance.now() - globalThis.__asksAt < 120000; // else it may wait for a frame
-      if (frames && !held) { if (before && d?.vt?.awaiting && works) g.renderer.isGpuQueueSaturated = () => true; else delete g.renderer.isGpuQueueSaturated; }
+      const works = performance.now() - globalThis.__asksAt < 120000;
+      if (frames && (ok && held || before && d?.vt?.awaiting && works)) g.renderer.isGpuQueueSaturated = () => true; else delete g.renderer.isGpuQueueSaturated;
       if (!ok) globalThis.__since = 0; else globalThis.__since ||= now;
-      // Nothing more is drawn behind the frame that is wanted: in software each takes minutes.
-      if (ok && held) g.renderer.isGpuQueueSaturated = () => true;
       return ok && now - globalThis.__since > (held ? 0 : 1500);
     }, [bare, frames, changed], { polling: 500 });
     before = await page.evaluate(() => window.__galaxySession.renderer.resources?.dustVolume?.vt?.sceneKey ?? null);
