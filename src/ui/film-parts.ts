@@ -47,18 +47,24 @@ export function parts(s: RendererSession, slot: Slot): Part[] {
   }).filter(p => p.film);
 }
 export const partName = (s: RendererSession, slot: Slot) => item(slot, rigOf(current(s))[slot]).name;
+export const stockName = (id: FilmId) => item('stock', rigOf(id).stock).name;
 export const prepare = (id: FilmId) => { void prepareFilmStock(id); };
 
 export const deviceInUse = (s: RendererSession) => plain(currentGraph(s.obs).device.name);
+/** A film by its own name, and with the camera it brings along where that is another than usual and the film's name does not say so already. */
+function filmLine(id: FilmId) { const r = rigOf(id), film = item('stock', r.stock).name, body = item('body', r.body).name.replace(/ (·|\().*$/, ''); return r.body === rigOf('portra').body || film.split(' ')[0] === body.split(' ')[0] ? film : film + ' with ' + body; }
 export function devices(s: RendererSession): { device: Device; name: string; group: 'Looks' | 'Telescopes' | 'Film' | 'Other'; inUse: boolean }[] {
   const now = currentGraph(s.obs).device;
   // Every film once, by its own name. The body, the lens and the print have rows of their own; the one in use stands for its film.
   const seen = new Set<string>(), stock = (d: Device) => 'film' in d ? rigOf(d.film).stock : '', mine = stock(now);
-  return choices(s.obs.surveyPreset, now).filter(d => { const k = stock(d); if (!k) return true; if (seen.has(k) || k === mine && !('film' in d && 'film' in now && d.film === now.film)) return false; seen.add(k); return true; }).map(d => ({ device: d, name: 'film' in d ? item('stock', rigOf(d.film).stock).name : d.name,
+  return choices(s.obs.surveyPreset, now).filter(d => { const k = stock(d); if (!k) return true; if (seen.has(k) || k === mine && !('film' in d && 'film' in now && d.film === now.film)) return false; seen.add(k); return true; }).map(d => ({ device: d, name: 'film' in d ? filmLine(d.film) : d.name,
     group: 'film' in d ? 'Film' as const : d.ideal || d.press ? 'Looks' as const : d.survey.startsWith('custom') || d.view ? 'Other' as const : 'Telescopes' as const,
     inUse: d.name === now.name || ('film' in d && 'film' in now && d.film === now.film) }));
 }
-export function useDevice(s: RendererSession, d: Device) { if ('film' in d) useFilm(s, d.film); else compile(graph(d)).install(s); }
+/** How many different filters a telescope's picture is made of. */
+export const bandsOf = (d: Device) => 'film' in d ? 0 : new Set(SURVEY_PRESETS[d.survey as keyof typeof SURVEY_PRESETS]?.bandIds ?? []).size;
+/** The visitor's own choice: from then on no scene changes it. */
+export function useDevice(s: RendererSession, d: Device) { if ('film' in d) useFilm(s, d.film); else compile(graph(d)).install(s); s.obs.lookChosen = true; }
 
 // ---------------------------------------------------------------- the way of the light
 
