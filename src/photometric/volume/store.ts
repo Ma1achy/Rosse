@@ -5,25 +5,30 @@
 import { VtFill } from './fill';
 import { vtFillData } from './fill-tables';
 import type { VtGasMaps } from './gas';
-import { VtPool, type VtPoolBudget } from './pool';
+import { VtCloudPool, VtPool, type VtPoolBudget } from './pool';
 import { VtResidency } from './residency';
 import { MAX_SYSTEMS, type VtBuilt, type VtRooted, type VtScene } from './scene';
 import { VtTree } from './tree';
 
 export class VtStore {
   readonly pool: VtPool;
+  /** Bricks of clouds over the planet that is shown. */
+  readonly clouds: VtCloudPool;
   readonly fill: VtFill;
   /** The gas maps of the galaxies shown. Those of a coming scene are made beside them, so at most both are held. */
   gas: VtGasMaps | null = null;
   /** What the filling of bricks reads of each galaxy (vtFillData), with places for MAX_SYSTEMS. Written when a scene is shown. */
   readonly fillData: GPUBuffer;
   constructor(device: GPUDevice, budget: VtPoolBudget) {
-    this.pool = new VtPool(device, budget); this.fill = new VtFill(device, this.pool);
+    this.pool = new VtPool(device, budget); this.clouds = new VtCloudPool(device); this.fill = new VtFill(device, this.pool);
     this.fillData = device.createBuffer({ label: 'vt fill data', size: vtFillData([], [], MAX_SYSTEMS).byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
   }
   get ready(): Promise<void> { return this.fill.ready; }
   /** The one tree of the galaxies shown, and which of its nodes have a brick. */
   tree: VtTree | null = null; res: VtResidency | null = null;
+
+  /** The tree for whoever stands in it beside the galaxies; where no galaxy is shown there is one for them alone. Another scene may bring another tree: a guest that finds itself in none comes in again. */
+  get ground(): VtTree { return this.tree ??= new VtTree(); }
 
   /**
    * Another scene is shown (null: none): its galaxies come into the tree, and nobody names a brick of the one before any more. A galaxy whose box
@@ -50,5 +55,5 @@ export class VtStore {
     return scene && Object.assign(scene, { tree: this.tree!, res: this.res!, stays });
   }
   private shown: VtBuilt | null = null;
-  destroy(): void { this.pool.destroy(); this.fill.destroy(); this.fillData.destroy(); this.gas?.destroy(); this.gas = null; }
+  destroy(): void { this.pool.destroy(); this.clouds.destroy(); this.fill.destroy(); this.fillData.destroy(); this.gas?.destroy(); this.gas = null; }
 }

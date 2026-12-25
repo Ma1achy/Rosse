@@ -20,7 +20,7 @@ export function debugTree(sc: VtScene, channel: 'dust' | 'gas' | 'ionised'): VtD
     const empty = (t.word(n, VtNodeWord.dust) & VT_EMPTY) !== 0;
     return channel === 'gas' ? !empty && t.word(n, VtNodeWord.child) === 0 : !!sc.res.slotOf(n);
   };
-  for (let n = 0; n < t.count; n++) {
+  for (const s of t.systems.keys()) for (const n of t.nodesOf(s)) {
     const h = held(n);
     if (!h && !missing.has(n)) continue;
     // The finest held node per region: the one the march reads there.
@@ -78,7 +78,7 @@ export function probe(sc: VtScene, o: V3, d: V3, pix: number): { distance: numbe
 
 /** The GPU counters (bindings.ts VtStatsWord). */
 export async function readStats(device: GPUDevice, stats: GPUBuffer): Promise<Record<keyof typeof VtStatsWord, number>> {
-  const rb = device.createBuffer({ size: VT_STATS_BYTES, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const rb = device.createBuffer({ label: 'vt stats, read', size: VT_STATS_BYTES, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
   const e = device.createCommandEncoder();
   e.copyBufferToBuffer(stats, 0, rb, 0, VT_STATS_BYTES);
   device.queue.submit([e.finish()]);
