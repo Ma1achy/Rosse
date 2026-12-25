@@ -52,6 +52,12 @@ describe('finding', () => {
     expect((await all(f, world.full)).hits.map(h => h.number)).toContain(world.number);
     expect((await all(f, 'andromeda')).hits[0]!.name).toBe('Andromeda Galaxy'); expect((await all(f, 'Milky Way')).hits[0]!.where).toMatchObject({ galaxy: { scene: 'milky_way' } });
   });
+  it('counts kinds as a look at each finds them, and stops for a question', async () => {
+    const bodies = stars.flatMap(s => makeSystem(specOf(s)).bodies), n = (await f.count(['ocean world', 'moon', 'ringed planet']))!;
+    expect(n).toEqual({ of: 400, counts: [bodies.filter(b => b.kind === 'planet' && worldKind(b) === 'ocean world').length, bodies.filter(b => b.kind === 'moon').length, bodies.filter(b => b.kind === 'planet' && b.ring).length] });
+    const kinds = ['spiral', 'elliptical', 'lenticular', 'irregular', 'merger', 'compact galaxy'], g = (await f.count(['galaxy', ...kinds]))!; expect(g.counts[0]).toBe(g.of); expect(g.counts.slice(1).reduce((a, b) => a + b)).toBe(g.of); expect(g.of).toBeGreaterThan(20);
+    expect(await f.count(['ocean world', 'spiral'])).toBeNull(); expect(await new Finder(null).count(['ocean world'])).toBeNull(); const no = new AbortController(); no.abort(); expect(await f.count(['ocean world'], no.signal)).toBeNull();
+  });
   it('a star that is not at hand: its galaxy, and says so', async () => { const far = new Finder(sky); far.move({ ...look, stars: [] }); const r = await all(far, 'UnS ' + f.about({ galaxy: HOME, star: stars[0]! })!.number!.slice(4)); expect(r.notes[0]).toContain('not among those in view'); expect(r.hits[0]!.where).toEqual({ galaxy: HOME }); });
   it('says why there is nothing, without a place, stars or sense', async () => {
     const empty = new Finder(null); expect((await all(empty, 'nearest planet')).notes[0]).toContain('No stars'); expect((await all(empty, 'biggest galaxy')).notes[0]).toContain('no place'); expect((await all(f, 'xyzzy plugh')).notes).toEqual(['Nothing found']); expect((await all(f, '')).hits).toEqual([]);
