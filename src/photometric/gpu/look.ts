@@ -1,11 +1,12 @@
 import { computePipeline } from './pipelines';
+import { FILM, GREY, filmK, type FilmUse } from '../../graph/film-curve';
 import { lookLevels, lookMatrix, lookWeights, type Look, type whiteFor } from '../../graph/looks';
 
 /** Floats of LookUniform (look-common.wgsl). */
-export const LOOK_FLOATS = 32;
+export const LOOK_FLOATS = 48;
 type White = ReturnType<typeof whiteFor>;
 
-export function lookUniform(look: Look | undefined, height: number, peak: number, white?: White): Float32Array<ArrayBuffer> {
+export function lookUniform(look: Look | undefined, height: number, peak: number, white?: White, film?: FilmUse & { metered?: boolean }): Float32Array<ArrayBuffer> {
   const out = new Float32Array(LOOK_FLOATS);
   if (white) { white.matrix.forEach((row, i) => out.set(row, 20 + 4*i)); out[23] = white.auto ? 2 : 1; }
   if (!look) return out;
@@ -16,6 +17,11 @@ export function lookUniform(look: Look | undefined, height: number, peak: number
   out[11] = look.glare;
   out.set([look.contrast, look.shoulder, look.chroma, look.chromaLimit,
     look.detail, look.edge, look.whiten, lookWeights(look, height)[0]![1]], 12);
+  if (film && film.share > 0) {
+    lookMatrix(FILM.white).forEach((row, i) => out.set([...row, [film.share, FILM.contrast, filmK(FILM)][i]!], 32 + 4*i));
+    // The last is 0 where the film is exposed by the look's own white and not by the meter of the lit subject.
+    out.set([GREY*2**FILM.latitude, FILM.toe, FILM.glare, film.metered === false ? 0 : GREY*2**film.zone], 44);
+  }
   return out;
 }
 
@@ -108,8 +114,8 @@ export class LookPass {
       { binding: 26, resource: this.sampler }];
   }
 
-  write(look: Look | undefined, height: number, peak: number, white?: White) {
-    const data = lookUniform(look, height, peak, white), key = data.join();
+  write(look: Look | undefined, height: number, peak: number, white?: White, film?: FilmUse & { metered?: boolean }) {
+    const data = lookUniform(look, height, peak, white, film), key = data.join();
     if (key !== this.last) this.device.queue.writeBuffer(this.uniform, 0, data);
     this.last = key;
   }

@@ -34,6 +34,12 @@ struct AutoExposureUniform {
   surface: vec4f,
   // xyz exposure of each channel in the ideal view, w = on.
   channel_exposure: vec4f,
+  // The strongest sun in the picture: xy = its place, z = radius about it that a film does not meter, pixels, w = how much of the picture is film.
+  sun: vec4f,
+  // The sky over level ground, for a film: where dot(xy, pixel) + z is above 0; w = how much it counts for less.
+  sky_side: vec4f,
+  // Exposure for what a sun lights (body/develop.ts): x = share of the picture that is so exposed, 0 off; y = white over the metered light in the look's own curve, 0 where the film has it.
+  lit: vec4f,
 }
 
 const AUTO_EXPOSURE_SUN_LOG2 = 49.;
@@ -89,7 +95,11 @@ fn meter_block(light: vec3f, cell: vec2u) {
   let subject = subject_weight(cell);
   let w_f = metering_weight(u32(round(u_ae.cfg0.y)), dot(r,r))*subject;
   // The display levels describe the whole frame, whatever the pattern. A plain block counts 4, so weights are held to a quarter.
-  let blocks = u32(round(4.*subject));
+  // Nobody meters the sun, nor the glare of the air close about it: the land it lights would come out black. Under a tenth of a block it counts as empty.
+  let glare = u_ae.sun.w*(1.-smoothstep(.75,1.,length(vec2f(cell)*4.+2.-u_ae.sun.xy)/max(u_ae.sun.z,1.)));
+  // Standing on a world one exposes for the land, and for a bright sky only as far as there is nothing else.
+  let over = .75*u_ae.sky_side.w*smoothstep(-8.,8.,dot(u_ae.sky_side.xy,vec2f(cell)*4.+2.)+u_ae.sky_side.z);
+  let blocks = u32(round(4.*subject*(1.-glare)*(1.-over)));
   let surface = dot(em,u_ae.surface.xyz)/obs.flux_cfg.x;
   let level = level_bin(surface);
   atomicAdd(&sh_bins[64u+level], blocks);

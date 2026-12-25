@@ -73,6 +73,7 @@ fn air_on(b: Ball, eye: vec3f, d: vec3f, start: f32, end: f32) -> Haze {
   mist_gather(b, eye, d, end, 0.5, vec4f(1.0));
   // In the air the steps grow with the distance; from outside they are even.
   let inside = length(eye) < top;
+  // #place haze
   var before = t0;
   for (var i = 0u; i < AIR_STEPS; i++) {
     let x = f32(i + 1u) / f32(AIR_STEPS);
@@ -92,7 +93,8 @@ fn air_on(b: Ball, eye: vec3f, d: vec3f, start: f32, end: f32) -> Haze {
     for (var k = 0u; k < min(view.sources, 8u); k++) {
       let up = dot(n, sun_way(BodyPoint(b.id, n, 0.0, h), k));
       if (up < -0.4) { continue; }
-      let l = light_at(BodyPoint(b.id, n, edge, h), k);
+      var l = light_at(BodyPoint(b.id, n, edge, h), k);
+      // #place haze_sun
       let mu = dot(d, l.dir);
       source += l.light * air_beam(h, dot(n, l.dir), b.radius) * (g * 0.0596831 * (1.0 + mu * mu) + m * air.scatter.rgb * air_phase(mu));
       source += l.whole * air_later(h, up) * (g + m * (air.scatter.rgb + air.taken.rgb - air.dust.rgb));

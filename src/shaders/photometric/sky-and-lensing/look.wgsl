@@ -44,6 +44,27 @@ fn look_colour(rgb: vec3f, t: f32) -> vec3f {
   return q/max(dot(q,luma),1e-6);
 }
 
+const OKLAB_FROM = mat3x3f(.4122214708,.2119034982,.0883024619,.5363325363,.6806995451,.2817188376,.0514459929,.1073969566,.6299787005);
+// Film's answer to light: middle grey stays, `film.x` is white, the foot goes to black. The twin of filmTone in src/graph/film-curve.ts.
+fn film_tone(y: f32) -> f32 {
+  let x = max(y-look.film.y,0.)*(.18/(.18-look.film.y));
+  let q = pow(max(x,1e-9),look.day1.w);
+  let w = pow(look.film.x,look.day1.w);
+  return clamp(q/(q+look.day2.w)*(w+look.day2.w)/w,0.,1.);
+}
+// Colour of unit luminance for a tone t: hue held in Oklab, thinner as the film nears white, as dyes are.
+fn film_colour(rgb: vec3f, t: f32) -> vec3f {
+  let luma = vec3f(.212639,.715169,.072192);
+  var c = rgb/max(dot(rgb,luma),1e-30);
+  let low = max(-min(c.r,min(c.g,c.b)),0.);
+  c = (c+low)/(1.+low);
+  let lms = pow(OKLAB_FROM*c,vec3f(1./3.));
+  let ab = vec2f(dot(vec3f(1.9779984951,-2.428592205,.4505937099),lms),dot(vec3f(.0259040371,.7827717662,-.808675766),lms))*(1.-.92*pow(clamp((t-.55)/.45,0.,1.),1.6));
+  let l = max(vec3f(1.)+mat2x3f(vec3f(.3963377774,-.1055613458,-.0894841775),vec3f(.2158037573,-.0638541728,-1.291485548))*ab,vec3f(0.));
+  let q = mat3x3f(4.0767416621,-1.2684380046,-.0041960863,-3.3077115913,2.6097574011,-.7034186147,.2309699292,-.3413193965,1.707614701)*(l*l*l);
+  return q/max(dot(q,luma),1e-6);
+}
+
 fn look_output(flux: vec3f, p: vec2f) -> vec4f {
   let unit = 1./max(auto_exp_ro[6]*obs.flux_cfg.x,1e-30);
   let black = auto_exp_ro[5]/max(auto_exp_ro[6],1e-30);
@@ -64,7 +85,22 @@ fn look_output(flux: vec3f, p: vec2f) -> vec4f {
   let t4 = t*t*t*t;
   t *= 1.+.5*(peak-1.)*t4/(1.+t4);
   t = .99*t*pow(1.+pow(t/peak,look.tone.y),-1./look.tone.y);
-  let colour = display_primaries(look_colour(white_balance(vec3f(dot(look.m0.xyz,c),dot(look.m1.xyz,c),dot(look.m2.xyz,c))),t),u_cam_opt.p3>.5);
+  var drawn = look_colour(white_balance(vec3f(dot(look.m0.xyz,c),dot(look.m1.xyz,c),dot(look.m2.xyz,c))),t);
+  let share = look.day0.w*select(0.,1.,look.film.w<=0. || auto_exp_ro[146]>0.);
+  if (share > 0.) {
+    // What a sun or a lamp lights is developed as film: exposed for the lit subject, no stretch, no local contrast, nothing lifted.
+    var f = mix(sharp,sum.rgb,look.film.z);
+    if (look.film.w > 0.) { f = f/unit*(look.film.w/(auto_exp_ro[146]*obs.flux_cfg.x)); } else { f *= look.film.x; }
+    let day = vec3f(dot(look.day0.xyz,f),dot(look.day1.xyz,f),dot(look.day2.xyz,f));
+    var s = film_tone(max(dot(day,vec3f(.212639,.715169,.072192)),0.));
+    let s4 = s*s*s*s;
+    let paper = film_colour(day,s);
+    s *= 1.+.5*(peak-1.)*s4;
+    // The two meet in tone and in colour, so that nothing steps on the way down to a planet.
+    drawn = mix(drawn*t,paper*s,share)/max(mix(t,s,share),1e-9);
+    t = mix(t,s,share);
+  }
+  let colour = display_primaries(drawn,u_cam_opt.p3>.5);
   // Approach the gamut boundary smoothly, at constant luminance.
   let delta = (colour-vec3f(1))*t;
   let high = max(1e-6,max(delta.r,max(delta.g,delta.b)))/max(peak-t,1e-4);

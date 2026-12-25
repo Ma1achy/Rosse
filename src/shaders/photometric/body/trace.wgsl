@@ -9,7 +9,7 @@
 
 struct View {
   size: vec2f, focal: f32, omega: f32,   // pixels; steradians of the middle pixel
-  balls: u32, sources: u32, pad0: u32, pad1: u32,
+  balls: u32, sources: u32, towns: u32, pad1: u32,   // towns: the layer of its lamps among the tables (lamps.wgsl), 0 without any
 }
 @group(0) @binding(0) var<uniform> view: View;
 @group(1) @binding(0) var<uniform> strip: vec4u;   // y: the first row of this part of the picture
@@ -45,11 +45,13 @@ fn leaving(b: Ball, normal: vec3f, mu: f32) -> vec3f {
   if (b.star > 0.5) { return b.glow * (1.0 - b.albedo * (1.0 - mu)); }
   var sum = vec3f(0.0);
   for (var k = 0u; k < view.sources; k++) {
-    let l = light_at(BodyPoint(b.id, normal, 0.0, 0.0), k);
+    var l = light_at(BodyPoint(b.id, normal, 0.0, 0.0), k);
+    // #place ball_sun
     let up = max(dot(normal, l.dir), 0.0);
     if (has_air(b.id)) { sum += l.light * air_beam(0.0, up, b.radius) * up + l.whole * air_sky(0.0, dot(normal, l.dir)); }
     else { sum += l.light * up; }
   }
+  // #place ball_more
   return warm(b, normal) + b.albedo * sum / 3.14159265;
 }
 
