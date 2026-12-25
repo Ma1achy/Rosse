@@ -1,6 +1,8 @@
 // Matter and light: what the things of one kind send to the eye, added to the light of the strip, which join.wgsl takes over. One pipeline a kind; pixels of others are left at once.
 // Follows on packed-light, body/light, body/air, light/view-struct, light/view, a kind's text and item-light. K_matter is put in by host.ts.
 
+const FILM = 32768u;
+const FILM_LETS = 0.95;   // the mean over all thicknesses of what one film of soap water leaves
 struct Part { at: vec2u, top: u32, sort: u32, size: vec2u, pad: vec2u }   // pixels looked at, the strip's first row, the kind
 @group(0) @binding(5) var<storage, read> pool: array<u32>;
 @group(0) @binding(7) var<storage, read_write> strip_light: array<u32>;   // packed, a word a pixel of the strip
@@ -9,6 +11,7 @@ struct Part { at: vec2u, top: u32, sort: u32, size: vec2u, pad: vec2u }   // pix
 @group(0) @binding(10) var seen_what: texture_multisampled_2d<u32>;
 @group(0) @binding(11) var seen_form: texture_multisampled_2d<u32>;
 @group(0) @binding(12) var seen_depth: texture_depth_multisampled_2d;
+@group(0) @binding(17) var water_mirror: texture_2d<u32>;
 @group(1) @binding(0) var<uniform> part: Part;
 @group(1) @binding(1) var<uniform> levels: array<vec4u, LEVEL_ROWS>;   // two draws' levels a row: level and mesh, first word of what its job made
 
@@ -24,9 +27,13 @@ struct Part { at: vec2u, top: u32, sort: u32, size: vec2u, pad: vec2u }   // pix
   var normal: array<vec3f, 4>;
   var form: array<vec4u, 4>;
   var any_here = false;
+  // Films (see-film.wgsl): how near each is, 0 for what is none; the samples that none has stand for the whole pixel.
+  var film = vec4f(0.0);
+  var solid = 4.0;
   for (var s = 0; s < 4; s++) {
     what[s] = textureLoad(seen_what, here, s);
     if (what[s].x == 0u) { continue; }
+    if ((what[s].z & FILM) != 0u) { what[s].z &= FILM - 1u; film[s] = textureLoad(seen_depth, here, s); solid -= 1.0; }
     if (head_read((what[s].x - 1u) * HEAD_WORDS).sort != part.sort) { what[s].x = 0u; continue; }
     form[s] = textureLoad(seen_form, here, s);
     normal[s] = unfolded(unpack2x16snorm(form[s].x | (form[s].y << 16u)));
@@ -39,17 +46,21 @@ struct Part { at: vec2u, top: u32, sort: u32, size: vec2u, pad: vec2u }   // pix
   for (var s = 0; s < 4; s++) {
     if (what[s].x == 0u) { continue; }
     // Samples of one surface are lit once.
-    var weight = 0.25;
+    let near = textureLoad(seen_depth, here, s);
+    let clear = film[s] > 0.0;
+    var weight = select(1.0 / max(solid, 1.0), 1.0, clear);
+    let one = weight;
     for (var r = s + 1; r < 4; r++) {
-      if (all(what[r].xy == what[s].xy) && dot(normal[r], normal[s]) > 0.95) { weight += 0.25; what[r].x = 0u; }
+      if (!clear && film[r] == 0.0 && all(what[r].xy == what[s].xy) && dot(normal[r], normal[s]) > 0.95) { weight += one; what[r].x = 0u; }
     }
+    weight *= pow(FILM_LETS, dot(vec4f(1.0), step(vec4f(near * 1.000001), film)));
     var it = head_read((what[s].x - 1u) * HEAD_WORDS);
     let pair = levels[what[s].z >> 1u];
     let drawn = select(pair.xy, pair.zw, (what[s].z & 1u) == 1u);
     it.level = drawn.x & 255u;
     it.mesh = drawn.x >> 8u;
     it.made = drawn.y;
-    let along = view.near / max(textureLoad(seen_depth, here, s), 1e-37);
+    let along = view.near / max(near, 1e-37);
     let p = ray * along;
     let off = p - it.at;
     let own = vec3f(dot(off, it.x), dot(off, it.y), dot(off, it.z));
@@ -59,7 +70,8 @@ struct Part { at: vec2u, top: u32, sort: u32, size: vec2u, pad: vec2u }   // pix
     let m = K_matter(it, hit, along * len / (view.focal * sqrt(slant)));
     let t = along * len / 1000.0;
     var light = item_light(it, m, p / 1000.0, it.rise_km + dot(own, it.up) / 1000.0, d);
-    if (far > 0.0 && t >= far) { light *= passes; }
+    // Behind the spheres: what they let by, and what the water it stands in does.
+    if (far > 0.0 && t >= far) { let u = under_at(vec2i(q)); light *= passes + u.lets * under_leaves(view.sea.rgb, (t - far) * 1000.0, u); }
     else if (air.top > 0.0) {
       let b = balls[air.body];
       let haze = air_on(b, -b.dir * b.dist, d, 0.0, t);

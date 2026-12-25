@@ -70,7 +70,7 @@ export function whiteOf(far: readonly Far[], f: BodyFrame, solidAngle: number): 
 }
 
 /** What the rest of the host has, for the bindings. */
-export interface Shared { eyes: readonly GPUBuffer[]; view: GPUBuffer; bodies: readonly GPUBuffer[]; matter: GPUBuffer; air: GPUBuffer; pool: GPUBuffer; sun: { uniform: GPUBuffer; depth: GPUTexture; sampler: GPUSampler }; light: GPUTexture; through: GPUTexture; dist: GPUTexture; planes: Planes; join: (more: GPUBindGroupEntry[], strip: number) => GPUBindGroup }
+export interface Shared { eyes: readonly GPUBuffer[]; view: GPUBuffer; bodies: readonly GPUBuffer[]; matter: GPUBuffer; air: GPUBuffer; pool: GPUBuffer; sun: { uniform: GPUBuffer; depth: GPUTexture; sampler: GPUSampler }; light: GPUTexture; through: GPUTexture; dist: GPUTexture; water: GPUTexture; planes: Planes; join: (more: GPUBindGroupEntry[], strip: number) => GPUBindGroup }
 
 export class Points {
   count = 0;
@@ -102,7 +102,7 @@ export class Points {
       const of = (label: string) => d.createTexture({ label, format: LIGHTS, size: [P.width, P.rows], usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
       this.light = of('points, light'); this.cover = of('points, cover');
     }
-    const of = [this.rows, this.light, P, s.view, ...s.bodies, s.matter, s.air, s.pool, s.sun.depth, s.light, s.through, s.dist, ...s.eyes];
+    const of = [this.rows, this.light, P, s.view, ...s.bodies, s.matter, s.air, s.pool, s.sun.depth, s.light, s.through, s.dist, s.water, ...s.eyes];
     if (this.groups && of.length === this.groupsOf.length && of.every((x, i) => x === this.groupsOf[i])) return;
     this.groupsOf = of;
     const L = pipes.layout, buffer = (binding: number, b: GPUBuffer): GPUBindGroupEntry => ({ binding, resource: { buffer: b } }), texture = (binding: number, t: GPUTexture, v?: GPUTextureViewDescriptor): GPUBindGroupEntry => ({ binding, resource: t.createView(v) });

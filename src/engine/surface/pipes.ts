@@ -3,6 +3,7 @@ import airTablesWgsl from '../../shaders/photometric/body/air.wgsl?raw';
 import mistWgsl from '../../shaders/photometric/body/mist.wgsl?raw';
 import bodyLightWgsl from '../../shaders/photometric/body/light.wgsl?raw';
 import packedLightWgsl from '../../shaders/photometric/packed-light.wgsl?raw';
+import { withFume } from '../../photometric/body/fume';
 import { computePipeline, renderPipeline } from '../../photometric/gpu/pipelines';
 import { kindCode, layoutsOf } from '../compose';
 import kindWgsl from '../kind.wgsl?raw';
@@ -10,6 +11,8 @@ import { matterCode } from '../matter/compose';
 import { wgslName, type AnyKind } from '../kind';
 import shadeWgsl from '../light/shade.wgsl?raw';
 import structWgsl from '../light/view-struct.wgsl?raw';
+import carriedWgsl from '../light/carried.wgsl?raw';
+import underWgsl from './under.wgsl?raw';
 import viewWgsl from '../light/view.wgsl?raw';
 import groundWgsl from './ground.wgsl?raw';
 import { HEAD, headCode } from './head';
@@ -25,6 +28,7 @@ import { LIGHTS, pointCode } from './points';
 import drawWgsl from './points-draw.wgsl?raw';
 import pointsJoinWgsl from './points-join.wgsl?raw';
 import pointsWgsl from './points.wgsl?raw';
+import seeFilmWgsl from './see-film.wgsl?raw';
 import seeWgsl from './see.wgsl?raw';
 
 /** The air with the mist in it. */
@@ -36,18 +40,22 @@ const HEAD_WORDS = `const HEAD_WORDS = ${HEAD.words}u;`;
 /** A kind's text for corners alone: matter's table is named, and may not be read. */
 const pieceCode = (k: AnyKind): string => `${HEAD_WORDS}\nconst PIECE_WORDS = ${layoutsOf(k).piece.words}u;\n${kindCode(k)}
 @group(0) @binding(2) var<storage, read> matter_table: array<vec4u>;`;
-export const seeCode = (k: AnyKind): string => `${pieceCode(k)}\n${named(k, seeWgsl)}`;
+/** Has a kind things that are seen through, films as of soap? Its text says so. */
+export const hasFilms = (k: AnyKind): boolean => /\bposed_film\b/.test(kindCode(k));
+/** Its two stages stand round the usual ones, which are then plain functions. */
+const throughFilms = (text: string): string => `${text.replace('@vertex fn see_corner(@builtin(vertex_index) v: u32, @builtin(instance_index) i: u32)', 'fn see_corner(v: u32, i: u32)').replace('@fragment fn see_pixel(', 'fn see_pixel(')}\n${seeFilmWgsl}`;
+export const seeCode = (k: AnyKind): string => { const text = named(k, seeWgsl); return `${pieceCode(k)}\n${hasFilms(k) ? throughFilms(text) : text}`; };
 /** For any shader that lights ground or things: `view_share` and what it reads, but for the three bindings (light/view.wgsl). */
-export const sunViewCode = (): string => `${structWgsl}\n${viewWgsl}`;
-export const shadeCode = (k: AnyKind): string => `${pieceCode(k)}\n${structWgsl}\n${named(k, shadeWgsl)}`;
-export const lightCode = (k: AnyKind): string => `${HEAD_WORDS}\nconst LEVEL_ROWS = ${LEVEL_ROWS};\nconst PIECE_WORDS = ${layoutsOf(k).piece.words}u;\n${packedLightWgsl}\n${bodyLightWgsl}\n${airWgsl}\n${sunViewCode()}\n${kindCode(k)}\n${itemLightWgsl}\n${named(k, lightWgsl)}`;
-export const joinCode = (points = false): string => `${packedLightWgsl}\n${bodyLightWgsl}\n${sunViewCode()}\n${points ? `${HEAD_WORDS}\n${headCode()}\n${pointsJoinWgsl}` : noPointsWgsl}\n${joinWgsl}`;
+export const sunViewCode = (): string => `${structWgsl}\n${viewWgsl}\n${carriedWgsl}`;
+export const shadeCode = (k: AnyKind): string => `${pieceCode(k)}\n${structWgsl}\n${named(k, shadeWgsl).replace(/  \/\/ #film\n/, hasFilms(k) ? '  // A film lets the light on.\n  if (posed_film) { return vec4f(0.0, 0.0, -1.0, 1.0); }\n' : '')}`;
+export const lightCode = (k: AnyKind): string => `${HEAD_WORDS}\nconst LEVEL_ROWS = ${LEVEL_ROWS};\nconst PIECE_WORDS = ${layoutsOf(k).piece.words}u;\n${packedLightWgsl}\n${bodyLightWgsl}\n${airWgsl}\n${sunViewCode()}\n${kindCode(k)}\n${itemLightWgsl}\n${underWgsl}\n${named(k, lightWgsl)}`;
+export const joinCode = (points = false): string => `${packedLightWgsl}\n${bodyLightWgsl}\n${sunViewCode()}\n${points ? `${HEAD_WORDS}\n${headCode()}\n${pointsJoinWgsl}` : noPointsWgsl}\n${underWgsl}\n${joinWgsl}`;
 /** Things so far that they are points of light (points.ts): lit, and drawn. */
 export const pointsCode = (): string => `${bodyLightWgsl}\n${airWgsl}\n${sunViewCode()}\n${kindWgsl}\n${headCode()}\n${matterCode()}\n${pointCode()}\n${itemLightWgsl}\n${pointsWgsl}`;
 export const spotsCode = (): string => `${headCode()}\n${pointCode()}\n${drawWgsl}`;
 /** What still water mirrors, after the join. */
 export const mirrorCode = (): string => `${packedLightWgsl}\n${bodyLightWgsl}\n${airWgsl}\n${sunViewCode()}\n${kindWgsl}\n${headCode()}\n${matterCode()}\n${itemLightWgsl}\n${rayRowCode()}\n${raysWgsl}\n${mirrorWgsl}`;
-export const groundCode = (): string => groundWgsl;
+export const groundCode = (): string => `${underWgsl}\n${groundWgsl}`;
 
 const V = 1, F = 2, C = 4;   // GPUShaderStage, which tests do not have
 type Entry = GPUBindGroupLayoutEntry;
@@ -57,13 +65,13 @@ const texture = (binding: number, visibility: number, sampleType: GPUTextureSamp
 const sun = (view: number, depth: number, near: number): Entry[] => [uniform(view, C), { binding: depth, visibility: C, texture: { sampleType: 'depth', viewDimension: '2d-array' } }, { binding: near, visibility: C, sampler: { type: 'comparison' } }];
 const store = (binding: number, format: GPUTextureFormat): Entry => ({ binding, visibility: C, storageTexture: { format, access: 'write-only' } });
 
-const JOIN: Entry[] = [uniform(0, C), texture(1, C, 'uint'), texture(2, C, 'unfilterable-float'), texture(3, C, 'unfilterable-float'), texture(4, C, 'uint', true), texture(5, C, 'depth', true), store(6, 'r32uint'), store(7, 'rgba8unorm'), store(8, 'r32float'), storage(9, C)];
+const JOIN: Entry[] = [uniform(0, C), texture(1, C, 'uint'), texture(2, C, 'unfilterable-float'), texture(3, C, 'unfilterable-float'), texture(4, C, 'uint', true), texture(5, C, 'depth', true), store(6, 'r32uint'), store(7, 'rgba8unorm'), store(8, 'r32float'), storage(9, C), texture(13, C, 'uint')];
 /** Every binding of the host, written once. */
 export const LAYOUTS = {
   see: [uniform(0, V | F), storage(1, V)],
-  ground: [uniform(0, F), texture(1, F, 'unfilterable-float'), texture(2, F, 'unfilterable-float')],
+  ground: [uniform(0, F), texture(1, F, 'unfilterable-float'), texture(2, F, 'unfilterable-float'), texture(3, F, 'uint')],
   join: JOIN,
-  light: [uniform(0, C), ...[1, 2, 3, 4, 5, 6, 15].map(b => storage(b, C)), { binding: 7, visibility: C, buffer: { type: 'storage' } } satisfies Entry, texture(8, C, 'unfilterable-float'), texture(9, C, 'unfilterable-float'), texture(10, C, 'uint', true), texture(11, C, 'uint', true), texture(12, C, 'depth', true), ...sun(13, 14, 16)],
+  light: [uniform(0, C), ...[1, 2, 3, 4, 5, 6, 15].map(b => storage(b, C)), { binding: 7, visibility: C, buffer: { type: 'storage' } } satisfies Entry, texture(8, C, 'unfilterable-float'), texture(9, C, 'unfilterable-float'), texture(10, C, 'uint', true), texture(11, C, 'uint', true), texture(12, C, 'depth', true), texture(17, C, 'uint'), ...sun(13, 14, 16)],
   /** The join when there are points of light: what the join has, and theirs. */
   joinPoints: [...JOIN, storage(10, C), texture(11, C, 'unfilterable-float'), texture(12, C, 'unfilterable-float')],
   points: [uniform(0, C), ...[1, 2, 3, 4, 6, 15].map(b => storage(b, C)), { binding: 5, visibility: C, buffer: { type: 'storage' } } satisfies Entry, ...sun(13, 14, 16)],
@@ -93,15 +101,25 @@ export class Pipes {
   constructor(private readonly device: GPUDevice, private readonly onReady: () => void) {
     this.layout = Object.fromEntries(Object.entries(LAYOUTS).map(([k, entries]) => [k, device.createBindGroupLayout({ label: `items, ${k}`, entries: [...entries] })])) as typeof this.layout;
   }
+  /** For the pictures from now on: with fire and smoke in the air before things, or without. */
+  with(fume: boolean): this { this.fume = fume; return this; }
+  private fume = false; private readonly fumed = new Map<string, GPUComputePipeline | 'made'>();
   /** The shaders of a kind, or null while they are being made or when they were refused. */
   of(k: AnyKind): KindPipes | null {
     this.ask();
     const had = this.kinds.get(k.id);
-    if (had) return typeof had === 'object' ? had : null;
+    if (had) return typeof had !== 'object' ? null : this.fume ? this.inFume(k, had) : had;
     this.kinds.set(k.id, 'made');
     this.wait(`'${k.id}'`, this.makeKind(k).then(p => { this.kinds.set(k.id, p); }, (e: unknown) => { this.kinds.set(k.id, 'refused'); throw e; }));
     return null;
   }
+  /** The same with fire and smoke in the air; until that is made, or where it was refused, without. */
+  private inFume(k: AnyKind, plain: KindPipes): KindPipes {
+    const had = this.fumed.get(k.id), label = `light ${k.id}, fume`, d = this.device;
+    if (!had) { this.fumed.set(k.id, 'made'); this.wait(`'${k.id}' in smoke`, computePipeline(d, label, { label, layout: d.createPipelineLayout({ bindGroupLayouts: [this.layout.light, this.layout.part] }), compute: { module: d.createShaderModule({ label, code: withFume(lightCode(k)) }) } }).then(p => { this.fumed.set(k.id, p); this.both.set(k.id, { ...plain, light: p }); })); }
+    return this.both.get(k.id) ?? plain;
+  }
+  private readonly both = new Map<string, KindPipes>();
   /** The shaders of the points of light; null while they are being made or when they were refused. */
   get points(): PointPipes | null {
     this.ask();

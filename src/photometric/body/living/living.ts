@@ -8,8 +8,11 @@ import { viewAxes, type Bands, type BodyFrame } from '../frame';
 import type { V3 } from '../light';
 import { radiance } from '../planck';
 import type { BodyScene, Sphere } from '../scene';
-import { reflectAt, tops } from './giant';
+import { GiantStore, type GiantRows } from '../giants/store';
 import { reflectance } from '../land/spectra';
+import { direction } from '../land/cube';
+import { lieOf, paintIn, type PlacedLand } from '../land/placed';
+import { isleRims } from '../../../alien-seas/rims';
 import { airWarmth, depthAt, drops, soaks, takenAt } from './gas';
 import { lapse, type Globe } from './globe';
 import { molar, wet, type Planet } from './record';
@@ -17,13 +20,14 @@ import { giveUp, hold, held, keyOf } from './relief';
 import { MAP, weatherMap } from './weather';
 import type { LifeJob } from './worker';
 import type { WavePlane } from './waves';
+import { streamIn } from './stream';
 
-const YEAR = 31536000n << 32n, DAY = 86400n << 32n, HOUR = 3600n << 32n;
+const DAY = 86400n << 32n, HOUR = 3600n << 32n;
 /** Struct Living of body/living/world.wgsl; what each number is stands there. Its tables follow it. */
 export const LivingRows = new Table('LIVING', {
   head: ['body:u32', 'giant:u32', 'clouds:u32', 'waves:u32'], axes: 3, soak: ['r', 'g', 'b', 'bends'], murk: ['r', 'g', 'b', 'freezes'], veil: ['r', 'g', 'b', 'top'], spent: ['r', 'g', 'b', 'gravity'],
-  wind: ['radius', 'sky', 'warmth', 'lapse'], seconds: ['weather', 'waves'], band: ['seed', 'none', 'none2', 'gone'], pale: ['r', 'g', 'b', 'warmth'], dark: ['r', 'g', 'b'], red: ['r', 'g', 'b'],
-  gusts: ['steady', 'gusty', 'x', 'y'], eye: ['high', 'under'], east: ['x', 'y', 'z', 'at'], north: ['x', 'y', 'z', 'at'], sand: ['r', 'g', 'b'],
+  wind: ['radius', 'sky', 'warmth', 'lapse'], seconds: ['weather', 'waves', 'own'], band: ['turn', 'inv', 'relief', 'cast'], pale: ['r', 'g', 'b', 'warmth'], dark: ['r', 'g', 'b', 'far'], red: ['rows', 'clouds', 'dyes', 'steep'],
+  gusts: ['steady', 'gusty', 'x', 'y'], eye: ['high', 'under'], east: ['x', 'y', 'z', 'at'], north: ['x', 'y', 'z', 'at'], sand: ['r', 'g', 'b', 'clears'], gas: ['day', 'night', 'shift', 'holes'], placeX: ['x', 'y', 'z', 'at'], placeY: ['x', 'y', 'z', 'at'], rims: 12,
 } as const);
 export const PLANET_BYTES = 16 * LivingRows.rows, TAB = 64, LIVING_BYTES = PLANET_BYTES + TAB * 3 * 16, SUN_BYTES = 5 * 48;
 export type LivingBall = Sphere & { planet: Planet };
@@ -55,16 +59,19 @@ export class LivingStore {
   readonly blank: { cloud: GPUTexture; place: GPUTexture; sun: GPUTexture };
   /** The planet in the picture and its slow map, once that is made. */
   ball: LivingBall | null = null; globe: Globe | null = null;
+  /** Of a ball of gas: its weather and its light. */
+  readonly giant: GiantStore; private gas: GiantRows | null = null;
   private asked = ''; private tabOf = ''; private weatherOf: Globe | null = null; private worker: Worker | null = null; private waits = new Map<number, { done: (d: unknown) => void; lost: (e: Error) => void }>(); private last = 0;
   readonly data = new Float32Array(PLANET_BYTES / 4);
 
   constructor(private readonly device: GPUDevice, private readonly onMap: () => void) {
+    this.giant = new GiantStore(device, onMap);
     const T = GPUTextureUsage.TEXTURE_BINDING, D = GPUTextureUsage.COPY_DST, U = GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST;
     this.uniform = device.createBuffer({ label: 'living', size: LIVING_BYTES, usage: U });
     this.suns = device.createBuffer({ label: 'living suns', size: SUN_BYTES, usage: U });
     this.weather = device.createTexture({ label: 'weather map', size: [MAP[0], MAP[1], 2], format: 'rgba8unorm', usage: T | D });
     this.wrap = device.createSampler({ addressModeU: 'repeat', magFilter: 'linear', minFilter: 'linear' });
-    this.blank = { cloud: device.createTexture({ size: [1, 1], format: 'rgba16float', usage: T }), place: device.createTexture({ size: [1, 1], format: 'r32uint', usage: T }), sun: device.createTexture({ size: [1, 1, 1], dimension: '3d', format: 'rgba8unorm', usage: T }) };
+    this.blank = { cloud: device.createTexture({ label: 'clouds, none', size: [1, 1], format: 'rgba16float', usage: T }), place: device.createTexture({ label: 'cloud place, none', size: [1, 1], format: 'r32uint', usage: T }), sun: device.createTexture({ label: 'cloud sun, none', size: [1, 1, 1], dimension: '3d', format: 'rgba8unorm', usage: T }) };
   }
   /** Asks the worker. When that fails, all that was asked of it is refused, and the next question starts another. */
   ask<T>(job: Omit<LifeJob, 'id'>): Promise<T> {
@@ -74,7 +81,7 @@ export class LivingStore {
     }
     return new Promise((done, lost) => { const id = ++this.last; this.waits.set(id, { done: done as (d: unknown) => void, lost }); this.worker!.postMessage({ id, ...job }); });
   }
-  get waiting() { return !!this.ball && !this.ball.planet.giant && !this.globe && this.refused !== this.asked; }
+  get waiting() { return !!this.ball && (this.ball.planet.giant ? this.giant.waits : !this.globe && this.refused !== this.asked); }
   /** The eye over the mean sea of the living planet, m. */
   eyeHighM = Infinity;
   private refused = '';
@@ -98,7 +105,7 @@ export class LivingStore {
     u.fill(0); put({ head: { body: 0xffffffff, giant: 0, clouds: 0, waves: 0 } });
     if (b) {
       const p = b.planet, row = f.order.indexOf(b), solid = frames.solid!.find(x => x.frame.id === `${scene.frame.id}/${b.id}`)!.ground, topM = p.pressure > 0 ? 8 * gasScaleM(b.air ?? { temperatureK: p.warmth, molarKg: molar(p.gases) } as never, p.gravity) : 1e4;
-      put({ head: { body: row, giant: Number(!!p.giant), clouds: Number(clouds), waves: Number(!!waves) } });
+      put({ head: { body: row, giant: Number(!!p.giant), clouds: Number(clouds), waves: Number(!!waves) * (streamIn(b) ? 2 : 1) } });
       if (waves) { put({ east: { ...xyz(waves.east), at: waves.at[0]! }, north: { ...xyz(waves.north), at: waves.at[1]! } }); u.set(waves.wind, LivingRows.float('gusts')); }
       viewAxes(camera, frames, solid).forEach((a, k) => u.set(a, LivingRows.float('axes') + 4 * k));
       const sea = wet(p), a = passes(bands, soaks, 2);
@@ -107,28 +114,38 @@ export class LivingStore {
       put({ eye: { high: this.eyeHighM, under: Number(sea && this.eyeHighM < 12) } });
       // Bits of life and air in clear sea: a few hundredths a metre at the blue end; what is sent back goes with the inverse of the wavelength.
       const back = three(bands, um => um < 20 ? 0.0019 * (0.5 / um) ** 4.3 + 0.0012 * (0.55 / um) : 0), alive = three(bands, um => um < 3 ? 0.022 * Math.exp(-(((um - 0.44) / 0.07) ** 2)) + 0.008 : 0);
-      put({ soak: { ...rgb(a.map((x, c) => x + alive[c]!)), bends: sea ? mean(bands, 1, um => um > 1000 ? 1.34 + 5 * Math.min(1, Math.log10(um / 1000)) : 1.34) : 0 }, murk: { ...rgb(back), freezes: 271.3 } });
+      // A water or liquid with a record of its own: both numbers so that the shader's depth and the light sent back are the record's (world.wgsl, water_light).
+      const l = p.liquid, by = (v: readonly number[]) => three(bands, um => paintIn(um).reduce((s, w, c) => s + w * v[c]!, 0)), own = l?.takes && l.deep ? { takes: by(l.takes), deep: by(l.deep) } : null;
+      // What water of a place takes, of three wavelengths, straight between them; past red the water's own takes over.
+      const near = p.takes && three(bands, um => { const [r, g, v] = p.takes!; return um < 0.55 ? v + (g - v) * Math.min(1, Math.max(0, (um - 0.465) / 0.085)) : g + (r - g) * Math.min(1, (um - 0.55) / 0.06); });
+      put({ soak: { ...rgb(own ? own.takes.map((k, c) => k * (1 - own.deep[c]! / 0.33)) : a.map((x, c) => near ? Math.max(x, near[c]!) : x + alive[c]!)), bends: p.liquid ? p.liquid.index : sea ? mean(bands, 1, um => um > 1000 ? 1.34 + 5 * Math.min(1, Math.log10(um / 1000)) : 1.34) : 0 }, murk: { ...rgb(own ? own.takes.map((k, c) => k * own.deep[c]! / 0.33) : back), freezes: p.liquid?.freezes ?? 271.3 } });
       const d = [0, 1, 2].map(c => ({ depth: mean(bands, c, um => drops(um).depth), keeps: mean(bands, c, um => drops(um).keeps) }));
       put({ veil: { ...rgb(d.map(x => Math.max(x.depth, 1e-6))), top: topM / 1e3 }, spent: { ...rgb(d.map(x => Math.max(x.keeps, 0))), gravity: p.gravity / 9.81 },
         wind: { radius: b.radiusM / 1e3, sky: Number(!sea || p.clouds === 'off'), warmth: p.warmth, lapse: 1e3 * lapse(p) } });
+      if (b.land?.place?.isle) this.rims(b.land.place, viewAxes(camera, frames, solid), f.eyeKm[row]!, u);
       const t = scene.time;
-      put({ seconds: { weather: seconds((t % DAY + DAY) % DAY), waves: seconds((t % HOUR + HOUR) % HOUR) } });
-      if (p.giant) {
-        // Round once in some 60 days against the inside; the pattern is taken as born on the clock's day, so that it stays wound as much as real ones look.
-        const top = tops(p), sent = (tint: typeof top.pale) => rgb(three(bands, um => reflectAt(tint, um)));
-        put({ band: { seed: p.seed % 1024, none: 0, none2: 0, gone: 2 + 0.6 * Math.sin(2 * Math.PI * seconds(((t % YEAR) + YEAR) % YEAR) / 31536000) },
-          pale: { ...sent(top.pale), warmth: p.warmth }, dark: sent(top.dark), red: sent(top.red) });
-      }
-      put({ sand: rgb(three(bands, um => depthAt(QUARTZ, um) - reflectance('sandstone', um))) });
+      put({ seconds: { weather: seconds((t % DAY + DAY) % DAY), waves: seconds((t % HOUR + HOUR) % HOUR), own: Number(!!own) } });
+      this.gas = p.giant ? this.giant.update(b, f, bands) : null;
+      if (this.gas) for (const [k, v] of Object.entries(this.gas)) u.set(v, LivingRows.float(k as keyof GiantRows));
+      // Until its weather is here a ball of gas is the trace's plain sphere.
+      else if (p.giant) put({ head: { body: 0xffffffff, giant: 0, clouds: 0, waves: 0 } });
+      else put({ sand: { ...rgb(three(bands, um => p.ground ? 0 : depthAt(QUARTZ, um) - reflectance('sandstone', um))), clears: 0 } });
       const key = JSON.stringify([p, bands, topM]);
-      if (key !== this.tabOf) { this.tabOf = key; this.device.queue.writeBuffer(this.uniform, PLANET_BYTES, tableOf(p, bands, topM)); }
+      if (p.giant) { this.tabOf = ''; this.device.queue.writeBuffer(this.uniform, PLANET_BYTES, this.giant.tabs); }
+      else if (key !== this.tabOf) { this.tabOf = key; this.device.queue.writeBuffer(this.uniform, PLANET_BYTES, tableOf(p, bands, topM)); }
       if (this.globe && this.weatherOf !== this.globe) { this.weatherOf = this.globe; this.device.queue.writeTexture({ texture: this.weather }, maps.get(this.globe) ?? weatherMap(p, this.globe), { bytesPerRow: MAP[0] * 4, rowsPerImage: MAP[1] }, [MAP[0], MAP[1], 2]); }
     }
     this.device.queue.writeBuffer(this.uniform, 0, u);
   }
+  /** Islands that float on this sea (rims.wgsl), on the axes of their place. `axes`: the view's on the ground's; `middle`: of the ball from the eye on the view's, km. */
+  private rims(place: PlacedLand, axes: readonly V3[], middle: readonly number[], u: Float32Array): void {
+    const l = lieOf(place, direction), dot = (a: readonly number[], c: readonly number[]) => a[0]! * c[0]! + a[1]! * c[1]! + a[2]! * c[2]!, onView = (v: V3) => axes.map(a => dot(a, v)) as unknown as V3, x = onView(l.x), y = onView(l.y);
+    LivingRows.writeSome({ placeX: { ...xyz(x), at: -1e3 * dot(x, middle) }, placeY: { ...xyz(y), at: -1e3 * dot(y, middle) } }, u);
+    isleRims(place.isle!).forEach((r, i) => u.set([...r.at, Math.cos(r.yaw), Math.sin(r.yaw), ...r.half, r.bench, r.lip], LivingRows.float('rims') + 8 * i));
+  }
   destroy(): void {
     this.worker?.terminate(); this.worker = null; this.waits.clear();
     for (const t of [this.weather, ...Object.values(this.blank)]) t.destroy();
-    this.uniform.destroy(); this.suns.destroy();
+    this.uniform.destroy(); this.suns.destroy(); this.giant.destroy();
   }
 }
