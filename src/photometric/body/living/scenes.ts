@@ -4,6 +4,8 @@ import { SUN_POSITION, MILKY_WAY_KPC_PER_UNIT, galacticDirection } from '../../m
 import { sceneFrame } from '../../scene/frames';
 import { AU_M, SUN_RADIUS_M, twoSuns, type BodyScene, type Sphere } from '../scene';
 import type { V3 } from '../light';
+import { PICTURED, madeStage } from '../../../made/stage';
+import { workNamed, workStage } from '../../../made/works/stage';
 import { LAND_VIEWS, landScene } from '../land/views';
 import type { MadeKind } from '../land/made';
 import { airOf, landOf, WORLDS, type Planet, type WorldName } from './record';
@@ -36,4 +38,7 @@ export const SYSTEMS: readonly { id: string; name: string; make: () => BodyScene
   // The first view of each made world in LISTED; the others go by their ids.
   ...LAND_VIEWS.filter((v, n) => LISTED.includes(v.made) && LAND_VIEWS.findIndex(x => x.made === v.made) === n).map(v => ({ id: v.id, name: v.name, make: () => landScene(v) })),
 ];
-export const systemOf = (id: unknown): BodyScene | null => SYSTEMS.find(s => s.id === id)?.make() ?? (v => v ? landScene(v) : null)(LAND_VIEWS.find(v => v.id === id));
+function made(name: string): BodyScene { return madeStage(name, (id, at, radiusM) => livingSphere(WORLDS.wet, id, at, radiusM)); }
+/** Places of made things that open by name: `made ` a picture, `work ` a building or street. None stands in the list before its picture is judged. */
+const named = (id: unknown): BodyScene | null => typeof id === 'string' && id.startsWith('made ') && PICTURED(id.slice(5)) ? made(id.slice(5)) : workNamed(id) ? workStage(workNamed(id)!, livingSphere) : null;
+export const systemOf = (id: unknown): BodyScene | null => SYSTEMS.find(s => s.id === id)?.make() ?? (v => v ? landScene(v) : null)(LAND_VIEWS.find(v => v.id === id)) ?? named(id);

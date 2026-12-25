@@ -4,7 +4,9 @@
  * and `layer` is the spheres' own.
  */
 import { cameraFocalPx, type CameraState, type FlightFrames } from '../../core/camera';
-import { AIR_BYTES, AIR_FLOATS } from '../../photometric/body/air';
+import { AIR_FLOATS } from '../../photometric/body/air';
+import { AIR_ROOM, layFume, type FumeNow } from '../../photometric/body/fume';
+import { fumesNow } from './fume';
 import { lampRows, lampsOf } from './lamps';
 import { mistRows, mistsOf } from './mist';
 import { rayRows, rayThings } from './rays';
@@ -31,6 +33,7 @@ import { Closing, soon } from '../ahead';
 import { Chooser, Detail, NEAR_M, PART_CORNERS, cornersOf, each, levelKey, within, type Draw } from './draws';
 import { around, boxOf, cut, groundOf, headOf, worldOf, type Box } from './frame';
 import { HEAD } from './head';
+import { POOL_MOST_WORDS } from './pool';
 import { LEVEL_ROWS, Pipes } from './pipes';
 import { Planes, type Layer } from './planes';
 import { Points, asPoint, farOnes, whiteOf, type Far } from './points';
@@ -103,7 +106,7 @@ export class ItemHost {
     this.mirrors = false;
     this.on = wants && this.prepare(camera, flight, bands, solidAngle);
     if (!this.on) { this.sun.off(); this.sun.carry(null); }
-    if (!wants) { this.body.mist(null); this.state.why = ''; this.settled(true); }
+    if (!wants) { this.body.mist(null); this.body.fume(null); this.state.why = ''; this.settled(true); }
     return this.layer.light !== was;
   }
 
@@ -132,8 +135,9 @@ export class ItemHost {
     const inPicture = new Set(picked.items), beside = sun ? all.filter(s => !inPicture.has(s) && !outOfRange(s) && SQUARES.some((w, k) => inSquare(inLight(s, sun, k), s.entry.reachM, w))).slice(0, MOST_ITEMS - picked.items.length) : [];
     Object.assign(this.state, { small: picked.small, over: picked.over });
     if (!picked.items.length && !beside.length && !far.length) return no('', this.things.placer.idle);
-    const pipes = this.pipes ??= new Pipes(this.device, this.o.onReady), R = this.residents ??= new Residents(this.device, MOST_ITEMS, m => this.table.add(m)), S = this.sun;
+    const pipes = (this.pipes ??= new Pipes(this.device, this.o.onReady)).with(!!this.fume), R = this.residents ??= new Residents(this.device, MOST_ITEMS, m => this.table.add(m)), S = this.sun;
     R.next();
+    R.pool.allow(this.roomOf(scene));
     // Until its shaders are here a thing stays a mesh as long as that is large enough.
     const points = far.length && pipes.points && pipes.shared ? far : [], fade = new Map(points.map(x => [x.of, 1 - asPoint(x.of, focal)]));
     this.takeWork(R, [...picked.items, ...beside]);
@@ -207,6 +211,11 @@ export class ItemHost {
     this.fieldsOf = key;
     return this.fields = fieldsWith(on, LEVEL_GROUND);
   }
+  /** Words the pool may have: more only for a scene whose record says that it needs them, and never over what the device lets a shader read as one. */
+  private roomOf(scene: BodyScene): number {
+    const asked = Math.max(0, ...scene.laid?.map(l => l.poolWords ?? 0) ?? []);
+    return asked <= POOL_MOST_WORDS ? POOL_MOST_WORDS : Math.max(POOL_MOST_WORDS, Math.min(asked, Math.floor(this.device.limits.maxStorageBufferBindingSize / 4)));
+  }
   private fill(scene: BodyScene, now: FramesNow): NearGround | null {
     const on = this.o.kinds.filter(k => this.things.chosen[k.with ?? k.id]), most = Math.max(0, ...on.flatMap(k => k.place?.layers.map(l => l.reachM) ?? []));
     const grounds = scene.spheres.flatMap((b): NearGround[] => {
@@ -275,16 +284,21 @@ export class ItemHost {
   /** Falling water, cloud and small lamps of things go into the air of the world they are on, for the spheres' march and for the light of things alike. */
   private layMist(scene: BodyScene, all: readonly Seen[], f: BodyFrame, bands: Bands): void {
     const air = this.body.airy(f, bands).row, there = (s: Seen) => Math.min(1, (this.clock - s.entry.came) / ARRIVE_S), list = air < 0 ? [] : mistsOf(all.filter(s => s.entry.kind.mist && worldOf(s, scene, f) === air));
-    const lamps = air < 0 ? [] : lampsOf(all.filter(s => s.entry.kind.lamps && worldOf(s, scene, f) === air));
+    const lamps = lampsOf(all.filter(s => s.entry.kind.lamps && (air < 0 || worldOf(s, scene, f) === air)));
     this.mist = list.length || lamps.length ? mistRows(list, there, Number(scene.time % (3600n * SECOND)) / Number(SECOND)) : null;
     if (lamps.length) lampRows(this.mist!, lamps, bands);
-    this.body.mist(this.mist);
+    this.fume = air < 0 ? null : fumesNow(all.filter(s => s.entry.kind.fume && worldOf(s, scene, f) === air), there, bands);
+    // After the mist: a larger buffer must have it too.
+    this.body.fume(this.fume); this.body.mist(this.mist);
   }
+  private fume: FumeNow | null = null; private fumed = '';
   private mist: Float32Array<ArrayBuffer> | null = null; private misted = false;
   /** The air's tables as the spheres have them (body/pass.ts): that buffer is not lent out. */
   private writeAir(f: BodyFrame, bands: Bands, bandsKey: string): void {
-    const d = this.device, { row, s, ground } = this.body.airy(f, bands), key = s ? JSON.stringify([s.air, s.radiusM, s.gravity, ground]) + bandsKey : 'none';
-    this.air ??= d.createBuffer({ label: 'items, air', size: AIR_BYTES, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    const d = this.device, { row, s, ground } = this.body.airy(f, bands);
+    this.air ??= d.createBuffer({ label: 'items, air', size: AIR_ROOM, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    this.fumed = layFume(d, this.air, this.fume, this.fumed, size => { retire(d, this.air); this.airOf = ''; return this.air = d.createBuffer({ label: 'items, air', size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }); });
+    const key = s ? JSON.stringify([s.air, s.radiusM, s.gravity, ground]) + bandsKey : 'none';
     if (key !== this.airOf) {
       // The spheres were written before, in the same picture: their tables are there. If ever not, the last ones stay until they are.
       const tables = s ? airFor(s, bands, [...ground], this.o.onReady) : new Float32Array(4);
