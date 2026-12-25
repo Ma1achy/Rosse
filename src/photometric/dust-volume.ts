@@ -332,6 +332,10 @@ export class DustVolume {
   private paged = false;
   /** The galaxy round a camera near a star, planet or hole, kept by direction (volume/far-sky.ts). Off: nothing of it is made. */
   readonly farSky = { ...FAR_SKY };
+  /** Keep the far sky for rays that a hole bends, whether or not the view is drawn from it. */
+  bentRays = false;
+  /** What a bent ray reads the galaxy from; null until it is kept. */
+  get bentSky(): FarSky | null { return this.bentRays ? this.sky : null; }
   private sky: FarSky | null = null;
   private skyPipe: GPUComputePipeline | null = null;
   private skyAsked?: Promise<void>;
@@ -1470,11 +1474,11 @@ export class DustVolume {
   /** The one place that says whether this frame may read the far sky. Captures march, as they do with pages; stored flows and a moving disc are not in cl_build. */
   private usesSky(): boolean {
     // `carries`: gas carried off a disc, which comes with port-galaxies; a tree without the word carries none.
-    return this.farSky.on && this.enabled && !this.converge && !this.drawsFlows && !(this.vt as { carries?: boolean } | null)?.carries && !!this.camera && FarSky.fits(this.camera);
+    return (this.farSky.on || this.bentRays) && this.enabled && !this.converge && !this.drawsFlows && !(this.vt as { carries?: boolean } | null)?.carries && !!this.camera && FarSky.fits(this.camera);
   }
   /** The planes from the far sky. False: the frame is marched, because the store is off, does not hold this view yet, or its shaders are being made. */
   private fromSky(enc: GPUCommandEncoder, cut?: SubmitCut): boolean {
-    if (!this.farSky.on) { this.dropSky(); return false; }
+    if (!this.farSky.on && !this.bentRays) { this.dropSky(); return false; }
     // A capture of the view marches, but its bent rays and mirrors still read what is kept.
     if (!this.usesSky()) { if (!this.converge) this.sky?.rest(); return false; }
     if (!this.pagesReady() || !this.obsNow || !this.clipBuf || !this.tentBg) return false;
@@ -1493,7 +1497,7 @@ export class DustVolume {
     }
     const bound = [vt.eyeLight, this.half[0]!.texture, this.dustEmit];
     if (bound.some((x, i) => x !== this.skyBound[i])) { this.sky.bind(vt.eyeLight, this.dustEmit!, this.half.map(p => p.view)); this.skyBound = bound; }
-    if (!this.sky.frame(enc, this.camera!, this.obsNow, key, vt.version, vt.settled, vt.bindGroup()!, this.pagePieces(cut))) return false;
+    if (!this.sky.frame(enc, this.camera!, this.obsNow, key, vt.version, vt.settled, vt.bindGroup()!, this.pagePieces(cut), this.farSky.on)) return false;
     this.publish(enc);
     // Nothing is left to average; a frame that marches again begins anew.
     this.accFrames = DV_ACC_FRAMES; this.stillFrames = 0; this.filtered = false; this.lastMarch = '';

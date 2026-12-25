@@ -1,6 +1,7 @@
 // #import ../packed-light.wgsl
 // #import ./light.wgsl
 // #import ./air.wgsl
+// #import ./mist.wgsl
 // #import ./land.wgsl
 
 // The spheres of a star system, suns included, as one layer in front of the galaxy: its light, the share of what is
@@ -8,7 +9,7 @@
 
 struct View {
   size: vec2f, focal: f32, omega: f32,   // pixels; steradians of the middle pixel
-  balls: u32, sources: u32, pad0: u32, pad1: u32,
+  balls: u32, sources: u32, sun: u32, giant: u32,   // sun, giant: layers of the shared tables where the rows of body/sun.wgsl and body/giant.wgsl begin
 }
 @group(0) @binding(0) var<uniform> view: View;
 @group(1) @binding(0) var<uniform> strip: vec4u;   // y: the first row of this part of the picture

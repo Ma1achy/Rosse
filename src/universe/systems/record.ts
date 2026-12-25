@@ -23,15 +23,15 @@ export interface Body {
   /** Mean over the orbit, K; pressure of its air, Pa. */
   warmth: number; air: number;
   ring?: Ring;
-  /** Of a black hole: gas coming in, as a share of the Eddington limit. */
-  fed?: { eddington: number };
+  /** Of a black hole: gas coming in, as a share of the Eddington limit, and which of the discs it makes (hole.ts, DISCS). */
+  fed?: { eddington: number; disc?: 'thin' | 'opaque' | 'thick' };
 }
 /** Two bodies or pairs going round their common middle. The second as seen from the first follows `orbit`. */
 export interface Pair { id: string; members: [string, string]; about: string | null; orbit: Orbit }
 export interface Belt { id: string; name: string; about: string; inner: number; outer: number; thick: number; inc: number; node: number; mass: number; ice: number }
 export interface Spec { seed: number; /** of the main star, suns */ mass: number; /** Gyr */ age: number; /** log10 of metals over the Sun's */ metals: number; stars?: number;
   /** Light at 0.62 um over the Sun's, for a star seen in the galaxy before one goes there. */ light?: number;
-  /** The main body is a black hole, fed at this share of the Eddington limit (hole.ts). */ fed?: number }
+  /** The main body is a black hole, fed at this share of the Eddington limit (hole.ts). */ fed?: number; /** And its disc; thin when left out. */ disc?: 'thin' | 'opaque' | 'thick' }
 export interface StarSystem { spec: Spec; bodies: Body[]; pairs: Pair[]; belts: Belt[] }
 
 export const G = 6.6743e-11, AU = 149597870700, SUN_KG = 1.98847e30, SUN_M = 6.957e8, SUN_K = 5772, EARTH_KG = 5.9722e24, EARTH_M = 6.371e6, DAY = 86400, STEFAN = 5.670374419e-8;
