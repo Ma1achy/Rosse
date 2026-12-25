@@ -34,7 +34,7 @@ impl Chain {
             for i in 0..n {
                 let d0 = (old[i + 1] - old[i]).unit(); let mut v = self.v[i + 1]; let air = flow(old[i + 1]); let rel = v - air;
                 // drag along a thread is about a third of that across it
-                let al = d0 * rel.dot(d0); let ac = rel - al; v = air + al * (-self.drag * 0.35 * h).exp() + ac * (-self.drag * h).exp(); let w = self.stiff[i]; /* the resting shape was drawn under weight already: a stiff link carries its own */ let hangs = if w > 0.0 { let k = 0.12 * g / self.l[i].max(1e-4); k / (k + w * w) } else { 1.0 }; v += -Z * (g * self.heavy * hangs * h);
+                let al = d0 * rel.dot(d0); let ac = rel - al; v = air + al * (-self.drag * 0.35 * h).dexp() + ac * (-self.drag * h).dexp(); let w = self.stiff[i]; /* the resting shape was drawn under weight already: a stiff link carries its own */ let hangs = if w > 0.0 { let k = 0.12 * g / self.l[i].max(1e-4); k / (k + w * w) } else { 1.0 }; v += -Z * (g * self.heavy * hangs * h);
                 let want = parent.of(self.rest[i]).unit(); if w > 0.0 { let off = old[i] + want * self.l[i] - old[i + 1]; let (a, b) = (w * w * h, 2.0 * self.damp * w * h); v += (off * a - (v - self.v[i]) * b) * (1.0 / (1.0 + a * h + b)); }
                 self.v[i + 1] = v; parent = R::arc(want, d0).then(parent);
             }
@@ -63,6 +63,6 @@ impl Sheet {
     pub fn at(&self, s: f64) -> Vec<V> { (0..self.p.len()).map(|i| hermite(self.q[i], self.u[i], self.p[i], self.v[i], DT, s)).collect() }
 }
 #[cfg(test)] mod tests { use super::*;
-    #[test] fn a_shaken_chain_keeps_its_length_and_calms() { let mut c = Chain::new(vec![0.1; 10], vec![V(-1.0, 0.0, -0.2).unit(); 10], (0..10).map(|i| 12.0 - i as f64).collect(), 0.35, 1.0, 0.8); c.lay(O, R::ONE); let mut last = 0.0; for i in 0..1200 { let t = i as f64 * DT; let on = 1.0 - smooth(3.6, 4.0, t); let p = V(0.0, 0.1 * (9.0 * t).sin(), 0.06 * (14.0 * t).sin()) * on; let v = (p - c.p[0]) * HZ; c.step(p, v, R::ONE, 9.81, &|_| O); for k in 0..10 { assert!(((c.p[k + 1] - c.p[k]).len() - 0.1).abs() < 1e-6); } last = c.v.iter().map(|v| v.len()).fold(0.0, f64::max); assert!(last < 12.0, "{t} {last}"); } // a metre-long swing in air of drag 0.8 per s loses speed as e^(-0.4 t): about a tenth is left after 6 s
+    #[test] fn a_shaken_chain_keeps_its_length_and_calms() { let mut c = Chain::new(vec![0.1; 10], vec![V(-1.0, 0.0, -0.2).unit(); 10], (0..10).map(|i| 12.0 - i as f64).collect(), 0.35, 1.0, 0.8); c.lay(O, R::ONE); let mut last = 0.0; for i in 0..1200 { let t = i as f64 * DT; let on = 1.0 - smooth(3.6, 4.0, t); let p = V(0.0, 0.1 * (9.0 * t).dsin(), 0.06 * (14.0 * t).dsin()) * on; let v = (p - c.p[0]) * HZ; c.step(p, v, R::ONE, 9.81, &|_| O); for k in 0..10 { assert!(((c.p[k + 1] - c.p[k]).len() - 0.1).abs() < 1e-6); } last = c.v.iter().map(|v| v.len()).fold(0.0, f64::max); assert!(last < 12.0, "{t} {last}"); } // a metre-long swing in air of drag 0.8 per s loses speed as e^(-0.4 t): about a tenth is left after 6 s
         assert!(last < 0.25, "still moving {last}"); }
 }

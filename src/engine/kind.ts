@@ -5,6 +5,7 @@
  */
 import type { Lamp } from './surface/lamps';
 import type { Mist } from './surface/mist';
+import type { Fume } from './surface/fume';
 import type { Land } from '../photometric/body/land/relief';
 import type { FrameKind, Vec3 } from '../core/frames';
 import type { BodyScene } from '../photometric/body/scene';
@@ -145,6 +146,8 @@ export interface Kind<S extends RowSpec = RowSpec, R extends object = object, P 
   mean?(r: R): PointForm;
   /** Falling water, and cloud that belongs to the thing (surface/mist.ts): taken in by the march of the air. */
   mist?(r: R): readonly Mist[];
+  /** Fire and smoke of the thing (surface/fume.ts), taken in by the march of the air too. */
+  fume?(r: R): readonly Fume[];
   /** Small lamps that belong to the thing (surface/lamps.ts): they light the ground and the things about them. */
   lamps?(r: R): readonly Lamp[];
   /** Families of matter that its materials belong to (engine/matter/families), besides `plain`: only these are in its shaders. */

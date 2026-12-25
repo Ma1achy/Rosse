@@ -5,7 +5,7 @@
  */
 import { AU, DAY, EARTH_KG, EARTH_M, SUN_KG, SUN_M, bodyOf, pairOf, periodOf, massOf, starsUnder, luminosity, type Body, type StarSystem } from './record';
 import { balance } from './bodies';
-import { settleHole } from './hole';
+import { DISCS, settleHole } from './hole';
 
 export type Edits = Record<string, number | string>;
 export interface Value { path: string; name: string; unit: string; /** as shown: the record's number over `scale` */ value: number | string; scale: number; range?: [number, number]; /** Steps by ratios. */ log?: boolean }
@@ -18,7 +18,7 @@ const HOLE: Record<string, Rule> = { mass: ['Mass', 'Suns', SUN_KG, 3, 1e11, tru
 const BALL: Record<string, Rule> = { mass: ['Mass', 'Earths', EARTH_KG, 1e-14, 5000, true], radius: ['Radius', 'Earths', EARTH_M, 1e-5, 25, true], air: ['Air', 'bar', 1e5, 0, 1e3] };
 const TURNING: Record<string, Rule> = { day: ['Turns in', 'hours', 3600, .5, 1e5, true], tilt: ['Tilt of the pole', '°', DEG, 0, 180], lean: ['Direction of that tilt', '°', DEG, 0, 360] };
 const RING: Record<string, Rule> = { 'ring.inner': ['Ring from', 'radii', 0, 1.02, 50], 'ring.outer': ['Ring to', 'radii', 0, 1.05, 60], 'ring.depth': ['Ring depth', '', 1, 0, 10], 'ring.ice': ['Ice in the ring', '', 1, 0, 1] };
-const WORDS = new Set(['name', 'make', 'locked']);
+const WORDS = new Set(['name', 'make', 'locked', 'fed.disc']);
 
 function rules(b: Body): Record<string, Rule> {
   if (b.make === 'hole') return { ...HOLE, tilt: TURNING.tilt!, lean: TURNING.lean! };
@@ -33,14 +33,14 @@ export function values(s: StarSystem, id: string): Value[] {
   const b = bodyOf(s, id), p = pairOf(s, id), of = b ?? p;
   if (!of) return [];
   const list = Object.entries(b ? rules(b) : ORBIT).map(([path, [name, unit, scale, lo, hi, log]]): Value => ({ path: `${id}.${path}`, name, unit, scale, range: [lo, hi], log, value: Number(read(of, path) ?? 0) / scale }));
-  return b ? [{ path: `${id}.name`, name: 'Name', unit: '', scale: 1, value: b.name }, ...(b.kind === 'star' ? [] : [{ path: `${id}.make`, name: 'Made of', unit: '', scale: 1, value: b.make } as Value]), ...list] : list;
+  return b ? [{ path: `${id}.name`, name: 'Name', unit: '', scale: 1, value: b.name }, ...(b.kind === 'star' ? [] : [{ path: `${id}.make`, name: 'Made of', unit: '', scale: 1, value: b.make } as Value]), ...(b.fed ? [{ path: `${id}.fed.disc`, name: 'Disc', unit: '', scale: 1, value: b.fed.disc ?? 'thin' } as Value] : []), ...list] : list;
 }
 /** Is this path and number one that `edited` takes? Links are data from outside. */
 export function allowed(s: StarSystem, path: string, v: unknown): boolean {
   const sign = path[0], id = path.replace(/^-/, '').split('.')[0]!, field = path.slice(id.length + 1), b = bodyOf(s, id);
   if (sign === '-') return !!b && b.kind !== 'star';
   if (!b && !pairOf(s, id)) return false;
-  if (WORDS.has(field)) return !!b && typeof v === 'string' && (field === 'name' ? v.length > 0 && v.length <= 40 && ![...v].some(c => c < ' ') : field === 'make' ? b.kind !== 'star' && MAKES.includes(v) : v === 'yes' || v === 'no');
+  if (WORDS.has(field)) return !!b && typeof v === 'string' && (field === 'name' ? v.length > 0 && v.length <= 40 && ![...v].some(c => c < ' ') : field === 'make' ? b.kind !== 'star' && MAKES.includes(v) : field === 'fed.disc' ? !!b.fed && Object.hasOwn(DISCS, v) : v === 'yes' || v === 'no');
   const own = b ? rules(b) : ORBIT, r = Object.hasOwn(own, field) ? own[field] : undefined;
   return !!r && typeof v === 'number' && Number.isFinite(v) && v / r[2] >= r[3] * (1 - 1e-9) && v / r[2] <= r[4] * (1 + 1e-9);
 }
