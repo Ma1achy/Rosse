@@ -12,3 +12,10 @@ fn dv_knot_steps(total: f32) -> array<vec4f, 2> {
   let r4 = r * r * r * r;
   return array<vec4f, 2>(a, vec4f(a.xyz * r4, 0.0));
 }
+
+// Where a pixel of the picture stands on the march's texels, each of which covers two pixels a side of the march's own picture. That
+// picture may be smaller than the one shown (renderer.ts, marchScale): then its texels, twice, do not reach the picture's height.
+fn march_place(pixel: vec2f, texels: vec2i, height: f32) -> vec2f {
+  let share = select(0.5, f32(texels.y) / height, 2.0 * f32(texels.y) < height);
+  return (pixel + 0.5) * share - 0.5;
+}

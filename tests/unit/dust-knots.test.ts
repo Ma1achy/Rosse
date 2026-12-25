@@ -23,3 +23,13 @@ it('steps between the dust knots add up to the knots, and to all of the dust', (
     expect(out[1]).toBeLessThan(.5);
   }
 });
+
+it('finds a pixel of the picture on a march of its own, smaller picture', () => {
+  // march_place of dust-knots.wgsl, by its own text.
+  const body = /fn march_place\([^)]*\) -> vec2f \{([\s\S]*?)\n\}/.exec(knots)![1]!; expect(body).toContain('select(0.5, f32(texels.y) / height, 2.0 * f32(texels.y) < height)');
+  const place = (pixel: number, texels: number, height: number) => (pixel + .5) * (2 * texels < height ? texels / height : .5) - .5;
+  // Half: as ever. Odd heights have one row of texels more than half and are still halved.
+  for (const h of [472, 945, 1890]) for (const p of [0, 1, 7, h - 1]) expect(place(p, Math.ceil(h / 2), h)).toBeCloseTo(p * .5 - .25, 12);
+  // Smaller: both edges of the picture lie on the edges of the texels, whatever the share.
+  for (const share of [.4, .5, 2 / 3, .8]) { const h = 1890, n = Math.round(h * share / 2); expect(place(-.5, n, h)).toBeCloseTo(-.5, 12); expect(place(h - .5, n, h)).toBeCloseTo(n - .5, 12); }
+});
