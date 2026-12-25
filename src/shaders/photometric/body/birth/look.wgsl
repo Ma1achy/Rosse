@@ -14,7 +14,7 @@ fn birth_look(pixel: vec2u) -> BirthLook {
   let o = vec2i(floor(x)); let f = x - floor(x); let most = vec2i(birth.used.xy) - 1; var l = vec3f(0.0); var c = vec3f(0.0);
   for (var k = 0; k < 4; k++) {
     let i = vec2i(k & 1, k >> 1u); let w = select(1.0 - f, f, i == vec2i(1)); let v = textureLoad(birth_seen, clamp(o + i, vec2i(0), most), 0);
-    let a = unpack2x16float(v.x); let b = unpack2x16float(v.y); l += w.x * w.y * vec3f(a, b.x); c += w.x * w.y * vec3f(b.y, unpack2x16float(v.z));
+    let a = unpack2x16float(v.x); let b = unpack2x16float(v.y); let root = vec3f(a, b.x); l += w.x * w.y * root * root; c += w.x * w.y * vec3f(b.y, unpack2x16float(v.z));
   }
   return BirthLook(l * birth.unit.rgb, c, bitcast<f32>(textureLoad(birth_seen, clamp(vec2i(round(x)), vec2i(0), most), 0).w) * birth.place.w);
 }

@@ -12,7 +12,7 @@ import type { V3 } from '../../src/photometric/body/light';
 import { flightFrames } from '../../src/photometric/scene/frames';
 import { place } from '../../tests/body/poses';
 
-export interface Ask { /** Of an eye that does not look at the star, au on the disc's axes, and its opening across, degrees. */ eye?: V3; look?: V3; fov?: number; kind: DiscKind; shape: Cells['shape']; octaves: number; by: Cells['by']; packets: number; um: number[]; far: number; above: number; az: number; width: number; w: number; h: number; passes: number }
+export interface Ask { /** Of an eye that does not look at the star, au on the disc's axes, and its opening across, degrees. */ eye?: V3; look?: V3; fov?: number; kind: DiscKind; shape: Cells['shape']; octaves: number; by: Cells['by']; packets: number; um: number[]; far: number; above: number; az: number; width: number; w: number; h: number; /** Of the old program: here the layer goes on to its own number. */ passes: number }
 const half = (h: number) => { const s = h & 0x8000 ? -1 : 1, e = h >> 10 & 31, m = h & 1023; return s * (e ? 2 ** (e - 15) * (1 + m / 1024) : m * 2 ** -24); };
 async function draw(a: Ask) {
   await CORE.soon(); const gpu = (await navigator.gpu.requestAdapter())!, device = await gpu.requestDevice(), faults: string[] = []; device.addEventListener('uncapturederror', e => faults.push((e as GPUUncapturedErrorEvent).error.message));
@@ -25,7 +25,7 @@ async function draw(a: Ask) {
   const bands: Bands = { channels: a.um.map(u => [[u, 1]]), z: 0 }, f = bodyFrame(s, camera, flightFrames(K, systemFrames(s)), bands); let layer: BirthLayer; const heads: Float32Array[] = [], write = device.queue.writeBuffer.bind(device.queue);
   device.queue.writeBuffer = ((b: GPUBuffer, at: number, v: Float32Array<ArrayBuffer>) => { if (b.label === 'birth') heads[0] = v; write(b, at, v); }) as typeof write;
   layer = new BirthLayer(device, () => {}, b => new BirthTables(device, b, () => {}, crew)); let n = 0; const t0 = performance.now(); let t1 = 0;
-  for (let k = 0; k < 20000 && n < a.passes && (n === 0 || layer.waits); k++) {
+  for (let k = 0; k < 20000 && (n === 0 || layer.waits); k++) {
     // The engine's encoder goes on after what was recorded has been sent.
     let enc = device.createCommandEncoder(), drawn = false; const going = { beginComputePass: (d: GPUComputePassDescriptor) => enc.beginComputePass(d) } as GPUCommandEncoder;
     layer.write(f, bands, s); layer.encode(going, () => { drawn = true; device.queue.submit([enc.finish()]); enc = device.createCommandEncoder(); });
@@ -38,7 +38,7 @@ async function draw(a: Ask) {
   const pts = (layer.entries()[2]!.resource as GPUTextureView); void pts; enc.copyBufferToBuffer(back, 0, read, 0, stride * high); device.queue.submit([enc.finish()]); await read.mapAsync(GPUMapMode.READ); const v = new Uint32Array(read.getMappedRange()), out: number[] = [];
   // Light in the old unit: over the white of the bands.
   const { white } = await import('../../src/photometric/body/birth/layer'), W = a.kind === 'boiled' ? [1.66e15, 1.66e15, 1.66e15] : white(bands), u = [0, 1, 2].map(k => p[k]! / W[k]!);
-  for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { const o = (y * stride / 16 + x) * 4, h = [v[o]! & 65535, v[o]! >>> 16, v[o + 1]! & 65535, v[o + 1]! >>> 16, v[o + 2]! & 65535, v[o + 2]! >>> 16].map(half); out.push(h[0]! * u[0]!, h[1]! * u[1]!, h[2]! * u[2]!, h[3]!, h[4]!, h[5]!); }
+  for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { const o = (y * stride / 16 + x) * 4, h = [v[o]! & 65535, v[o]! >>> 16, v[o + 1]! & 65535, v[o + 1]! >>> 16, v[o + 2]! & 65535, v[o + 2]! >>> 16].map(half); out.push(h[0]! ** 2 * u[0]!, h[1]! ** 2 * u[1]!, h[2]! ** 2 * u[2]!, h[3]!, h[4]!, h[5]!); }
   return { wide, high, light: out, faults, made: (t1 - t0) / 1e3, drawn: (performance.now() - t1) / 1e3 };
 }
 (globalThis as unknown as { drawBirth: typeof draw }).drawBirth = draw;
