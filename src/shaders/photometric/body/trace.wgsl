@@ -136,6 +136,10 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
       }
       if (hit.cover <= 0.0) { continue; }
       var seen = land_light(hit, b.id, d);
+      if (airy && land_gloss.w > 1e-4) {
+        let up = hit.at * (b.radius + hit.h);
+        seen += land_gloss.w * air_on(b, up, normalize(land_gloss.xyz + hit.at * max(0.03 - dot(land_gloss.xyz, hit.at), 0.0)), 0.0, 1e30).light;
+      }
       if (inside < EDGE_PX && lands.bodies[ground].top < b.dist * pixel) {
         // Seen from far off, where the hills are under a pixel: the mean over the pixel at the edge, as a plain sphere has it.
         let mu = sqrt(clamp(half2, 0.0, 1.0)) * b.dist / b.radius;

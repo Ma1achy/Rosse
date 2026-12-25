@@ -105,7 +105,59 @@ fn mist_fall(m: MistBody, q: vec3f, fine: u32) -> f32 {
   let drop = 0.009 * (1.0 - mist) * (1.0 - mist) + 0.0011;
   return e * min(3.0 * water / drop, 14.0) * ((1.0 - mist) * clot * (1.0 + 0.8 * open) + mist * lace * lace);
 }
-fn mist_loss(m: MistBody, q: vec3f, fine: u32) -> f32 { if (m.sort == 1u) { return mist_fall(m, q, fine); } if (m.sort == 2u) { return mist_layer(m, q, fine); } if (m.sort == 3u) { return m.loss; } return mist_puff(m, q, fine); }
+// The cloud over an old place, from its grid (land-makers/cloud.ts): loss a metre, between its cells as the old picture maker read them. Its head: cells each way and how many
+// a node of light has, nodes each way, where they begin; then colour, how far light is thrown on, a cell's width, the bend of the globe, the thickest.
+fn mist_number(i: u32) -> f32 { return bitcast<f32>(air.store[i]); }
+fn mist_cell(i: u32) -> f32 { let r = f32((air.store[16u + i / 4u] >> (8u * (i % 4u))) & 255u) / 255.0; return r * r; }
+// Where a place lies in the box, m from its low corner: heights are over the round ground.
+fn mist_boxed(m: MistBody, q: vec3f) -> vec3f { return vec3f(q.xy + m.half.xy, q.z + m.pull + dot(q.xy, q.xy) * mist_number(13u) + m.size); }
+fn mist_store(m: MistBody, q: vec3f) -> f32 {
+  let n = vec3u(air.store[0], air.store[1], air.store[2]);
+  let p = mist_boxed(m, q) / mist_number(12u) - 0.5;
+  if (any(p < vec3f(0.0)) || any(p >= vec3f(n) - 1.0)) { return 0.0; }
+  let i = vec3u(floor(p));
+  let f = p - vec3f(i);
+  let o = (i.z * n.y + i.y) * n.x + i.x;
+  let u = o + n.x * n.y;
+  let a = mix(mix(mist_cell(o), mist_cell(o + 1u), f.x), mix(mist_cell(o + n.x), mist_cell(o + n.x + 1u), f.x), f.y);
+  let b = mix(mix(mist_cell(u), mist_cell(u + 1u), f.x), mix(mist_cell(u + n.x), mist_cell(u + n.x + 1u), f.x), f.y);
+  return m.loss * mix(a, b, f.z);
+}
+// What reaches a place in it of the sun it was lit for, and of the open sky.
+fn mist_store_lit(m: MistBody, q: vec3f) -> vec2f {
+  let n = vec3u(air.store[4], air.store[5], air.store[6]);
+  let p = clamp(mist_boxed(m, q) / (mist_number(12u) * f32(air.store[3])), vec3f(0.0), vec3f(n) - 1.001);
+  let i = vec3u(floor(p));
+  let f = p - vec3f(i);
+  let o = air.store[7] + (i.z * n.y + i.y) * n.x + i.x;
+  let u = o + n.x * n.y;
+  let a = mix(mix(unpack2x16unorm(air.store[o]), unpack2x16unorm(air.store[o + 1u]), f.x), mix(unpack2x16unorm(air.store[o + n.x]), unpack2x16unorm(air.store[o + n.x + 1u]), f.x), f.y);
+  let b = mix(mix(unpack2x16unorm(air.store[u]), unpack2x16unorm(air.store[u + 1u]), f.x), mix(unpack2x16unorm(air.store[u + n.x]), unpack2x16unorm(air.store[u + n.x + 1u]), f.x), f.y);
+  return mix(a, b, f.z);
+}
+// The light that melt and lightning throw on a place in it, once scattered: for each node the logarithm of how much of a black body's, of 48 from e^-44, and the step of that
+// body's heat; then the bands' light of each step, 64 from 600 K to 24000 K (land-makers/cloud.ts, photometric/body/cloud.ts). Where there is none its place in the head is 0.
+fn mist_lamp_at(i: u32) -> vec4f {
+  let a = unpack2x16unorm(air.store[i]);
+  if (a.x <= 0.0) { return vec4f(0.0); }
+  let x = min(a.y * 63.0, 62.999);
+  let g = air.store[15] + (air.store[4] * air.store[5] * air.store[6]) + 3u * u32(x);
+  let low = vec3f(mist_number(g), mist_number(g + 1u), mist_number(g + 2u));
+  let high = vec3f(mist_number(g + 3u), mist_number(g + 4u), mist_number(g + 5u));
+  return vec4f(exp(mix(low, high, fract(x)) + 48.0 * a.x - 44.0), 0.0);
+}
+fn mist_store_lamp(m: MistBody, q: vec3f) -> vec3f {
+  let n = vec3u(air.store[4], air.store[5], air.store[6]);
+  let p = clamp(mist_boxed(m, q) / (mist_number(12u) * f32(air.store[3])), vec3f(0.0), vec3f(n) - 1.001);
+  let i = vec3u(floor(p));
+  let f = p - vec3f(i);
+  let o = air.store[15] + (i.z * n.y + i.y) * n.x + i.x;
+  let u = o + n.x * n.y;
+  let a = mix(mix(mist_lamp_at(o), mist_lamp_at(o + 1u), f.x), mix(mist_lamp_at(o + n.x), mist_lamp_at(o + n.x + 1u), f.x), f.y);
+  let b = mix(mix(mist_lamp_at(u), mist_lamp_at(u + 1u), f.x), mix(mist_lamp_at(u + n.x), mist_lamp_at(u + n.x + 1u), f.x), f.y);
+  return mix(a, b, f.z).rgb;
+}
+fn mist_loss(m: MistBody, q: vec3f, fine: u32) -> f32 { if (m.sort == 1u) { return mist_fall(m, q, fine); } if (m.sort == 2u) { return mist_layer(m, q, fine); } if (m.sort == 3u) { return m.loss; } if (m.sort == 4u) { return mist_store(m, q); } return mist_puff(m, q, fine); }
 // From and to where a ray is in the body, m. o: the eye from its origin, on its axes.
 fn mist_span(m: MistBody, o: vec3f, d: vec3f) -> vec2f {
   if (m.sort == 1u || m.sort == 2u) {
@@ -114,6 +166,14 @@ fn mist_span(m: MistBody, o: vec3f, d: vec3f) -> vec2f {
     let i = 1.0 / select(d, vec3f(1e-9), abs(d) < vec3f(1e-9));
     let a = (low - o) * i;
     let b = (high - o) * i;
+    let n = min(a, b);
+    let f = max(a, b);
+    return vec2f(max(max(n.x, n.y), max(n.z, 0.0)), min(f.x, min(f.y, f.z)));
+  }
+  if (m.sort == 4u) {
+    let i = 1.0 / select(d, vec3f(1e-9), abs(d) < vec3f(1e-9));
+    let a = (-m.half - o) * i;
+    let b = (m.half - o) * i;
     let n = min(a, b);
     let f = max(a, b);
     return vec2f(max(max(n.x, n.y), max(n.z, 0.0)), min(f.x, min(f.y, f.z)));
@@ -155,8 +215,9 @@ fn mist_depth(p: vec3f, way: vec3f, steps: u32) -> f32 {
     let w = mist_own(m, way);
     let span = mist_span(m, o, w);
     if (span.y <= span.x) { continue; }
-    let dt = (span.y - span.x) / f32(steps);
-    for (var k = 0u; k < steps; k++) { depth += dt * m.there * mist_loss(m, o + w * (span.x + (f32(k) + 0.5) * dt), 2u); }
+    let many = select(steps, 16u * steps, m.sort == 4u);
+    let dt = (span.y - span.x) / f32(many);
+    for (var k = 0u; k < many; k++) { depth += dt * m.there * mist_loss(m, o + w * (span.x + (f32(k) + 0.5) * dt), 2u); }
   }
   return depth;
 }
@@ -184,7 +245,8 @@ fn mist_gather(b: Ball, eye: vec3f, d: vec3f, end: f32, own: f32, dim: vec4f) {
 fn mist_walk(b: Ball, m: MistBody, eye: vec3f, d: vec3f, from_: f32, to: f32, own: f32, dim: vec4f) -> MistHit {
   let o = mist_own(m, eye - m.at);
   let w = mist_own(m, d);
-  let steps = select(MIST_PUFF_STEPS, MIST_FALL_STEPS, m.sort == 1u);
+  var steps = select(MIST_PUFF_STEPS, MIST_FALL_STEPS, m.sort == 1u);
+  if (m.sort == 4u) { steps = u32(clamp(ceil((to - from_) / mist_number(12u)), 4.0, 260.0)); }
   let dt = (to - from_) / f32(steps);
   // Detail down to two pixels.
   let even = m.sort == 3u;
@@ -217,6 +279,18 @@ fn mist_walk(b: Ball, m: MistBody, eye: vec3f, d: vec3f, from_: f32, to: f32, ow
     let q = o + w * t;
     let loss = mist_loss(m, q, fine) * m.there;
     if (loss <= 0.0) { continue; }
+    if (m.sort == 4u) {
+      // As the old picture maker lit it (planet-lava/trace.ts, rows): the sun once thrown, by what its grid says is left of it, and the mean light of the sky.
+      let reaches = mist_store_lit(m, q);
+      let g = mist_number(11u);
+      var shine = sky / 3.14159265 * reaches.y;
+      for (var k = 0u; k < suns; k++) { shine += beams[k] * select(reaches.y, reaches.x, k == 0u) * (0.75 * 0.0795775 * (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * turns[k], 1.5) + 0.25 * 0.0795775 * 0.99 / pow(1.01, 1.5)); }
+      if (air.store[15] > 0u) { shine += mist_store_lamp(m, q); }
+      let part = got.left * (1.0 - exp(-loss * dt));
+      got.light += part * shine * vec3f(mist_number(8u), mist_number(9u), mist_number(10u));
+      got.at += part * t; seen += part; got.left -= part;
+      continue;
+    }
     var light = 0.5 * sky / 3.14159265 * select(0.35 + 0.65 * exp(-0.3 * loss * lump), 1.0, even);
     for (var k = 0u; k < suns; k++) {
       if (all(beams[k] <= vec3f(0.0))) { continue; }
