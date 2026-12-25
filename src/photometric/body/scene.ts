@@ -17,7 +17,7 @@ import type { SystemDust } from './zodiac';
 import type { Ring } from '../../universe/systems/record';
 import { finestLevel } from './land/cube';
 import { waitsForPlace } from './land/placed';
-import { heldHeight, heldWhole } from './land/held';
+import { drawnHeight, heldHeight, heldWhole, type Drawn } from './land/held';
 import { inWorker } from './land/made';
 import { groundHeight, world, type Land } from './land/relief';
 import type { Planet } from './living/record';
@@ -126,6 +126,12 @@ function onPole(p: V3, turned: readonly number[]): number[] {
 const heights = new WeakMap<Land, (d: V3) => number>();
 /** Where only a worker can say it, from the pages that came. */
 const heightOf = (land: Land, radiusM: number): (d: V3) => number => heights.get(land) ?? heights.set(land, inWorker(land) ? heldHeight(land, radiusM) : groundHeight(world(land, radiusM), finestLevel(radiusM))).get(land)!;
+
+const drawns = new WeakMap<Land, ReturnType<typeof drawnHeight>>();
+/** The ground as it is drawn now (land/held.ts), and whether the page itself knows the true height. Null while no page of it is there. */
+export function drawnOf(land: Land, radiusM: number, d: V3): Drawn & { known: boolean } | null {
+  const f = drawns.get(land) ?? drawns.set(land, drawnHeight(land, radiusM)).get(land)!, p = f(d); return p && { ...p, known: !inWorker(land) };
+}
 
 /** Every frame a camera may enter in this system now, and its solid spheres. */
 export function systemFrames(scene: BodyScene): Required<Pick<FlightFrames, 'known' | 'solid'>> {
