@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { GREEN, GREY, WHITE } from '../../../src/ui/screen';
-import { fitsMap } from '../../../src/ui/chart';
+import { fitsMap, rim } from '../../../src/ui/chart';
 import { rig } from './rig';
 
 function begun(scene: string) { const r = rig(720, 450); r.m.attach(r.engine); r.engine.loadScene(scene); r.run(20); r.m.wake(); r.m.act('map'); r.run(20); r.engine.toStep(1); r.run(20); r.m.wake(); return r; }
@@ -46,4 +46,45 @@ it('gives the length of its bar at the middle of the map', () => {
     // The widest way's length in the picture, by the bar, is its length in space.
     const share = across(1) * e.perPixel() / across(0); expect(share, scene + ' ' + c.width).toBeGreaterThan(.85); expect(share, scene).toBeLessThan(1.2);
   }
+});
+it('is turned and brought nearer about its middle in the star system too, and leaves the speed of flight alone', () => {
+  const r = begun('system:1719'), e = r.engine, c = r.session.camera, mid = () => { const w = e.systemMap()!.orbits.find(o => o.kind === 'planet')!.points; return e.project([0, 1, 2].map(i => w.slice(0, -1).reduce((a, p) => a + p[i]!, 0) / (w.length - 1)) as [number, number, number])!; }, before = mid(), speed = c.flySpeed;
+  expect(e.mode).toBe('orbit'); e.look(200, 0); const turned = mid(); expect(Math.hypot(turned[0] - before[0], turned[1] - before[1])).toBeLessThan(.05 * c.width);
+  e.approach(.8); r.run(3); expect(mid()[2]).toBeLessThan(.6 * before[2]); expect(c.flySpeed).toBe(speed);
+});
+it('forgets where the map was opened once one has gone somewhere from it', () => {
+  const r = begun('system:1719'), ways = r.engine.systemMap()!.orbits, t = r.engine.targets().find(x => x.at && ways.some(o => o.id === x.id && o.kind === 'planet'))!; r.m.mapPick = { id: t.id, name: t.name, distance: 1 }; r.m.goPick(); if (r.m.journey!.list) r.m.duty().right[1]!(false); r.run(30); expect(r.engine.mapped).toBe(false); expect(r.engine.you()).toBeNull();
+});
+it('neither names nor chooses what the globe hides', () => {
+  const r = begun('system:1719'), e = r.engine; e.toStep(0); r.run(20); const b = e.sphere(e.nearest()!.id)!, eye = (e as unknown as { here(): { offset: number[] } }).here().offset, on = (k: number) => b.position.map((x, i) => x + (x - eye[i]!) * k) as [number, number, number];
+  expect(e.hides(on(3))).toBe(true); expect(e.hides(on(-.9))).toBe(false); expect(e.hides(b.position)).toBe(false);
+  e.toStep(1); r.run(20); expect(e.hides(on(3))).toBe(false);
+});
+it('names a line of the globe at its right edge', () => {
+  const ring = Array.from({ length: 73 }, (_, i) => [Math.cos(i * 5 * Math.PI / 180), Math.sin(i * 5 * Math.PI / 180), 0] as [number, number, number]);
+  for (const turn of [0, 18, 36, 54]) { const way = [...ring.slice(turn, 72), ...ring.slice(0, turn + 1)]; expect(rim(way, p => p[1] < -1e-9, p => [100 * p[0], 0])![0], String(turn)).toBeGreaterThan(98); }
+});
+it('is fitted again to a window of another shape', () => {
+  const r = begun('system:1719'), e = r.engine, c = r.session.camera; e.toStep(0); r.run(20); [c.width, c.height] = [390, 844]; e.fitMap(); r.run(20); const across = 2 * e.size(e.nearest()!.id) * 844; expect(across).toBeGreaterThan(200); expect(across).toBeLessThan(390);
+});
+it('takes the world nearest to the finger, not the one nearest to the eye', () => {
+  const r = begun('system:1719'), e = r.engine, [a, b] = e.targets().filter(t => t.at); e.targets = () => [{ ...a!, at: [400, 300] }, { ...b!, at: [414, 300] }]; e.size = () => 0;
+  r.m.point([412, 300]); expect(r.m.mapPick?.id).toBe(b!.id); r.m.point([402, 300]); expect(r.m.mapPick?.id).toBe(a!.id);
+});
+it('shows a world with its north up', () => {
+  for (const scene of ['system:1719', 'system:7', 'two-suns']) { const r = begun(scene), e = r.engine; e.toStep(0); r.run(20); const top = (name: string) => { const p = e.globe().lines.find(l => l.name === name)!.points.map(q => e.project(q)![1]); return p.reduce((a, b) => a + b, 0) / p.length; }; expect(top('60° N'), scene).toBeLessThan(top('60° S')); }
+});
+it('lets the clock run on after the map, if it ran before', () => {
+  for (const ran of [true, false]) { const r = rig(720, 450); r.m.attach(r.engine); r.engine.loadScene('system:1719'); r.run(5); r.engine.playing = ran; r.m.wake(); r.m.act('map'); r.run(20); r.m.act('map'); r.run(20); expect(r.engine.mapped).toBe(false); expect(r.engine.playing).toBe(ran); }
+});
+it('reaches 22 points round a finger, whatever the screen', () => {
+  const r = begun('system:1719'), c = r.session.camera, e = r.engine; [c.width, c.height] = [1170, 2532]; e.fitMap(); r.run(20); const old = globalThis.innerWidth; Object.assign(globalThis, { innerWidth: 390 });
+  try {
+    r.m.hands.use('touch'); const all = e.targets().filter(t => t.at), t = all.reduce((a, b) => a.at![1] < b.at![1] ? a : b); r.m.point([t.at![0], t.at![1] - 60]); expect(r.m.mapPick?.id).toBe(t.id); r.m.point([t.at![0], t.at![1] - 80]); expect(r.m.mapPick).toBeNull();
+  } finally { if (old === undefined) Reflect.deleteProperty(globalThis, 'innerWidth'); else Object.assign(globalThis, { innerWidth: old }); }
+});
+it('puts no name under the wheel or the line of words', () => {
+  const r = begun('system:1719'), e = r.engine, k = r.session.camera.width / 720, said: [string, number, number][] = [], real = r.dots.text.bind(r.dots), t = e.targets().find(x => x.at)!;
+  r.dots.text = ((text: string, x: number, y: number, c?: number) => { said.push([text, x, y]); return real(text, x, y, c); }) as typeof r.dots.text; const list = e.targets.bind(e);
+  for (const [x, y] of [[660, 400], [500, 424], [620, 360]]) { e.targets = () => list().filter(q => q.id === t.id).map(q => ({ ...q, name: 'Somewhere', at: [x! * k, y! * k] as [number, number] })); said.length = 0; r.draw(); for (const [, X, Y] of said.filter(q => q[0] === 'Somewhere')) { expect(X + 45 > 594 && Y + 10 > 336, `${X} ${Y}`).toBe(false); expect(Y + 10 > 414 && Y < 430, `${X} ${Y}`).toBe(false); } }
 });
