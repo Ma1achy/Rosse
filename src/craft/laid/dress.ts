@@ -2,10 +2,15 @@
 import { substance } from '../../engine/matter/substances';
 import type { LaidMaterial } from './scene';
 import wgsl from './dress.wgsl?raw';
+import builtWgsl from './built.wgsl?raw';
 import stuffWgsl from './stuff.wgsl?raw';
+import seaWgsl from './sea.wgsl?raw';
+import isleWgsl from './isle.wgsl?raw';
+import reefWgsl from './reef.wgsl?raw';
 
 export const OLD_MAT = 20;
 export function packOld(m: LaidMaterial): number[] {
+  if (m.raw) return [m.kind, ...m.raw, ...Array<number>(OLD_MAT - 1 - m.raw.length).fill(0)];
   const t = m.tran ?? [0, 0, 0], e = m.emit ?? [0, 0, 0];
   return [m.kind, m.vein ?? 0, m.tex ?? 0, m.held ? 1 : 0, ...m.refl, ...t, m.rough ?? 0.6, m.f0 ?? 0.04, m.nv ?? 8, m.bump ?? 0, m.moss ?? 0, m.spot ?? 0, m.lichen ?? 0, ...e];
 }
@@ -15,4 +20,8 @@ ${wgsl}
 fn old_f(o: u32) -> f32 { return bitcast<f32>(pool[o]); }
 fn old_v(o: u32) -> vec3f { return vec3f(old_f(o), old_f(o + 1u), old_f(o + 2u)); }
 fn old_mat(o: u32) -> OldMat { return OldMat(u32(old_f(o)), u32(old_f(o + 1u)), u32(old_f(o + 2u)), old_v(o + 4u), old_v(o + 7u), old_f(o + 10u), old_f(o + 11u), old_f(o + 12u), old_f(o + 13u), old_f(o + 14u), old_f(o + 15u), old_f(o + 16u), old_v(o + 17u)); }
-${stuffWgsl}`;
+${stuffWgsl}
+${seaWgsl}
+${isleWgsl}
+${reefWgsl}
+${builtWgsl}`;

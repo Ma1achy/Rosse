@@ -71,6 +71,10 @@ import dustVolumeSpatialWgsl from '../shaders/photometric/dust-volume-spatial.wg
 import dustClosureWgsl from '../shaders/photometric/dust-closure.wgsl?raw';
 import dustClosureMarchWgsl from '../shaders/photometric/dust-closure-march.wgsl?raw';
 import dustClosureReadWgsl from '../shaders/photometric/dust-closure-read.wgsl?raw';
+import { behindCode, galaxyBehind } from './lens/galaxy-behind';
+import { COPIES, withSecond } from './lens/second-images';
+import type { SkyReader } from './body/hole/layer';
+import type { FarSky } from './volume/far-sky';
 import farSkyWgsl from '../shaders/photometric/far-sky.wgsl?raw';
 import farSkyLightWgsl from '../shaders/photometric/far-sky-light.wgsl?raw';
 import farSkyReadWgsl from '../shaders/photometric/far-sky-read.wgsl?raw';
@@ -113,6 +117,7 @@ import {
   type CameraGeometryPolicy,
   type CameraState,
   onTurningGround,
+  clearance,
 } from '../core/camera';
 import {
   AUTO_EXPOSURE_HIST_BINS,
@@ -173,6 +178,7 @@ import {
   resolveBandWavelengthsUm,
   bandRedshift,
   channelBands,
+  channelWidths,
 } from './spectra';
 import {
   CameraStarfieldRefiner, HELD_CELLS, starInputs,
@@ -184,13 +190,15 @@ import { FramePieces } from './gpu/pieces';
 import { SUBMIT_BUDGET_MS, splitEncoder, type SubmitCut } from './gpu/submit-budget';
 import { deviceMemoryBudget, heapPressured } from './gpu/memory-budget';
 import { observingSite } from './observe/budget';
+import { besideLook, lookIn, sceneLevels, worldMeter, worldShare } from './observe/scene-exposure';
 import { displayLevels, lookLevel, meterWeights, PRESS_STRETCH } from './observe/tone';
-import { lookFor, whiteFor } from '../graph/looks';
+import { whiteFor } from '../graph/looks';
 import { LookPass } from './gpu/look';
 import { VtTree } from './volume/tree';
 import { surroundingGalaxies } from './scene/dark-surroundings';
 import { DarkMatterPass } from './gpu/dark-matter';
 import { NumbersPass } from './gpu/numbers';
+import { SensePass } from '../senses/pass';
 import { darkOnly, darkSettings, darkShutter } from './observe/dark-matter-look';
 import { buildDarkScene, type DarkScene } from './scene/dark-matter-scene';
 import {
@@ -517,6 +525,8 @@ function orderedFields<T extends object>(params: T) {
   return Object.fromEntries(keys.map(key => [key, params[key]]));
 }
 
+/** Room for the sources in the cone of view before any was projected. */
+const CONE_FIRST = 256 << 10;
 /** A worker that has not answered for so long hangs. */
 const BUILDER_PATIENCE_MS = 60_000;
 /** catalogue-worker.ts: this one has no helper of its own. */
@@ -677,6 +687,8 @@ export class RenderResources {
   /** The views of the numbers (observe/numbers.ts), made when one is first asked for. */
   private numbersPass?: NumbersPass;
   get numbers() { return this.numbersPass; }
+  /** The views by echo and laser (senses/), made when one is first asked for; the eye over the ground, m. */
+  private sensePass?: SensePass; private highM = 0;
   private darkScene?: { key: string; tree: VtTree; scene: DarkScene };
   /** Stands in until the march has built the scene's tree, or for a scene without gas. */
   private darkTree?: { model: string; tree: VtTree };
@@ -694,7 +706,7 @@ export class RenderResources {
   private readonly renew = () => { this.renewed = true; this.opticalFrame = null; this.owner.onOpticsReady?.(); };
   private filmSceneKey?: string;
   private readonly camOpticsF32 = new Float32Array(64);
-  private readonly autoExpUniF32 = new Float32Array(52);
+  private readonly autoExpUniF32 = new Float32Array(60);
   private lastAutoExpEnabled = false;
   /** The share of the way that exposure and display levels go to this frame's reading. */
   lightShare = 1;
@@ -777,6 +789,8 @@ export class RenderResources {
   private currentData: GeneratedSplatBuffers | null = null;
   private currentBaseStarCount = 0;
   private currentDynamicCap = 0;
+  /** Of the stars that are found for the view a lower level takes fewer: the faintest seen from here go, and fade out before they do. */
+  private get dynamicCap(): number { return this.lease?.tier ? Math.min(this.currentDynamicCap, tierBudgets('laptop_32k').octreeDynamicCap) : this.currentDynamicCap; }
   private modelRebuilds = 0;
   private inFlightGpuFrames = 0;
   // Pass-graph context, reused across frames; its bindings are refreshed before each execution.
@@ -825,6 +839,7 @@ export class RenderResources {
       throw new Error('Render a WebGPU frame before reading tile diagnostics');
     }
     const staging = device.createBuffer({
+      label: 'tile diagnostics, read',
       size: n * 16,
       usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
     });
@@ -873,12 +888,12 @@ export class RenderResources {
     private readonly lease?: Lease, private readonly keep?: LastPicture) {
     this.canvas = canvas;
     this.hierarchy = hierarchy;
-    this.starfield = new CameraStarfieldRefiner(false, lease?.tier ? 1024 : HELD_CELLS);
+    this.starfield = new CameraStarfieldRefiner(false, owner.short ? 1024 : HELD_CELLS);
     this.spawnTasksWords = new Uint32Array(Math.max(1024, this.hierarchy.maxSpawnsPerFrame) * 4);
     // The worker has its own URL. Non-default experiment flags must
     // stay on the path which loaded the page's galaxy model.
-    if (lease && !lease.tier && USE_GAS_FIELD && !USE_GALAXY_POTENTIAL && typeof Worker !== 'undefined') this.startBuilder();
-    if (lease && !lease.tier && typeof Worker !== 'undefined') {
+    if (lease && !owner.short && USE_GAS_FIELD && !USE_GALAXY_POTENTIAL && typeof Worker !== 'undefined') this.startBuilder();
+    if (lease && !owner.short && typeof Worker !== 'undefined') {
       const cores = navigator.hardwareConcurrency ?? 4;
       for (let i = 0; i < (cores > 4 ? 2 : 1); i++) this.workers.push(new Prefetch(msg => {
         if (msg.field) {
@@ -921,6 +936,7 @@ export class RenderResources {
         if (this.previewFilm) { this.previewFilm.destroy(); this.previewFilm = undefined; gone.push('film preview'); }
         if (this.darkPass) { this.darkPass.destroy(); this.darkPass = undefined; gone.push('dark matter view'); }
         if (this.numbersPass) { this.numbersPass.destroy(); this.numbersPass = undefined; gone.push('views of the numbers'); }
+        if (this.sensePass) { this.sensePass.destroy(); this.sensePass = undefined; gone.push('views by echo and laser'); }
         this.history.clear();
         gone.push('earlier scenes', 'transfer plans');
       } else if (step === 1) {
@@ -967,13 +983,16 @@ export class RenderResources {
     try { this.context?.unconfigure(); } catch { /* A reset may already have detached the drawable. */ }
     this.hierarchy.clearCache();
     this.darkPass?.destroy();
-    this.numbersPass?.destroy();
+    this.numbersPass?.destroy(); this.sensePass?.destroy();
     this.device = null;
   }
 
   getStructureAnchors(): readonly import('./subsystems/galaxy-field').ClusterNebulaAnchor[] {
     return this.currentData?.structureCtx.anchors ?? [];
   }
+
+  /** What the galaxy in the picture is made of; null while there is none. */
+  get structure() { return this.currentData?.structureCtx ?? null; }
 
   private invalidateBindGroups(): void {
     this.opticalFrame = null;
@@ -1026,6 +1045,7 @@ export class RenderResources {
 
     // 1. Bake seamless periodic 128^3 rgba8unorm 3D turbulence volume once at startup (< 1 ms)
     this.turb3dTex = device.createTexture({
+      label: 'turbulence',
       size: [TURB_3D_RES, TURB_3D_RES, TURB_3D_RES],
       dimension: '3d',
       format: 'rgba8unorm',
@@ -1053,6 +1073,7 @@ export class RenderResources {
       flow: flowWgsl, carried: carriedWgsl,
     })));
     this.body = this.lease!.scope('Bodies', () => new BodyPass(device, this.renew));
+    this.body.jobs = () => this.jobs;
     this.dustVolume.onReady = this.renew;
     this.body.landLayers = this.owner.landLayers;
     this.items = new ItemHost(device, this.body, this.owner.things, {
@@ -1170,6 +1191,7 @@ export class RenderResources {
     made.push(this.lookPass.ready());
 
     this.obsBuf = device.createBuffer({
+      label: 'observation',
       size: this.obsBytes.byteLength,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
     });
@@ -1177,56 +1199,68 @@ export class RenderResources {
     this.localKey = '';
     this.coneKey = '';
     this.fieldBuffer = device.createBuffer({
-      size: fieldBytes + localBytes + coneBytes,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      label: 'field stars',
+      size: fieldBytes + localBytes + CONE_FIRST,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
     });
     this.skyExtraBuf = device.createBuffer({
+      label: 'sky',
       size: 144,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     this.volUniformBuf = device.createBuffer({
+      label: 'volume settings',
       size: VOLUMETRIC_UNIFORM_FLOATS * 4,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     this.camOpticsUniformBuf = device.createBuffer({
+      label: 'camera optics',
       size: this.camOpticsF32.byteLength,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     this.autoExpUniformBuf = device.createBuffer({
+      label: 'exposure settings',
       size: this.autoExpUniF32.byteLength,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     this.autoExpHistBuf = device.createBuffer({
-      // Pattern counts, surface brightness counts and within-bin flux sums.
-      size: AUTO_EXPOSURE_HIST_BINS * 3 * Uint32Array.BYTES_PER_ELEMENT,
+      label: 'exposure histogram',
+      // Pattern counts, surface brightness counts, within-bin flux sums and the light of a world.
+      size: AUTO_EXPOSURE_HIST_BINS * 4 * Uint32Array.BYTES_PER_ELEMENT,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
     });
     this.autoExpStateBuf = device.createBuffer({
-      // In use, last reading, that reading's bins, and the share of starlight, in use and read: see auto-exposure-hist.wgsl.
-      size: 4 * (18 + 2 * AUTO_EXPOSURE_HIST_BINS),
+      label: 'exposure',
+      // In use, last reading, that reading's bins, the share of starlight, and the share and level of a world's look, each in use and read: see auto-exposure-hist.wgsl.
+      size: 4 * (22 + 2 * AUTO_EXPOSURE_HIST_BINS),
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
     });
     device.queue.writeBuffer(this.autoExpStateBuf, 0, new Float32Array([1.0, 1.0, 0.24, 0.0]));
     this.bandLutBuf = device.createBuffer({
+      label: 'band table',
       // Up to three survey terms plus the optional Balmer line.
       // [galaxy][filter layer], the layer numbers, then the line rows of stored flows.
       size: FLOW_LINES_AT + FLOW_LINE_VEC4S * 16,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
     });
     this.lodUniformBuf = device.createBuffer({
+      label: 'spawn settings',
       size: MAX_LOD_PASSES * 256,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     this.spawnQueueBuf = device.createBuffer({
+      label: 'spawn queue',
       size: Math.max(1024, this.hierarchy.maxSpawnsPerFrame) * 16,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
     });
     // Spill workers, then the compact sort grid written by the prefix pass.
     this.spillDispatch = device.createBuffer({
+      label: 'spill dispatch',
       size: 24,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT,
     });
     this.tileEntriesBuf = device.createBuffer({
+      label: 'tile lists',
       size: this.maxTilePairs * TILE_ENTRY_BYTES,
       usage: GPUBufferUsage.STORAGE,
     });
@@ -1236,6 +1270,7 @@ export class RenderResources {
         count: TIMESTAMP_QUERY_COUNT,
       });
       this.tsResolveBuf = device.createBuffer({
+        label: 'timestamps',
         size: TIMESTAMP_STRIDE_BYTES,
         usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC,
       });
@@ -1244,6 +1279,7 @@ export class RenderResources {
       for (let r = 0; r < TIMESTAMP_RING_SIZE; r++) {
         this.tsRingReadBufs.push(
           device.createBuffer({
+            label: 'timestamps, read',
             size: TIMESTAMP_STRIDE_BYTES,
             usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
           }),
@@ -1257,6 +1293,24 @@ export class RenderResources {
     return made;
   }
 
+  /** Corrections of splats: only fixtures have any. Else one of zero stands for all (tile-cull-count.wgsl). */
+  private residuals(slots: number): GPUBuffer {
+    return this.device!.createBuffer({ label: 'splat residuals', size: slots * SPLAT_RESIDUAL_FLOATS * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  }
+
+  /** What the splats of one picture are worked out into: room for those that are drawn, not for all there may be (128 bytes each). */
+  private ensureProjected(active: number): void {
+    const device = this.device!, dust = this.dustVolume;
+    if (this.projectedSlots && this.projectedSlots >= active) return;
+    const slots = this.projectedSlots = Math.max(4096, Math.min(this.allocatedSplatSlots, Math.ceil(1.25 * active / 16384) * 16384));
+    retire(device, this.projPrimsBuf, this.tileBoundsBuf);
+    this.projPrimsBuf = device.createBuffer({ label: 'splats on the picture', size: slots * TILE_PROJECTED_PRIM_FLOATS * 4, usage: GPUBufferUsage.STORAGE });
+    this.tileBoundsBuf = device.createBuffer({ label: 'splat bounds', size: slots * 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+    dust.ensureEmit(slots);
+    this.invalidateBindGroups();
+  }
+  private projectedSlots = 0;
+
   private ensureSplatBuffers(totalSlots: number): void {
     if (!this.device) return;
     if (this.splatsBuf && this.allocatedSplatSlots >= totalSlots) return;
@@ -1269,6 +1323,7 @@ export class RenderResources {
       if (this.mobile) this.telescope?.releaseTransfer();
       this.tileEntriesBuf!.destroy();
       this.tileEntriesBuf = this.device.createBuffer({
+        label: 'tile lists',
         size: spillBytes,
         usage: GPUBufferUsage.STORAGE,
       });
@@ -1276,32 +1331,22 @@ export class RenderResources {
     this.splatsBuf?.destroy();
     this.residualsBuf?.destroy();
     this.lodWeightsBuf?.destroy();
-    this.projPrimsBuf?.destroy();
-    this.tileBoundsBuf?.destroy();
 
     this.splatsBuf = this.device.createBuffer({
+      label: 'splats',
       size: cap * RADIATIVE_SPLAT_3D_FLOATS * 4,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
     });
-    this.residualsBuf = this.device.createBuffer({
-      size: cap * SPLAT_RESIDUAL_FLOATS * 4,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
-    });
+    this.residualsBuf = this.residuals(1);
     this.lodWeightsBuf = this.device.createBuffer({
+      label: 'splat weights',
       size: cap * 4,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
     });
-    this.projPrimsBuf = this.device.createBuffer({
-      size: cap * TILE_PROJECTED_PRIM_FLOATS * 4,
-      usage: GPUBufferUsage.STORAGE,
-    });
-    this.tileBoundsBuf = this.device.createBuffer({
-      size: cap * 16,
-      usage: GPUBufferUsage.STORAGE,
-    });
     this.lodWeightsCpu = new Float32Array(new ArrayBuffer(cap * 4));
     this.allocatedSplatSlots = cap;
-    this.dustVolume.ensureEmit(cap);
+    this.projectedSlots = 0;
+    this.ensureProjected(0);
     this.residualsDirtyFromFixture = false;
     this.invalidateBindGroups();
   }
@@ -1321,7 +1366,7 @@ export class RenderResources {
     const dev = this.device!, size = 16 * count;
     if (!this.cellPlane || this.cellPlane.size < size || this.cellPlane.size > 4 * size) {
       retire(dev, this.cellPlane);
-      this.cellPlane = dev.createBuffer({ size: Math.ceil(1.25 * size / 16) * 16, usage: GPUBufferUsage.STORAGE });
+      this.cellPlane = dev.createBuffer({ label: 'sky cells, plane', size: Math.ceil(1.25 * size / 16) * 16, usage: GPUBufferUsage.STORAGE });
       this.cellWrite = this.cellRead = undefined;
     }
     if (this.cellWrite) return;
@@ -1371,7 +1416,7 @@ export class RenderResources {
       if (this.telescope?.width !== width || this.telescope.height !== height) {
         this.telescope?.destroy();
         this.skyCells?.destroy();
-        this.skyCells = this.device.createTexture({ size: [Math.ceil(width / 2), Math.ceil(height / 2)], format: 'rgba16float',
+        this.skyCells = this.device.createTexture({ label: 'sky cells', size: [Math.ceil(width / 2), Math.ceil(height / 2)], format: 'rgba16float',
           usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
         this.fieldPrepared?.destroy();
         this.fieldPrepared = this.device.createBuffer({ label: 'field prepared', usage: GPUBufferUsage.STORAGE,
@@ -1394,6 +1439,7 @@ export class RenderResources {
         this.tileCursorsBuf?.destroy();
 
         this.tileCountsBuf = this.device.createBuffer({
+          label: 'tile counts',
           // One allocation counter and a bounded cache of separable
           // Gaussian weights. The leading diagnostic counts are unchanged.
           size: capTiles * 8 + 4 + (1 << 21),
@@ -1401,10 +1447,12 @@ export class RenderResources {
         });
         // Offsets, then the ids and count of tiles the sort pass visits.
         this.tileOffsetsBuf = this.device.createBuffer({
+          label: 'tile offsets',
           size: capTiles * 8 + 16,
           usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
         });
         this.tileCursorsBuf = this.device.createBuffer({
+          label: 'tile cursors',
           size: capTiles * 4,
           usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
         });
@@ -1417,7 +1465,7 @@ export class RenderResources {
       const bytes = overdraw ? numPixels * 16 : 16;
       if (this.fgTransBuf?.size !== bytes) {
         this.fgTransBuf?.destroy();
-        this.fgTransBuf = this.device.createBuffer({size: bytes, usage: GPUBufferUsage.STORAGE});
+        this.fgTransBuf = this.device.createBuffer({ label: 'raster, through',size: bytes, usage: GPUBufferUsage.STORAGE});
         changed = true;
       }
 
@@ -1429,6 +1477,20 @@ export class RenderResources {
     }
 
     return { tilesX, tilesY, numTiles, halfW, halfH };
+  }
+
+  /** The sources in the cone of view, behind the field's own tables: as much room as they have needed, up to coneBytes. */
+  private writeCone(data: ArrayBufferView<ArrayBuffer>): void {
+    const { device } = this, at = fieldBytes + localBytes;
+    if (at + data.byteLength > this.fieldBuffer.size) {
+      const old = this.fieldBuffer, size = Math.min(coneBytes, Math.max(data.byteLength, Math.ceil(1.5 * data.byteLength / 65536) * 65536)), enc = device!.createCommandEncoder({ label: 'field stars' });
+      this.fieldBuffer = device!.createBuffer({ label: 'field stars', size: at + size, usage: old.usage });
+      enc.copyBufferToBuffer(old, 0, this.fieldBuffer, 0, at);
+      device!.queue.submit([enc.finish()]);
+      retire(device!, old);
+      this.invalidateBindGroups();
+    }
+    device!.queue.writeBuffer(this.fieldBuffer, at, data);
   }
 
   private ensureBindGroups(): void {
@@ -1511,7 +1573,7 @@ export class RenderResources {
     const bounds = { binding: 7, resource: { buffer: this.tileBoundsBuf! } };
     const bands = Math.ceil(this.telescope!.height / (TILE_SIZE_PX * TILE_ROWS));
     while (this.rowOffsets.length < bands) {
-      const buffer = dev.createBuffer({size: 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
+      const buffer = dev.createBuffer({ label: 'filter layer',size: 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
       dev.queue.writeBuffer(buffer, 0, Uint32Array.of(this.rowOffsets.length * TILE_ROWS));
       this.rowOffsets.push(buffer);
     }
@@ -1772,7 +1834,7 @@ export class RenderResources {
         this.fieldMeans.set = sky.mean.join();
       }
       if (this.coneKey !== sky.key) {
-        this.device.queue.writeBuffer(this.fieldBuffer, fieldBytes + localBytes, sky.data);
+        this.writeCone(sky.data);
         this.coneKey = sky.key;
       }
     } else if (obs.enableDeepField !== false) {
@@ -1793,7 +1855,7 @@ export class RenderResources {
       }
       if (key !== this.coneKey || changed) {
         const projected = projectCone(at, share);
-        this.device.queue.writeBuffer(this.fieldBuffer, fieldBytes+localBytes, projected);
+        this.writeCone(projected);
         this.coneKey = key;
       }
     } else this.sky = { at: null, travel: 0, share: 1 };
@@ -1839,7 +1901,7 @@ export class RenderResources {
       vol[20] = .6;
       this.device.queue.writeBuffer(this.volUniformBuf, 0, vol);
       this.dustVolumeVol = vol;
-      this.dustVolume.writeUniforms(this.device.queue, effCamera, vol, true);
+      if (this.dustVolume.writeUniforms(this.device.queue, effCamera, vol, true)) this.invalidateBindGroups();
     } else if (this.currentData) {
       const volBytes = this.volCompiler.compile(
         params,
@@ -1860,12 +1922,12 @@ export class RenderResources {
         galaxies: data.galaxies ?? [{ ctx: data.structureCtx, place: VT_IDENTITY }],
         kpcPerUnit: galaxyScale(params), vol, ism: params,
       });
-      this.dustVolume.writeUniforms(this.device.queue, effCamera,
-        new Float32Array(volBytes.buffer, volBytes.byteOffset, 24), true, this.currentData.structureCtx);
+      if (this.dustVolume.writeUniforms(this.device.queue, effCamera,
+        new Float32Array(volBytes.buffer, volBytes.byteOffset, 24), true, this.currentData.structureCtx)) this.invalidateBindGroups();
     } else {
       this.device.queue.writeBuffer(this.volUniformBuf, 0, this.zeroVolUniform);
       this.dustVolumeVol = null;
-      this.dustVolume.writeUniforms(this.device.queue, effCamera, new Float32Array(24), false);
+      if (this.dustVolume.writeUniforms(this.device.queue, effCamera, new Float32Array(24), false)) this.invalidateBindGroups();
     }
 
     const f32 = this.obsF32;
@@ -1935,6 +1997,7 @@ export class RenderResources {
         this.device.queue.writeBuffer(this.lodWeightsBuf!, activeSlots * 4, this.lodWeightsCpu.buffer,
           activeSlots * 4, n * 4);
         activeSlots += n;
+        activeSlots += this.secondImages(n, activeSlots, effCamera, params);
       }
       f32[71] = 1 - this.stellarField.residual;
     }
@@ -1974,7 +2037,9 @@ export class RenderResources {
     f32[75] = Number(allowTiles && virtual && obs.presentMode === 1 && !dbgMode &&
       this.camOpticsF32[8] === 0 && this.camOpticsF32[9] === 0);
     f32[67] = Math.min(2, Math.hypot(.5, guiding));
-    const flight = flightFrames(scale, this.body.scene ? systemFrames(this.body.scene) : undefined), bands = { channels: channelBands(obs), z: bandRedshift(obs) };
+    const flight = flightFrames(scale, this.body.scene ? systemFrames(this.body.scene) : undefined), widths = channelWidths(obs), bands = { channels: channelBands(obs), z: bandRedshift(obs), ...(widths ? { widths } : {}) };
+    this.highM = obs.sense ? clearance(effCamera, flight) * flight.scene.unitPc / PC_PER_KM * 1e3 : 0;
+    this.bendGalaxy();
     this.body.write(effCamera, flight, nearClip, grid.solidAngleArcsec2, bands, this.frameSeconds);
     if (this.items.write(effCamera, flight, bands, grid.solidAngleArcsec2 * (Math.PI / 648000) ** 2, this.frameSeconds)) this.invalidateBindGroups();
     this.bendStars(params);
@@ -2181,8 +2246,12 @@ export class RenderResources {
     // white margin above the upper one (one rule for every device).
     ae.set(displayLevels(obs),36);
     ae[39] = 4 * Math.ceil((camera.width - 1) / 4) * Math.ceil((camera.height - 1) / 4);
-    ae.set(lookLevel(obs),40);
+    const lit = { channels: channelBands(obs), z: bandRedshift(obs) }, own = sceneLevels(this.body.scene, obs.look, lit);
+    ae.set(own ? [0, -1, own.white, own.stretch] : lookLevel(obs),40);
     ae.set(meterWeights(obs),44);
+    const beside = besideLook(this.body.scene, obs, lit), focal = cameraFocalPx(camera);
+    ae.set(worldMeter(this.body.scene, beside ?? lookIn(this.body.scene, obs, lit), lit, obs.displayGainMult ?? 1),52);
+    ae[56] = beside && seen ? worldShare(seen.order.flatMap((s,i)=>s.albedo === undefined ? [] : [{eyeKm: seen.eyeKm[i]!, radiusKm: s.radiusM/1e3}]), Math.atan(Math.hypot(camera.width,camera.height)/2/focal), 2*Math.atan(camera.height/2/focal)) : 0;
     // A sun's face is 2^41 times the usual meter's scale. The ideal camera then has no shortest exposure either.
     ae[47] = Number(!!this.body.scene && !obs.exposeForGalaxy);
     if (ae[47] && ae[0] === 2 && !lens) ae[11] = 1e-12*Math.min(1, fNumber**2);
@@ -2206,9 +2275,9 @@ export class RenderResources {
     this.lease!.check();
     const width = Math.max(64, Math.floor(camera.width)), height = Math.max(64, Math.floor(camera.height));
     const row = Math.ceil(width*4/256)*256;
-    const texture = dev.createTexture({size:[width,height], format:'rgba8unorm',
+    const texture = dev.createTexture({ label: 'preview',size:[width,height], format:'rgba8unorm',
       usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC});
-    const buffer = dev.createBuffer({size:row*height, usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
+    const buffer = dev.createBuffer({ label: 'preview, read',size:row*height, usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
     const t0 = performance.now();
     let cpuMs = 0;
     try {
@@ -2249,7 +2318,7 @@ export class RenderResources {
     const t=this.telescope, dev=this.device;
     if (!t || !dev) throw Error('No telescope image');
     const {width,height}=t;
-    const buffer=dev.createBuffer({size:width*height*16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    const buffer=dev.createBuffer({ label: 'film tap, read',size:width*height*16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
     try {
       const encoder=dev.createCommandEncoder();
       encoder.copyBufferToBuffer(t.result,0,buffer,0,width*height*(t.packed ? 4 : 16));
@@ -2270,7 +2339,7 @@ export class RenderResources {
     if (!f || !dev) throw Error('No film exposure');
     const width=f.width, height=Math.min(144,f.height);
     const row=f.stride*16;
-    const buffer=dev.createBuffer({size:height*row,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    const buffer=dev.createBuffer({ label: 'flux, read',size:height*row,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
     try {
       const encoder=dev.createCommandEncoder();
       for (let y=0;y<height;y++) {
@@ -2296,6 +2365,7 @@ export class RenderResources {
       return [1, 1, .24, 0, 1, 0, 1, 0];
     }
     const rb = this.device.createBuffer({
+      label: 'exposure, read',
       size: 32,
       usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
     });
@@ -2484,6 +2554,16 @@ export class RenderResources {
     this.dustVolume.markInputsChanged();
   }
   private cullBends = false;
+  private behind: { of: FarSky; reader: SkyReader } | null = null;
+  private behindWgsl = '';
+  /** Behind a hole the galaxy's light and dust are read in the direction from which each bent ray comes. The store for that is kept only while there is a hole. */
+  private bendGalaxy(): void {
+    this.dustVolume.bentRays = !!this.body.scene?.spheres.some(s => s.hole);
+    const sky = this.dustVolume.bentSky;
+    if (!sky) this.behind = null;
+    else if (this.behind?.of !== sky) this.behind = { of: sky, reader: galaxyBehind(sky, this.behindWgsl ||= behindCode(resolveShaderImports(farSkyLightWgsl))) };
+    this.body.sky = this.behind?.reader ?? null;
+  }
   private starBendBuf: GPUBuffer | null = null;
   private starsSought = 0;
   /** Behind a hole a star is put where it is seen (lens/stars.wgsl). The pass for that is made in the background when the first hole comes, and until then the stars stand where they are. */
@@ -2508,6 +2588,20 @@ export class RenderResources {
     this.takeCull(true);
   }
   private starBendRows: Float32Array | null = null;
+  /** Copies of the stars that are seen a second time, inside the ring of a hole, at the end of the list. Returns how many. The hole is that of the picture before: at rest the same. */
+  private secondImages(count: number, to: number, camera: CameraState, params: ProceduralGalaxyParams): number {
+    const bend = this.body.starBend;
+    if (!bend || !this.cullBends) return 0;
+    const units = PC_PER_KM / 1e3 / galaxyScale(params), hole = bend.holeKm.map(x => x * units), s = this.stellarField.list, stride = RADIATIVE_SPLAT_3D_FLOATS, eye = cameraEye(camera), r = cameraRotationMatrix(camera);
+    const at = (i: number) => { const o = i * stride + Word.pos, p = [0, 1, 2].map(k => s[o + k]! - eye[k]!); return [0, 1, 2].map(k => r[3 * k]! * p[0]! + r[3 * k + 1]! * p[1]! + r[3 * k + 2]! * p[2]!); };
+    const list = withSecond(count, at, hole, bend.rays);
+    if (!list.length) return 0;
+    const copy = new Float32Array(list.length * stride);
+    list.forEach((i, k) => copy.set(s.subarray(i * stride, (i + 1) * stride), k * stride));
+    this.lodWeightsCpu.fill(-1, to, to + list.length);
+    this.device!.queue.writeBuffer(this.splatsBuf!, to * stride * 4, copy); this.device!.queue.writeBuffer(this.lodWeightsBuf!, to * 4, this.lodWeightsCpu.buffer, to * 4, list.length * 4);
+    return list.length;
+  }
   /** The camera with a near plane that does not cut the stored flow in front of it. */
   private nearFlows(camera: CameraState): CameraState {
     if (!this.flowSpecs.length) return camera;
@@ -2588,7 +2682,7 @@ export class RenderResources {
     this.nearGroups = new NearGroups(own ? data.structureCtx : undefined, data.splats, data.count);
     this.clusters = new ClusterFrame(data.splats, data.structureCtx, own);
     const totalSlots = macroAndLodSlots + baseCount + this.currentDynamicCap + this.clusters.members.capacity;
-    this.ensureSplatBuffers(totalSlots + (USE_GAS_FIELD ? FIELD_CAP + NEAR_CAP : 0) + this.flowSlots);
+    this.ensureSplatBuffers(totalSlots + (USE_GAS_FIELD ? FIELD_CAP + NEAR_CAP + COPIES : 0) + this.flowSlots);
 
     // Bound the temporary copy made by writeBuffer for a large catalogue.
     sanitiseSplats(data.splats, data.count, this.owner.notice);
@@ -2615,9 +2709,10 @@ export class RenderResources {
       );
     }
     if (this.residualsDirtyFromFixture) {
-      const zeroRes = new Float32Array(new ArrayBuffer(this.allocatedSplatSlots * SPLAT_RESIDUAL_FLOATS * 4));
-      this.device.queue.writeBuffer(this.residualsBuf!, 0, zeroRes);
-    this.dustVolume.markInputsChanged();
+      retire(this.device, this.residualsBuf);
+      this.residualsBuf = this.residuals(1);
+      this.invalidateBindGroups();
+      this.dustVolume.markInputsChanged();
       this.residualsDirtyFromFixture = false;
     }
 
@@ -2711,6 +2806,7 @@ export class RenderResources {
     runAutoExposure = false,
     recordTimestamps = false,
   ): FrameContext {
+    this.ensureProjected(activeSlots);
     this.ensureBindGroups();
     this.resolveFrameBindings();
     const ctx = this.frameCtx;
@@ -2895,10 +2991,10 @@ export class RenderResources {
     const h = Math.max(64, Math.floor(camera.height));
     this.dustVolume.setShafts(obs.dustShafts ?? 0);
     const { tilesX, tilesY, numTiles, halfW, halfH } = this.ensureViewportBuffers(w, h, obs.shaderDebugMode === 5, true);
-    const look = lookFor(obs);
+    const seen = { channels: channelBands(obs), z: bandRedshift(obs) }, look = lookIn(this.body.scene, obs, seen);
     if (this.lookPass.prepare(look, w, h)) this.invalidateBindGroups();
     // Without a stated headroom assume two stops, as most HDR screens give.
-    this.lookPass.write(look, h, this.encoding === 'sdr' ? 1 : Math.min(8, Math.max(1, obs.displayHeadroom ?? 4)), whiteFor(obs));
+    this.lookPass.write(look, h, this.encoding === 'sdr' ? 1 : Math.min(8, Math.max(1, obs.displayHeadroom ?? 4)), whiteFor(obs), besideLook(this.body.scene, obs, seen));
     const film = obs.filmDevice && obs.filmDevice !== 'telescope' && !obs.shaderDebugMode
       ? obs.filmDevice : undefined;
     if (film) {
@@ -2929,7 +3025,7 @@ export class RenderResources {
       this.dynamicStarsCpu,
       this.lodWeightsCpu,
       baseStarEnd,
-      this.currentDynamicCap,
+      this.dynamicCap,
       collectDebug,
       undefined, USE_GAS_FIELD ? projectedFraction(effCam) : 0,
     );
@@ -3028,6 +3124,7 @@ export class RenderResources {
     );
     this.setPlaneFormat();
     this.ensureEmission(this.telescope!.packed);
+    this.ensureProjected(activeTotalSlots);
     this.ensureBindGroups();
     this.holding = this.deferOptics && this.waitsForShaders(film, supplements.length > 0);
     // Dust march groups over the submit budget go to the queue as they are encoded.
@@ -3081,7 +3178,7 @@ export class RenderResources {
     ctx.lack = this.lack = { none: '' };
     // Passes share a submit only where these, in this scene and size, are known to be short together.
     const { scene: system } = this.body, view = [this.modelRebuilds, `${w}x${h}`, system?.frame.id, ...system?.spheres.map(s => s.id) ?? []].join('|');
-    const expects = (...passes: string[]) => clock.expects(view, [...passes, ...system ? [`bodies: ${this.body.parts}`] : [], ...obs.drawn ? [`drawn: ${obs.drawn.mode}`] : [], ...obs.darkMatter ? ['dark matter'] : [], ...obs.numbers ? ['numbers'] : []], !faults.careful);
+    const expects = (...passes: string[]) => clock.expects(view, [...passes, ...system ? [`bodies: ${this.body.parts}`] : [], ...obs.drawn ? [`drawn: ${obs.drawn.mode}`] : [], ...obs.darkMatter ? ['dark matter'] : [], ...obs.numbers ? ['numbers'] : [], ...obs.sense ? [`senses: ${obs.sense}`] : []], !faults.careful);
     let tsMask = 0;
     // The stars that came are kept, all else waits, and the canvas is not touched: the picture before stays on it.
     if (this.holding) { expects(...lodWarmupGraph.plan(ctx)); tsMask = lodWarmupGraph.execute(enc, ctx); }
@@ -3400,9 +3497,9 @@ export class RenderResources {
     this.dustVolume.converge = false;
     this.deferOptics = false;
     // What is laid over the finished picture goes under a drawing by hand, which draws from it, unless the camera's graph has it behind (graph/chain.ts).
-    const over = (id: 'DarkMatter' | 'Numbers') => { if (byHand) { const o = obs.overlays ?? []; return o.includes('Drawing') && o.indexOf(id) > o.indexOf('Drawing'); } return false; };
-    const hand = () => { if (byHand && !this.lack.none) { const guard = this.frameCtx.guard, draw = () => byHand.encode(enc, canvas(), camera, obs.drawn!, { balls: this.body.frame?.balls, between: this.frameCtx.between }); if (guard) guard.run('drawn', draw); else draw(); } };
-    const handFirst = (dark && over('DarkMatter')) || (!dark && over('Numbers'));
+    const over = (id: 'DarkMatter' | 'Numbers' | 'Senses') => { if (byHand) { const o = obs.overlays ?? []; return o.includes('Drawing') && o.indexOf(id) > o.indexOf('Drawing'); } return false; };
+    const hand = () => { if (byHand && !this.lack.none) { const guard = this.frameCtx.guard, draw = () => byHand.encode(enc, canvas(), camera, { ...obs.drawn!, crossing: obs.artefactMode === 'none' ? undefined : obs.artefactMode, field: Math.min(1, obs.deepFieldDensity ?? .35) }, { balls: this.body.frame?.balls, between: this.frameCtx.between }); if (guard) guard.run('drawn', draw); else draw(); } };
+    const handFirst = (dark && over('DarkMatter')) || (!dark && (over('Numbers') || !!obs.sense && over('Senses')));
     if (handFirst) hand();
     if (dark && !this.holding && !this.lack.none) {
       const guard = this.frameCtx.guard, draw = () => this.encodeDarkMatter(enc, handFirst ? canvas() : target(), params, camera, obs);
@@ -3418,6 +3515,13 @@ export class RenderResources {
           whole: snapshot, cut: idle || !cut ? undefined : ms => cut('rest', ms, 0) });
       };
       if (!guard || idle) draw(); else if (!guard.skips('numbers')) guard.run('numbers', draw);
+    }
+    if (!this.holding && !this.lack.none && !dark && obs.sense && !obs.shaderDebugMode && !scan) {
+      const guard = this.frameCtx.guard, draw = () => {
+        this.sensePass ??= this.lease!.scope('Views by echo and laser', () => new SensePass(this.device!, () => this.dustVolume.onReady?.()));
+        this.sensePass.encode(enc, handFirst ? canvas : target, this.format, { obs, frame: this.body.frame, way: this.items.layer.dist, through: this.items.layer.through, highM: this.highM, clock: this.body.scene?.time ?? 0n, width: w, height: h });
+      };
+      if (!guard || idle) draw(); else if (!guard.skips('senses')) guard.run('senses', draw);
     }
     if (!handFirst) hand();
 
@@ -3500,7 +3604,7 @@ export class RenderResources {
       hasTimestampQuery: this.hasTimestampQuery,
       cpuStages,
       gpuPasses: this.lastGpuPassTimings,
-      dustAccumulating: this.dustAccumulating && !(dark && darkOnly(obs)) || Boolean(counted && this.numbersPass?.pending) || Boolean(obs.drawn && this.drawn?.waiting),
+      dustAccumulating: this.dustAccumulating && !(dark && darkOnly(obs)) || Boolean(counted && this.numbersPass?.pending) || Boolean(obs.sense && this.sensePass?.pending) || Boolean(obs.drawn && this.drawn?.waiting),
       held: this.holding,
       stands,
       // Marks being made by hand ask for the next frame themselves.
@@ -3636,6 +3740,7 @@ export class RenderResources {
     this.ensureViewportBuffers(w, h);
 
     const benchTargetTex = dev.createTexture({
+      label: 'bench target',
       size: [w, h, 1],
       format: this.format,
       usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
@@ -3666,6 +3771,7 @@ export class RenderResources {
     const useTs = this.hasTimestampQuery && this.tsQuerySet !== null && this.tsResolveBuf !== null;
     const benchTsBuf = useTs
       ? dev.createBuffer({
+          label: 'bench, read',
           size: numFrames * TIMESTAMP_STRIDE_BYTES,
           usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
         })
@@ -3891,7 +3997,10 @@ export class RenderResources {
     resCopy.set(fix.residualsBytes);
 
     this.device.queue.writeBuffer(this.splatsBuf!, 0, splatCopy);
-    this.device.queue.writeBuffer(this.residualsBuf!, 0, resCopy);
+    retire(this.device, this.residualsBuf);
+    this.residualsBuf = this.residuals(Math.max(1, resCopy.byteLength / (SPLAT_RESIDUAL_FLOATS * 4)));
+    this.invalidateBindGroups();
+    this.device.queue.writeBuffer(this.residualsBuf, 0, resCopy);
     this.residualsDirtyFromFixture = true;
     const ones = new Float32Array(new ArrayBuffer(fix.numSplats * 4));
     ones.fill(1.0);
@@ -3927,6 +4036,7 @@ export class RenderResources {
 
     const readBytes = w * h * 16;
     const readBuf = this.device.createBuffer({
+      label: 'flux, read',
       size: readBytes,
       usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
     });
@@ -4055,13 +4165,14 @@ export class RenderResources {
         this.dynamicStarsCpu,
         this.lodWeightsCpu,
         baseStarEnd,
-        this.currentDynamicCap,
+        this.dynamicCap,
         false, undefined, USE_GAS_FIELD ? projectedFraction(camLocal) : 0,
       );
       this.uploadDynamicSuffix(baseStarEnd, sfStats);
       activeTotalSlots = baseStarEnd + sfStats.dynamicPrimCount;
       if (!this.clusters.sources.length) this.uploadPopulationWeights(macroAndLodSlots, activeTotalSlots);
       this.dustVolume.markInputsChanged();
+      this.ensureProjected(activeTotalSlots);
       this.ensureBindGroups();
 
       if (tasks.length === 0) break;
@@ -4087,6 +4198,7 @@ export class RenderResources {
       false,
       stage,
     );
+    this.ensureProjected(activeTotalSlots);
     this.ensureBindGroups();
     // The brick tree builds a new scene asynchronously (its gas maps): a
     // capture marches the scene it was asked for.
@@ -4097,12 +4209,14 @@ export class RenderResources {
     if (flows.active) flows.upload(this.device.queue, this.splatsBuf!, this.lodWeightsBuf!, this.lodWeightsCpu, activeTotalSlots - flows.slots, camLocal);
 
     const linTex = isTauStage(stage) ? null : this.device.createTexture({
+      label: 'linear picture',
       size: [w, h, 1],
       format: 'rgba32float',
       usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
     });
     const bytesPerRow = Math.ceil((w * 16) / 256) * 256;
     const readBuf = this.device.createBuffer({
+      label: 'linear picture, read',
       size: bytesPerRow * h,
       usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
     });
