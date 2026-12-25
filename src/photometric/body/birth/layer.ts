@@ -107,7 +107,7 @@ export function pointsOf(b: Birth, flow: BirthTables['flow'], um: readonly numbe
 }
 
 interface Job { width: number; height: number; done: number; data: Float32Array<ArrayBuffer>; points: boolean; alone: 'boiled' | 'belts' | null; sand: boolean }
-interface View { centre: V3; e: ReturnType<typeof eyeOf>; w: { x: number; y: number; w: number; h: number }; near: V3; away: number; fwd: V3; texel: number; wide: number; high: number; still: boolean }
+interface View { centre: V3; e: ReturnType<typeof eyeOf>; w: { x: number; y: number; w: number; h: number }; near: V3; away: number; fwd: V3; texel: number; wide: number; high: number; still: boolean; /** The eye to seven digits: less than that is no other picture, and the mean of the passes goes on. */ key: string }
 type Bound = GPUBuffer | GPUBindingResource;
 export class BirthLayer implements PartLayer {
   readonly part = birthPart;
@@ -174,11 +174,11 @@ export class BirthLayer implements PartLayer {
     const cap = still ? WIDEST : MOVING, texel = Math.max(1, w.w / cap, w.h / cap), wide = Math.ceil(w.w / texel), high = Math.ceil(w.h / texel), aside = [(w.x + wide * texel / 2 - f.width / 2) / f.focal, -(w.y + high * texel / 2 - f.height / 2) / f.focal] as const;
     // The window's own middle on the image plane goes into the forward axis; rays are told from the point of the middle ray nearest the star.
     const fwd = e.fwd.map((x, i) => x + aside[0] * e.right[i]! + aside[1] * e.up[i]!) as V3, near = e.eye.map((x, i) => x + away * fwd[i]!) as V3;
-    return { centre, e, w, near, away, fwd, texel, wide, high, still };
+    return { centre, e, w, near, away, fwd, texel, wide, high, still, key: view };
   }
   /** Head of the trace's part, and the next pass if one is to be made. True: the trace must bind it again. */
   private give(v: View, row: number, data: Float32Array<ArrayBuffer>, light: number[], points: { at: V3; flux: number[]; which: number }[], shown: number, of: string, alone: 'boiled' | 'belts' | null, sand = false): boolean {
-    const q = this.device.queue, now = `${data.join()} ${of}`, fresh = this.room(v.wide, v.high);
+    const q = this.device.queue, now = `${v.key} ${v.wide} ${v.high} ${v.texel} ${light.join()} ${of}`, fresh = this.room(v.wide, v.high);
     if (now !== this.shown || fresh) { this.shown = now; this.done = 0; }
     const on = points.flatMap(p => {
       const to = p.at.map((x, k) => x - v.e.eye[k]!), a = (u: V3) => to[0]! * u[0] + to[1]! * u[1] + to[2]! * u[2], z = a(v.e.fwd);

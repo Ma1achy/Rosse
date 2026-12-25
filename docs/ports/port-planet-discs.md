@@ -1,3 +1,48 @@
 # Port: discs in which planets form
 
-Work in progress. Source branches: cloud/planet-discs-3, cloud/planet-discs-2, cloud/discs-systems.
+Reference: `cloud/planet-discs-3`, `cloud/planet-discs-2`, `cloud/discs-systems` (photoreal/tools/objects). Held against the old programs in numbers; drawn by the whole engine in software only, small and on coarse grids; never drawn on a graphics chip.
+
+A star whose sphere has `birth` (`body/scene.ts`) carries a disc. It is a part of the body trace (`src/photometric/body/birth/`, place `ball`), like the black hole's disc: its march writes a layer of its own, and the trace reads it between what is nearer and what is behind. One clock, one camera, one band system; no second renderer. Without such a star nothing is made or fetched.
+
+## Things
+
+"Blocks" are 8 x 8 texels (belts 4 x 4) that hold at least 1 % of the bright part's light. Both programs throw dice, so a part of every spread is noise of few passes. All marches compared at 120 to 240 texels wide on coarse grids, the same grid on both sides.
+
+| Thing | Old files | How it moved | Proof and tolerance | Still missing | Picture job |
+|---|---|---|---|---|---|
+| Dust on the star-centred grid, nine systems | planet-discs-3 `disc.py`, `Scene.__init__`, `scenes.py`; planet-discs-2 `volume.py` | Rust core, by line (`core/src/disc.rs`, `grid.rs`, `noise.rs`); records `record.ts` | `birth.test.ts`: 300 cells of each system. Tolerance 1e-6, found 5e-9; 2e-3 for `giants`, `vortex`, `companion` (their flows are half floats here), found 8e-4 | wedge that follows a near eye; lumps finer than the grid (off in the kept pictures) | all below |
+| Light scattered many times | discs-systems `transfer.py` scatter_mc; planet-discs-3 `Scene.many` | Rust core, by line, with numpy's own random numbers (`many.rs`) | 200 cells of each of eleven systems, 40,000 packets: median 1e-3, most 1e-3 (2e-2 for the three) in ln of light; found mostly 1e-7 | - | - |
+| Grain optics, star with its rim, planets' light | `dust.py`, `light.py` | by line (`optics.ts`) | 1e-6; star and planets 2e-4 (constants of the engine's Planck law) | - | - |
+| Heavy disc with its arms | `light.py` march | by line (`march.wgsl`) | blocks, median 1.000, 16 to 84 % .95 to 1.05 | - | `disc-heavy` |
+| Star being born | the same, with envelope, streamers, cavity | the same | median .999 to 1.000, 1 to 99 % .95 to 1.03 at 4.44 / 3 / 2 um | cloud's own field of stars (`look.py` sky): the galaxy's stars stand there | `disc-young` |
+| Disc boiled by a hot star, its nine neighbours, the glowing wall | `proplyd.py` | by line (`boiled.wgsl`, `boiled.ts`); the ten objects as the old program drew them | median 1.000, 1 to 99 % .98 to 1.03, whole light .1 % | infrared and longer waves (the old one had three colours of an eye only); the wall hangs in the directions the old picture saw it in | `disc-boiled` |
+| Gap shared by two giants, visible and millimetre | `light.py` own_disc; planet-discs-2 `sand.py` | by line (`march.wgsl`, `sand`) | visible: median 1.001 to 1.002, 16 to 84 % .98 to 1.03; 1.25 mm: median 1.001, 16 to 84 % .996 to 1.007 | - | `disc-giants` |
+| Edge-on with the solved jet | `light.py` jet, jet_at; the flow solved again here with `jets-2`, `jetrun.sh` | by line; the solved light as a file of 3 MB (`flow/jet.gz`, 8 bits, fourth root) | median 1.000, 16 to 84 % .98 to 1.02; jet's light in a slice within .6 % | - | `disc-edge-on` |
+| Vortex, snow lines, companion, infall, three planets, broken | `scenes.py` | the same march | dust and light as above; marches of `vortex` (21 / 12.8 / 7.7 um: median .994 to 1.007) and `broken` (1.002 to 1.004) only | marches of `snow`, `companion`, `infall` were not compared one by one | `disc-vortex`, `-snow`, `-companion`, `-infall`, `-main`, `-broken` |
+| Second pass: broken disc, near infrared, millimetres | planet-discs-2 `volume.py`, `light.py` | core (`second.rs`) and by line (`second` in `march.wgsl`) with its painted jet and wind | dust 1e-6 (found 5e-9); `broken-2` median 1.001 to 1.003, `main-2` at 2.2 / 1.65 / 1.22 um 1.001 to 1.004 | systems of ten seeds (`seeded`), the second pass's own `heavy` and `young` | `disc-broken-2`, `disc-main-2`, `disc-millimetres` |
+| Debris: needle, ring off centre, clumps, zodiacal light | discs-systems `belts.py`, `sheets.py` debris | by line (`belts.wgsl`, `belts.ts`) | median 1.000; 1 to 99 % .91 to 1.08 (needle, ring), .94 to 1.06, .995 to 1.005 | - | `disc-needle`, `-off-centre`, `-clumps`, `-zodiacal` |
+| One system at 10, 100 and 5,000 million years | the same; belts as `system.py` generated them (key 79) | the same | 1.25 mm at 10 million years: median 1.000, 1 to 99 % .97 to 1.02; the other two differ only by their depths and star | **the ages .1 and 1 million years**: they had a third renderer (`field.py`, `Thermal`, `star_columns`, `march` of `transfer.py`), not ported; the maps of orbits; the generator `system.py` | `disc-age-10`, `-age-100`, `-age-5000` |
+
+Proof is of numbers along rays. Not proven: how it looks through the engine's camera and film at full size, how fast it is, and that it runs on a graphics chip.
+
+## Changed, and why
+
+- The grid is kept as half floats of 65536 times the density. More than 1 g/cm2 an au is cut: that is a depth of ten thousand an au, and nothing is seen in it. Radii and latitudes where the law gives no dust are not kept.
+- Places along a ray are told from its point nearest the star: in 32 bits an eye 20,000 au away could not tell them apart.
+- A channel of many wavelengths takes its optics at their mean wavelength and its light over all of them. The old code had one wavelength a channel.
+- From 100 um on, cold sand is drawn instead of warm dust, as the old code had two programs. Its beam of 3 au is made by spreading the rays, not by blurring the picture. The picture is light; the old one showed it in false colours of temperature.
+- The star is shown at 2 % of its light (.5 % in the infrared of the second pass, not at all in belts and millimetres), as the old pictures had it behind a small screen.
+- The old exposure, white balance and glare are the engine's camera now.
+- The light of the boiled disc had no unit. It is set from the photons of the hot star: `boiled.ts`.
+- `since`: a scene's record holds for the moment one comes to it. From then on the pattern turns, billows go on and the rim's tilt goes round by the clock, in steps of .625 years, as the old clip had it (`planet-discs-2/clip.py`). While the next step is made the last one stands.
+- The two halves of the core's work are asked of a crew of workers of its own, which ends when the tables are whole: they need a block of numbers too large to go with each job of the shared queue.
+
+## Cost
+
+Counted, not timed on a chip. The whole grid of `heavy` is 540 x 100 x 768 cells, some 330 MB; that of `young` 640 MB; of `broken-2` and `main-2` 1 GB. A quick grid of an eighth of the cells stands first. If the card has no room for the whole one, the quick one stays. The core takes minutes on few processor cores. A layer has at most 1600 x 1600 texels, 640 while the eye moves; at rest 8 passes (48 in millimetres), one a picture, in strips of 16,384 texels.
+
+The grid textures are made as render targets: a browser clears a texture before its first part is written, and does it for others through a buffer as large as the whole texture. In software that lost the device at 990 MB. Whether it holds on Metal is not known.
+
+## Tools
+
+`node tools/birth/march.mjs OUT.f32 '{"kind":"heavy"}'` draws one disc with the engine's layer in software; `tools/birth/compare.py`, `compare-2.py`, `compare-boiled.py`, `compare-belts.py` set it beside the old programs; `reference.py`, `reference-2.py` made the numbers of the test; `pack-flows.py`, `pack-jet.py` made the files in `flow/`. `tools/systems/capture.mjs` takes `disc` in a job: the whole engine.
