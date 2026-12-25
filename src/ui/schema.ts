@@ -582,6 +582,13 @@ export function createSchema(session: RendererSession, actions: {
   o('numbersDetail', 'Pixels a ray', {...shows(), tier: 'advanced', range: [1, 8, 1], read: () => obs.numbersDetail ?? 2, help: 'Bounds the cost: 2 takes a quarter of the rays of 1.'});
   o('numbersLegend', 'Scale on the picture', {...shows(), read: () => obs.numbersLegend !== false});
 
+  // By something other than the light that is there (senses/).
+  section = 'Other senses';
+  o('sense', 'See by', {visibleWhen: () => !!obs.sense || session.senses && !!(session.starSystem?.scene ?? session.renderer.bodies), read: () => obs.sense ?? 'light', write: v => { obs.sense = v === 'light' ? undefined : v as typeof obs.sense; }, options: {Light: 'light', Echoes: 'sound', 'Laser distance': 'laser'},
+    help: 'Echoes of knocks in the air of a world, or how far a laser goes. Colours are a key, not light.'});
+  o('senseAt', 'Time after the knock', {visibleWhen: () => obs.sense === 'sound', range: [0, 4, .01], read: () => obs.senseAt ?? .12});
+  o('senseLegend', 'Key on the picture', {visibleWhen: () => !!obs.sense, read: () => obs.senseLegend !== false});
+
   section = 'Dark matter';
   p('haloModel', 'Halo behind the rotation curve', {tier: 'advanced', read: () => params.haloModel ?? 'hernquist',
     options: {'As before': 'hernquist', 'Corrected (same as this view)': 'contracted'},

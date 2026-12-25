@@ -131,6 +131,7 @@ export class RendererOwner {
   getDebugOctreeBoxes() { return this.resources?.getDebugOctreeBoxes() ?? []; }
   getDebugOctree(channel: 'dust' | 'gas' | 'ionised') { return this.resources?.getDebugOctree(channel) ?? { nodes: [], rootLevel: 0 }; }
   probeOctree(eye: [number, number, number], dir: [number, number, number], pix: number) { return this.resources?.probeOctree(eye, dir, pix) ?? null; }
+  get structure() { return this.resources?.structure ?? null; }
   getStructureAnchors() { return this.resources?.getStructureAnchors() ?? []; }
   isGpuQueueSaturated(edit = false) { return !this.ready || !!this.resources?.isGpuQueueSaturated(edit); }
   async waitForGpuIdle() { await this.current.waitForGpuIdle(); }
