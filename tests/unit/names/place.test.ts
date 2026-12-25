@@ -96,7 +96,7 @@ describe('the bytes are frozen', () => {
   it('a system of the scene list goes by its name, and no other word does', () => {
     const r: PlaceRecord = { ...foot, system: 'wet-world', state: undefined, camera: { ...foot.camera, frame: 'wet-world/world/ground' } };
     for (const size of ['whole', 'core'] as const) expect(readPlace(writePlace(r, size))!.record).toMatchObject({ system: 'wet-world', camera: { frame: 'wet-world/world/ground', walking: true } });
-    for (const system of ['Wet world', 'system-5', '', 'x', '../a', 'a'.repeat(16)]) if (system) expect(() => writePlace({ ...r, system }, 'core')).toThrow();
+    for (const system of ['Wet world', 'system-5', '', 'x', '../a', 'Wet-world', 'a'.repeat(32)]) if (system) expect(() => writePlace({ ...r, system }, 'core')).toThrow();
     const v: SavedPlace = saved(state('spiral'), { system: 'wet-world', place: { frame: 'wet-world/world', offset: [1, 2, 3] } }); expect(toSaved(readPlace(writePlace(fromSaved(v, 'spiral')!, 'whole'))!.record, state('barred'))).toEqual(v);
   });
   it('the seed of another universe comes back in both sizes and in a link; the usual one costs nothing and is never written', () => {
