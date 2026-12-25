@@ -193,6 +193,7 @@ import { DarkMatterPass } from './gpu/dark-matter';
 import { FirstLight, type Eye as FirstEye } from './gpu/first-light';
 import { firstLightOf, standsAt, type FirstLightSettings } from '../early/settings';
 import { zAt } from '../early/far';
+import { EARLY, WEB } from '../early/ask';
 import { EarlyWeb } from './gpu/early-web';
 import { FirstGas } from './gpu/first-gas';
 import { webViewOf, type WebView } from '../early/web-view';
@@ -740,11 +741,11 @@ export class RenderResources {
     // The web, over the picture: without the universe's sky, from the place of its usual home.
     this.webDrawn = fixture ? null : webViewOf(obs, seedOf(obs), { eye: place?.place ?? [136.5, 224, 123.5], rows: [row(0), row(3), row(6)], tan: camera.width / 2 / focal });
     if (this.webDrawn) (this.earlyWeb ??= this.lease!.scope('The web', () => new EarlyWeb(this.device!))).update(this.jobs, this.webDrawn, camera.width, camera.height, this.dustVolume.converge);
-    else if (this.earlyWeb) { this.earlyWeb.destroy(); this.earlyWeb = undefined; }
+    else if (this.earlyWeb) { this.earlyWeb.destroy(); this.earlyWeb = undefined; this.jobs.begin(WEB); }
     if (obs.web === 'bubble' && !fixture) (this.firstGas ??= this.lease!.scope('The first gas', () => new FirstGas(this.device!))).update(this.jobs, seedOf(obs), camera.width, camera.height, this.dustVolume.converge);
-    else if (this.firstGas) { this.firstGas.destroy(); this.firstGas = undefined; }
+    else if (this.firstGas) { this.firstGas.destroy(); this.firstGas = undefined; this.jobs.begin(WEB); }
     const at = standsAt(obs, place?.at ?? null), settings = fixture ? null : firstLightOf(obs, obs.surveyPreset === 'custom_lambda', waves, zAt(Math.hypot(...at)), at);
-    if (!settings) { this.firstDrawn = null; if (this.firstLight?.drop()) this.invalidateBindGroups(); return; }
+    if (!settings) { this.firstDrawn = null; if (this.firstLight?.drop()) { this.invalidateBindGroups(); this.jobs.begin(EARLY); } return; }
     const eye: FirstEye = { rows: [row(0), row(3), row(6)], focal, width: camera.width, height: camera.height, at };
     this.firstDrawn = { settings, eye, waves };
     if (this.firstLights.update(this.jobs, settings, eye, waves, this.dustVolume.converge)) this.invalidateBindGroups();

@@ -29,7 +29,9 @@ export class FirstLight {
   private readonly uniform: GPUBuffer; private readonly tables: GPUBuffer; private readonly none2: GPUTexture; private readonly none3: GPUTexture; private readonly none: GPUTexture;
   private pool: Pool = { size: 0 };
   private plane: GPUTexture | undefined; private draft: GPUTexture | undefined; private whole: GPUTexture | undefined;
-  private readonly module: GPUShaderModule;
+  private made?: GPUShaderModule;
+  /** Read by the compiler at first use: most pictures never need it. */
+  private get module(): GPUShaderModule { return this.made ??= this.device.createShaderModule({ label: 'first light', code: wgsl }); }
   private pipe?: GPUComputePipeline; private asked = false;
   private readonly sheets = new Map<GPUTextureFormat, GPURenderPipeline>();
   private grain?: { texture: GPUTexture; mean: number; spread: number };
@@ -42,7 +44,6 @@ export class FirstLight {
 
   constructor(private readonly device: GPUDevice, private readonly renew: () => void) {
     const u = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST;
-    this.module = device.createShaderModule({ label: 'first light', code: wgsl });
     this.uniform = device.createBuffer({ label: 'first light view', size: PACE * (STRIPS + 1), usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.tables = device.createBuffer({ label: 'first light tables', size: 16 * (LUT.size + 600), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     this.none2 = device.createTexture({ label: 'first light: none', size: [2, 1], format: 'rgba16float', usage: u });
