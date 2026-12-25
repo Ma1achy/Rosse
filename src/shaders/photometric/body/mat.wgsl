@@ -1,0 +1,23 @@
+// The dark growth in the body trace (src/photometric/body/mat.ts puts this in): what it leaves of the light of its star, the same share of every wave, and the heat of its shells. Two decks hang over the surface, so it has depth at the edge.
+// Its rows are among the shared tables, in the layer that the Sun's rows name (sun.wgsl, row 8): row of its ball, cut, softness, share of the light held back; light of a shell's heat; places a side of the map, 0 while there is none.
+const MAT_THICK = 2.6;
+fn mat_first() -> u32 { return u32(sun_row(8u).y); }
+fn mat_here(b: Ball) -> bool { return sun_row(8u).y > 0.0 && table_texel(mat_first(), 0u).x == f32(b.id); }
+// Twin of matDepth in star-life/mat.ts.
+fn mat_depth(f: f32, cut: f32, soft: f32) -> f32 { let x = max((f - cut) / soft, 0.0); let v = max((f - cut) / soft + 0.9, 0.0); return MAT_THICK * (0.55 * x * x / (1.0 + 0.55 * x * x) + 0.055 * v * v / (1.0 + v * v)); }
+fn mat_place(i: u32) -> vec2f { let v = table_texel(mat_first() + 1u, i / 4u)[i % 4u]; let a = floor(v / 4096.0); return vec2f(a, v - a * 4096.0) * (5.0 / 4095.0) - 2.5; }
+fn mat_read(n: vec3f, side: u32) -> vec2f {
+  let a = abs(n); var face = 0u; var p = vec2f(0.0);
+  if (a.x >= a.y && a.x >= a.z) { face = u32(n.x < 0.0); p = n.yz / a.x; } else if (a.y >= a.z) { face = 2u + u32(n.y < 0.0); p = n.xz / a.y; } else { face = 4u + u32(n.z < 0.0); p = n.xy / a.z; }
+  let q = clamp((atan(p) * 0.63661977 + 0.5) * f32(side - 1u), vec2f(0.0), vec2f(f32(side) - 1.001)); let i = vec2u(q); let f = q - floor(q); let o = (face * side + i.y) * side + i.x;
+  return mix(mix(mat_place(o), mat_place(o + 1u), f.x), mix(mat_place(o + side), mat_place(o + side + 1u), f.x), f.y);
+}
+// Share of the light let through. off: from the star's middle to the ray where it passes nearest, radii, on the view's axes; on: the ray meets the star.
+fn mat_through(off: vec3f, d: vec3f, on: bool) -> f32 {
+  let head = table_texel(mat_first(), 0u); let side = u32(table_texel(mat_first(), 1u).w); if (side == 0u) { return select(1.0, 1.0 - head.w, on); }
+  let low = dot(off, off); var tau = 0.0;
+  for (var k = 0; k < 2; k++) {
+    let R = select(1.004, 1.010, k == 1); let h = R * R - low; if (h <= 0.0) { continue; } let half = sqrt(h); let cut = head.y + select(0.0, 0.22 * head.z, k == 1);
+    for (var e = 0; e < select(2, 1, on); e++) { let n = (off + d * select(-half, half, e == 1)) / R; let f = mat_read(normalize(sun_own(n)), side)[k]; tau += mat_depth(f, cut, head.z) * select(0.6, 0.4, k == 1) / max(half / R, 0.16); }
+  } return exp(-tau);
+}
