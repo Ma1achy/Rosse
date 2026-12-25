@@ -20,7 +20,7 @@
 | Matter of the web | `web_view.py` | the splat by line in WGSL (`early-web.wgsl`); matter from the engine's field | same input to both: correlation 0.998 (matter) and 0.999 (heat), means within 0.7 %, 4 to 6 % rms | | 10 to 12 |
 | Galaxies on the web | `web_view.py` | the stamps by line; the galaxies are the engine's | looked at only | streaks at speed | 10 to 12 |
 | Flight outward | `flight.py` path, picture | by line (`flightWay`, `webViewOf`) | 1e-4 | streaks, the melt of the gas at speed, the opening, the 21 cm view of the dark ages | 13 |
-| First galaxy in its bubble | `glow_view.py`, `scenes.py` | block and fronts in the workers, march in WGSL (`first-gas.wgsl`) | block within 5 % of the rms, fronts within one step of the old walk | **the march has not been compared with the old one**; galaxies in the bubble are not drawn | 14 |
+| First galaxy in its bubble | `glow_view.py`, `scenes.py` | block and fronts in the workers, march in WGSL (`first-gas.wgsl`) | block within 5 % of the rms, fronts within one step of the old walk; march on the old block and fronts, 320 x 180: means within 5e-5, correlation 0.999, 5 % rms from another random start | galaxies in the bubble are not drawn; its light comes from the old program's count of photons, not from the engine's galaxies there | 14 |
 | When a place is cleared | `gas.py`, `bubble_clock.json` | by line (`clearedAt`) | 2e-3 | tested, but **no picture uses it** | |
 
 Not ported: `foreground.py` (a stand-in for a galaxy in front: the engine's own galaxy takes its place, so `fullsky-galaxy.png` and `bands.png` have no like here), `ages.png`, first stars, first explosion, quasar halo, close views of early galaxies, the instruments' beams and noise.
@@ -39,6 +39,7 @@ Not ported: `foreground.py` (a stand-in for a galaxy in front: the engine's own 
 - **Drawn at a chosen wavelength only.** Cameras with bands of their own take the mean of the sky out of what they measure, so their pictures do not change. On the flight the wall is there in every band that sees it.
 - **Contrast 1 is the default** and looks perfectly even; the interface says so. The contrasts written on `approach.png` are in `pictureGain`.
 - **The four views lie over the finished picture,** like the view of dark matter: they are labelled, not light. The first light itself is added under the dust by the sky's shader, and bent where the deep field is.
+- **With `firstLightMatched` the mean sky has the brightness of a galaxy's disc** (20 mag a square arcsecond): its true one is black or blinding. The old pictures were each developed to their own median.
 - A galaxy's dust is not yet warmed by the first light.
 
 ## Memory and time
@@ -77,4 +78,4 @@ For a real card, 1920 x 1080. "Along the axis" is the direction (1, .3, .2) of t
 | 13 | `web: 'flight'`, `webGone` from `flightWay()` | its own | `flight.mp4` |
 | 14 | `web: 'bubble'` | its own | `first_galaxy_bubble.png` |
 
-Tools: `tools/early/look.mjs` and `web.mjs` run the shaders on numbers of the old programs, `web-picture.mjs` draws the web without the page, `fixtures.py` makes the tests' numbers, `build.mjs` builds the core.
+Tools: `tools/early/look.mjs` and `web.mjs` run the shaders on numbers of the old programs, `gas.mjs` the bubble's, `web-picture.mjs` draws the web without the page, `fixtures.py` makes the tests' numbers, `build.mjs` builds the core.
