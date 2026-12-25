@@ -6,6 +6,9 @@
  */
 import { Table } from '../../engine/table';
 import type { Jobs } from '../../engine/jobs';
+import type { Item } from '../../engine/kind';
+import type { Part, Tree } from '../../kinds/tree/index';
+import { stood, type Branch } from '../../small/branch';
 import { cameraPlace, type CameraState, type FlightFrames } from '../../core/camera';
 import { convert } from '../../core/frames';
 import { computePipeline } from '../gpu/pipelines';
@@ -89,10 +92,12 @@ export class SmallLayer implements PartLayer {
   private readonly rests: (Held | null)[] = [null, null];
   private clock = 0; private still = 0; private lastLook = ''; private frame = 0; private lacking = false; private timing = false; private told = true; private deaf?: () => void; private queue: Jobs | null = null;
   private crowd: Crowd | null = null;
-  constructor(private readonly device: GPUDevice, private readonly ready: () => void, private readonly jobs: () => Jobs) {
+  constructor(private readonly device: GPUDevice, private readonly ready: () => void, private readonly jobs: () => Jobs, /** Puts the leaf's tree on its ground, where there is anybody to draw it. */ private readonly plant?: (ground: string, tree: Item<Tree, Part>) => void) {
     this.data = device.createBuffer({ label: 'small world', size: 16 * (SmallRows.rows + MOST_PAGES * PageRows.rows), usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.sheets = device.createTexture({ label: 'small world, sheets', format: 'rgba8unorm', size: [SHEET.width, SHEET.height, SHEET.layers], usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.STORAGE_BINDING });
   }
+  /** Set by tools: false for the pictures of a flight, where no view stands still long enough for a page of its own. */
+  static stills = true;
   static wanted(scene: BodyScene) { return !!scene.small?.length; }
   wanted(scene: BodyScene) { return SmallLayer.wanted(scene); }
   /** Pages or paths of light are still to come. */
@@ -102,12 +107,13 @@ export class SmallLayer implements PartLayer {
   write(f: BodyFrame, bands: Bands, scene: BodyScene, from: { camera: CameraState; frames: FlightFrames; seconds?: number }): void {
     const cut = !Number.isFinite(from.seconds ?? 0), dt = Math.min(Math.max(from.seconds ?? 0, 0), 0.1), now = this.clock += dt; this.frame++;
     this.lacking = this.timing = false; this.crowd?.rest();
+    if (scene.frame.id !== this.sceneOf) { this.sceneOf = scene.frame.id; this.plantedAt = ''; }
     const best = this.nearest(scene, from, f), out = new Float32Array(this.data.size / 4);
     if (best) {
       const { thing, view } = best, l = LADDERS[thing.id], w = this.weightsOf(l, view), look = view.look, sign = [look.x, look.y, look.field, ...look.corners.flat()].map(x => (x / look.field).toFixed(4)).join() + look.field.toPrecision(5) + f.width;
       this.still = sign === this.lastLook ? this.still + dt : cut ? REST_S : 0; if (sign !== this.lastLook) this.own.clear();
       this.lastLook = sign;
-      this.take(now, cut);
+      this.take(now, cut); this.grow(thing, best.ground, from.frames);
       const shown = this.plan(l, w, look, f, now), cell = l.stages.findIndex(s => s.live), cw = cell < 0 ? 0 : w[cell]!;
       const from2 = SmallRows.rows, sheetAt = (h: Held, rest: number) => rest ? { layer: SHEET.rest + h.slot, x: 0, y: 0 } : { layer: Math.floor(h.slot / 9), x: h.slot % SHEET.across * 640 / SHEET.width, y: Math.floor(h.slot % 9 / SHEET.across) * 480 / SHEET.height };
       // Before the shares are told: whether there is a picture of the cell.
@@ -132,6 +138,16 @@ export class SmallLayer implements PartLayer {
     if (this.told !== !this.lacking) Object.assign(globalThis, { __smallReady: this.told = !this.lacking });
   }
 
+  private branch: Branch | null = null; private plantedAt = ''; private sceneOf = '';
+  /** The tree that the leaf hangs from. It waits until the height of the land is known. */
+  private grow(thing: SmallThing, ground: string, frames: FlightFrames): void {
+    const solid = frames.solid?.find(s => s.ground.id === ground), frame = frames.known.find(k => k.id === smallFrameId(ground, thing.id));
+    if (!this.plant || thing.id !== 'leaf' || !frame || !solid?.height || solid.waits) return;
+    if (!this.branch) { this.asks().ask(smallWork, 'tree', { highM: thing.aboveM }, 1); return; }
+    const at = JSON.stringify([ground, frame.offset]), unit = (v: readonly number[]): V3 => { const l = Math.hypot(...v); return v.map(x => x / l) as unknown as V3; };
+    if (at === this.plantedAt) return;
+    this.plantedAt = at; this.plant(ground, stood(this.branch, ground, [...frame.offset], [...unit(thing.front)] as [number, number, number], [...unit(thing.up)] as [number, number, number]));
+  }
   /** Deep inside a cell its picture is all there is, however the eye turns. */
   private weightsOf(l: Ladder, v: SheetView): number[] { const live = l.stages.findIndex(s => s.live); return live >= 0 && Math.hypot(...v.eye) < 2e-7 ? l.stages.map((_, i) => Number(i === live)) : weights(l, v.look.field); }
   private nearest(scene: BodyScene, from: { camera: CameraState; frames: FlightFrames }, f: BodyFrame): { thing: SmallThing; view: SheetView; ground: string } | null {
@@ -147,12 +163,13 @@ export class SmallLayer implements PartLayer {
     return best;
   }
 
+  private asks(): Jobs { if (!this.queue) { this.queue = this.jobs(); this.deaf = this.queue.onDone(this.ready); } return this.queue; }
   private ask(p: Page, priority: number): void {
-    if (!this.queue) { this.queue = this.jobs(); this.deaf = this.queue.onDone(this.ready); }
-    this.queue.ask(smallWork, 'page', p, priority);
+    this.asks().ask(smallWork, 'page', p, priority);
   }
   private take(now: number, cut: boolean): void {
     for (const { key, made } of this.queue?.take<MadePage | object>(smallWork, 2 ** 25) ?? []) {
+      if (key.startsWith('small|tree|')) { this.branch = made as Branch; continue; }
       if (key.startsWith('small|seats|')) { this.crowd?.fill(made as ReturnType<typeof smallWork.jobs.seats.run>); continue; }
       const page = JSON.parse(key.slice('small|page|'.length)) as Page, { rgba, tone } = made as MadePage, came = cut ? -Infinity : now, rest = page.w !== 640 || page.h !== 480 || !this.keys.has(nameOf(page));
       let origin: [number, number, number], slot: number;
@@ -184,6 +201,7 @@ export class SmallLayer implements PartLayer {
         out.push({ page: outer.p, kind: 0, share: w[i]!, first: true, on, gain: t?.[0] ?? ONE, shift: t?.[1] ?? NONE });
         if (inner?.had && on > 0) out.push({ page: inner.p, kind: 1, share: w[i]!, first: false, on, gain: t![2], shift: t![3] });
       }
+      if (!SmallLayer.stills) return;
       const rest = this.own.get(s.id) ?? restPage(l, s, look, f.width, REST_PIXELS[s.id] ?? REST_MOST); this.own.set(s.id, rest);
       // On a small screen it may be a key page itself.
       if (this.keys.has(nameOf(rest))) return;
@@ -215,7 +233,7 @@ export class SmallLayer implements PartLayer {
 
   private cell(view: SheetView, w: number, f: BodyFrame): [number, number] {
     this.crowd ??= new Crowd(this.device, this.sheets, this.ready);
-    if (!this.crowd.seated) { if (!this.queue) this.ask(keyPage(LADDERS.pond, LADDERS.pond.stages[0]!, 6, { x: 0, y: 0, corners: [], field: 1e-4 }), 0.1); this.queue!.ask(smallWork, 'seats', { seed: 1 }, 100 * w); }
+    if (!this.crowd.seated) { this.asks().ask(smallWork, 'seats', { seed: 1 }, 100 * w); }
     const turn = LADDERS.pond.stages.find(s => s.live)!.turn, c = Math.cos(turn), n = Math.sin(turn), nm = (v: V3, k: number): V3 => [(v[0] * c + v[1] * n) * k, (v[1] * c - v[0] * n) * k, v[2] * k];
     const size = this.crowd.see(nm(view.eye, 1e9), view.axes.map(a => nm(a, 1)) as unknown as [V3, V3, V3], f);
     if (this.crowd.waits) this.lacking = true;

@@ -20,7 +20,9 @@ export const SMALL_SCENES: readonly SmallScene[] = [
 /** A place on the wet world 52 m over its sea, the sun 9 degrees up; on the ground's axes the sun stands along -x. The eye looks towards the sun and a little down: the leaf is lit from behind. */
 const UP: V3 = [-0.1505, -0.962, -0.2277], unit = (v: V3): V3 => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; };
 const FRONT: V3 = (() => { const u = unit(UP), s: V3 = [-1, 0, 0], along = s[0] * u[0], flat = unit([s[0] - along * u[0], -along * u[1], -along * u[2]]); return unit([u[0] * 0.07 - flat[0], u[1] * 0.07 - flat[1], u[2] * 0.07 - flat[2]]); })();
-export const thingAt = (id: ThingId): SmallThing => ({ id, on: 'world', up: UP, aboveM: 1.6, front: FRONT, top: UP });
+/** Height of the leaf over the land, m: that of shoots at the rim of its oak (branch.ts); a drop lies on a glass at hand. */
+export const LEAF_HIGH_M = 7.7;
+export const thingAt = (id: ThingId): SmallThing => ({ id, on: 'world', up: UP, aboveM: id === 'leaf' ? LEAF_HIGH_M : 1.6, front: FRONT, top: UP });
 /** The world stands still in its star's light, so that the hour is that of the picture on any date. No clouds: the sun is low. */
 export function smallScene(s: SmallScene): BodyScene {
   const scene = livingScene('wet', { clouds: 'off' }), world = scene.spheres.find(b => b.id === 'world')!;

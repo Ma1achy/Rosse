@@ -6,7 +6,7 @@ import { systemFrames } from '../../../src/photometric/body/scene';
 import { MILKY_WAY_KPC_PER_UNIT } from '../../../src/photometric/milky-way';
 import { flightFrames } from '../../../src/photometric/scene/frames';
 import { LADDERS, aimAt } from '../../../src/small/ladder';
-import { SMALL_SCENES, cameraAt, frameOf, halfOf, smallScene } from '../../../src/small/scenes';
+import { LEAF_HIGH_M, SMALL_SCENES, cameraAt, frameOf, halfOf, smallScene } from '../../../src/small/scenes';
 import { onSheet } from '../../../src/small/thing';
 import { poseAt } from '../../../src/small/way';
 import { moved, smallNow, told } from '../../../src/ui/small';
@@ -27,7 +27,7 @@ describe('a leaf in a star system', () => {
     const r = cameraRotationMatrix(at(0.115)), row = (k: number) => onSheet(convertVector([r[k]!, r[k + 1]!, r[k + 2]!], frames.scene, frame)).map(x => x * 1); expect(row(0)[0]).toBeGreaterThan(0); expect(row(3)[1]).toBeLessThan(0); expect(row(6)[2]).toBeGreaterThan(0);
   });
   it('stands upright over the land, before a low sun', () => {
-    const s = scene.spheres, w = s.find(b => b.id === 'world')!, ground = frames.solid!.find(x => x.frame.id.endsWith('/world'))!, eye = convert(cameraPlace(at(0.115), frames), ground.ground).offset, up = Math.hypot(...eye) - w.radiusM; expect(up).toBeGreaterThan(1.4); expect(up).toBeLessThan(1.9);
+    const s = scene.spheres, w = s.find(b => b.id === 'world')!, ground = frames.solid!.find(x => x.frame.id.endsWith('/world'))!, eye = convert(cameraPlace(at(0.115), frames), ground.ground).offset, up = Math.hypot(...eye) - w.radiusM; expect(up).toBeGreaterThan(LEAF_HIGH_M - 0.2); expect(up).toBeLessThan(LEAF_HIGH_M + 0.3);
     const sun = convertVector(s[0]!.position.map((x, i) => x - w.position[i]!) as [number, number, number], scene.frame, frame), l = Math.hypot(...sun), v = onSheet(sun).map(x => x / l); expect(v[2]).toBeLessThan(-0.9);
   });
   it('lets one fly to it and never through it, slower the nearer', () => {

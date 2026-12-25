@@ -1,5 +1,6 @@
 /** The makers of pages, off the page's thread: the one place that knows which old program draws which stage. */
 import type { JobSource } from '../engine/jobs';
+import { branch, type Branch } from './branch';
 import { inIce } from './bacterium';
 import { seats } from './cell';
 import { LADDERS, STEP, type Page } from './ladder';
@@ -25,6 +26,6 @@ export function makePage(p: Page): MadePage {
   return { rgba, tone };
 }
 /** Asked through the engine's one queue. What is made is kept between visits. */
-export const smallWork: JobSource & { jobs: { page: { estimateMs: number; keep: string; run(p: Page): MadePage }; seats: { estimateMs: number; keep: string; run(p: { seed: number }): ReturnType<typeof seats> } } } = {
-  id: 'small', jobs: { page: { estimateMs: 4000, keep: 'small pages 1', run: makePage }, seats: { estimateMs: 2000, keep: 'small seats 1', run: p => seats(130, p.seed) } },
+export const smallWork: JobSource & { jobs: { page: { estimateMs: number; keep: string; run(p: Page): MadePage }; seats: { estimateMs: number; keep: string; run(p: { seed: number }): ReturnType<typeof seats> }; tree: { estimateMs: number; run(p: { highM: number }): Branch } } } = {
+  id: 'small', jobs: { page: { estimateMs: 4000, keep: 'small pages 1', run: makePage }, seats: { estimateMs: 2000, keep: 'small seats 1', run: p => seats(130, p.seed) }, tree: { estimateMs: 600, run: branch } },
 };

@@ -1,6 +1,8 @@
 /** The star system's layer on the graphics card: what the galaxy's passes read of it (docs/planet-architecture.md 2.11, 3.3). */
 import { Table } from '../../engine/table';
 import type { Jobs } from '../../engine/jobs';
+import type { Item } from '../../engine/kind';
+import type { Part, Tree } from '../../kinds/tree/index';
 import { noteFault } from '../../core/spawn';
 import { computePipeline } from '../gpu/pipelines';
 import { retire } from '../gpu/retired';
@@ -52,7 +54,7 @@ const PARTS: { id: string; wanted(scene: BodyScene): boolean; make(device: GPUDe
   { id: 'living', wanted: LivingPass.wanted, make: (d, ready) => new LivingPass(d, ready) },
   { id: 'close', wanted: CloseGround.wanted, make: d => new CloseGround(d) },
   { id: 'thrown', wanted: ThrownLayer.wanted, make: () => new ThrownLayer() },
-  { id: 'small', wanted: SmallLayer.wanted, make: (d, ready, pass) => new SmallLayer(d, ready, () => pass.jobs()) },
+  { id: 'small', wanted: SmallLayer.wanted, make: (d, ready, pass) => new SmallLayer(d, ready, () => pass.jobs(), (ground, tree) => pass.plant?.(ground, tree)) },
   { id: 'zodiac', wanted: ZodiacLayer.wanted, make: d => new ZodiacLayer(d) },
 ];
 
@@ -90,6 +92,8 @@ export class BodyPass {
   private made?: GPUComputePipeline;
   /** Optional parts (parts.ts), each made with the first scene that has it; the trace with a set of them is made in the background, and until then the largest set that is ready is drawn. */
   private readonly layers: (PartLayer | undefined)[] = []; private readonly sets = new Map<string, GPUComputePipeline | null>(); private drawn: PartLayer[] = [];
+  /** Lent by the renderer: stands the tree of a small world's leaf on its ground. */
+  plant?: (ground: string, tree: Item<Tree, Part>) => void;
   /** The engine's one queue of work, lent by the renderer. */
   jobs: () => Jobs = () => { throw new Error('No queue of work was lent to the body pass'); };
   /** Parts that are left out (gpu/losses.ts): the trace is then what it is while their shader is still being made. */
