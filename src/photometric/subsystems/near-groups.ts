@@ -326,12 +326,12 @@ export class NearGroups {
     // The cone's room for turning; how much of it is left.
     const room = Math.min(.25 * half + .07, 2 * half), wide = half + room > 1.6 ? Math.PI : half + room;
     const left = (v: NearView) => v.half >= Math.PI ? 1 : (v.half - half - turn(v.ahead, ahead)) / room;
-    if (this.fresh) { const { records: _, ...rest } = this.fresh; this.shown = rest; this.slot = -1; }
+    if (!this.copies) this.copy = null;
+    if (this.fresh) { const { records, ...rest } = this.fresh; if (this.copies) this.copy = records.slice(0, rest.count * STRIDE); this.shown = rest; this.slot = -1; }
     const was = this.shown?.view;
     // The faintest stars drawn are the nearest, and a step may be only a small part of their distance.
     const step = Math.min(1e-3, .05 * shownTo(lightOf(8), picture.limit) / REACH);
     const stale = !was || from(was) > step || left(was) < .5 || was.half > 1.5 * wide || Math.abs(was.limit - picture.limit) > .05 || this.copies && !this.copy;
-    if (!this.copies) this.copy = null;
     this.pending = stale;
     if (stale && !this.asked) {
       const view = { eye: [...eye], ahead: [...ahead], half: wide, limit: picture.limit };
@@ -354,7 +354,7 @@ export class NearGroups {
 
   private take(view: NearView, list: NearList) {
     this.receive(view, list);
-    const { records: _, ...rest } = this.fresh!;
+    const { records, ...rest } = this.fresh!; if (this.copies) this.copy = records.slice(0, rest.count * STRIDE);
     this.shown = rest; this.slot = -1; this.pending = false;
   }
 
@@ -390,7 +390,6 @@ export class NearGroups {
         this.buffer = device.createBuffer({ label: 'near stars', size: Math.min(NEAR_CAP, Math.ceil(n * 1.25)) * bytes, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC });
       }
       device.queue.writeBuffer(this.buffer, 0, fresh.records.buffer, 0, n * bytes);
-      if (this.copies) this.copy = fresh.records.slice(0, n * STRIDE);
       this.spare = fresh.records;
       this.fresh = undefined;
     }
