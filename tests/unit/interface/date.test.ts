@@ -18,7 +18,7 @@ it('takes numbers and names of months, and refuses what is none', () => {
   const was = now(); for (const [id, bad] of [['month', '13'], ['month', 'x'], ['day', '0'], ['day', '32'], ['hour', '24'], ['minute', '-1'], ['year', '1e9'], ['year', '']]) expect(row(id!).type!(bad!), id + ' ' + bad).toBe(false); expect(now()).toBe(was);
 });
 it('leads back to where and when one was', () => {
-  const { m, row, now, run, engine } = begun(), was = now(); row('year').step!(100); expect(now()).not.toBe(was); m.tab(0, 1); expect(m.rows()[0]).toMatchObject({ name: 'Now', text: '31 Jan 2126 16:17' }); expect(m.rows()[1]!.text).toBe('31 Jan 2026 16:17'); expect(m.rows()).toHaveLength(2);
+  const { m, row, now, run, engine } = begun(), was = now(); row('year').step!(100); expect(now()).not.toBe(was); expect(m.tabs()).toEqual(['Universe']); m.closePage(); m.mode = 'time'; m.act('erase'); expect(m.page).toMatchObject({ id: 'date', slot: 'before' }); expect(m.tabs()).toEqual([]); expect(m.rows()[0]).toMatchObject({ name: 'Now', text: '31 Jan 2126 16:17' }); expect(m.rows()[1]!.text).toBe('31 Jan 2026 16:17'); expect(m.rows()).toHaveLength(2);
   m.rows()[1]!.run!(); run(5); expect(now()).toBe(was); expect(engine.system).toBeTruthy(); expect(m.dates!.been).toHaveLength(2);
 });
 it('takes the last day for a typed one that the month does not have, and carries on when it is stepped past', () => {
