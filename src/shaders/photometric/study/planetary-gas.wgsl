@@ -79,9 +79,9 @@ fn pns_shell(s: u32, x0: f32, soft: f32, uneven: f32, ragged: f32, slope: f32) -
   if (x > 1.0) { x = 1.0 + (x - 1.0) * ragged; }
   let end = 0.03 + 0.10 * slope + soft;
   let inner = smoothstep(1.0 - soft, 1.0 + soft, x);
-  let out = 1.0 - smoothstep(c.x * (1.0 - 1.6 * end), c.x * (1.0 + end), x);
+  let outer = 1.0 - smoothstep(c.x * (1.0 - 1.6 * end), c.x * (1.0 + end), x);
   let t = clamp((x - 1.0) / max(c.x - 1.0, 1e-6), 0.0, 1.0);
-  return inner * out * (b.y * uneven * exp(-max(x - 1.0, 0.0) / b.z) + b.w * ((1.0 - slope) * (0.75 + 0.5 * t * t) + slope * 1.5 * pow(1.0 - 0.85 * t, 1.5))) + c.z * (1.0 - inner);
+  return inner * outer * (b.y * uneven * exp(-max(x - 1.0, 0.0) / b.z) + b.w * ((1.0 - slope) * (0.75 + 0.5 * t * t) + slope * 1.5 * pow(1.0 - 0.85 * t, 1.5))) + c.z * (1.0 - inner);
 }
 fn pns_last() -> u32 { return PNS_SHELLS + PNS_SHELL_ROWS * (u32(st_own(6u).w) - 1u); }
 // The slow wind beyond the shells, with its rings; densest round the waist. wig: how far a ring wanders, eddy: its clumps.
