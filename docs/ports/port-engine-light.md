@@ -25,14 +25,30 @@ All three are off unless set. They are fields of the observation (`ObsState`), a
 
 | Thing | Old files | How | Proof and tolerance | Still missing | Picture job |
 |---|---|---|---|---|---|
-| Views from the suns | `body/sunview.ts`, `sunview.wgsl`, `sunview-make.wgsl` | Whole. The host's part is new: a part of the trace (`parts.ts`), work cut into pieces | PROOF_SUN | a sun has no width; 6 km texels far off | 1, 2 |
-| Shadows in the haze and on ground | `air.wgsl`, `land.wgsl`, `trace.wgsl` | By hand, as places `haze_sun`, `beam`, `ball_sun` | PROOF_HAZE | living planets keep their own march | 1, 2 |
-| Exposure | `auto-exposure-hist.wgsl`, `meter-bins.wgsl`, `body/develop.ts` | `lit_key` whole; the rest by hand into the present meter | The offline `lit_key` within .15 stops from bins of a stop and of half a stop (`film-curve.test.ts`, the old test) | not seen in the whole engine | 1 to 4 |
-| Film | `graph/film-curve.ts`, `gpu/look.ts`, `look.wgsl`, `look-common.wgsl` | Whole; the joining by hand | Tone to 1e-4 and colour to .02 of the offline film's golden numbers, in the shader (the old test) | grain and halation of the offline film | 1 to 4 |
-| Lamps | `body/lamps.ts`, `lamps.wgsl` | Whole; table and head moved into a layer of the shared tables | Shader against every lamp asked one by one: 6 lamps .1 %, 200 lamps 12 % (the old test and bounds). PROOF_TOWN | nobody gives `Sphere.lamps` yet; living planets | 3 |
-| Chooser | `body/arrive.ts`, `arrive-worker.ts`, `ui/engine.ts` | Whole | The old tests, unchanged | no control; not tried on lands with a hand-made place | 4 |
+| Views from the suns | `body/sunview.ts`, `sunview.wgsl`, `sunview-make.wgsl` | Whole. The host's part is new: a part of the trace (`parts.ts`), work cut into pieces | Old and new sheets asked at the same 7,500 places in the air over the steepest ground, five heights of the sun: **the same counts in every band of distance**. Against a slow walk to the sun they find 98 to 99 % of the shadows and call 1 to 4 % of all places dark that are lit, as before | a sun has no width; 6 km texels far off | 1, 2, 3 |
+| Shadows in the haze and on ground | `air.wgsl`, `land.wgsl`, `trace.wgsl` | By hand, as places `haze_sun`, `beam`, `ball_sun` | Light of whole pictures, table below | living planets keep their own march | 1, 2, 3 |
+| Exposure | `auto-exposure-hist.wgsl`, `meter-bins.wgsl`, `body/develop.ts` | `lit_key` whole; the rest by hand into the present meter | The offline `lit_key` within .15 stops from bins of a stop and of half a stop (`film-curve.test.ts`, the old test) | not seen in the whole engine | 1 to 5 |
+| Film | `graph/film-curve.ts`, `gpu/look.ts`, `look.wgsl`, `look-common.wgsl` | Whole; the joining by hand | Tone to 1e-4 and colour to .02 of the offline film's golden numbers, in the shader (the old test) | grain and halation of the offline film | 1 to 5 |
+| Lamps | `body/lamps.ts`, `lamps.wgsl` | Whole; table and head moved into a layer of the shared tables | Shader against every lamp asked one by one: 6 lamps .1 %, 200 lamps 12 % (the old test and bounds). The table by the old numbers to nine digits (`old-light.test.ts`); light of a town at night, table below | nobody gives `Sphere.lamps` yet; living planets | 4 |
+| Chooser | `body/arrive.ts`, `arrive-worker.ts`, `ui/engine.ts` | Whole | The old tests, unchanged; two places and the side of a ball by the old numbers to nine digits (`old-light.test.ts`) | no control; not tried on lands with a hand-made place | 5 |
 
 Paths are under `src/photometric` and `src/shaders/photometric`.
+
+### The light against the old branch
+
+Body pass alone, 96 x 60, software card, same scene, camera and moment in both; every pixel's three numbers compared. The light is packed in steps of about 1.5 %.
+
+| View | Light, new over old | 99 of 100 numbers within | Largest | What the shadows or lamps do there |
+|---|---|---|---|---|
+| Evening, valley, sun 4.2 degrees up, away from the sun | .99998 | equal | 4 % | shadows take 3.4 % of all light, a tenth of the numbers lose over 31 % |
+| Evening, valley, 20 degrees from the sun | 1.0007 | .7 % | 69 % (single pixels on the rim of a hill) | 1 % of the numbers lose over 66 % |
+| Morning, sun 2.4 degrees up, dust x 3 | 1.00002 | .4 % | 24 %, the same | hardly any |
+| Before sunrise, sun -.6 degrees | 1.0001 | .6 % | 22 %, the same | hardly any |
+| Town of 20,000 at night | 1.00001 | equal | 2 % | 75 pixels lit, up to 19 times the ground beside them |
+
+**These were drawn with one number of today's engine put back.** foundation-next sums the dust's grains over 400 sizes, the old branch over 28, which left rings of false colour in the haze. That mend has nothing to do with this port and stays. With it the morning view is 1.7 % brighter than the old one, with or without shadows; by blocks of the picture 1 % off in the mean and 4 % at most. A view under an even veil (`veil_on`) of depth .8 was compared with today's grains: 1.0006 in all.
+
+To repeat: `node tools/light/alone.mjs OUT tools/light/old.json` draws four of the views and holds them against the old light by blocks, within a tenth. FINAL
 
 ## What differs from the old branch, and why
 
@@ -83,7 +99,17 @@ Bindings of the trace with all parts: 13 of 16 textures, 12 of 12 uniform buffer
 
 ## Checks
 
-CHECKS
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | clean |
+| `npx vite build` | builds |
+| Unit suite, once, with software browsers running beside it | 3935 passed, 3 failed, 4 left out by their own marks. SUITE |
+| naga over all texts the engine puts together, every mix of the trace's nine parts and the sun view with and without a veil | none refused |
+| `validate:wgsl` | 185 files, none refused |
+| `chrome:wgsl` | CHROME |
+| `compile:wgsl` | COMPILE |
+
+New tests: `lit-settings.test.ts` (off leaves no trace, the scene that fixes its exposure, each setting alone, pieces and turns of the sheets, what is given back), `old-light.test.ts`. The old tests `film-curve`, `lamps`, `sunview`, `arrive` and `interface/views` came over, changed only where names and bindings did.
 
 ## Picture jobs
 
@@ -92,14 +118,15 @@ Each three times: *now* (nothing set), *shadows* (`hazeShadows`), *all* (`hazeSh
 | | Scene | Camera | Old picture |
 |---|---|---|---|
 | 1 | `two-suns`, world, first sun .9 degrees up, dust x 3 | 1.2 km over the ground, 20 degrees left of the sun, 4 down, 55 degrees high (`haze-*` in `tools/light/jobs.json`) | engine/haze-shadows.png |
-| 2 | the same with usual dust, sun 4.6 degrees up | .6 km up, 50 degrees left of the sun, 4 down | none |
-| 3 | the same world, sun 8 degrees down, town of 20,000 (`town()` in `tests/light/alone.ts`) | .4 km up, looking east, 8 down (`town-at-night`) | engine/town-at-night.png |
-| 4 | the same world, `land()`, then `views()` and `see(best, true)` | what the chooser says | engine/chosen-place.png |
-| 5 | `two-suns`, `go('world')` and `go('moon')` | where the flight ends | none |
-| 6 | the default galaxy, the default nebula, a star, a black hole | their own | the accepted pictures: *all* must equal *now* bit for bit |
-| 7 | a living planet from low orbit and from its ground | their own | those of port-living-planet; exposure and film only, *shadows* must equal *now* |
+| 2 | the same world at 11.6 hours, the steepest slope there is, dust x 3: **the view where the shadows do most** | .3 km up, 60 degrees right of the sun, 2 up (`valley-*`) | none |
+| 3 | 2 with the usual dust | the same | none |
+| 4 | the same world, sun 8 degrees down, town of 20,000 (`town()` in `tests/light/alone.ts`) | .4 km up, looking east, 8 down (`town-at-night`) | engine/town-at-night.png |
+| 5 | the same world, `land()`, then `views()` and `see(best, true)` | what the chooser says | engine/chosen-place.png |
+| 6 | `two-suns`, `go('world')` and `go('moon')` | where the flight ends | none |
+| 7 | the default galaxy, the default nebula, a star, a black hole | their own | the accepted pictures: *all* must equal *now* bit for bit |
+| 8 | a living planet from low orbit and from its ground | their own | those of port-living-planet; exposure and film only, *shadows* must equal *now* |
 
-For 1 to 4 a fourth and fifth picture help the choice: `litExposure` alone and `litFilm` alone.
+For 1 to 5 a fourth and fifth picture help the choice: `litExposure` alone and `litFilm` alone.
 
 The offline stills (1-viaduct, 2-canal, 3-wheel) show things the engine does not have as scenes yet. They are the measure for the light once it does.
 

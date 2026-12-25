@@ -1,4 +1,5 @@
 // The body pass alone, in software, with the light of docs/ports/port-engine-light.md: node tools/light/alone.mjs OUTPUT_DIR jobs.json. A job is a View of tests/light/alone.ts with an `id`, and `ask`: a function of that file to be asked for numbers instead of a picture. Prints a line a job.
+// jobs.json: pictures and shadows; old.json: views with the old light.
 // `old` in a job: the light over 12 x 6 blocks that cloud/engine-light gave for the same view (tools/light/old.json); a block farther from it than `within` is a fault.
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
