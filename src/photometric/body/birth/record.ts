@@ -9,7 +9,7 @@ export type Numbers = Readonly<Record<string, number>>;
 export const BASE: Numbers = { sig_s: 4e-4, sig_m: 3.5e-3, rs: 50, gam: 1.0, rd: 110, rin: 0.1, h100: 7.5, flare: 0.2, rmap: 50, contrast: 1, turb: 0.6, corr: 0.10, wind: 0.0, cavw: 0.9, cavp: 0.62, edgew: 0.22, seed: 1,
   time: 0, hm_ratio: 0.8, tau_in: 1.5e-3, hin: 0.06, inner_rag: 0.5, env_rag: 0.8, halo: 0.0008, gapmin: 0.02, tail: 4.4, fallr: 250, billow: 0.24, bsize: 1.0 };
 export type FlowName = 'trio' | 'chain' | 'arms' | 'cavity' | 'heavy' | 'fed' | 'pair' | 'late' | 'giants' | 'companion' | 'vortex';
-/** A solved flow as tools/birth/flows.py packed it. `planets`: radius, mass over the star's, angle. */
+/** A solved flow as tools/birth/pack-flows.py packed it. `planets`: radius, mass over the star's, angle. */
 export interface Flow { nr: number; nf: number; nt: number; nq: number; edge: number; cavity: boolean; planets: [number, number, number][]; rc: Float64Array; s: Float32Array; d: Float32Array; t: Float32Array }
 /** One system. `streams`: tails of gas (streamer). `planets`: whether those of the flow are drawn, each with its own small disc. `other`: a second star where the flow has it. */
 export interface Birth { kind: BirthKind; params: Numbers; flow?: FlowName; blur?: number; streams: readonly (readonly (readonly number[])[])[]; planets: boolean; other?: { lum: number; teff: number };

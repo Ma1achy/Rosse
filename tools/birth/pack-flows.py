@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack the solved flows of cloud/planet-discs-2 and -3 for the engine. python3 flows.py FOLDER_OF_NPZ
+"""Pack the solved flows of cloud/planet-discs-2 and -3 for the engine. python3 pack-flows.py FOLDER_OF_NPZ
 A file: 64-bit numbers nr, nf, rows and columns of the heat map, edge, cavity (0 or 1), number of planets; the planets (radius, mass, angle); the radii; then gas, sand and heat as half floats.
 Edge and cavity are those of the entry in flow.LIBRARY (planet-discs-2/flow.py, planet-discs-3/flows.py)."""
 import pathlib, sys

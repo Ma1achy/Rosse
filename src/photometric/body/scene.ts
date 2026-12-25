@@ -13,6 +13,7 @@ import type { V3 } from './light';
 import type { StarLook } from './star';
 import { DISC_RG, FEEDING } from '../../universe/systems/hole';
 import { gravityM, SHADOW_RG, thinDisc, type HoleDisc } from './hole/index';
+import { birthOf, type Birth, type BirthKind } from './birth/record';
 import type { SystemDust } from './zodiac';
 import type { Ring } from '../../universe/systems/record';
 import { finestLevel } from './land/cube';
@@ -33,6 +34,8 @@ export interface Sphere {
   star?: StarLook;
   /** Of a black hole with a disc of gas (hole/layer.ts). `axes`: the disc's own, right-handed as one sees them, as rows on the scene's axes; its pole last, and its gas turns from the first to the second. */
   hole?: { disc: HoleDisc; axes: number[] };
+  /** Of a young star: the disc in which its planets form (birth/layer.ts). `axes`: as of a hole. `since`: the moment its record holds for. */
+  birth?: { disc: Birth; axes: number[]; since: Moment };
   /** Share of light a lit sphere sends back, the same in all directions and bands. A sphere without it is a star. */
   albedo?: number;
   /** Thermal inertia of a lit sphere without ground, J m-2 K-1 s-1/2; as the Moon's soil when absent. */
@@ -87,6 +90,14 @@ export function holeSphere(id: string, position: V3, disc: HoleDisc, axes: numbe
 export function fedHole(massSun = 4.5e10, eddington = FEEDING, seed = 1): BodyScene {
   const disc = thinDisc(massSun, eddington, DISC_RG, seed), frame = childFrame(sceneFrame(MILKY_WAY_KPC_PER_UNIT), { id: 'fed-hole', kind: 'system', unitPc: PC_PER_KM / 1e3, offset: [0, 0, 0], radius: 1e4 * gravityM(massSun) });
   return { frame, time: 0n, detailed: 2, spheres: [holeSphere('hole', [0, 0, 0], disc, [1, 0, 0, 0, -1, 0, 0, 0, 1])] };
+}
+
+/** Radius of a star of so many suns of light and this heat, m. */
+export const starRadius = (lum: number, kelvin: number) => Math.sqrt(lum) * (5772 / kelvin) ** 2 * SUN_RADIUS_M;
+/** One young star with its disc, near the Sun, the disc's pole toward the galaxy's north. */
+export function birthScene(kind: BirthKind, params: Readonly<Record<string, number>> = {}): BodyScene {
+  const disc = birthOf(kind, params), k = 1 / (1e3 * MILKY_WAY_KPC_PER_UNIT), frame = childFrame(sceneFrame(MILKY_WAY_KPC_PER_UNIT), { id: 'young-disc', kind: 'system', unitPc: PC_PER_KM / 1e3, offset: [SUN_POSITION[0] + k, SUN_POSITION[1], SUN_POSITION[2] + k], radius: 2e5 * AU_M });
+  return { frame, time: 0n, detailed: 2, spheres: [{ id: 'star', position: [0, 0, 0], radiusM: starRadius(disc.lum, disc.teff), temperatureK: disc.teff, birth: { disc, axes: [1, 0, 0, 0, -1, 0, 0, 0, 1], since: 0n } }] };
 }
 
 /** Share sent back at a wavelength, um, by a table of a sphere. */
