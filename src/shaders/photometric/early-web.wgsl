@@ -11,14 +11,14 @@ struct Block {
   mean: vec4f,                // mean displacement of the block
 }
 @group(0) @binding(0) var<uniform> b: Block;
-@group(0) @binding(1) var<storage, read> packed: array<vec2u>;       // 39 a side from point -3: x and y, z, 16 bits each
+@group(0) @binding(1) var<storage, read> given: array<vec2u>;       // 39 a side from point -3: x and y, z, 16 bits each
 @group(0) @binding(2) var<storage, read> halos: array<array<vec4f, 3>>; // first place and radius; place now and edge; temperature
 @group(0) @binding(3) var<storage, read_write> moved: array<vec4f>;  // 66 a side from point -1: where each point is now, and its halo
 @group(0) @binding(4) var<storage, read_write> sums: array<atomic<u32>>; // matter and matter times heat, coarser images behind finer ones
 
 const SIDE = 39;
 fn coarse(p: vec3i) -> vec3f {
-  let q = packed[u32(((p.x + 3) * SIDE + p.y + 3) * SIDE + p.z + 3)];
+  let q = given[u32(((p.x + 3) * SIDE + p.y + 3) * SIDE + p.z + 3)];
   return b.mean.xyz + b.most.xyz * vec3f(unpack2x16snorm(q.x), unpack2x16snorm(q.y).x);
 }
 // Six-point interpolation half way between two points.

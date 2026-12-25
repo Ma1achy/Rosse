@@ -61,6 +61,8 @@ All of it is given back when the card runs short. Each piece of work goes to the
 |---|---|
 | `tsc`, `vite build` | clean |
 | `npm run chrome:wgsl` | nothing refused, the four new shaders among them; naga passes them too |
+| `npm run validate:wgsl` | 186 files, 0 errors |
+| `npm run promises` | one new place, `body/pass.ts:311`: the same file as in the base |
 | `tests/unit/early.test.ts` | 15 of 15 |
 | All 422 unit test files | pass but for five tests, below |
 | The real page in the software browser, 320 x 200, with the long marches emptied | true contrast at 3, 2 and 1.4 mm: an even glow; switched off: black; the wall at 300 Mpc: the clouds of the old picture in the same places, **redder than the old orange** |
