@@ -11,7 +11,7 @@
 import { CELLS, STORE, direction, nodeAt, texelM } from './cube';
 import { FIELDS, listOf, matter, sheet, type Matter, type Sheet, type World } from './relief';
 import { add, cross, len, mix, scale, unit } from './noise';
-import { PAINTED, PAINT_UM, WIDEST_PAINT_M, paint } from './placed';
+import { PAINTED, PAINT_UM, paint, paints } from './placed';
 import { reflectance } from './spectra';
 import { COLOUR_M, strewnPaint } from './strewn';
 import type { V3 } from '../light';
@@ -29,7 +29,7 @@ export function makePage(w: World, face: number, level: number, i: number, j: nu
   if (w.made && !w.placed) return madePage(w.made, face, level, i, j);
   const R = w.radiusM, texel = texelM(R, level), W = STORE + 2, x0 = i * CELLS - 2, y0 = j * CELLS - 2, s = sheet(w, face, level, x0, y0, W, W);
   const at = (k: number) => direction(face, nodeAt(level, x0 + k % W), nodeAt(level, y0 + Math.floor(k / W)));
-  const by = w.placed && texel < WIDEST_PAINT_M ? paint(w.place!, w.placed.lie, w.placed.level, R, texel, W * W, at, !!w.living) : strewnOn(w, texel, s, W * W, at);
+  const by = w.placed && paints(w.place!, texel) ? paint(w.place!, w.placed.lie, w.placed.level, R, texel, W * W, at, !!w.living) : strewnOn(w, texel, s, W * W, at);
   // On the way out of the place its height goes over into the land's, broad and fine together.
   if (by?.share.some(x => x > 0)) return painted(w, face, level, i, j, s, by);
   const page: Page = { height: new Float32Array(STORE * STORE * 2), share: new Uint8Array(STORE * STORE * 4), state: new Uint8Array(STORE * STORE * 4), cover: new Uint8Array(STORE * STORE * 4),
