@@ -3,6 +3,9 @@
  * may be edited (edit.ts), and says where everything is at any moment (orbit.ts). Metres, kilograms, seconds, radians, kelvins.
  * Axes are right-handed here, the system's plane square to z; place.ts turns them into the scene's, which are left-handed.
  */
+import type { Compact } from './compact';
+import type { Gassy } from './gassy';
+
 export type V3 = [number, number, number];
 
 /** An ellipse for ever. The period follows from its size and the masses. `phase`: share of the orbit done at the clock's zero. */
@@ -10,7 +13,7 @@ export interface Orbit { a: number; e: number; inc: number; node: number; peri: 
 export type Kind = 'star' | 'planet' | 'moon' | 'dwarf' | 'comet';
 /** What a body is made of outside; its light and colour follow from this (place.ts). */
 export type Make = 'star' | 'rock' | 'cloud' | 'sea' | 'ice' | 'neptune' | 'giant' | 'soot' | 'hole';
-export interface Ring { inner: number; outer: number; /** optical depth square to the ring */ depth: number; /** share of ice in its grains */ ice: number; seed: number }
+export interface Ring { inner: number; outer: number; /** optical depth square to the ring */ depth: number; /** share of ice in its grains */ ice: number; seed: number; /** It is one of the systems that are known, with their own edges and depths (photometric/body/rings/systems.ts). */ like?: 'saturn' | 'uranus' | 'neptune' | 'rock' | 'young' | 'wide' }
 export interface Body {
   id: string; name: string; kind: Kind; make: Make;
   /** What it goes round: a body or a pair. The first star, and members of a pair, have none. */
@@ -23,15 +26,28 @@ export interface Body {
   /** Mean over the orbit, K; pressure of its air, Pa. */
   warmth: number; air: number;
   ring?: Ring;
-  /** Of a black hole: gas coming in, as a share of the Eddington limit. */
-  fed?: { eddington: number };
+  /** Of a black hole: gas coming in, as a share of the Eddington limit, and which of the discs it makes (hole.ts, DISCS). */
+  fed?: { eddington: number; disc?: 'thin' | 'opaque' | 'thick' };
+  /** Of a neutron star or a white dwarf (compact.ts). */
+  compact?: Compact;
+  /** Of a white dwarf in a kept record: years since it threw off a shell, m s-1, and the shell's seed; else by the clock (photometric/body/nova-shell.ts). */
+  shell?: { years: number; speed: number; seed: number };
+  /** Of a star whose look is its gas or dust (gassy.ts), and where its pattern stands in a kept record. */
+  gas?: Gassy; pattern?: { seed: number; t: number };
+  /** Of a star in a kept record, how it stood when the record was made: share of its cycle of spots gone; hours since a flare over its widest group; the study's ejection under way; and a telescope's disc over it, dark up to the first radius and clear from the second. */
+  staged?: { cycle?: number; flare?: number; thrown?: true; mask?: [number, number]; /** drawn as a deep soft body of gas, whatever the switch (giant.ts, GIANT) */ deep?: true };
+  /** Of a star that fills its lobe: which body its gas falls to, and how much of it, kg/s. */
+  feeds?: { to: string; rate: number; /** through the disc, where a kept record says it; else outbursts come by the clock */ through?: number };
+  /** Of a star with a disc in which planets form, or belts of debris: which (young.ts). */
+  birth?: string;
 }
 /** Two bodies or pairs going round their common middle. The second as seen from the first follows `orbit`. */
 export interface Pair { id: string; members: [string, string]; about: string | null; orbit: Orbit }
 export interface Belt { id: string; name: string; about: string; inner: number; outer: number; thick: number; inc: number; node: number; mass: number; ice: number }
 export interface Spec { seed: number; /** of the main star, suns */ mass: number; /** Gyr */ age: number; /** log10 of metals over the Sun's */ metals: number; stars?: number;
   /** Light at 0.62 um over the Sun's, for a star seen in the galaxy before one goes there. */ light?: number;
-  /** The main body is a black hole, fed at this share of the Eddington limit (hole.ts). */ fed?: number }
+  /** The main body is a black hole, fed at this share of the Eddington limit (hole.ts). */ fed?: number; /** And its disc; thin when left out. */ disc?: 'thin' | 'opaque' | 'thick';
+  /** One star with this disc (young.ts), and the moment its record holds for, as the clock writes it: later the disc has turned. */ birth?: string; since?: string; /** A kept neutron star, a pair that feeds or a star of gas (compact.ts, COMPACTS; feeding.ts, PAIRS; gassy.ts, GASSY), whose record holds for `since` too. */ compact?: string }
 export interface StarSystem { spec: Spec; bodies: Body[]; pairs: Pair[]; belts: Belt[] }
 
 export const G = 6.6743e-11, AU = 149597870700, SUN_KG = 1.98847e30, SUN_M = 6.957e8, SUN_K = 5772, EARTH_KG = 5.9722e24, EARTH_M = 6.371e6, DAY = 86400, STEFAN = 5.670374419e-8;
