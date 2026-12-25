@@ -15,7 +15,6 @@ const STUDY_AXIS_Z: u32 = 3u;  // x, y, z
 const STUDY_COLOURS: u32 = 4u;  // 68 rows
 const STUDY_OWN: u32 = 72u;  // 256 rows
 // end of the rows of STUDY
-const VT_PRIM_STUDY: u32 = 9u;
 const ST_CHANNELS: u32 = 17u;
 const ST_BLOCKS: u32 = 4u;
 var<private> st_out: array<f32, ST_CHANNELS>;

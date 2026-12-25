@@ -352,6 +352,8 @@ const HIGH_ION = /^(OIII|NeIII|HeI)/, LOW_ION = /^(OII|NII)\d/, RIM_ION = /^(OI|
 type NebularGroup = 'high' | 'low' | 'rim' | 'none' | null;
 /** Set only inside nebularGroupLight: the lines nebularTable counts (null: all, with the continuum). */
 let nebularGroup: NebularGroup = null;
+/** Set only inside studyLight: lines (um, energy over H-alpha's) that nebularTable counts in the place of a region's. */
+let studyLines: readonly (readonly [number, number])[] | null = null;
 // LINE_SHARE's order: the grid's lines, two more of hydrogen, helium at 1.083 um.
 const inGroup = [...NEBULAR_LINES.map(n => HIGH_ION.test(n) ? 'high' : LOW_ION.test(n) ? 'low' : RIM_ION.test(n) ? 'rim' : 'mid'), 'mid', 'mid', 'high'];
 
@@ -393,7 +395,21 @@ export function youngLight(lut: Float32Array) {
   return { stars: [0, 1, 2].map(c => at(BAND_LUT_HEADER_VEC4S, c)), gas: [0, 1, 2].map(c => at(BAND_LUT_HEADER_VEC4S + BAND_LUT_N_STAR, c)) };
 }
 
+/**
+ * Band light of a studied nebula's channels (study/types.ts), each 1 erg/s, in the unit of nebularGroupLight: for every band table of a picture
+ * (`tables`: compiles them) r, g, b of each channel. `at`: um and share of the energy.
+ */
+export function studyLight(channels: readonly { at: readonly (readonly [number, number])[] }[], tables: () => Float32Array[]): Float32Array[] {
+  const unit = haPerMillionLsunR(NEBULA_LOG_AGE, 0) * lineRestUm('Ha'), out: Float32Array[] = [];
+  channels.forEach((c, i) => {
+    studyLines = c.at.map(([um, share]) => [um, share * um / unit] as const);
+    try { tables().forEach((t, b) => { (out[b] ??= new Float32Array(3 * channels.length)).set(youngLight(t).gas, 3 * i); }); } finally { studyLines = null; }
+  });
+  return out;
+}
+
 function nebularTable(lineWeight: (restUm: number) => number, contWeights: Float64Array) {
+  if (studyLines) { const sum = studyLines.reduce((s, [um, share]) => s + share * lineWeight(um), 0); return LINE_SHARE.map((row, iz) => row.map((_, ia) => (HA_E[iz]?.[ia] ?? 0) * sum)); }
   return LINE_SHARE.map((row, iz) => row.map((lines, ia) => {
     let cont = 0;
     const spec = NEB_CONT[iz]![ia]!;
@@ -617,6 +633,7 @@ export interface CompiledBandLut {
 // Detector taps and custom filter observations retain the normal LUT.
 function displayLine(band: string, z: number) {
   if (band !== 'hst.acs.f658n') return interpBandZ(band, z).sn;
+  if (studyLines) return nebularTable(um => um > .6525 && um < .6625 ? .433927 / .0050488 : 0, new Float64Array(0));
   return integratedBlend(.433927 / .0050488);
 }
 

@@ -9,8 +9,14 @@ export interface StudyBuild {
   steps: number;
   /** Radius of the ball that holds it, in its own unit, and that unit in pc. */
   reach: number; pcPerUnit: number;
+  /** erg/s/pc^2 that a column of 1 gives in a channel of strength 1. */
+  brightness: number;
   own: Float32Array<ArrayBuffer>;
   channels: ChannelSpec[];
   /** How the old picture looks at it: the way of the look, up and right on the picture, and half its width in own units. */
   view: V3; up: V3; right: V3; half: number;
+  /** Of the kind planetary: what its grid and its globules are made from. */
+  nebula?: import('./planetary').WholeNebula;
+  /** Of the kind net: which. */
+  net?: import('./net').NetName;
 }

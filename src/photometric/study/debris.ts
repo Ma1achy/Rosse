@@ -51,5 +51,5 @@ export function debris(name: Name): StudyBuild {
   // In visible light a Type Ia shows its thin hydrogen sheet and nothing else; a core collapse shows no sheet (sheets.py).
   const shows = (c: number) => ia ? c !== 7 && c !== 8 && c !== 10 : c !== 16;
   const channels: ChannelSpec[] = LIGHTS.map((l, c) => ({ name: l.name, at: l.at, strength: shows(c) && o.level[c]! > 0 ? c > 13 ? l.weight / level(c) : l.weight : 0 }));
-  return { kind: 'debris', seed: o.seed, steps: 96, reach: Math.sqrt(1.02), pcPerUnit: o.radiusPc, own, channels, view, up, right, half: 1.12 };
+  return { kind: 'debris', seed: o.seed, steps: 96, reach: Math.sqrt(1.02), pcPerUnit: o.radiusPc, brightness: 4e34, own, channels, view, up, right, half: 1.12 };
 }
