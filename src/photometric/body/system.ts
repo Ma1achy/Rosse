@@ -2,6 +2,8 @@
  * A star system's record (universe/systems) as spheres for the body pass, at one moment and for one eye. The record may hold sixty bodies; the picture
  * takes the suns and those that send most light to the eye, `most` in all. Land and air go to the worlds near enough to show them.
  */
+import { byName } from '../../core/chain';
+import { seed32 } from '../../core/stream';
 import { childFrame, PC_PER_KM, type Frame } from '../../core/frames';
 import type { Moment } from '../../universe/clock';
 import { places, turnOf } from '../../universe/systems/orbit';
@@ -9,10 +11,9 @@ import { gravity, luminosity, SUN_KG, type Body, type StarSystem, type V3 } from
 import { acos, Chance } from '../../universe/systems/chance';
 import { thinAir, type Air } from './air';
 import type { Land } from './land/relief';
-import { airOf as livingAir, fromBody, landOf as livingLand, wet, type Planet } from './living/record';
+import { airOf as livingAir, fromBody, landOf as livingLand, wet, type Past, type Planet } from './living/record';
 import { AU_M, holeSphere, sentAt, type BodyScene, type Sphere } from './scene';
-import { DISC_RG } from '../../universe/systems/hole';
-import { thinDisc } from './hole/index';
+import { discOf } from './hole/index';
 
 /** Bodies drawn at once: the one setting that bounds what a star system costs a picture. */
 export const MOST = 16, MOST_EVER = 32;
@@ -55,11 +56,13 @@ const bond = (t: Table) => { const w = [[.35, .1], [.45, .18], [.55, .18], [.65,
 const AIRLESS_PA = 50;
 /** Whether every dry world has the old ground close by (land/strewn.ts). Off until a landing on it was drawn beside the old pictures and its cost on a graphics card is known. */
 const STREWN_LANDINGS: boolean = false;
+/** The world's seed in the one chain (core/chain.ts): all that is made for it by layers comes from it. */
+export const worldSeed = (s: StarSystem, b: Pick<Body, 'id'>): number => byName(seed32(s.spec.seed), 'world', b.id);
 /** Kept for as long as the body's record is: the pages of a ground go by the land's own object. */
 const lands = new WeakMap<Body, Land>(), airs = new WeakMap<Body, Air>();
 function landOf(s: StarSystem, b: Body): Land {
   let l = lands.get(b);
-  if (!l) lands.set(b, l = { seed: 1 + Math.floor(new Chance(s.spec.seed >>> 0, [...b.id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0) >>> 0, 7)).u(0) * 65535), gravity: Number(gravity(b).toPrecision(4)), oldestGyr: Math.min(3.9, Math.max(.1, .9 * s.spec.age)), ...STREWN_LANDINGS ? { strewn: b.air > AIRLESS_PA ? 'mars' as const : 'moon' as const } : {} });
+  if (!l) lands.set(b, l = { seed: 1 + Math.floor(new Chance(s.spec.seed >>> 0, [...b.id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0) >>> 0, 7)).u(0) * 65535), gravity: Number(gravity(b).toPrecision(4)), oldestGyr: Math.min(3.9, Math.max(.1, .9 * s.spec.age)), inside: worldSeed(s, b), ...STREWN_LANDINGS ? { strewn: b.air > AIRLESS_PA ? 'mars' as const : 'moon' as const } : {} });
   return l;
 }
 /** Thin air of carbon dioxide with dust; thicker, of nitrogen, with little. Beyond two bars the tables do not hold and none is drawn. */
@@ -73,13 +76,20 @@ function airOf(b: Body): Air | undefined {
 
 /** The ball one is at as a living planet (living/record.ts): seas that are liquid, ground under thick air, and balls of gas. Others stay as they are. */
 /** The living planet's record of a body, as the engine draws it. */
-export const livingPlanet = (s: StarSystem, b: Body): Planet => fromBody({ ...b, still: b.locked && s.bodies.some(x => x.id === b.about && x.temperature > 0) }, landOf(s, b).seed, s.spec.age);
+export const livingPlanet = (s: StarSystem, b: Body): Planet => fromBody({ ...b, still: b.locked && s.bodies.some(x => x.id === b.about && x.temperature > 0) }, landOf(s, b).seed, s.spec.age, pastOf(s, b));
+/** Its suns as its air and leaves have known them: the warmth of the brightest, and their light over what the Earth gets, at its mean distance (of a moon: its planet's). */
+function pastOf(s: StarSystem, b: Body): Past {
+  const suns = s.bodies.filter(x => x.kind === 'star' && x.temperature > 0), host = b.about ? s.bodies.find(x => x.id === b.about) : undefined, a = (b.kind === 'moon' ? host?.orbit?.a : b.orbit?.a) ?? AU_M, lum = suns.reduce((n, x) => n + luminosity(x), 0);
+  return { world: worldSeed(s, b), star: suns.length ? suns.reduce((p, q) => luminosity(q) > luminosity(p) ? q : p).temperature : 5772, light: lum / (4 * Math.PI * a * a) / 1361 };
+}
+/** What lies and grows on a planet's ground close by follows from its record: life where its air has the oxygen that leaves made (living/relief.ts paints them by the same), the old dry ground where nothing grows. */
+const history = (land: Land, p: Planet): Land => wet(p) && (p.gases.o2 ?? 0) > 0.02 ? { ...land, grown: true, close: true } : STREWN_LANDINGS && !wet(p) ? { ...land, strewn: 'mars' } : land;
 const planets = new WeakMap<Body, { planet: Planet; land?: Land; air?: Air } | null>();
 function lives(s: StarSystem, b: Body): { planet: Planet; land?: Land; air?: Air } | null {
   let p = planets.get(b);
   if (p === undefined) {
-    const planet = livingPlanet(s, b), land = livingLand(planet), air = livingAir(planet);
-    planets.set(b, p = planet.giant || b.make === 'sea' && wet(planet) || b.make === 'rock' && b.air > 2e4 && b.air < 1e6 ? { planet, ...(land ? { land } : {}), ...(air ? { air } : {}) } : null);
+    const planet = livingPlanet(s, b), bare = livingLand(planet), air = livingAir(planet), land = bare?.planet && history(bare, planet);
+    planets.set(b, p = planet.giant || b.make === 'sea' && wet(planet) || b.make === 'rock' && b.air > 2e4 && b.air < 1e6 ? { planet, ...(bare ? { land: land || bare } : {}), ...(air ? { air } : {}) } : null);
   }
   return p;
 }
@@ -104,7 +114,7 @@ export function placed(s: StarSystem, frame: Frame, time: Moment, eye: V3 | null
   const at = near.find(x => rest.includes(x)), life = at && at.d < LAND_RADII * at.b.radius ? lives(s, at.b) : null;
   const spheres: Sphere[] = suns.map(b => {
     const [x, y, z] = turnOf(s, b, time).map(flip) as [V3, V3, V3];
-    if (b.fed) return holeSphere(b.id, pos(b.id), thinDisc(b.mass / SUN_KG, b.fed.eddington, DISC_RG, s.spec.seed % 65536), [...x, -y[0], -y[1], -y[2], ...z]);
+    if (b.fed) return holeSphere(b.id, pos(b.id), discOf(b.fed.disc ?? 'thin', b.mass / SUN_KG, b.fed.eddington, s.spec.seed % 65536), [...x, -y[0], -y[1], -y[2], ...z]);
     return { id: b.id, position: pos(b.id), radiusM: b.radius, temperatureK: b.temperature,
       star: { seed: (s.spec.seed ^ Math.imul(b.id.charCodeAt(0), 0x9e3779b1)) >>> 0, gravity: gravity(b), day: Math.abs(b.day), axes: [...x, -y[0], -y[1], -y[2], ...z] } };
   });

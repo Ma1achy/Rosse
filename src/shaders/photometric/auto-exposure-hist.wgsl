@@ -11,9 +11,11 @@
 
 // Words 0-7: exposure and display levels in use. 8-15: those of the last reading, which the former follow. 16-143: that reading's bins.
 // 144: how far the light in the frame is starlight, for the white balance; 145: the same of the last reading.
-var<workgroup> sh_counts: array<u32, 192>;
+var<workgroup> sh_counts: array<u32, 256>;
 var<private> aim: array<f32, 8>;
+// 146: how far the picture is of a world, for the film of worlds beside a look for galaxies; 147: the same of the last reading. 148: the light that film takes as 1; 149: of the last reading.
 var<private> aim_starlit: f32;
+var<private> aim_world: vec2f;
 
 fn optical_pixel(i: u32) -> vec3f {
   if (packs_light(obs)) { return unpack_light(bitcast<u32>(optical_flux[i>>2u][i&3u])); }
@@ -91,6 +93,7 @@ fn level_percentile(q: f32, total: f32) -> f32 {
 // light, so these follow the frame, not the exposure: colour and tone
 // stay put while exposure changes only the noise.
 fn display_levels() {
+  if (u_ae.look.y < 0.) { aim[5] = 0.; aim[6] = u_ae.look.z; aim[7] = u_ae.look.w; return; }
   var total = 0.0;
   for (var i=0u; i<64u; i++) { total += f32(sh_counts[64u+i]); }
   if (total < 1.) { return; }
@@ -114,6 +117,39 @@ fn display_levels() {
 // (the Milky Way's band is 20 to 21), all sunlight brighter than 16.5 (ground under a full moon is 17: nearly). Without a sun near it is starlight, however bright.
 fn starlit(white: f32) -> f32 {
   return select(1.,1.-smoothstep(5.,8.,log2(max(white,1e-30))),wide_meter());
+}
+
+// The share and the level for the film of a world. The level is what the old programs exposed for: the light under which a share of the lit pixels lies
+// becomes the key. Without anything lit by the sun, on the night side, the same share of whatever light there is.
+fn world_light() -> vec2f {
+  let how = u32(u_ae.world.w);
+  if ((how&4u) != 0u) { return vec2f(u_ae.world_.x,u_ae.world.x*u_ae.world.y/u_ae.world.z); }
+  var lit = 0.;
+  for (var i=1u; i<64u; i++) { lit += f32(sh_counts[192u+i]); }
+  if (lit < 8.) {
+    var all = 0.;
+    for (var i=0u; i<64u; i++) { all += f32(sh_counts[64u+i]); }
+    let dark = f32(sh_counts[64u]);
+    return vec2f(u_ae.world_.x,exp2(level_percentile((dark+u_ae.world.y*(all-dark))/max(all,1.),all))/u_ae.world.z);
+  }
+  var from_ = 0.;
+  if ((how&1u) == 0u) { from_ = f32(sh_counts[192u]); }
+  let want = u_ae.world.y*(lit+from_);
+  var cum = from_;
+  var stops = -20.;
+  for (var i=1u; i<64u; i++) {
+    let c = f32(sh_counts[192u+i]);
+    if (c > 0. && cum+c >= want) { stops = world_start(i)+clamp((want-cum)/c,0.,1.)*(world_start(i+1u)-world_start(i)); break; }
+    cum += c;
+  }
+  // Brighter than twice a card is a glow, or a sun's own face: read by the stop.
+  if (stops > .875) {
+    var all = 0.;
+    for (var i=0u; i<64u; i++) { all += f32(sh_counts[64u+i]); }
+    let own = max(exp2(level_percentile(1.-(1.-u_ae.world.y)*min(1.,4.*(lit+from_)/all),all)),1.8*u_ae.world.x);
+    return vec2f(u_ae.world_.x,own/u_ae.world.z);
+  }
+  return vec2f(u_ae.world_.x,exp2(stops)*u_ae.world.x/u_ae.world.z);
 }
 
 // Stops by which one bright patch, such as a gas cloud close to the camera,
@@ -159,6 +195,9 @@ fn look_stretch(mean: f32) -> f32 {
   return exp(.5*(lo+hi));
 }
 
+// Neither infinite nor no number at all: by its bits, for fast maths may take a comparison as true.
+fn sound(x: f32) -> bool { return ((bitcast<u32>(x)>>23u)&255u) != 255u; }
+
 @compute @workgroup_size(64)
 fn adapt_auto_exposure(@builtin(local_invocation_index) tid: u32) {
   if (tid < AUTO_EXPOSURE_HIST_BINS) {
@@ -167,6 +206,7 @@ fn adapt_auto_exposure(@builtin(local_invocation_index) tid: u32) {
     sh_counts[tid] = atomicExchange(&hist_bins[tid], 0u);
     sh_counts[tid+64u] = atomicExchange(&hist_bins[tid+64u], 0u);
     sh_counts[tid+128u] = atomicExchange(&hist_bins[tid+128u], 0u);
+    sh_counts[tid+192u] = atomicExchange(&hist_bins[tid+192u], 0u);
   }
   workgroupBarrier();
 
@@ -175,13 +215,19 @@ fn adapt_auto_exposure(@builtin(local_invocation_index) tid: u32) {
   }
   for (var i=0u; i<8u; i++) { aim[i] = auto_exp_state[8u+i]; }
   aim_starlit = auto_exp_state[145];
+  aim_world = vec2f(auto_exp_state[147],auto_exp_state[149]);
   // Every block of a metered picture is in some bin. Without any, the picture is the last one again.
   var blocks = 0u;
-  for (var i=0u; i<128u; i++) { blocks += sh_counts[i]; }
-  if (blocks > 0u) {
+  var lit = 0u;
+  for (var i=0u; i<128u; i++) { blocks += sh_counts[i]; if (i%64u > 0u) { lit += sh_counts[i]; } }
+  // A picture with no light in it says nothing about light: the last reading stays, once there is one.
+  if (blocks > 0u && (lit > 0u || !(auto_exp_state[14] > 0.))) {
     read_light();
-    for (var i=0u; i<8u; i++) { auto_exp_state[8u+i] = aim[i]; }
+    for (var i=0u; i<8u; i++) { if (!sound(aim[i])) { aim[i] = auto_exp_state[8u+i]; } auto_exp_state[8u+i] = aim[i]; }
     auto_exp_state[145] = aim_starlit;
+    if (u_ae.world.x > 0.) { aim_world = world_light(); } else { aim_world = vec2f(0); }
+    auto_exp_state[147] = aim_world.x;
+    auto_exp_state[149] = aim_world.y;
     for (var i=0u; i<128u; i++) { auto_exp_state[16u+i] = f32(sh_counts[i]); }
   }
   follow_light(u_ae.cfg1.x);
@@ -227,10 +273,15 @@ fn paced(family: u32, from_: f32, to: f32, share: f32) -> f32 {
 
 // A share of the way, by ratios, from the light in use to the light just read. All of an exposure moves together.
 fn follow_light(share: f32) {
+  // What is no number is not followed from: the light just read takes its place at once.
+  for (var i=0u; i<8u; i++) { if (!sound(auto_exp_state[i])) { auto_exp_state[i] = aim[i]; } }
+  if (!sound(auto_exp_state[144])) { auto_exp_state[144] = aim_starlit; }
   // The white goes over with the levels, and arrives.
   let white_from = auto_exp_state[144];
   let white_to = mix(white_from,aim_starlit,share);
   auto_exp_state[144] = select(white_to,aim_starlit,share >= 1. || !(auto_exp_state[6] > 0.) || abs(white_to-aim_starlit) < .004);
+  let world_to = mix(auto_exp_state[146],aim_world.x,share);
+  auto_exp_state[146] = select(world_to,aim_world.x,share >= 1. || !(auto_exp_state[6] > 0.) || abs(world_to-aim_world.x) < .004);
   let exposes = u_ae.cfg0.x < 6.;   // the menus of real instruments and a fixed exposure do not glide
   let black = auto_exp_state[5]/max(auto_exp_state[6],1e-30);
   var part = vec2f(share);
@@ -244,6 +295,8 @@ fn follow_light(share: f32) {
     let glides = share < 1. && i != 4u && (i > 4u || exposes) && from_ > 0. && aim[i] > 0.;
     auto_exp_state[i] = select(aim[i], from_*pow(aim[i]/from_, select(part.x,part.y,i > 4u)), glides);
   }
+  let lit = auto_exp_state[148];
+  auto_exp_state[148] = select(aim_world.y,lit*pow(aim_world.y/max(lit,1e-30),part.y),share < 1. && lit > 0. && aim_world.y > 0.);
   if (share < 1.) { auto_exp_state[5] = mix(black, aim[5]/max(aim[6],1e-30), part.y)*auto_exp_state[6]; }
 }
 

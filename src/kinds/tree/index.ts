@@ -5,12 +5,17 @@
 import { kind, type Item, type Made, type PieceGroup } from '../../engine/kind';
 import { NONE, materialRow, type MaterialRow, type V3 } from '../../engine/matter/types';
 import { TURNED } from '../../engine/matter/growing';
+import { season } from '../../engine/matter/pigment';
+import { leafMix, paintMix, type Mixed } from '../../engine/matter/wild';
+import { isWild } from '../../flora/trees/wild';
 import { LEAF_M, substance } from '../../engine/matter/substances';
-import { madeCell } from '../../engine/made-land';
+import { grownCell, madeCell } from '../../engine/made-land';
 import { standing } from '../../engine/stand';
-import { livingPlace } from '../../flora/sites/all';
+import { grownAt } from '../../flora/sites/all';
+import { hasBank } from '../../flora/sites/bank';
 import { grownFor, type Stem, type Turn } from '../../flora/sites/wood';
 import { isLiving } from '../../ground/makers';
+import { grows } from '../../photometric/body/land/relief';
 import floraWgsl from '../../flora/flora.wgsl?raw';
 import { TREES, tipPaint } from '../../flora/trees/all';
 import { crown, formOf, leaves, nameOf, timber, type FormKey } from './form';
@@ -31,7 +36,14 @@ const LOGS = 2, LOG_SEEN = 25;
 const of = (id: string, rough: number): MaterialRow => materialRow({ sub: [substance(id), NONE, NONE, NONE], rough });
 export interface Matter { leaf: MaterialRow; twig: MaterialRow; ridge: MaterialRow; furrow: MaterialRow; crust: MaterialRow; moss: MaterialRow; tip: MaterialRow }
 const MATTER = new Map<string, Matter>([['oak', { leaf: { ...of('oak leaf', 0.35), thickM: LEAF_M }, twig: of('oak bark', 0.5), ridge: of('oak bark', 0.5), furrow: of('oak furrow', 0.6), crust: of('bark crust', 0.5), moss: of('moss', 0.8), tip: of('oak bark', 0.5) }]]);
+const mixed = (m: Mixed, rough: number): MaterialRow => materialRow({ sub: [0, 1, 2, 3].map(i => m.ids[i] ? substance(m.ids[i]) : NONE) as never, share: [0, 1, 2, 3].map(i => m.share[i] ?? 0) as never, rough });
+/** A species that no list holds is mixed from the ends of what leaves and barks can be (engine/matter/wild.ts). */
+function wildMatter(id: string, turned: number): Matter {
+  const S = TREES[id]!, { bark: b } = S, leaf = { ...mixed(leafMix(season(S.pigment, S.evergreen ? 0 : turned / 8, S.red ?? 0)), S.gloss ?? 0.45), thickM: LEAF_M }, tip = tipPaint(S), twig = mixed(paintMix(b.top.map((x, i) => 0.6 * x + 0.4 * b.low[i]!) as never), 0.7);
+  return { leaf, twig, ridge: mixed(paintMix(b.top), 0.8), furrow: mixed(paintMix(b.low), 0.8), crust: mixed(paintMix(b.odd), 0.8), moss: of('moss', 0.8), tip: tip?.tran ? { ...mixed(paintMix(tip.refl, true), tip.rough), thickM: LEAF_M } : tip ? mixed(paintMix(tip.refl), tip.rough) : twig };
+}
 export function matterOf(id: string, turned = 0): Matter {
+  if (isWild(id)) { const k = `${id},${turned}`; let m = MATTER.get(k); if (!m) MATTER.set(k, m = wildMatter(id, turned)); return m; }
   if (turned && !TREES[id]!.evergreen) {
     const key = `${id},${turned}`, had = MATTER.get(key);
     if (had) return had;
@@ -76,8 +88,8 @@ const OFF = [0.6, 0.16, 0.08, 0.04, 0.01, 0.004, 0.0012, 0.0003] as const;
 export const tree = kind({
   id: 'tree',
   under: ['body'],
-  // Only where a place made by hand has them, until the pictures of the free ones hold: then by the climate too.
-  wanted: s => s.spheres.some(x => x.land?.place && (isLiving(x.land.place.maker) || x.land.place.alien)) ? {} : null,
+  // Where a place made by hand has them, and on every living world that nobody drew.
+  wanted: s => s.spheres.some(x => grows(x.land) || x.land?.place && (isLiving(x.land.place.maker) || hasBank(x.land.place.maker) || x.land.place.alien)) ? {} : null,
   settings: { amount: { default: 1, range: [0, 1], help: 'Share of the trees that the climate would bear.' }, sorts: { default: 'oak', choices: ['oak', 'all', 'river'], help: 'Oaks alone; every tree where the place suits it; or the trees of a river bank.' } },
   place: {
     layers: BANDS.map(b => ({ cellM: b.cellM, reachM: handOverM(b.to) })),
@@ -88,11 +100,11 @@ export const tree = kind({
       for (const t of treesIn(ctx, cell, band.from >= 20)) if (t.tallM >= band.from && t.tallM < band.to) yield treeAt(k++, { frame: cell.frame, offset: [t.at[0], t.at[1], t.at[2]], turn: standing(t.up, t.turn) }, t.form, t.size, t.own, t.turned);
       const place = body.land?.place;
       // Logs lie with the trees of the middle band.
-      if (cell.layer !== LOGS || !place || !isLiving(place.maker)) return;
-      const made = madeCell(body, cell);
-      if (made) for (const g of livingPlace(place.maker).logs(...made.box)) {
+      if (cell.layer !== LOGS || !place && !grows(body.land)) return;
+      const made = madeCell(body, cell) ?? grownCell(body, cell, ctx.fields), grown = made?.grown ?? (place && grownAt(place.maker)); if (!grown) return;
+      if (made) for (const g of grown.logs(...made.box)) {
         const p = made.there(g.x, g.y, g.z), l = Math.hypot(...p);
-        if (made.uv(p) && Math.hypot(g.x, g.y) < made.wholeM) yield treeAt(k++, { frame: cell.frame, offset: [p[0], p[1], p[2]], turn: standing([p[0] / l, p[1] / l, p[2] / l], place.heading + g.turn) }, { species: g.species, stand: 0, g: 10, log: g.log }, 1, 0.5);
+        if (made.uv(p) && (made.grown || Math.hypot(g.x, g.y) < made.wholeM)) yield treeAt(k++, { frame: cell.frame, offset: [p[0], p[1], p[2]], turn: standing([p[0] / l, p[1] / l, p[2] / l], made.heading + g.turn) }, { species: g.species, stand: 0, g: 10, log: g.log }, 1, 0.5);
       }
     },
   },

@@ -2,6 +2,8 @@
  * A star system: spheres that shine and spheres that are lit (docs/planet-architecture.md, step 1). Positions are metres in
  * the system's own frame, on scene axes, in double precision. Colours are not stored: every band's light comes from a temperature.
  */
+import type { Fell } from './fall';
+import type { LookId, OldFilmId } from '../../graph/looks';
 import { phase, rate, type Moment } from '../../universe/clock';
 import { PC_PER_KM, childFrame, type Frame } from '../../core/frames';
 import type { FlightFrames } from '../../core/camera';
@@ -15,9 +17,10 @@ import { DISC_RG, FEEDING } from '../../universe/systems/hole';
 import { gravityM, SHADOW_RG, thinDisc, type HoleDisc } from './hole/index';
 import type { SystemDust } from './zodiac';
 import type { Ring } from '../../universe/systems/record';
+import type { Tilted } from './rings/tilted';
 import { finestLevel } from './land/cube';
 import { waitsForPlace } from './land/placed';
-import { heldHeight, heldWhole } from './land/held';
+import { drawnHeight, heldHeight, heldWhole, type Drawn } from './land/held';
 import { inWorker } from './land/made';
 import { groundHeight, world, type Land } from './land/relief';
 import type { Planet } from './living/record';
@@ -47,12 +50,17 @@ export interface Sphere {
   planet?: Planet;
   /** Flat rings about its equator, with the temperature of their grains (ring.ts). */
   ring?: Ring & { kelvin: number };
-  /** What a world of planet-lava has thrown up: the plumes of its vents, or the disc of a giant impact (thrown.ts). */
-  thrown?: 'plumes' | 'disc';
+  /** Rings that need not lie flat: tilted, warped, oval, through one another (rings/tilted.ts). */
+  tilted?: Tilted;
+  /** What a world of planet-lava has thrown up: the plumes of its vents, or the disc of a giant impact (thrown.ts); or what a fallen stone threw up over a world with air (fall.ts). */
+  thrown?: 'plumes' | 'disc' | Fell;
   /** Turning about `pole` (system axes) once in `periodS`. */
   spin?: { pole: V3; periodS: number; /** Its own axes now, as rows on the system's: given where the clock alone does not say them (system.ts). */ axes?: number[]; /** Which way it turns about them: the sign of `Day.spin`. */ way?: 1 | -1 };
 }
+/** Things of a whole scene that an old maker laid (src/made): plain words, made in a worker by the kind they name. */
+export interface LaidRecord { kind: string; /** What the maker is asked. */ line: string; /** The sphere they stand on or over. */ body: string; /** Where the scene's origin lies, m from the sphere's middle on the axes of its ground, and how its axes lie there (engine/stand.ts). */ offset: V3; turn: readonly [number, number, number, number]; /** Words of the pool it may use where all of it is near; absent: as any other. */ poolWords?: number }
 export interface BodyScene {
+  laid?: readonly LaidRecord[];
   frame: Frame;
   /** The moment shown, on the universe's clock: what repeats asks for its phase, never for seconds in a double. After a change the camera must `ride` to it (core/camera.ts). */
   time: Moment;
@@ -63,6 +71,21 @@ export interface BodyScene {
   dust?: SystemDust[];
   /** From where it is first seen: m and directions on the system's axes, degrees from the picture's bottom to its top. Absent: beside its first world. */
   look?: { eye: V3; fwd: V3; up: V3; fov: number };
+  /** The camera look its first picture was made in (graph/looks.ts): opening the scene puts it on, unless the visitor has chosen one. Absent: `world` for a scene with a world, else the look in use stays. */
+  seenIn?: LookId;
+  /** Exposure of its first picture, stops over the old programs' own (observe/scene-exposure.ts); it holds in the look `seenIn`. Absent: the meter's. */
+  exposed?: number;
+  /** The same as the light that its first picture showed as middle grey, .18 before the film's curve, cd m-2. */
+  greyAt?: number;
+  /** The share of the pixels under the film's key, where its first picture had another than the film's usual one (looks.ts OldFilm.meter). */
+  share?: number;
+  /** What its first picture showed as white, in place of the look's own: `star`, a white card in its sun; a black body, K; or the screen's own. It holds in the look `seenIn`. Absent: the look's. */
+  white?: number | 'star' | 'screen';
+  /** The development of its first picture by the old program's own numbers (looks.ts OLD_FILMS), in place of the look's; it holds in the look `seenIn`. Absent: the look's. */
+  film?: OldFilmId;
+  /** Its first picture was drawn in brightness, every place as bright as it is; our light is counted a pixel, and a flat picture loses some toward its corners (45 degrees wide: a quarter). Set it only with the line
+   * of the old program that shows it (land/views.ts). It holds in the look `seenIn`. Absent: a pixel's light. */
+  drew?: 'brightness';
   /** Hours of the made weather at the scene's moment, where a scene fixes them. */
   hours?: number;
   /** Heat maps are made again only when a sun's light has changed by more than this share (warm.ts). Absent: at every watt. */
@@ -126,6 +149,12 @@ function onPole(p: V3, turned: readonly number[]): number[] {
 const heights = new WeakMap<Land, (d: V3) => number>();
 /** Where only a worker can say it, from the pages that came. */
 const heightOf = (land: Land, radiusM: number): (d: V3) => number => heights.get(land) ?? heights.set(land, inWorker(land) ? heldHeight(land, radiusM) : groundHeight(world(land, radiusM), finestLevel(radiusM))).get(land)!;
+
+const drawns = new WeakMap<Land, ReturnType<typeof drawnHeight>>();
+/** The ground as it is drawn now (land/held.ts), and whether the page itself knows the true height. Null while no page of it is there. */
+export function drawnOf(land: Land, radiusM: number, d: V3): Drawn & { known: boolean } | null {
+  const f = drawns.get(land) ?? drawns.set(land, drawnHeight(land, radiusM)).get(land)!, p = f(d); return p && { ...p, known: !inWorker(land) };
+}
 
 /** Every frame a camera may enter in this system now, and its solid spheres. */
 export function systemFrames(scene: BodyScene): Required<Pick<FlightFrames, 'known' | 'solid'>> {
