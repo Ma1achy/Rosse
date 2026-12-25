@@ -24,7 +24,7 @@ export function edge(): StudyBuild {
     return { name, at, strength: over };
   });
   const radio: ChannelSpec[] = RADIO.map(([name, um, shown]) => ({ name, at: [[um, 1]], strength: shown }));
-  return { kind: 'edge', seed: 0, steps: 64, reach: Math.hypot(WIDTH_PC / 2, half, DEPTH_PC / 2), pcPerUnit: 1, brightness: 1e36, own, channels: [...bands, ...radio], view: [0, 0, 1], up: [0, -1, 0], right: [-1, 0, 0], half, edge: true };
+  return { kind: 'edge', seed: 0, steps: 64, reach: Math.hypot(WIDTH_PC / 2, half, DEPTH_PC / 2), pcPerUnit: 1, brightness: 1e36, own, channels: [...bands, ...radio], view: [0, 0, 1], up: [0, -1, 0], right: [1, 0, 0], half, edge: true };
 }
 
 /** One plane's lights, three a texel and six texels a place, over their levels, in rgb9e5. */
@@ -47,9 +47,14 @@ export function e5(a: number, b: number, c: number): number {
   return (Math.floor(a * s + .5) | Math.floor(b * s + .5) << 9 | Math.floor(c * s + .5) << 18 | e << 27) >>> 0;
 }
 
+/** A plane into its six slices; the first and the last of a run stand twice (edge.wgsl). */
+export function putPlane(Q: GPUQueue, texture: GPUTexture, texels: Uint32Array<ArrayBuffer>, k: number, planes: number, W: number, H: number): void {
+  for (let r = 0; r < 6; r++) for (const at of [k + 1, ...k === 0 ? [0] : [], ...k === planes - 1 ? [planes + 1] : []])
+    Q.writeTexture({ texture, origin: [0, 0, r * (planes + 2) + at] }, texels, { offset: 4 * r * W * H, bytesPerRow: 4 * W, rowsPerImage: H }, [W, H, 1]);
+}
 /** Its planes, made side by side in up to four workers: about ten seconds a plane and thread. */
 export function makeEdge(device: GPUDevice, gone: () => boolean, { W, planes } = EDGE_GRID as { W: number; planes: number }): Promise<GPUTexture | null> {
-  const { H } = edgeShape(W), texture = device.createTexture({ label: 'lit edge of a cloud', size: [W, H, 6 * planes], dimension: '3d', format: 'rgb9e5ufloat', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+  const { H } = edgeShape(W), texture = device.createTexture({ label: 'lit edge of a cloud', size: [W, H, 6 * (planes + 2)], dimension: '3d', format: 'rgb9e5ufloat', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
   return new Promise((done, lost) => {
     let next = 0, left = planes; const crew: Worker[] = [], end = () => { for (const w of crew) w.terminate(); };
     for (let i = 0; i < Math.min(4, Math.max(1, (navigator.hardwareConcurrency ?? 4) - 1)); i++) {
@@ -58,7 +63,7 @@ export function makeEdge(device: GPUDevice, gone: () => boolean, { W, planes } =
       w.onmessage = (m: MessageEvent<{ k: number; texels: Uint32Array<ArrayBuffer> }>) => {
         if (gone()) { end(); texture.destroy(); done(null); return; }
         const { k, texels } = m.data;
-        for (let r = 0; r < 6; r++) device.queue.writeTexture({ texture, origin: [0, 0, r * planes + k] }, texels, { offset: 4 * r * W * H, bytesPerRow: 4 * W, rowsPerImage: H }, [W, H, 1]);
+        putPlane(device.queue, texture, texels, k, planes, W, H);
         if (!--left) { end(); done(texture); } else ask();
       };
       crew.push(w); ask();

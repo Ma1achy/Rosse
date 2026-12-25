@@ -1,5 +1,5 @@
 // A cloud's edge lit by a hot star: the sum along the ray of tools/objects/molecules/scene.py run(), through the stack of planes that study/edge-gas.ts makes.
-// t_study: six runs of slices, each of three lights over their level: eleven bands, six radio lines, dust (A_V per pc). Unit: 1 pc; x right, y down, z away.
+// t_study: six runs of slices, each with its end slices twice, since a sampler is only true to a 256th of a slice, and of three lights over their level: eleven bands, six radio lines, dust (A_V per pc). Unit: 1 pc; x right, y down, z away.
 // Own rows: 0 half sizes of the stack, planes; 1 the star; 2 to 6 opacity of each channel per magnitude of A_V.
 const EDGE_RUNS: u32 = 6u;
 fn st_look(o: vec3f, d: vec3f, a0: f32, b0: f32, px: f32, jitter: f32) {
@@ -26,7 +26,7 @@ fn st_look(o: vec3f, d: vec3f, a0: f32, b0: f32, px: f32, jitter: f32) {
     let rim = min(q.xy, 1.0 - q.xy);
     let keep = smoothstep(0.0, 0.02, rim.x) * smoothstep(0.0, 0.02, rim.y);
     var g: array<vec3f, EDGE_RUNS>;
-    for (var r = 0u; r < EDGE_RUNS; r++) { g[r] = keep * textureSampleLevel(t_study, s_study, vec3f(q.xy, (z + f32(r) * box.w) / (f32(EDGE_RUNS) * box.w)), 0.0).xyz; }
+    for (var r = 0u; r < EDGE_RUNS; r++) { g[r] = keep * textureSampleLevel(t_study, s_study, vec3f(q.xy, (z + 1.0 + f32(r) * (box.w + 2.0)) / (f32(EDGE_RUNS) * (box.w + 2.0))), 0.0).xyz; }
     let dA = g[5].z * ds;
     for (var c = 0u; c < 17u; c++) {
       let k = st_own(2u + c / 4u)[c % 4u];
