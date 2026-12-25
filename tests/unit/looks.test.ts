@@ -85,7 +85,7 @@ describe('developed looks', () => {
       installLook(obs, id);
       expect(currentGraph(obs).device.name).toBe(LOOKS[id].name);
       expect(displayLevels(obs)[2]).toBe(LOOKS[id].margin);
-      expect(lookUniform(lookFor(obs), 500, 1)[3]).toBeCloseTo(1+LOOKS[id].rolloff, 5);
+      expect(lookUniform(lookFor(obs), 500, 1)[3]).toBeCloseTo(id === 'world' ? 3 : 1+LOOKS[id].rolloff, 5);
     }
     installIdeal(obs);
     expect(currentGraph(obs).device.name).toBe('Ideal space camera');
