@@ -2,6 +2,7 @@
 // the same rules apply to any platform's samples.
 
 import type { GpuPassTimingsMs } from '../photometric/renderer';
+export { fpsSummary, type FpsSummary } from './places';
 
 export interface Dist {
   n: number;
@@ -89,6 +90,6 @@ export function passBuckets(g: GpuPassTimingsMs): Record<PassBucket, number> {
     telescope: s.telescopeMs + s.filterTelescopeMs,
     detector: s.autoExposureMs ?? 0,
     film: s.filmMs ?? 0,
-    display: s.composeSkyMs,
+    display: s.composeSkyMs + (s.lookMs ?? 0),
   };
 }

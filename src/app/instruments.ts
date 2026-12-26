@@ -45,7 +45,6 @@ export class Instruments {
     ];
     if (stages) lines.push(...(r.stages ? (Object.keys(STAGES) as (keyof typeof STAGES)[]).map((k): Told => ({ text: `${STAGES[k]} ${dash(r.stages![k], ' ms', 2)}` })) : [{ text: r.hasClock ? 'Parts: not timed yet' : 'Parts: no clock in this browser' }]));
     if (this.recording) lines.push({ text: `Recording, ${Math.max(0, Math.ceil((this.recording - performance.now()) / 1000))} s` });
-    for (const w of this.wrong.slice(-3)) lines.push({ text: w.text, tone: 'bad' });
     return { lines, ...(graph ? { times: this.numbers } : {}), beat: r.screen ? 1000 / r.screen : null };
   }
   /** Plain text to send: the lines above, the machine, and all that went wrong. Nothing of the person or of the address. */

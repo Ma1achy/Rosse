@@ -1,44 +1,29 @@
-// The benchmark's fixed scenario set: scenes, optics modes, canvas modes and
-// suites. This is the one place to change what the benchmark runs. Bump
-// SCENARIO_SET_VERSION on any change here or in the flights it names
-// (tests/motion-paths.ts), so reports from different sets are never compared
-// as like for like. Plain data: a native build can read the same table.
+// The benchmark's fixed scenario set: places in the one universe (places.ts),
+// optics modes, canvas modes and suites. Bump BENCH_PLACE_SET_VERSION in
+// places.ts on any change to the places or their flights, so reports from
+// different sets are never compared as like for like.
 
-export const SCENARIO_SET_VERSION = '2026-12-19.1';
+import {
+  BENCH_PLACE_SET_VERSION,
+  UNIVERSE_PLACES,
+  type PlaceGroup,
+  type UniversePlace,
+} from './places';
 
-/** Poses per second of the scripted flights (tests/motion-paths.ts). */
+export const SCENARIO_SET_VERSION = BENCH_PLACE_SET_VERSION;
+
+/** Poses per second of the scripted flights (src/bench/load-place.ts). */
 export const POSE_RATE_HZ = 60;
 
-export type SceneGroup = 'inside' | 'outside' | 'multi';
+export type SceneGroup = PlaceGroup;
+export type BenchScene = UniversePlace;
 
-export interface BenchScene {
-  id: string;
-  group: SceneGroup;
-  /** Scenario preset to load first. */
-  preset: string;
-  /** Flight name in tests/motion-paths.ts (`origin`, `trajectory`). */
-  path: string;
-  /** Uses the motion-paths rigid group of three galaxies (params.placements). */
-  placements?: boolean;
-}
-
-export const SCENES: readonly BenchScene[] = [
-  {id: 'sun', group: 'inside', preset: 'milky_way', path: 'sun'},
-  {id: 'arm', group: 'inside', preset: 'milky_way', path: 'arm'},
-  {id: 'disc', group: 'inside', preset: 'milky_way', path: 'disc'},
-  {id: 'close', group: 'outside', preset: 'milky_way', path: 'close'},
-  {id: 'edge', group: 'outside', preset: 'milky_way', path: 'edge'},
-  {id: 'i60', group: 'outside', preset: 'milky_way', path: 'i60'},
-  {id: 'face', group: 'outside', preset: 'milky_way', path: 'face'},
-  {id: 'antennae', group: 'multi', preset: 'antennae_merger', path: 'antennae_merger'},
-  {id: 'minor', group: 'multi', preset: 'merger_minor', path: 'merger_minor'},
-  {id: 'triple', group: 'multi', preset: 'spiral', path: 'triple', placements: true},
-];
+export const SCENES: readonly BenchScene[] = UNIVERSE_PLACES;
 
 export interface BenchOptics {
   id: string;
   label: string;
-  /** Observe-library device name (src/graph/observe.ts, src/ui/device-picker.ts); null keeps the scenario's camera. */
+  /** Observe-library device name (src/graph/observe.ts, src/ui/device-picker.ts); null keeps the default camera. */
   device: string | null;
   /** Applied after the device. Film metering reads wall-clock time, so film pins a manual exposure. */
   obs?: Record<string, unknown>;
@@ -90,7 +75,7 @@ export interface BenchSuite {
   blocks: {scenes: string[] | '*'; optics: string[]; canvases: string[]}[];
   /** Truncate each phase to this many poses (short spec suite). */
   maxPoses?: {flight: number; hold: number; reverse: number};
-  /** Scene and seconds per block of the profiling on/off comparison; null skips it. */
+  /** Scene and frames per block of the profiling on/off comparison; null skips it. */
   overhead: {scene: string; canvas: string; blockFrames: number; blocks: number} | null;
   /** Measure model and detector edits once per scene. */
   edits: boolean;
@@ -103,16 +88,16 @@ export const SUITES: readonly BenchSuite[] = [
     id: 'standard', label: 'Standard',
     blocks: [
       {scenes: '*', optics: ['survey'], canvases: ['native', 'dpr1']},
-      {scenes: ['sun', 'i60', 'antennae'], optics: ['hst', 'film', 'eye'], canvases: ['native', 'dpr1']},
+      {scenes: ['disc', 'galaxy', 'merger'], optics: ['hst', 'film', 'eye'], canvases: ['native', 'dpr1']},
     ],
-    overhead: {scene: 'i60', canvas: 'dpr1', blockFrames: 90, blocks: 4},
+    overhead: {scene: 'galaxy', canvas: 'dpr1', blockFrames: 90, blocks: 4},
     edits: true,
     settleTimeoutMs: 20000,
   },
   {
-    id: 'full', label: 'Full (every scene in every optics mode)',
+    id: 'full', label: 'Full (every place in every optics mode)',
     blocks: [{scenes: '*', optics: ['survey', 'hst', 'film', 'eye'], canvases: ['native', 'dpr1']}],
-    overhead: {scene: 'i60', canvas: 'dpr1', blockFrames: 90, blocks: 4},
+    overhead: {scene: 'galaxy', canvas: 'dpr1', blockFrames: 90, blocks: 4},
     edits: true,
     settleTimeoutMs: 20000,
   },
@@ -125,9 +110,9 @@ export const SUITES: readonly BenchSuite[] = [
   },
   {
     id: 'short', label: 'Short (test)',
-    blocks: [{scenes: ['i60'], optics: ['survey', 'film'], canvases: ['dpr1']}, {scenes: ['i60'], optics: ['survey'], canvases: ['native']}],
+    blocks: [{scenes: ['galaxy'], optics: ['survey', 'film'], canvases: ['dpr1']}, {scenes: ['galaxy'], optics: ['survey'], canvases: ['native']}],
     maxPoses: {flight: 30, hold: 20, reverse: 10},
-    overhead: {scene: 'i60', canvas: 'dpr1', blockFrames: 20, blocks: 2},
+    overhead: {scene: 'galaxy', canvas: 'dpr1', blockFrames: 20, blocks: 2},
     edits: true,
     settleTimeoutMs: 8000,
   },

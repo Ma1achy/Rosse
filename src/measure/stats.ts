@@ -1,6 +1,7 @@
 // Numbers about samples. Pure functions, so a native build or the report can use the same rules.
 
 export interface Spread { n: number; p50: number; p95: number; p99: number; worst: number }
+export { fpsSummary, type FpsSummary } from '../bench/places';
 
 export const finite = (xs: Iterable<number | null | undefined>) => [...xs].filter((x): x is number => typeof x === 'number' && Number.isFinite(x));
 export const round = (x: number, places = 3) => { const k = 10 ** places; return Math.round(x * k) / k; };

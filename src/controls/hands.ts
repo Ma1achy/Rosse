@@ -8,8 +8,8 @@ import { nature, deviceOf, touches, type Binding, type Device } from './inputs';
 import type { Feel, Profile } from './profile';
 
 export const STEPS = 120, DT = 1 / STEPS, STEP_MS = 1000 / STEPS;
-/** The longest part of a frame that counts, in steps: a tenth of a second. */
-export const LONGEST = 12;
+/** The longest part of a frame that counts, in steps: a quarter of a second. */
+export const LONGEST = 30;
 
 export type Event = { at: number } & (
   | { kind: 'down' | 'up' | 'tap'; input: string } | { kind: 'push'; input: string; x: number } | { kind: 'step'; input: string; x: number }
@@ -22,11 +22,12 @@ export interface Said {
   pairs: Partial<Record<ActionId, readonly [number, number]>>;
   struck: readonly ActionId[]; held: readonly ActionId[];
   /** Where the pointer was, if something in this step needs to know. */ at?: readonly [number, number];
+  /** Double press of jump/up in flight mode: starts or stops flying. */ toggleFly?: true;
 }
 export const NOTHING: Said = Object.freeze({ axes: {}, pairs: {}, struck: [], held: [] });
 export const axis = (s: Said, id: ActionId) => s.axes[id] ?? 0;
 export const pair = (s: Said, id: ActionId) => s.pairs[id] ?? ([0, 0] as const);
-export const isSaid = (s: Said) => s.struck.length > 0 || s.held.length > 0 || Object.keys(s.axes).length > 0 || Object.keys(s.pairs).length > 0;
+export const isSaid = (s: Said) => s.struck.length > 0 || s.held.length > 0 || Object.keys(s.axes).length > 0 || Object.keys(s.pairs).length > 0 || !!s.toggleFly;
 
 const one = (x: number) => x < -1 ? -1 : x > 1 ? 1 : x;
 /** Levels to 1/1024, amounts to 2^-20 (of a radian, a pixel, a power of e). */
@@ -62,6 +63,8 @@ export class Hands {
   private point: [number, number] = [0, 0];
   private pointed = false;
   private click?: { step: number; x: number; y: number };
+  private jumpAt?: number;
+  private toggledFly = false;
   private rest = 0; private last?: number;
   private table = new Map<string, Bound[]>(); private read = -1; private readOf?: Profile;
   /** The device used last, for the hints. */ device: Device = 'keys';
@@ -104,6 +107,11 @@ export class Hands {
     const device = deviceOf(input), context = this.context(device), later = this.later(input, context), bound = this.driven(input, context);
     this.value.set(input, value); this.used(device);
     this.active.set(input, { bound, since: this.step, later, used: false, way: 0, device });
+    if (context === 'fly' && bound.some(b => b.slot.id === 'rise:+')) {
+      const most = this.profile.feel.doubleMs / STEP_MS;
+      if (this.jumpAt !== undefined && this.step - this.jumpAt <= most) { this.jumpAt = undefined; this.toggledFly = true; }
+      else this.jumpAt = this.step;
+    }
     for (const { slot: { action: a } } of bound) {
       if (a.kind === 'hold' && this.profile.feel.toggle[a.id]) { if (!this.latched.delete(a.id)) this.latched.add(a.id); }
       if (a.kind === 'press' && !later) this.strike(a.id);
@@ -166,7 +174,7 @@ export class Hands {
     for (const [i, a] of [...this.active]) if (!device || a.device === device) { this.active.delete(i); this.value.delete(i); }
     for (const i of [...this.value.keys()]) if (!device || deviceOf(i) === device) this.value.delete(i);
     for (const i of [...this.sticks.keys()]) if (!device || deviceOf(i) === device) this.sticks.delete(i);
-    this.follow.clear(); this.owed.clear(); this.latched.clear(); this.notch.clear(); this.forced.clear(); this.click = undefined;
+    this.follow.clear(); this.owed.clear(); this.latched.clear(); this.notch.clear(); this.forced.clear(); this.click = undefined; this.jumpAt = undefined; this.toggledFly = false;
   }
   /** Stops all that goes by itself: a view that is left, a menu that opens. */
   let(): void { this.gone(); }
@@ -262,10 +270,11 @@ export class Hands {
     for (const act of this.active.values()) for (const { slot: { action: a } } of act.bound) if (a.kind === 'hold' && !this.profile.feel.toggle[a.id] && a.in.includes(this.context(act.device))) held.add(a.id);
     for (const id of this.latched) if (SLOTS.some(s => s.action.id === id && s.action.in.includes(this.context(this.device)))) held.add(id); else this.latched.delete(id);
     for (const [id, end] of this.forced) if (end <= this.step) this.forced.delete(id); else { const a = SLOTS.find(s => s.id === id)!.action; if (a.kind === 'hold') held.add(a.id); }
-    const gliding = this.owed.has('nearer'), { axes, pairs } = this.sum(), struck = this.struck;
+    const gliding = this.owed.has('nearer'), { axes, pairs } = this.sum(), struck = this.struck, toggleFly = this.toggledFly;
+    this.toggledFly = false;
     this.kept = [...held].sort();
     // A pad has no pointer: what it means is in the middle of the picture.
-    return { axes, pairs, struck, held: this.kept, ...(this.device !== 'pad' && (gliding || this.pointed || struck.length) ? { at: [...this.point] as [number, number] } : {}) };
+    return { axes, pairs, struck, held: this.kept, ...(toggleFly ? { toggleFly: true as const } : {}), ...(this.device !== 'pad' && (gliding || this.pointed || struck.length) ? { at: [...this.point] as [number, number] } : {}) };
   }
   /** Something done by name and not by hand: a button on the screen. */
   ask(id: ActionId): void { this.asked.push(id); }
@@ -276,7 +285,7 @@ export class Hands {
   private kept: ActionId[] = [];
 
   /**
-   * The whole steps between the last frame and this one. A frame that took longer than a tenth of a second counts as that long: what was held
+   * The whole steps between the last frame and this one. A frame that took longer than a quarter of a second counts as that long: what was held
    * goes on for that time and no longer, and what was turned by hand is given in full, but spread.
    */
   frame(now: number, each: (s: Said) => void): number {

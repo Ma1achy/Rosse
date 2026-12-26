@@ -182,6 +182,7 @@ export function installBenchmark(session: RendererSession, canvas: HTMLCanvasEle
     if (abortReason && !cancelled) {
       // Nothing can be drawn: the message stays, with the file to take along before the browser is closed.
       ui.fault = ended = {text: abortReason, label: 'Save report', retry: () => save(report)};
+      ui.console.error(abortReason, { label: 'Save report', act: () => save(report), actionId: 'bench-report' });
       ui.touch(); draw();
       return;
     }
@@ -197,8 +198,11 @@ export function installBenchmark(session: RendererSession, canvas: HTMLCanvasEle
     heard(begin(...of).catch((error: unknown) => {
       state.running = false; ui.running = null;
       const report = state.report === before ? null : state.report;
-      if (report) ui.fault = ended = {text: 'The benchmark broke off. Its report can be saved.', label: 'Save report', retry: () => save(report)};
-      else ui.tell('The benchmark broke off', 'amber', 8000);
+      if (report) {
+        ui.fault = ended = {text: 'The benchmark broke off. Its report can be saved.', label: 'Save report', retry: () => save(report)};
+        ui.console.error('The benchmark broke off. Its report can be saved.', { label: 'Save report', act: () => save(report), actionId: 'bench-report' });
+      }
+      else ui.console.error('The benchmark broke off');
       ui.touch(); draw();
       throw error;
     }), 'The benchmark ended in an error');

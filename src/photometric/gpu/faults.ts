@@ -15,6 +15,7 @@
  */
 
 import { lastWords, refusedPipelines } from './last-words';
+import { logMessage } from '../../core/messages';
 
 /** Clean frames after which a careful renderer goes back to one submission a frame. */
 export const CAREFUL_FRAMES = 60;
@@ -54,7 +55,7 @@ export class Faults {
   /** The pass being recorded, for errors thrown out of it. */
   private threw = new WeakMap<object, string>();
 
-  constructor(private readonly tell: (text: string) => void = text => console.error('[Almagest GPU]', text),
+  constructor(private readonly tell: (text: string) => void = text => { console.error('[Almagest GPU]', text); logMessage(text, 'error'); },
     private readonly now: () => number = () => performance.now()) {}
 
   get passesOut(): string[] { return [...this.out.keys()]; }

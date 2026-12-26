@@ -13,6 +13,10 @@ export interface Subject {
   /** Loads a scene and its cameras. Gives why it cannot be drawn, or null. Must leave nothing of the scene before. */
   load(scene: Scene): Promise<string | null>;
   size(width: number, height: number): void;
+  /** Resolution really drawn by the engine (accounting for internal render scale). */
+  drawnSize(): { width: number; height: number };
+  /** Plain-English names of engine parts still loading or refining; empty when settled. */
+  loading(): string[];
   /** Puts the camera, and the edit if there is one, where frame `index` of the move wants it. Same index, same picture. */
   pose(move: Move, index: number, frames: number): void;
   /** Encodes and submits one frame, at once. */

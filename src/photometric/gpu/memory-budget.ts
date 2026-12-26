@@ -5,6 +5,8 @@
 // 1.5 GB on phones and tablets (iOS ends a WebContent process well below
 // physical memory) and 4 GB on desktops.
 
+import { isMobile } from '../../core/browser';
+
 export interface DeviceMemoryBudget {
   budgetBytes: number;
   source: string;
@@ -15,9 +17,7 @@ const GB = 1 << 30;
 
 export function deviceMemoryBudget(): DeviceMemoryBudget {
   const nav = (globalThis.navigator ?? {}) as Partial<Navigator> & {deviceMemory?: number};
-  const agent = nav.userAgent ?? '';
-  const mobile = /iPhone|iPad|iPod|Android|Mobile/i.test(agent) ||
-    (/Macintosh/.test(agent) && (nav.maxTouchPoints ?? 0) > 1);
+  const mobile = isMobile(nav);
   if (typeof nav.deviceMemory === 'number' && nav.deviceMemory > 0) {
     return {budgetBytes: Math.min(nav.deviceMemory, 8) * GB / 2, source: `half of navigator.deviceMemory (${nav.deviceMemory} GB, at most 8 count)`, mobile};
   }

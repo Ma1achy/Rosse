@@ -1,3 +1,4 @@
+import { logMessage } from '../../core/messages';
 import { computePipeline } from './pipelines';
 import { SUBMIT_BUDGET_MS } from './submit-budget';
 import shaftsSrc from '../../shaders/photometric/dust-shafts.wgsl?raw';
@@ -72,7 +73,7 @@ export class DustShafts {
       { label: entryPoint, layout: device.createPipelineLayout({ bindGroupLayouts }), compute: { module, entryPoint } });
     Promise.all([make('shaft_depths', [none, vt, this.fillLayout]), make('region_froxel', [region, vt, this.readLayout])])
       .then(([depths, light]) => { this.pipes = { depths, light }; onReady(); },
-        (e: unknown) => { this.failed = true; this.pending = false; onReady(); console.error('The shafts in the dust did not compile.', e); });
+        (e: unknown) => { this.failed = true; this.pending = false; onReady(); console.error('The shafts in the dust did not compile.', e); logMessage('The shafts in the dust did not compile.', 'error'); });
   }
   private readonly none: GPUBindGroup;
 
@@ -124,7 +125,7 @@ export class DustShafts {
   /** Depths by radius over all directions of each source that is ready: mean, least and most (for tests and tools). */
   async depths(): Promise<{ mean: number[]; least: number[]; most: number[] }[]> {
     const side = SHAFT_SIDE + 2, row = 256 * Math.ceil(8 * side / 256), layers = this.count * SHAFT_RADII, dev = this.device;
-    const b = dev.createBuffer({ size: row * side * layers, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }), enc = dev.createCommandEncoder();
+    const b = dev.createBuffer({ label: 'shafts, read', size: row * side * layers, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }), enc = dev.createCommandEncoder();
     enc.copyTextureToBuffer({ texture: this.map }, { buffer: b, bytesPerRow: row, rowsPerImage: side }, [side, side, layers]);
     dev.queue.submit([enc.finish()]);
     await b.mapAsync(GPUMapMode.READ);
