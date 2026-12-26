@@ -45,10 +45,10 @@ it('keeps the maps of nebulae, and brings one that is still being made to the ga
   let worker!: { onmessage: (e: unknown) => void }; const jobs: { job: number; id: number; n: number; m: number }[] = [], writes = new Map<number, number[]>();
   vi.stubGlobal('Worker', class { constructor() { worker = this as never; } postMessage(j: (typeof jobs)[number]) { jobs.push(j); } });
   const device = { queue: { writeTexture() {}, writeBuffer: (_: unknown, at: number, d: Float32Array) => writes.set(at / 16, [...d.slice(0, 4)]) } } as unknown as GPUDevice, data = new Float32Array(PN_FLOATS); data.set([0, 0, 0, .3, 1, 1, 1, 1]);
-  const pn = new VtPn(device, { texture: {}, room() {} } as unknown as VtTiles), g: PnGalaxy = { count: 1, data, ids: Uint32Array.of(3), pc: 1000, unit: [1, 1, 1] }, far: PnGalaxy = { ...g, data: data.slice() };
+  const pn = new VtPn(device, { texture: {}, room() {} } as unknown as VtTiles), g: PnGalaxy = { count: 1, data, ids: Uint32Array.of(3), bulge: new Uint8Array(1), pc: 1000, unit: [1, 1, 1] }, far: PnGalaxy = { ...g, data: data.slice() };
   const near: [number, number, number] = [0, 0, .3 / 1000 / (.002 * 2.5)], away: [number, number, number] = [0, 0, 50], MAP = Math.floor(PnRows.float('map') / 4);
   const answer = () => { const j = jobs.pop()!; worker.onmessage({ data: { ...j, rOutPc: .5, rmsPc: .2, texels: new Uint16Array(0), coarse: new Uint16Array(0) } }); };
-  const see = (eyes: [number, number, number][]) => { pn.choose(null!, eyes); pn.maps(null!, eyes, .002); };
+  const see = (eyes: [number, number, number][]) => { pn.choose(null!, eyes, .002); pn.maps(null!, eyes, .002); };
   pn.setScene([g], 100); see([near]); expect(jobs).toHaveLength(1);
   // The scene changes before the map has come: it is number 1 now, and is not asked for again.
   pn.setScene([far, g], 100, [undefined, 0]); see([away, near]); expect(jobs).toHaveLength(1); expect(pn.pending).toBe(1);

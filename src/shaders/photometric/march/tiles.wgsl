@@ -131,7 +131,7 @@ fn ks_ray_geom(gid: vec2<u32>) -> KsGeom {
 }
 
 // Exact conservative ray-vs-prim test for classification (zero false negatives).
-// Checks cavity cylinder (2*a + shell) and exact ellipsoid qq <= 30 for clouds/clusters.
+// Checks exact ellipsoid qq <= 30 for clouds/clusters.
 fn ks_node_hits_prim(node_idx: u32, ol: vec3f, dl: vec3f, t0: f32, t1: f32, fp0: f32, fp_rate: f32, lw: f32) -> bool {
   let pr = vt_prim_range(node_idx);
   if (pr.y == 0u) { return false; }
@@ -139,15 +139,8 @@ fn ks_node_hits_prim(node_idx: u32, ol: vec3f, dl: vec3f, t0: f32, t1: f32, fp0:
     let q = vt_prims_buf[pr.x + i];
     let kind = q.kind_flags & 0xFFu;
     // #flow if (kind == VT_PRIM_FLOW) { if (fl_crosses(u32(q.params.x), t0, t1)) { return true; } continue; }
-    if (kind == VT_PRIM_CAVITY) {
-      let r = 2.0 * q.params.x + max(q.params.w, 0.0);
-      let oc = ol.xy - q.centre.xy;
-      let vv = dot(dl.xy, dl.xy);
-      let ts = clamp(-dot(oc, dl.xy) / max(vv, 1e-30), t0, t1);
-      let d = oc + dl.xy * ts;
-      if (dot(d, d) <= r * r) { return true; }
-      continue;
-    }
+    // Every kernel reads a cavity (vt_cavity): it has no light and no dust that the disc's own sample does not carry.
+    if (kind == VT_PRIM_CAVITY) { continue; }
     if (kind == VT_PRIM_SUM) {
       let oc = ol - q.centre;
       let ts = clamp(-dot(oc, dl) / max(dot(dl, dl), 1e-30), t0, t1);
@@ -171,12 +164,25 @@ fn ks_node_hits_prim(node_idx: u32, ol: vec3f, dl: vec3f, t0: f32, t1: f32, fp0:
       let fp = (fp0 + fp_rate * max(ts, 0.0)) * lw;
       let rl = g.x / q.params.y;
       let core = VT_YOUNG_PC / q.params.y;
-      let reach = select(5.5 * sqrt(max(0.2 * rl * rl, core * core) + 0.25 * fp * fp), max(5.5 * 0.45 * rl, hii_reach(row) / q.params.y), vt_tables[row + HII_MAP].z > 0.0 && rl > 3.0 * fp);
-      // Gas drawn into a cloud is read by the walk that knows the clouds.
-      let lim = select(min(reach, q.params.z), q.params.z, vt_tables[row + HII_GIANT_GAS].x <= 0.0 && vt_tables[row + HII_GIANT_GAS].y > 0.0);
+      let mapped = vt_tables[row + HII_MAP].z > 0.0 && rl > 3.0 * fp;
+      let reach = select(5.5 * sqrt(max(0.2 * rl * rl, core * core) + 0.25 * fp * fp), 5.5 * 0.45 * rl, mapped);
+      let lim = min(reach, q.params.z);
       if (dot(near, near) <= lim * lim) { return true; }
+      if (mapped) {
+        let chord = hii_chord_of(row, oc * q.params.y, dl * q.params.y);
+        if (max(chord.x, t0) < min(chord.y, t1)) { return true; }
+      }
+      // Gas drawn into a cloud is read by the walk that knows the clouds, by the rule of gk_begin.
+      let more = vt_tables[row + HII_GIANT_GAS];
+      if (more.x <= 0.0 && more.y > 0.0) {
+        let cloud = vt_tables[row + HII_GIANT];
+        let og = oc - cloud.xyz / q.params.y;
+        let by = length(og + clamp(-dot(og, dl) / max(dot(dl, dl), 1e-30), t0, t1) * dl) * q.params.y;
+        if (by < more.y + more.z && gk_shows(cloud.w, more.y, max(by - more.z, 0.02 * more.y))) { return true; }
+      }
       continue;
     }
+    // #place prim_near
     if (kind == VT_PRIM_SHELL || kind == VT_PRIM_PN) {
       let oc = ol - q.centre;
       let ts = clamp(-dot(oc, dl) / max(dot(dl, dl), 1e-30), t0, t1);
@@ -198,6 +204,8 @@ fn ks_node_hits_prim(node_idx: u32, ol: vec3f, dl: vec3f, t0: f32, t1: f32, fp0:
     // A cloud is a screen at closest approach; a cluster shines along its chord.
     let qq = dot(wq, wq) * select(1.0, vt_glow_soft(m, (fp0 + fp_rate * max(ts, 0.0)) * lw), kind == VT_PRIM_CLUSTER);
     if (qq > 30.0) { continue; }
+    // vt_prims_march gives a cloud of less depth no place either.
+    if (kind == VT_PRIM_CLOUD && q.params.x * length(dl) * exp(-0.5 * qq) / sqrt(vv) < VT_CLOUD_LEAST) { continue; }
     let reach = select(0.0, sqrt(30.0 - qq) / sqrt(vv), kind == VT_PRIM_CLUSTER);
     if (ts + reach >= t0 && ts - reach < t1) { return true; }
   }
