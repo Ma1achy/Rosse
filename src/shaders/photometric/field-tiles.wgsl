@@ -1,8 +1,8 @@
 // #import ./sky-and-lensing/sky-layers.wgsl
 
 // What pixels would otherwise each work out for themselves, once a frame.
-// First, for up to 16384 sources of the field in the order of the CPU's
-// records (light-cone.ts; wide fields have more), six rows: the knots of an
+// First, for up to 16384 sources of the sky in the order of the CPU's
+// records (universe/sky.ts), six rows: the knots of an
 // irregular galaxy, and how far its light too sharp for the cells goes.
 // Then a row for each tile of 16 pixels: which nearby galaxies its rays may
 // meet, and whether any foreground star.
@@ -68,13 +68,11 @@ fn tiled_field(p_px: vec2f) -> vec3f {
   let pitch = sqrt(obs.flux_cfg.x);
   let d = (p_px-u_sky.lens_centre.xy)*pitch;
   let pixel = p_px-.5*d/(pitch*sqrt(dot(d,d)+4.0));
-  let dens = clamp(u_sky.wave_and_flags.y,0.0,2.5);
-  let density = dens * smoothstep(0.0,0.06,dens) / 0.35;
   let base = u32(field[3].w+field[u32(field[3].w)].w);
   let header = field[base];
   let cell = floor(pixel/16.);
   // The unresolved mean belongs to the cells.
-  let mean = field[3].rgb*density*select(1.,0.,field_part==FIELD_PIXELS);
+  let mean = field[3].rgb*select(1.,0.,field_part==FIELD_PIXELS);
   if (header.w<=0. || any(cell<vec2f(0)) || any(cell>=header.xy)) { return mean; }
   let lists = vec4u(field[base+1u+u32(cell.x+header.x*cell.y)]);
   let list = select(lists.xy,lists.zw,field_part==FIELD_PIXELS);
@@ -101,5 +99,5 @@ fn tiled_field(p_px: vec2f) -> vec3f {
     }
     sum += cone_flux(hit,d2)*mix(vec3f(field_smooth(uv,re,hit.shape,pitch,hit.axes.z)),knots,knot_share(re,pitch,hit.axes.z));
   }
-  return mix(mean,sum,header.w);
+  return mean+sum;
 }
