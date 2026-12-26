@@ -10,6 +10,8 @@ import { layerFailure, effectiveSeconds, layerBasis, filmStop, filmDevice, sampl
 export interface FilmFrame {
   id: FilmId;
   focalMm?: number;
+  /** The opening's blades where they are not to be the lens's own (observe/focus.ts); its spikes go by them. */
+  irisBlades?: number; irisCurve?: number; irisTurnDeg?: number;
   unlockOptics?: boolean;
   // When supplied, scene RGB contains amplitudes of these spectra.
   spectra?: Spectrum[];
@@ -180,7 +182,8 @@ export function grainKernel(pitch: number, silver: boolean, scale=1) {
 //   987      frame half-size um x,y, dust D, scratch D            (film-audit2)
 //   988      stray-light flash per layer, lux s                   (film-audit2)
 //   989      discrete iris count and up to three f-numbers
-//   990-999  free
+//   990      iris: turned by, rad; how round the blades are
+//   991-999  free
 //   1000-1002 interimage rows; 1003 signed mid gamma              (film-stocks)
 //   1004     scanner film term; 1005 scanner black point          (film-stocks)
 //   1006     speed layers, scanner flare, line amplitude flag, grain in density
@@ -328,6 +331,20 @@ export function highlightRoom(stock: Medium, mono: boolean) {
   return 6.5;
 }
 
+/** The film's contrast: density a tenfold of light adds where its curve is steepest. */
+export function contrast(stock: Medium, mono: boolean): number {
+  const c = mono ? 1 : 2; let most = 0;
+  for (let i=1;i<stock.hd.length;i++) most = Math.max(most, Math.abs((stock.hd[i]![c]!-stock.hd[i-1]![c]!)/(stock.hd[i]![0]!-stock.hd[i-1]![0]!)));
+  return most;
+}
+/** A slide or an astronomer's plate: contrast 2.2 and more in our data, where every other film stays under 1.7. */
+export const steep = (stock: Medium, mono: boolean) => contrast(stock,mono)>=2;
+/**
+ * Stops under middle grey at which the brightest tenth of a galaxy stands in the accepted prints of 12 December, by the light of today's
+ * galaxy: ten negatives .05 to 1.05, three slides 1.4 to 1.8, as a slide is exposed for what is bright in it. No plate was printed then.
+ */
+const PRINT_AIM = .6, SLIDE_AIM = 1.6;
+
 export function filmParameters(frame: FilmFrame, width: number, height: number) {
   const {lens,body,stock,reflection,mono,reader,cine,print} = filmDevice(frame.id);
   const {params:p} = stock;
@@ -382,7 +399,8 @@ export function filmParameters(frame: FilmFrame, width: number, height: number) 
   put(470,frame.metering==='matrix' ? 1 : frame.metering==='spot' ? 2 : frame.metering==='highlight' ? 3 : 0,
     1, cine ? cineSeconds : 0, Number(cine && stock.times?.at(-1)?.[0]===20));
   if (!frame.unlockOptics && lens.stops) put(989,lens.stops.length,...lens.stops);
-  put(3,lo,hi,lens.blades!,lens.mechanicalEv!);
+  put(3,lo,hi,frame.irisBlades ?? lens.blades!,lens.mechanicalEv!);
+  put(990,(frame.irisTurnDeg ?? 0)*Math.PI/180,Math.min(1,Math.max(0,frame.irisCurve ?? (lens as {bladeCurve?: number}).bladeCurve ?? 0)));
   put(4,frame.index ?? p.iso,p.criticalS,p.p,body.k!);
   put(5,...body.shutterS!,...(body.meterEv ?? [0,0]));
   put(6,...lens.focusShiftUm!,lens.lateralUm!);
@@ -392,7 +410,7 @@ export function filmParameters(frame: FilmFrame, width: number, height: number) 
   put(467,2000*(base?.mm ?? 0),base?.index ?? 1.48,+(base?.backing==='none'),+(!cine && lens.focalMm===50));
   // Double-Gauss 8 -> 4 intercept and pupil radius in µm at f/1.8.
   put(468,-1.19545,904.6);
-  put(469,...(!cine && lens.focalMm===50 ? ghostColour : [.65,1,.8]));
+  put(469,...(!cine && lens.focalMm===50 ? ghostColour : [.65,1,.8]),stock.impl === 'photochemical_reversal' ? SLIDE_AIM : PRINT_AIM);
   // Roll transport and handling do not apply to instant packs, including recovered negatives.
   if (!chem) {
     const seed = grainSeed(frame.frame,frame.exposure ?? 0), n = frame.frameNumber ?? 0;

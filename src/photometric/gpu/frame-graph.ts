@@ -75,6 +75,8 @@ export interface FrameBindings {
   skyLinearPipe: GPURenderPipeline;
   skyLinearBg: GPUBindGroup;
   fgEmissionBuf: GPUBuffer;
+  /** Set in a frame that has something out of focus. */
+  focus?: (enc: GPUCommandEncoder) => void;
   brightExtractArgs?: {
     obsBuf: GPUBuffer;
     projPrimsBuf: GPUBuffer;
@@ -311,7 +313,7 @@ export const cullCountPass: FramePass = {
 export const bodyTracePass: FramePass = {
   name: 'body-trace',
   without: 'none',
-  reads: ['bodies'],
+  reads: ['bodies', 'sunView'],
   writes: ['layer'],
   timestampSlots: [7],
   enabled: (ctx) => !!ctx.b.body.scene,
@@ -380,6 +382,8 @@ export const extractBrightStarsPass: FramePass = {
     !ctx.filterRaster &&
     // Only the telescope draws them again.
     !ctx.telescope.cannot && !ctx.guard?.skips('telescope') &&
+    // A lens spreads them itself, with the rest of the light.
+    !ctx.b.focus &&
     !!ctx.b.brightExtractArgs,
   encode: (enc, ctx) => {
     const a = ctx.b.brightExtractArgs!;
@@ -657,6 +661,18 @@ const sceneTilesPass: FramePass = {
   },
 };
 
+/** A lens that has a sharp distance: what lies before and behind it is spread, in the light itself (gpu/focus.ts). */
+const focusPass: FramePass = {
+  name: 'focus',
+  // All of it sharp.
+  without: 'less',
+  needs: ['scene'],
+  reads: ['sceneTarget', 'layer', 'autoExpState'],
+  writes: ['sceneTarget'],
+  enabled: (ctx) => !!ctx.b.focus && !!ctx.telescope && !ctx.filterRaster,
+  encode: (enc, ctx) => ctx.b.focus!(enc),
+};
+
 export const telescopePass: FramePass = {
   name: 'telescope',
   // The same light without the blur. With several filters its input holds only one of them.
@@ -767,7 +783,7 @@ export const filmSceneGraph = new PassGraph<FrameContext, never>(
 export const displayGraph = new PassGraph<FrameContext, typeof STAGE_TAPS.display>(
   'display',
   FRAME_RESOURCES,
-  [lodSpawnPass, ...TELESCOPE_PASSES, sceneTilesPass,
+  [lodSpawnPass, ...TELESCOPE_PASSES, sceneTilesPass, focusPass,
     // The scene already sits in the telescope input: no copy.
     { ...telescopePass, encode: (enc, ctx) => ctx.telescope!.encode(enc, ctx.timestampWrites(13, ctx.tsOn),
       ctx.filterLayer, ctx.filterRaster, true, ctx.runAutoExposure) },

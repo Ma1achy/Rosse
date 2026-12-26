@@ -14,7 +14,7 @@ export const RULES: readonly Rule[] = [
   { test: /layer.front|dust march|ks prep|\bks_|dust-volume|DustVolume|\bVt[A-Z]|VolumeHost|filter-dust|stellar (spectra|source)|\bvt\b/i, module: 'march' },
   { test: /lod[-_]?spawn|cs_spawn|cull|prefix|scatter|sort|raster|clear[-_]tiles|spill|splat/i, module: 'points' },
   { test: /field-?tiles|deep.?field|\bscene\b|sky|cells|filter-scene/i, module: 'sky' },
-  { test: /telescope|psf|bright|pyramid|fft/i, module: 'telescope' },
+  { test: /telescope|psf|bright|pyramid|fft|focus/i, module: 'telescope' },
   { test: /film|halation|instant print/i, module: 'film' },
   { test: /auto-exposure|exposure|meter|\blook\b|LookPass/i, module: 'look' },
   { test: /compose|display|aces/i, module: 'display' },

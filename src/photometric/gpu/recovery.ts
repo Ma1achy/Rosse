@@ -3,7 +3,7 @@
 // only way back is a reload: the view is kept for this tab and restored on
 // the next boot. A loss the browser does not explain (iOS ending long GPU
 // work) also teaches this device a smaller safe render area, kept for a few days
-// and for every build in them, and forgotten after ten minutes of good running.
+// and for every build in them, and given back after ten minutes of good running (context.ts unseen).
 
 // Another name than before: areas stored under the old one also came from errors of ours, and had no date.
 const AREA_KEY = 'almagest.gpu.heldArea';
@@ -58,6 +58,13 @@ export function safeArea(signature: string, store = local(), now = Date.now()): 
 export function markUnsafe(signature: string, area: number, store = local(), now = Date.now()): number {
   const safe = Math.max(Math.min(area, LEAST_AREA), Math.floor(Math.min(learned(store, signature, now)?.area ?? Infinity, area / AREA_STEP)));
   write(store, AREA_KEY, {[signature]: {area: safe, t: now}});
+  return safe;
+}
+
+/** Good running for long enough, with a further loss before still counting: one step larger again. Returns the new safe area. */
+export function easeUnsafe(signature: string, area: number, store = local(), now = Date.now()): number {
+  const safe = Math.floor(area * AREA_STEP);
+  write(store, AREA_KEY, {[signature]: {area: safe, t: learned(store, signature, now)?.t ?? now}});
   return safe;
 }
 

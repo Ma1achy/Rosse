@@ -63,7 +63,7 @@
 - [ ] A field guide filled by one's pictures: kinds in the universe, then each system, world, its life and its people
 - [ ] A code hidden in the colours that survives compression and cropping. cloud/picture-codes is a first pass, to be joined
 - [ ] Short links and printed codes (cloud/share-links). A link works, but is long
-- [ ] Two-stage shutter, focus. The engine has no focus
+- [ ] Two-stage shutter. Focus and depth of field are in the engine (`src/photometric/observe/focus.ts`: `focusMode`, `focusM`, `focusAt`).
 - [ ] Planner: what a camera at a place and date would see. It needs the real sky and air (cloud/observe)
 
 ## Finding, looking, changing
