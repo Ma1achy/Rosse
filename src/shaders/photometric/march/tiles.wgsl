@@ -131,7 +131,7 @@ fn ks_ray_geom(gid: vec2<u32>) -> KsGeom {
 }
 
 // Exact conservative ray-vs-prim test for classification (zero false negatives).
-// Checks cavity cylinder (2*a + shell) and exact ellipsoid qq <= 30 for clouds/clusters.
+// Checks exact ellipsoid qq <= 30 for clouds/clusters.
 fn ks_node_hits_prim(node_idx: u32, ol: vec3f, dl: vec3f, t0: f32, t1: f32, fp0: f32, fp_rate: f32, lw: f32) -> bool {
   let pr = vt_prim_range(node_idx);
   if (pr.y == 0u) { return false; }
@@ -139,15 +139,8 @@ fn ks_node_hits_prim(node_idx: u32, ol: vec3f, dl: vec3f, t0: f32, t1: f32, fp0:
     let q = vt_prims_buf[pr.x + i];
     let kind = q.kind_flags & 0xFFu;
     // #flow if (kind == VT_PRIM_FLOW) { if (fl_crosses(u32(q.params.x), t0, t1)) { return true; } continue; }
-    if (kind == VT_PRIM_CAVITY) {
-      let r = 2.0 * q.params.x + max(q.params.w, 0.0);
-      let oc = ol.xy - q.centre.xy;
-      let vv = dot(dl.xy, dl.xy);
-      let ts = clamp(-dot(oc, dl.xy) / max(vv, 1e-30), t0, t1);
-      let d = oc + dl.xy * ts;
-      if (dot(d, d) <= r * r) { return true; }
-      continue;
-    }
+    // Every kernel reads a cavity (vt_cavity): it has no light and no dust that the disc's own sample does not carry.
+    if (kind == VT_PRIM_CAVITY) { continue; }
     if (kind == VT_PRIM_SUM) {
       let oc = ol - q.centre;
       let ts = clamp(-dot(oc, dl) / max(dot(dl, dl), 1e-30), t0, t1);
@@ -177,6 +170,7 @@ fn ks_node_hits_prim(node_idx: u32, ol: vec3f, dl: vec3f, t0: f32, t1: f32, fp0:
       if (dot(near, near) <= lim * lim) { return true; }
       continue;
     }
+    // #place prim_near
     if (kind == VT_PRIM_SHELL || kind == VT_PRIM_PN) {
       let oc = ol - q.centre;
       let ts = clamp(-dot(oc, dl) / max(dot(dl, dl), 1e-30), t0, t1);
