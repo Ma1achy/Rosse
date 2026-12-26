@@ -1,6 +1,6 @@
 import './style.css';
 import type { EngineNews } from './photometric/gpu/context';
-import { installErrorReporting } from './status-banner';
+import { installErrorReporting } from './ui/console';
 import { startInterface } from './app/interface';
 export type { GalaxyViewerApi } from './app/viewer-api';
 
