@@ -1,7 +1,7 @@
 // What lies around a scene's galaxy: its neighbours (the ones the sky pass
 // already draws), a cluster, two clusters after a collision, and the web of
 // threads they hang on. Positions in kpc in the scene's frame.
-import { neighbours } from '../deep-field';
+import { neighbours, type Neighbour } from '../near-galaxies';
 import { abundanceMatch, stellarMass } from '../physics/halo';
 import { body, enclosedOf, galaxyHalo, type DarkBody, type GalaxyHalo, type Term, type Vec3 } from '../physics/dark-matter';
 import { G } from '../physics/units';
@@ -10,7 +10,7 @@ import type { DarkPlace } from '../observe/dark-matter-look';
 import { concentration } from '../physics/halo';
 import { gaussian, random } from './random';
 
-export type Neighbour = ReturnType<typeof neighbours>[number];
+export type { Neighbour };
 /** Most galaxies the sky pass can hold (its tile mask has 64 bits). */
 export const MAX_NEIGHBOURS = 64;
 export const starsOf = (mr: number) => 1.5*10**(-.4*(mr-4.65));
