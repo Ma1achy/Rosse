@@ -180,6 +180,7 @@ export class ClusterFrame {
     this.uploadedBuffer = buffer;
     this.dirtyStart = CAPACITY;
     this.dirtyEnd = 0;
+    return hi > lo;
   }
   private uploadedBuffer?: GPUBuffer;
 

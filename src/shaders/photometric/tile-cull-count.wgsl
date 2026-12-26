@@ -1,3 +1,4 @@
+// #import ./tile-slot.wgsl
 // #import ./splat-types.wgsl
 
 // Recover cancellation in projections close to the optical axis.
@@ -157,21 +158,23 @@ fn pack_tile_i16(v: i32) -> u32 {
 
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
-  let idx = gid.x;
+  let idx = tile_slot(gid.x, true);
   if (idx >= obs.counts_pad.x) {
     return;
   }
 
   // A compact primitive can still reference a culled catalogue entry.
   dust_emit[2u * idx] = vec4f(0.0);
-  let w_lod = lod_weights[idx];
+  var w_lod = lod_weights[idx];
+  // #place star_second
   if (w_lod <= 0.) {
     tile_bounds[idx] = vec4<u32>(0u, 0u, 0u, 0u);
     return;
   }
 
   let sp = base_splats[idx];
-  let res = residuals[idx];
+  // One of zero stands for all but in a fixture.
+  let res = residuals[min(idx, arrayLength(&residuals) - 1u)];
 
   let pop_u = sp.meta_word;
   let comp = meta_component(pop_u);

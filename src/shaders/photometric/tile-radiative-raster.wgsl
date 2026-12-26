@@ -244,7 +244,8 @@ fn spill_tiles(
 ) {
   let tid = lid.y * 16u + lid.x;
   let tiles_x = u32(obs.tile_cfg.x);
-  let off = wid.x * (arrayLength(&tile_entries) / groups.x);
+  let start = tile_offsets[2u * u32(obs.tile_cfg.z) + 1u];
+  let off = start + wid.x * ((arrayLength(&tile_entries) - start) / groups.x);
   for (var t = wid.x; t < u32(obs.tile_cfg.z); t += groups.x) {
     if (tid == 0u) {
       sh_tile_meta.x = tile_offsets[t];

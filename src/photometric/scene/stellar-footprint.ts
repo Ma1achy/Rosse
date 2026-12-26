@@ -1,3 +1,4 @@
+import { StellarUpload } from './stellar-upload';
 import {
   cameraFocalPx,
   cameraFrame,
@@ -253,6 +254,8 @@ export class StellarField {
   private next: (Cone | undefined)[] = [];
   private key = '';
   private length = 0;
+  private readonly uploaded = new StellarUpload();
+  get version() { return this.uploaded.version; }
   private records = new Float32Array(0);
   private superset = new Float32Array(0);
   // Frames left before an LF bin too crowded for a wider list tries again.
@@ -262,6 +265,9 @@ export class StellarField {
   // Remaining first moment and RMS in units of the original SSP.
   residual = 1;
   readonly fades = new Float64Array(fieldLF(0).length);
+  /** The stars of the last upload, a record each. */
+  get list(): Float32Array { return this.records; }
+  invalidateUpload(): void { this.uploaded.invalidate(); }
   upload(
     device: GPUDevice,
     buffer: GPUBuffer,
@@ -272,14 +278,13 @@ export class StellarField {
     reserved: number,
   ) {
     const key = cameraViewKey(camera) + '/' + reserved;
-    if (this.data !== data || this.key !== key) {
-      this.key = key;
+    const projected = this.data !== data || this.key !== key;
+    if (projected) {
       this.length = this.project(data, camera, reserved);
+      this.key = key;
     }
-    if (this.length) {
-      weights.fill(1, start, start + this.length);
-      device.queue.writeBuffer(buffer, start * stride * 4, this.records.buffer, 0, this.length * stride * 4);
-    }
+    weights.fill(1, start, start + this.length);
+    this.uploaded.write(device.queue, buffer, start, this.records, this.length, projected);
     return this.length;
   }
 
@@ -448,6 +453,7 @@ export class StellarField {
   }
 
   project(data: StellarPackets, camera: CameraState, reserved: number, prefetch = false) {
+    this.key = '';
     this.adopt(data, reserved);
     this.residual = 1;
     this.fades.fill(0);

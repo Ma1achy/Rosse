@@ -1,3 +1,5 @@
+import { InputSnapshot } from '../../core/input-snapshot';
+import { UniformWrites } from '../gpu/uniform-writes';
 /**
  * Stored flows (VtPrimKind.FLOW): a solved volume from a small library, placed in a
  * scene as a box with its own frame. This file loads the pieces, keeps their texture,
@@ -397,6 +399,8 @@ export class FlowScene {
   holds: (box: VtPrimSource) => boolean = () => false;
   private key = '';
   private specs: readonly FlowSpec[] = [];
+  private readonly inputs = new InputSnapshot();
+  private readonly recordsSent = new UniformWrites();
   private kpcPerUnit = 1;
   private placed: ({ p: PlacedFlow; at: Loaded; k: number } | null)[] = [];
   private packets = new Float32Array(0);
@@ -407,7 +411,7 @@ export class FlowScene {
   constructor(readonly library: FlowLibrary) {}
 
   set(specs: readonly FlowSpec[], kpcPerUnit: number): void {
-    const key = JSON.stringify([specs, kpcPerUnit, this.library.version]);
+    const key = this.inputs.json([specs, kpcPerUnit, this.library.version]);
     if (key === this.key) return;
     this.key = key;
     this.specs = specs;
@@ -444,7 +448,7 @@ export class FlowScene {
    * Packets, weights and records for this camera, written behind the catalogue's last
    * slot. Returns how many slots they take.
    */
-  upload(queue: GPUQueue, splats: GPUBuffer, weightBuffer: GPUBuffer, weightsCpu: Float32Array, start: number, camera: CameraState): number {
+  upload(queue: GPUQueue, splats: GPUBuffer, weightBuffer: GPUBuffer | ((first: number, end: number) => void), weightsCpu: Float32Array, start: number, camera: CameraState): number {
     const { eye } = cameraFrame(camera), focal = cameraFocalPx(camera);
     const sized = this.placed.flatMap(f => f ? [{ ...f, ...flowWeight(f.p, f.at.piece.head.dims, eye, focal) }] : []);
     const volumes = this.marchReady ? sized.filter(f => f.weight > 0 && this.holds(flowPrim(f.p, f.at.piece.head, 0))).sort((a, b) => b.px - a.px || a.k - b.k).slice(0, FLOW_MAX).sort((a, b) => a.k - b.k) : [];
@@ -457,7 +461,7 @@ export class FlowScene {
       this.weights.fill(f.weight, o, o + LINES).fill(1 - f.weight, o + LINES, o + LINES + POINTS);
       records.set(flowRecord(f.p, f.at.piece.head, f.at.at, camera, start + o, true), i * FLOW_FLOATS);
     });
-    queue.writeBuffer(this.library.uniforms, 0, records);
+    this.recordsSent.write(queue, this.library.uniforms, 0, records);
     this.drawn = volumes.length > 0;
     const members = volumes.map(f => f.k).join();
     if (members !== this.members) {
@@ -472,7 +476,8 @@ export class FlowScene {
       this.buffer = splats;
     }
     weightsCpu.set(this.weights, start);
-    queue.writeBuffer(weightBuffer, 4 * start, this.weights);
+    if (typeof weightBuffer === 'function') weightBuffer(start, start + this.slots);
+    else queue.writeBuffer(weightBuffer, 4 * start, this.weights);
     return this.slots;
   }
   private buffer?: GPUBuffer;

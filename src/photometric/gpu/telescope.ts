@@ -1,3 +1,5 @@
+import { UniformWrites } from './uniform-writes';
+import { InputSnapshot } from '../../core/input-snapshot';
 import { heard } from '../../core/spawn';
 import type { Lease } from './context';
 import { computePipeline } from './pipelines';
@@ -267,6 +269,7 @@ export class TelescopePass {
   private target?: GPUTexture;
   get scene() {
     return this.target ??= this.device.createTexture({
+      label: 'telescope picture',
       size: [this.width, this.height],
       format: 'rgba32float',
       usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
@@ -320,6 +323,9 @@ export class TelescopePass {
   private pool = new Map<string, GPUBuffer>();
   private jobs: Job[] = [];
   private key = '';
+  private readonly brightUniform = new UniformWrites();
+  private readonly planInputs = new InputSnapshot();
+  get planKey() { return this.key; }
   private readonly pupils = new Map<string, Float32Array>();
   private points?: GPUBuffer;
   private pointGroup?: GPUBindGroup;
@@ -357,16 +363,19 @@ export class TelescopePass {
     private readonly spare?: () => GPUBuffer,
   ) {
     this.pointParams = device.createBuffer({
+      label: 'telescope points',
       size: PARAM_BYTES,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     this.stride = Math.ceil(width / 16) * 16;
     this.sizePlanes(false);
     this.brightBuf = device.createBuffer({
+      label: 'bright stars',
       size: 16 + this.maxBright * 32,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
     });
     this.brightExtractParams = device.createBuffer({
+      label: 'bright stars, settings',
       size: 48,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
@@ -404,8 +413,8 @@ export class TelescopePass {
     this.packed = packed;
     this.input?.destroy();
     this.result?.destroy();
-    this.input = this.device.createBuffer({ size: pixels * (packed ? 4 : 16), usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC | GPUBufferUsage.STORAGE });
-    this.result = this.device.createBuffer({ size: pixels * (packed ? 4 : 16), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
+    this.input = this.device.createBuffer({ label: 'telescope light', size: pixels * (packed ? 4 : 16), usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC | GPUBufferUsage.STORAGE });
+    this.result = this.device.createBuffer({ label: 'telescope flux', size: pixels * (packed ? 4 : 16), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
     this.points = this.pointGroup = undefined;
   }
 
@@ -485,7 +494,7 @@ export class TelescopePass {
     // Live frames may trim the far wing and coarsen a smooth PSF. Keep
     // the exact plan of a still meanwhile, as for any change of scale.
     const parts = [kernelScale, ...optics, deferred];
-    const key = JSON.stringify(parts);
+    const key = this.planInputs.json(parts);
     if (key === this.key) {
       // A zoom reversal may return to the active scale before the reply.
       this.wanted = undefined;
@@ -544,7 +553,7 @@ export class TelescopePass {
           ((usage & GPUBufferUsage.STORAGE) && size > device.limits.maxStorageBufferBindingSize)) {
         throw new RangeError('Telescope buffer exceeds the graphics budget');
       }
-      return device.createBuffer({ size, usage: usage | GPUBufferUsage.COPY_DST });
+      return device.createBuffer({ label: 'telescope settings', size, usage: usage | GPUBufferUsage.COPY_DST });
     };
     const allocate = (size: number, usage = GPUBufferUsage.STORAGE) => {
       const buffer = create(size, usage);
@@ -981,6 +990,7 @@ export class TelescopePass {
         // Three Q64.32 triples per pixel. WebGPU zeroes new
         // storage and mergeDeposits clears it before the next point list.
         this.deposits ??= this.device.createBuffer({
+          label: 'telescope deposits',
           size: this.width * this.height * 9 * Uint32Array.BYTES_PER_ELEMENT,
           usage: GPUBufferUsage.STORAGE,
         });
@@ -1011,7 +1021,7 @@ export class TelescopePass {
     new Uint32Array(raw).set([this.width, this.height, count, this.maxBright,
       pyr.sumsRadius, pyr.sumsStride, pyr.hfRadius, pyr.rEe998]);
     new Float32Array(raw)[8] = this.brightThresh;
-    this.device.queue.writeBuffer(this.brightExtractParams, 0, raw);
+    this.brightUniform.write(this.device.queue, this.brightExtractParams, 0, new Uint32Array(raw));
   }
 
   private depositPoints(pass: GPUComputePassEncoder) {

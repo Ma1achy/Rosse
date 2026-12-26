@@ -21,7 +21,7 @@ export function writeFrameRows(Q: GPUQueue, tables: GPUBuffer, r: Float32Array, 
   const [all, one, two, three] = gamer;
   VtFrameRows.writeSome({ gamer: { all, one, two, three }, steps: { least: stepK, hydrogen: seen.some((g) => g.hydrogenLine.some((x) => x > 0)) ? 1 : 0 },
     extLeast: rgb(over(Math.min)), extMost: rgb(over(Math.max)), ...sc?.hii.regions.length ? { regions: hiiFrameRow(sc.hii) } : {} }, r);
-  Q.writeBuffer(tables, 0, r as Float32Array<ArrayBuffer>, 0, 4 * VtFrameRow.places);
+  Q.writeBuffer(tables, 0, r.subarray(0, 4 * VtFrameRow.places) as Float32Array<ArrayBuffer>);
   if (!sc) return;
   // Line light per hydrogen atom, times the atoms of one unit of dust depth over a world unit squared.
   const atoms = (KPC * sc.kpcPerUnit) ** 2 / TAU_V_PER_H;

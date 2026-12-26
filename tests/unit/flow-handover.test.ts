@@ -38,6 +38,18 @@ describe('a scene of flows', () => {
     return { slots: s.upload(queue as unknown as GPUQueue, {} as GPUBuffer, wb, weights, 100, cam), weights: weights.subarray(100) };
   };
 
+  it('uploads a flow uniform only when its projected record changes', async () => {
+    const s = await scene([spec], file);
+    s.marchReady = true;
+    s.holds = () => true;
+    const count = () => written.filter(w => w.buffer === s.library.uniforms).length;
+    run(s, 50);
+    const before = count();
+    expect(before).toBeGreaterThan(0);
+    run(s, 50); expect(count()).toBe(before);
+    run(s, 55); expect(count()).toBe(before + 1);
+  });
+
   it('keeps every flow whole at every size, and leaves it points where the octree has no room', async () => {
     const s = await scene([spec, { ...spec, seed: 8 }], file);
     s.marchReady = true;
