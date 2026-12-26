@@ -10,7 +10,7 @@ struct SkyLensExtraUniform {
   comp_and_src: vec4<f32>,
   // vec4 2: xyz = lensed_source_dir_world, w = source_redshift_z
   source_dir_z: vec4<f32>,
-  // vec4 3: x = registered noise footprint, y = deep_field_density, z = show_crit_caustics, w = absolute Galactic latitude (degrees)
+  // vec4 3: x = registered noise footprint, y = unused, z = show_crit_caustics, w = absolute Galactic latitude (degrees)
   wave_and_flags: vec4<f32>,
   // vec4 4: xyz = (lambda_r_um, lambda_g_um, lambda_b_um), w = lens_mode_id (0=single,1=quasar,2=cluster,3=double)
   band_lambdas_mode: vec4<f32>,
@@ -40,6 +40,17 @@ struct SkyLensExtraUniform {
 @group(0) @binding(27) var layer_light: texture_2d<u32>;
 @group(0) @binding(28) var layer_through: texture_2d<f32>;
 @group(0) @binding(29) var layer_front: texture_2d<f32>;
+
+// The first light in the picture's bands, nMgy a square arcsecond, behind everything (first-light.wgsl): one black point when no band shows it.
+@group(0) @binding(30) var first_plane: texture_2d<f32>;
+fn first_light(p_px: vec2f) -> vec3f {
+  let n = vec2i(textureDimensions(first_plane));
+  if (n.x < 2) { return vec3f(0.); }
+  let at = p_px / obs.screen_cfg.xy * vec2f(n) - .5; let i = vec2i(floor(at)); let f = at - floor(at); let top = n - 1;
+  let a = mix(textureLoad(first_plane, clamp(i, vec2i(0), top), 0), textureLoad(first_plane, clamp(i + vec2i(1, 0), vec2i(0), top), 0), f.x);
+  let b = mix(textureLoad(first_plane, clamp(i + vec2i(0, 1), vec2i(0), top), 0), textureLoad(first_plane, clamp(i + 1, vec2i(0), top), 0), f.x);
+  return mix(a, b, f.y).rgb;
+}
 
 // F + S_near + T L + through (M - F + S_far + T_all sky). `cut` is S_near + through (M + S_far) from the raster; `whole` adds the sky.
 fn with_layer(p: vec2u, cut: vec3f, whole: vec3f) -> vec3f {
