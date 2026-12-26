@@ -42,7 +42,7 @@ fn m_interval(a: f32, b: f32, dtau: f32, add: Light, tm: f32, stars_inline: bool
       let phi = l_self(k_ext, dtau, step_t);
       let e = l_mul(l_mul(m_trans, phi), add);
       m_emis += e;
-      sg_light(l_show(phi) * l_show(add), tm, detail);
+      sg_light(l_show(phi) * l_show(dv_take_apart(add, l_mul(m_trans, phi), tm)), tm, detail);
       dv_moment(e, tm);
     }
     sg_dust(dtau, l_show(step_t), tm);
@@ -51,7 +51,7 @@ fn m_interval(a: f32, b: f32, dtau: f32, add: Light, tm: f32, stars_inline: bool
     if (l_any(add)) {
       let e = l_mul(m_trans, add);
       m_emis += e;
-      sg_light(l_show(add), tm, detail);
+      sg_light(l_show(dv_take_apart(add, m_trans, tm)), tm, detail);
       dv_moment(e, tm);
     }
     return;
@@ -93,8 +93,11 @@ fn m_glow(hits: ptr<function, VtMarchHits>, t1: f32, wisp: f32) -> Light {
   for (var i = 0u; i < (*hits).glows; i++) {
     let g = (*hits).glow[i];
     let at = vt_gauss_cdf(t1 - g.t, 1.0 / g.rate);
-    if (at > g.at) { j += m_glow_colour(g.tag) * (g.val * (at - g.at) * select(1.0, wisp, g.tag >= VT_GLOW_HII && g.tag != VT_GLOW_YOUNG)); }
-    if (g.half > 0.0) { j += dv_region_glow(g, (g.begin - g.t) * g.rate, (t1 - g.t) * g.rate); }
+    var e = l_zero();
+    if (at > g.at) { e = m_glow_colour(g.tag) * (g.val * (at - g.at) * select(1.0, wisp, g.tag >= VT_GLOW_HII && g.tag != VT_GLOW_YOUNG)); }
+    if (g.half > 0.0) { e += dv_region_glow(g, (g.begin - g.t) * g.rate, (t1 - g.t) * g.rate); }
+    dv_shine(e, g.t);
+    j += e;
     (*hits).glow[i].at = at;
     (*hits).glow[i].begin = t1;
   }
@@ -102,10 +105,13 @@ fn m_glow(hits: ptr<function, VtMarchHits>, t1: f32, wisp: f32) -> Light {
     let g = (*hits).neb[i];
     let at = vt_gauss_cdf(t1 - g.t, 1.0 / g.rate);
     if (at > g.at) {
-      j += (l_nebula(0u) * g.val.x + l_nebula(1u) * g.val.y + l_nebula(2u) * g.val.z + l_rim() * g.val.w + l_nebula(3u) * g.young) * (at - g.at);
+      let e = (l_nebula(0u) * g.val.x + l_nebula(1u) * g.val.y + l_nebula(2u) * g.val.z + l_rim() * g.val.w + l_nebula(3u) * g.young) * (at - g.at);
+      dv_shine(e, g.t);
+      j += e;
     }
     (*hits).neb[i].at = at;
   }
+  // #place neb_light
   return j;
 }
 

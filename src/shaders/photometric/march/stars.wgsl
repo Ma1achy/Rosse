@@ -1,14 +1,33 @@
 // Smooth starlight, the rules of a step, and starlight in front of and behind the tree. Part of dust-volume-march.wgsl.
-// Luminance moments of the emission over depth: sum w, w t, w t^2. Moments
-// are about dv_ref (the ray's entry), so the variance keeps f32 precision
-// when the column is thin against its distance.
-var<private> dv_mom: vec3<f32>;
+// Luminance moments of the emission over depth: sum w, w t, about dv_ref
+// (the ray's entry).
+var<private> dv_mom: vec2<f32>;
+// Light of compact sources as it reaches the eye: its sum and its sum times
+// depth. They lie at a depth of their own, before or behind the dust around.
+var<private> dv_glow: vec2<f32>;
 var<private> dv_ref: f32;
 fn dv_lum(c: vec3f) -> f32 { return (c.x + c.y + c.z) / 3.0; }
+fn dv_places(scale: f32) -> vec4f {
+  return vec4f(dv_glow.y / max(dv_glow.x, 1e-30), dv_glow.x * scale, dv_mom.x * scale, select(0.0, dv_ref + dv_mom.y / max(dv_mom.x, 1e-30), dv_mom.x > 0.0));
+}
+override DV_APART: bool = false;
+var<private> m_small: Light;
+var<private> dv_apart: vec3f;
+var<private> dv_apart_t: vec2f;
+fn dv_take_apart(add: Light, through: Light, t: f32) -> Light {
+  if (!DV_APART || !l_any(m_small)) { return add; }
+  let e = l_show(l_mul(through, m_small));
+  dv_apart += e;
+  dv_apart_t += dv_lum(e) * vec2f(1.0, t);
+  let rest = add - m_small;
+  m_small = l_zero();
+  return rest;
+}
+fn dv_shine(c: Light, t: f32) { if (DV_APART) { m_small += c; } dv_glow += dv_lum(l_show(l_mul(m_trans, c))) * vec2f(1.0, t); }
 fn dv_moment(c: Light, t: f32) {
   let w = dv_lum(l_show(c));
   let x = t - dv_ref;
-  dv_mom += vec3f(w, w * x, w * x * x);
+  dv_mom += vec2f(w, w * x);
 }
 
 // Where galaxy i can shine: the ellipsoid of in-plane radius cfg.w that both
@@ -57,9 +76,9 @@ fn star_local(p: vec3f, fp: f32, world: vec3f) -> Light {
     if (all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0))) {
       let n = f32(textureDimensions(t_star).x);
       let level = log2(max(fp * n / (2.0 * r), 1.0));
-      surf = textureSampleLevel(t_star, s_star, uv, i32(stellar_sys), level);
+      surf = textureSampleLevel(t_star, s_star, uv, 2 * i32(stellar_sys), level);
       lay = textureSampleLevel(t_star_layers, s_star, uv, i32(stellar_sys), 0.0);
-      if (surf.y + surf.z > 0.0) { own = own_layer(surf.yz, textureSampleLevel(t_star, s_star, uv, i32(stellar_sys) + DV_SYSTEMS, level), lay); }
+      if (surf.y + surf.z > 0.0) { own = own_layer(surf.yz, textureSampleLevel(t_star, s_star, uv, 2 * i32(stellar_sys) + 1, level), lay); }
     }
   }
   // The disc's stars near the eye are drawn one by one (subsystems/near-groups.ts); the field keeps the rest.

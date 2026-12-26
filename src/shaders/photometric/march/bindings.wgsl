@@ -32,6 +32,11 @@ struct DvAcc {
   hidden: array<vec4<f32>, 2>,
   // x = half-resolution texels across a cell of the regions' light (region_froxel). yz = share and most of the dust reads inside a region.
   cell: vec4<f32>,
+  // For depth shells (volume/shells.ts): spheres about a point, less the origin the tree is seen from. The ray begins where it leaves `range`
+  // if its w is below 0 (radius -w), ends there if above, and ends where it leaves `until` (w above 0). at.w = 1: only
+  // texels the frame before left at a column below 0 are marched.
+  range: vec4<f32>,
+  until: vec4<f32>,
 }
 @group(0) @binding(26) var<uniform> u_acc: DvAcc;
 // The frame before: a, b and t as its layers.
@@ -39,11 +44,9 @@ struct DvAcc {
 // 64 x 64 tiled blue-noise ranks, two u16 per word, row-major
 // (tools/bake-blue-noise.py).
 @group(0) @binding(31) var<uniform> u_blue: array<vec4<u32>, 512>;
-// Reprojection depth for the reconstruction (docs/volume-reconstruction.md
-// on perf/reconstruct): x = radiance-weighted mean axial depth of the
-// emission (relative to the rebased origin, as the knots), y = its standard
-// deviation, z = the luminance that weighted them (0: no emission, x and y
-// unset). Not accumulated: it describes this frame's ray.
+// Where this ray's light comes from, for what keeps it (docs/reconstruction.md):
+// x = mean depth of compact sources (clusters, regions), y = their light, z = all
+// light, w = its mean depth (as the knots' depths). Not accumulated.
 @group(0) @binding(30) var out_d: texture_storage_2d<rgba32float, write>;
 
 // First row of this dispatch. A march longer than one submit's GPU budget

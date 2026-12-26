@@ -42,6 +42,7 @@ struct VtPrim { kind_flags: u32, params: vec4f }
 struct KsGeom { fp0: f32, fp_rate: f32, d_len: f32, jit_x: f32, k_term: f32, term_tau: f32, stars_on: bool }
 @group(0) @binding(0) var<storage, read_write> result: array<f32>;
 @group(0) @binding(1) var<storage, read> rec: array<vec4f>;
+const VT_PRIM_BOX: u32 = 9u;
 var<private> vt_prims_buf: array<VtPrim, 1>;
 var<private> obs: Obs;
 var<private> u_acc: Acc;

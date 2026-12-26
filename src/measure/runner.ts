@@ -81,6 +81,7 @@ export class Runner {
       for (let i = -m.lead; i < n; i++) {
         clock.step(1000 / 60); s.pose(o.move, i, n); tap?.begin(i); const t = real(); let how = s.draw(); for (let k = 0; how === 'busy' && k < 2000; k++) { await this.queue.onSubmittedWorkDone(); await later(2); how = s.draw(); } if (i >= 0 && how === 'drawn') cpu.push(real() - t); tap?.end();
         await o.each?.(i, how); await this.queue.onSubmittedWorkDone(); await later(0);
+        (globalThis as { gpuPiece?: (what: string, ms: number, compiled: number) => void }).gpuPiece?.(`frame ${i} of ${o.move} is over`, 0, 0); // for the log of a paced run
       }
       const all = tap ? await tap.finish() : []; return { frames: all.filter(f => f.index >= 0 && f.passes.some(p => p.inFrame)), cpu };
     } finally { clock.go(); if (tap && !held) tap.remove(); else if (tap && was) tap.options = was; }

@@ -17,7 +17,7 @@ fn ks_light(
   var steps = 0u;
   let walk = vt_frame.epoch.z > 0u && (g.stars_on || dust_on > 0.0 || obs.counts_pad.z == 2u);
   if (walk) {
-    let ray = VtRay(g.eye, g.near, g.dir, 1e20, g.fp0, g.fp_rate, g.jit_x, 0.0);
+    let ray = VtRay(g.eye, g.near, g.dir, g.far, g.fp0, g.fp_rate, g.jit_x, 0.0);
     var cur = vt_begin(ray);
     if (cur.n_inst == 0u && m_cursor >= m_far) { return; }
     var way: VtWalk;

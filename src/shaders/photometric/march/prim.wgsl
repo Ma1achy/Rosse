@@ -23,7 +23,7 @@ fn ks_prim(
   let mask = VT_DUST | VT_GAMER | select(0u, VT_NEB, g.stars_on) | select(0u, VT_HI, g.stars_on && vt_tables[VT_FRAME_STEPS].y > 0.0);
   let inv_dlen = 1.0 / g.d_len;
   world_direction = g.dir;
-  let ray = VtRay(g.eye, g.near, g.dir, 1e20, g.fp0, g.fp_rate, g.jit_x, 0.0);
+  let ray = VtRay(g.eye, g.near, g.dir, g.far, g.fp0, g.fp_rate, g.jit_x, 0.0);
   var cur = vt_begin(ray);
   if (cur.n_inst == 0u && m_cursor >= m_far) { return; }
   var steps = 0u;
@@ -143,6 +143,7 @@ fn ks_prim(
         let starlight = ks_starlight(&star, g, t, dt, step_t, t_end, fp);
         let j_gas = dv_gas_light(ms.neb, tm);
         gas = ks_gas_share(j_gas, star.j);
+        dv_shine(near.add, tm);
         add = starlight + j_gas * step_w + m_glow(&mhits, t + dt, vt_wisp) + near.add + near.sca * min(dust_on, 1.0);
       }
       if (kd > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) { add += dv_step_light(tm) * (kd * step_w); }

@@ -22,7 +22,7 @@ fn ks_dense1(
   for (var s = 0u; s < ns; s++) {
     let tt = vt_slab(s, g.eye, g.dir);
     let a = max(tt.x, g.near);
-    let b = min(tt.y, 1e20);
+    let b = min(tt.y, g.far);
     if (b > a) { found = true; sys = s; t_in = a; t_out = b; break; }
   }
   var steps = 0u;
@@ -166,7 +166,7 @@ fn ks_denseN(
   let mask = VT_DUST | VT_GAMER | select(0u, VT_NEB, g.stars_on) | select(0u, VT_HI, g.stars_on && vt_tables[VT_FRAME_STEPS].y > 0.0);
   let inv_dlen = 1.0 / g.d_len;
   world_direction = g.dir;
-  let ray = VtRay(g.eye, g.near, g.dir, 1e20, g.fp0, g.fp_rate, g.jit_x, 0.0);
+  let ray = VtRay(g.eye, g.near, g.dir, g.far, g.fp0, g.fp_rate, g.jit_x, 0.0);
   var cur = vt_begin(ray);
   if (cur.n_inst == 0u && m_cursor >= m_far) { return; }
   var steps = 0u;

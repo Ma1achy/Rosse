@@ -31,7 +31,8 @@ fn ks_tail(@builtin(global_invocation_id) id: vec3<u32>) {
   var sw = array<f32, 5>(g.near, g.near, g.near, g.near, g.near);
   // Column views and scenes with more systems than the sums below hold keep all noise.
   // So do views that draw the gas itself: its light follows the noise and is not counted here.
-  if (obs.counts_pad.z == 2u || ns > 4u || vt_tables[VT_FRAME_STEPS].x > 0.0) { sw = array<f32, 5>(1e30, 1e30, 1e30, 1e30, 1e30); }
+  // And copies of a depth shell: one depth for a block of rays shows as a step in what no later frame averages away.
+  if (obs.counts_pad.z == 2u || ns > 4u || vt_tables[VT_FRAME_STEPS].x > 0.0 || u_acc.range.w < 0.0) { sw = array<f32, 5>(1e30, 1e30, 1e30, 1e30, 1e30); }
   let eps = KS_FAR_EPS / f32(max(ns, 1u));
   let dust = max(obs.flux_cfg.w, 0.0) * g.d_len;
   var light = l_zero();
@@ -41,7 +42,7 @@ fn ks_tail(@builtin(global_invocation_id) id: vec3<u32>) {
     for (var s = 0u; s < min(ns, 4u); s++) {
       let tt = vt_slab(s, g.eye, g.dir);
       let t_in = max(tt.x, g.near);
-      let t_out = tt.y;
+      let t_out = min(tt.y, g.far);
       if (t_out <= t_in) { continue; }
       m_enter(s);
       let k_ext = l_ext();

@@ -137,7 +137,7 @@ export function sunPose(lDeg: number, bDeg: number, fovYDeg: number = MILKY_WAY.
 // disc at 1.58-2.15 `thick` (subsystems/diffuse-stellar.ts and
 // camera-starfield.ts). 0.68 `thick` at 300 pc gives 0.95 kpc for the
 // thick disc at 2.15, so one parameter matches both BHG16 heights.
-const THIN_HEIGHT_PER_THICK = 0.68;
+export const THIN_HEIGHT_PER_THICK = 0.68;
 
 const bulgeFraction = MILKY_WAY.bulgeMassMsun / MILKY_WAY.stellarMassMsun;
 const [bx, by, bz] = MILKY_WAY.bulgeScaleKpc;

@@ -46,13 +46,15 @@ fn m_march(xp: vec2f, r0: f32, r1: f32) -> u32 {
         vt_prims_march(span, ray, &mhits);
         gk_begin(span, ray);
         // #flow fl_span(span);
+        // Regions with maps of their own: the glows above leave them out (vt_hii_glow).
+        let nh = select(0u, hii_begin(span, ray), stars_on || dust_on > 0.0);
         let np = mhits.n;
         let page = vt_nodes[span.node[0]];
         let owner = page.dust & VT_SLOT_MASK;
         if (m_lvl < 0 && owner != VT_NO_SLOT) {
           m_lvl = max(vt_node_level(page) - vt_systems[span.sys[0]].root_lo.w, 0);
         }
-        if (np == 0u && span.n == 1u && owner != VT_NO_SLOT &&
+        if (np == 0u && nh == 0u && gk_n == 0u && span.n == 1u && owner != VT_NO_SLOT &&
             span.kappa_max * len * d_len * k_hi * DV_PHI_MAX * max(dust_on, 1.0) < DV_TRANSPARENT) {
           var ta = span.t0;
           loop {
@@ -94,6 +96,7 @@ fn m_march(xp: vec2f, r0: f32, r1: f32) -> u32 {
           let d = vt_dir_to_local(j, dir);
           vert = min(vert, m_sheet_step(j, vt_to_local(j, eye) + d * t, d, span_fp(ray, t) * vt_local_per_world(j)));
         }
+        vert = min(vert, gk_span_step(s_sys.x, eye + dir * t, dir));
         var hi = 0u;
         var star_end = t;
         var j_star = l_zero();
@@ -103,18 +106,23 @@ fn m_march(xp: vec2f, r0: f32, r1: f32) -> u32 {
         var part = 0.0;
         var t_step = t;
         var reads = 0u; // still to do in this step
+        // Steps follow the fronts of the regions on this span, and none crosses into one (ks_prim).
+        var near_t = 1e30;
+        var gap = 1e30;
+        if (nh > 0u) { near_t = hii_limit(ray, t); gap = hii_ahead(t); }
         while (t < t_end) {
           if (steps >= DV_MAX_STEPS) { break; }
           steps += 1u;
           let fp = span_fp(ray, t);
           let along = 1.4 * max(fp, dv_level_w(eye + dir * t));
-          let step_t = max(min(along * inv_dlen, vert), fp * inv_dlen) * u_acc.cfg.y;
+          let step_t = max(min(along * inv_dlen, min(vert, near_t)), fp * inv_dlen) * u_acc.cfg.y;
           if (reads == 0u) {
             plan = dv_plan(step_t, left);
             sg_at(t);
-            let whole = min(min(plan, t_end - t), sg_room(t));
+            let apart = gap > 1e-6 * abs(t);
+            let whole = min(min(min(plan, t_end - t), sg_room(t)), select(1e30, gap, apart));
             left = plan - whole;
-            reads = dv_reads(vt_smooth, whole * d_len, fp);
+            reads = dv_reads_by(vt_smooth, whole * d_len, fp, select(u_acc.cell.yz, u_acc.cfg.zw, apart));
             part = whole / f32(reads);
             t_step = t + whole;
           }
@@ -131,8 +139,16 @@ fn m_march(xp: vec2f, r0: f32, r1: f32) -> u32 {
           vt_ahead = t + dt - tm;
           let ms = vt_sample_march(s_n, s_sys, s_node, pt, fpg, mask, pc);
           vert = DV_STEP_V * max(vt_hint.z * vt_hint.y, 0.5 * vt_hint.x);
-          let kd = ms.kd;
+          var kd = ms.kd;
           var add = l_zero();
+          var near = HiiLight(l_zero(), 0.0, 1.0, l_zero());
+          if (nh > 0u) {
+            hii_dust = vt_phi;
+            near = hii_step(ray, t, t + dt, kd);
+            gap = hii_ahead(t + dt);
+            near_t = hii_limit(ray, t + dt);
+            kd = kd * near.keep + near.dust / max(step_w, 1e-30);
+          }
           var stars = l_zero();
           if (DV_SEGMENTED && star_i != sg_i) { star_end = t; star_i = sg_i; } // a segment keeps its own light
           if (stars_on && t >= star_end - 1e-3 * dt) {
@@ -141,7 +157,7 @@ fn m_march(xp: vec2f, r0: f32, r1: f32) -> u32 {
             j_star = star_emis(eye + dir * tg, max(fp, u_acc.cfg.x * dg * d_len));
             star_end = t + dg;
           }
-          if (stars_on) { stars = j_star; add = (stars + dv_gas_light(ms.neb, tm)) * step_w + m_glow(&mhits, t + dt, vt_wisp); }
+          if (stars_on) { stars = j_star; add = (stars + dv_gas_light(ms.neb, tm)) * step_w + m_glow(&mhits, t + dt, vt_wisp) + near.add + near.sca * min(dust_on, 1.0); dv_shine(near.add, tm); }
           if (kd > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) { add += dv_step_light(tm) * (kd * step_w); }
           // #flow if (fl_n > 0u) {
           // #flow   if (fl_run_m(t, t + dt, kd * step_w * dust_on, add, fp, d_len, stars_on, dust_on, k_term, term_tau)) { break; }
@@ -195,7 +211,8 @@ fn main(@builtin(global_invocation_id) local_gid: vec3<u32>) {
   let dims = textureDimensions(out_t);
   if (gid.x >= dims.x || gid.y >= dims.y) { return; }
   m_aim(vec2f(0.0), 0.0);
-  dv_mom = vec3f(0.0);
+  dv_mom = vec2f(0.0);
+  dv_glow = vec2f(0.0);
   dv_ref = 0.0;
   var emis_scale = 0.0;
   var ka = vec4<f32>(0.0);
@@ -262,9 +279,7 @@ fn main(@builtin(global_invocation_id) local_gid: vec3<u32>) {
   textureStore(out_a, vec2<i32>(gid.xy), ka);
   textureStore(out_b, vec2<i32>(gid.xy), kb);
   l_store(vec2<i32>(gid.xy), ot, m_emis);
-  let m = dv_mom.yz / max(dv_mom.x, 1e-30);
-  let sd = sqrt(max(m.y - m.x * m.x, 0.0));
-  textureStore(out_d, vec2<i32>(gid.xy), select(vec4f(0.0), vec4f(dv_ref + m.x, sd, dv_mom.x * emis_scale, 0.0), dv_mom.x > 0.0));
+  textureStore(out_d, vec2<i32>(gid.xy), dv_places(emis_scale));
 }
 
 fn dv_tree_level_color(l: i32) -> vec3<f32> {

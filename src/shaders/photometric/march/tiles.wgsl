@@ -79,6 +79,13 @@ struct KsGeom {
   stars_on: bool,
   k_term: f32,
   term_tau: f32,
+  far: f32,
+}
+// Where a ray that starts inside a sphere (xyz centre, |w| radius) leaves it, no nearer than lo.
+fn ks_sphere(eye: vec3f, dir: vec3f, ball: vec4f, lo: f32) -> f32 {
+  let o = eye - ball.xyz;
+  let a = dot(dir, dir); let b = dot(o, dir);
+  return max((sqrt(max(b * b - a * (dot(o, o) - ball.w * ball.w), 0.0)) - b) / a, lo);
 }
 
 fn ks_ray_geom_basic(gid: vec2<u32>) -> KsGeom {
@@ -86,14 +93,19 @@ fn ks_ray_geom_basic(gid: vec2<u32>) -> KsGeom {
   let ray = pixel_ray(vec2f(gid) * 2.0 + 2.0 * jit.yz);
   // #flow fl_d = ray.slope;
   let shift = obs.screen_cfg.z;
-  let near = obs.reserved0.z - shift;
+  let eye = u_acc.at.xyz + ray.eye;
+  var near = obs.reserved0.z - shift;
+  var far = 1e20;
+  if (u_acc.range.w > 0.0) { far = ks_sphere(eye, ray.dir, u_acc.range, near); }
+  if (u_acc.range.w < 0.0) { near = ks_sphere(eye, ray.dir, u_acc.range, near); }
+  if (u_acc.until.w > 0.0) { far = ks_sphere(eye, ray.dir, u_acc.until, near); }
   let column = obs.counts_pad.z == 2u && (obs.counts_pad.w & 0x100u) != 0u;
   let k_term = dv_termination_rate(l_ext_least(), column);
   let term_tau = dv_termination_tau();
   let stars_on = !(column || clips[0].spheroid.w > 0. || (obs.counts_pad.z == 1u && obs.counts_pad.w == 6u));
   let pix = 2.0 / obs.reserved0.y;
   let fp_rate = ray.d_len * pix;
-  return KsGeom(ray.eye, ray.dir, ray.d_len, jit.x, near, shift * fp_rate, fp_rate, stars_on, k_term, term_tau);
+  return KsGeom(eye, ray.dir, ray.d_len, jit.x, near, shift * fp_rate, fp_rate, stars_on, k_term, term_tau, far);
 }
 
 fn ks_ray_geom(gid: vec2<u32>) -> KsGeom {
@@ -118,13 +130,15 @@ fn ks_ray_geom(gid: vec2<u32>) -> KsGeom {
   m_finish = 0.0;
   m_tail_m = 0.0;
   m_tail_c = 0.0;
-  dv_mom = vec3f(0.0);
+  dv_mom = vec2f(0.0);
+  dv_glow = vec2f(0.0);
   m_cursor = 1e20;
   m_far = -1e20;
   for (var i = 0u; i < u32(clips[0].cfg.z); i++) {
     let c = star_chord(i, g.eye, g.dir);
     let t0 = max(g.near, c.x);
-    if (c.y > t0) { m_cursor = min(m_cursor, t0); m_far = max(m_far, c.y); }
+    let t1 = min(g.far, c.y);
+    if (t1 > t0) { m_cursor = min(m_cursor, t0); m_far = max(m_far, t1); }
   }
   if (!g.stars_on) { m_cursor = m_far; }
   return g;
@@ -177,6 +191,7 @@ fn ks_node_hits_prim(node_idx: u32, ol: vec3f, dl: vec3f, t0: f32, t1: f32, fp0:
       if (dot(near, near) <= lim * lim) { return true; }
       continue;
     }
+    // #place prim_near
     if (kind == VT_PRIM_SHELL || kind == VT_PRIM_PN) {
       let oc = ol - q.centre;
       let ts = clamp(-dot(oc, dl) / max(dot(dl, dl), 1e-30), t0, t1);
@@ -341,9 +356,7 @@ fn ks_write_output(gid: vec2<u32>, tile_wg: u32, li: u32, steps: u32, g: KsGeom)
   textureStore(out_a, vec2<i32>(gid), ka);
   textureStore(out_b, vec2<i32>(gid), kb);
   l_store(vec2<i32>(gid), ot, m_emis);
-  let m = dv_mom.yz / max(dv_mom.x, 1e-30);
-  let sd = sqrt(max(m.y - m.x * m.x, 0.0));
-  textureStore(out_d, vec2<i32>(gid), select(vec4f(0.0), vec4f(dv_ref + m.x, sd, dv_mom.x * emis_scale, 0.0), dv_mom.x > 0.0));
+  textureStore(out_d, vec2<i32>(gid), dv_places(emis_scale));
 }
 
 fn ks_tile_gid(q: u32, wg_x: u32, lid: vec2<u32>) -> vec2<u32> {

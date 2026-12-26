@@ -1,7 +1,7 @@
 // Which kernel a tile goes to (ks_classify). Part of dust-volume-march.wgsl.
 // Multi-system octree scan for classification only (no sampling, no vt_stats).
 fn ks_classify_multi(g: KsGeom, k_hi: f32, dust_on: f32) -> u32 {
-  let ray = VtRay(g.eye, g.near, g.dir, 1e20, g.fp0, g.fp_rate, g.jit_x, 0.0);
+  let ray = VtRay(g.eye, g.near, g.dir, g.far, g.fp0, g.fp_rate, g.jit_x, 0.0);
   var n_inst = 0u;
   var inst = array<u32, 4>(0u, 0u, 0u, 0u);
   var t_in = array<f32, 4>(0.0, 0.0, 0.0, 0.0);
@@ -124,7 +124,8 @@ fn ks_classify(
   }
   let gid = vec2<u32>(local_gid.x, local_gid.y + band.x);
   let dims = textureDimensions(out_t);
-  let valid = local_gid.x < band.w && local_gid.y < band.y && gid.x < dims.x && gid.y < dims.y;
+  var valid = local_gid.x < band.w && local_gid.y < band.y && gid.x < dims.x && gid.y < dims.y;
+  if (valid && u_acc.at.w > 0.0) { valid = textureLoad(last_frame, vec2<i32>(gid), 2, 0).x < 0.0; }
   var cls = 0u;
   var n_hit = 0u;
   if (valid) {
@@ -138,7 +139,8 @@ fn ks_classify(
       for (var i = 0u; i < u32(clips[0].cfg.z); i++) {
         let c = star_chord(i, g.eye, g.dir);
         let t0 = max(g.near, c.x);
-        if (c.y > t0) { c_cur = min(c_cur, t0); c_far = max(c_far, c.y); }
+        let t1 = min(g.far, c.y);
+        if (t1 > t0) { c_cur = min(c_cur, t0); c_far = max(c_far, t1); }
       }
       if (!g.stars_on) { c_cur = c_far; }
       let dust_on = obs.flux_cfg.w;
@@ -153,7 +155,7 @@ fn ks_classify(
         for (var s = 0u; s < ns; s++) {
           let tt = vt_slab(s, g.eye, g.dir);
           let a = max(tt.x, g.near);
-          let b = min(tt.y, 1e20);
+          let b = min(tt.y, g.far);
           if (b > a) {
             n_hit += 1u;
             hit_sys = s;
@@ -198,7 +200,7 @@ fn ks_classify(
                     let kmax = unpack2x16float(nd.kappa).y * lw;
                     var light_ok = owner != VT_NO_SLOT && kmax * (t1 - t) * g.d_len * k_hi * DV_PHI_MAX * max(dust_on, 1.0) < DV_TRANSPARENT;
                     if (!light_ok && (nd.dust & VT_BOUNDED) != 0u) {
-                      let ray1 = VtRay(g.eye, g.near, g.dir, 1e20, g.fp0, g.fp_rate, g.jit_x, 0.0);
+                      let ray1 = VtRay(g.eye, g.near, g.dir, g.far, g.fp0, g.fp_rate, g.jit_x, 0.0);
                       var cspan: VtSpan;
                       cspan.t0 = t; cspan.t1 = t1; cspan.n = 1u; cspan.sys[0] = hit_sys; cspan.node[0] = c_node;
                       if (ks_span_can_bound(cspan, ray1, g.d_len)) {

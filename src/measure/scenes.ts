@@ -2,7 +2,7 @@
 // later. Change anything here and the set gets a new name, so results of different sets are never put side by side.
 import { stepFlyCamera, type CameraState } from '../core/camera';
 
-export const SCENE_SET = '2026-12-24.1';
+export const SCENE_SET = '2026-12-24.2';
 /** Frames are thought of as this far apart; rates below are per second of that time. */
 export const RATE = 60;
 export const NATIVE = { width: 3024, height: 1890 } as const;
@@ -22,6 +22,7 @@ const MW = { preset: 'milky_way', params: {} }, SUN: V3 = [1.7346153846153847, 0
 const galaxy = (x: number, y: number, z: number, angleDeg: number, scale: number) => ({ centre: [x, y, z], angleDeg, scale });
 export const SCENES: readonly Scene[] = [
   { id: 'inside', goal: 'inside', what: 'In the disc near the Sun', ...MW, start: { eye: SUN, look: CENTRE, fov: 40 }, to: { eye: [1.60, .10, .0044], look: CENTRE, fov: 40 }, cut: { eye: [1.05, -1.55, .28], look: [-.1, .12, 0], fov: 55 }, edit },
+  { id: 'flight', goal: 'inside', what: 'Fast flight through the disc, about 90 parsecs a frame', ...MW, start: { eye: SUN, look: CENTRE, fov: 40 }, to: { eye: [.95, 1.18, .0044], look: CENTRE, fov: 40 }, cut: { eye: [1.05, -1.55, .28], look: [-.1, .12, 0], fov: 55 }, edit },
   { id: 'dust', goal: 'inside', what: 'In an arm, close to dense dust', ...MW, start: { eye: [.86, .31, .004], look: [.2, .9, 0], fov: 55 }, to: { eye: [.74, .44, .003], look: [.2, .9, 0], fov: 55 }, cut: { eye: SUN, look: CENTRE, fov: 40 }, edit },
   { id: 'face', goal: 'outside', what: 'From outside, face-on', ...MW, start: { orbit: { incl: 0, az: 90, zoom: .8 } }, to: { orbit: { incl: 8, az: 90, zoom: 1.3 } }, cut: { orbit: { incl: 60, az: 90, zoom: 2.5 } }, edit },
   { id: 'edge', goal: 'outside', what: 'From outside, edge-on', ...MW, start: { orbit: { incl: 90.9, az: 145, zoom: 1 } }, to: { orbit: { incl: 87, az: 145, zoom: 1.5 } }, cut: { orbit: { incl: 0, az: 90, zoom: .8 } }, edit },

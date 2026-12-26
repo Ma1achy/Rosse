@@ -24,6 +24,8 @@ const DEPTH = 4;             // half-depth of the content, for what the page cov
 const BOX = 8;               // half-width of a galaxy's box in its own units (dust-volume.ts): light lies no deeper
 export const LIGHT = 1e-3;          // store scale of the light (rgba16float)
 const HISTORY = 8;
+/** The march's uniform (march/bindings.wgsl DvAcc). */
+export const ACC_BYTES = 128;
 export const PIECE_SLOT = 256;      // bytes: the coarsest step of a dynamic offset (minUniformBufferOffsetAlignment)
 const MAX_LEAD = 6;          // most frames a page's light, and the fade from the page before, take
 // Pages of fewer slices are shown so briefly that the grain of one point flickers: they are read through the 3 x 3
@@ -43,7 +45,7 @@ const DUST = [15.8, 1.3];    // radius and half-height of what costs, in the dis
 
 export interface ClosureOptions {
   on: boolean;
-  /** Also use pages inside a galaxy. Off until they match a corrected reference there. */
+  /** Also use pages inside a galaxy (shells.ts). Off until its pictures are judged on this march. */
   inside: boolean;
   /** Frames a page takes to march, and is then shown for. */
   minFrames: number;
@@ -65,9 +67,45 @@ export interface ClosureOptions {
   smooth: number;
   /** Most texels a page may extend past each edge of the frame; it marches only those its use needs. */
   margin: number;
+  /** Inside a galaxy: depth shells beyond `near`, at most 8 with those cut in two, and a copy's image scale: below 1 it is wider than the frame. */
+  shells: number;
+  /** The shells' edges lie in equal ratios from `near` to this (scene units); the last shell runs to infinity. */
+  farthest: number;
+  /** Radius of the host galaxy in its own units, at which the last shell ends; 0: at infinity, until something else draws what lies beyond. */
+  edge: number;
+  shellScale: number;
+  /** The same in the fastest turns. */
+  minScale: number;
+  /** Length of a march step against today's: in the part marched every frame, and in each shell from the nearest out (the last value serves the rest). */
+  nearStep: number;
+  shellSteps: number[];
+  /** Most a frame may spend on a shell's copy, in marches of that shell at today's step: a copy soon replaced takes longer steps. */
+  shellWork: number;
+  /** How often a step's dust is read (reads.ts) in the shells' copies, which are paid for once, and in the part marched every frame. */
+  fillReads: number[];
+  nearReads: number[];
+  /** Weight of the middle ray of the 3 x 3 a copy's texel is made from, across, against 1 for each neighbour. */
+  packTent: number;
+  /** Shells, counted from the nearest of `shells`, that are cut in two at the middle distance: less parallax inside each. */
+  splitShells: number[];
+  /** Copies are drawn with the column and light that the frame's ray finds in the disc's smooth layers, not the copy's own. */
+  slant: boolean;
+  /** Fewest frames the nearest shell in use lasts, and the travel against its distance that may take in fast flight (maxTravel otherwise). */
+  shellFrames: number;
+  fastTravel: number;
+  /** Above `easeStep` (the eye's motion in a frame against `near`) fastTravel grows with the speed to this power, up to mostTravel. */
+  easeStep: number; easePower: number; mostTravel: number;
+  /** Copies are read through a cubic instead of between two texels. */
+  cubic: boolean;
+  /** Distances tried in a copy for a nebula that lies elsewhere than the dust before it; 0 draws all light at its dust. */
+  lightDepths: number;
+  /** Most frames a shell's copy is shown for. */
+  shellLife: number;
 }
 export const CLOSURE_DEFAULTS: ClosureOptions = {
-  on: true, inside: false, minFrames: 2, maxFrames: 64, share: 1 / 56, maxPoints: 16, maxTurnDeg: 8, maxZoom: 0.15, margin: 96, near: 0.35, maxTravel: 0.05, meanDepth: false, slab: 0.08, smooth: 0.1,
+  on: true, inside: false, minFrames: 2, maxFrames: 64, share: 1 / 56, maxPoints: 16, maxTurnDeg: 8, maxZoom: 0.15, margin: 96, near: 0.0635, maxTravel: 0.042, meanDepth: false, slab: 0.08, smooth: 0.1,
+  shells: 6, farthest: 6, edge: 0, shellScale: 0.9, minScale: 0.6, nearStep: 0.5, shellSteps: [1], shellWork: 1, fillReads: [0.012, 64], nearReads: [...DV_READS], packTent: 2, splitShells: [], slant: true,
+  shellFrames: 4, fastTravel: 0.07, easeStep: 0.02, easePower: 0.5, mostTravel: 0.28, cubic: true, lightDepths: 5, shellLife: 256,
 };
 
 /** Options from a query value: 0 or 1, or a JSON object of them. What is malformed, unknown or of another type is left at its default. */
@@ -160,7 +198,8 @@ export function writeObsCamera(f: Float32Array, camera: CameraState): void {
   f[48] = Math.hypot(...eye); f[49] = focal;
 }
 
-export interface Disc { rotation: readonly number[]; scale: number; centre: readonly number[] }
+export interface Disc { rotation: readonly number[]; scale: number; centre: readonly number[];
+  /** Rms heights of its dust and its stars at a distance from its centre, all in its own units. */ heights?: (r: number) => [number, number] }
 
 /**
  * Where a page's segments join. Dust lies in a thin layer and starlight in a thick one, and they shift differently
@@ -328,7 +367,7 @@ export class ClosurePages {
     const { buildL, uL } = pipes;
     this.buildPipe = pipes.buildPipe; this.fillPipe = pipes.fillPipe; this.nearPipe = pipes.nearPipe; this.readPipe = pipes.readPipe;
     const linear = dev.createSampler({ magFilter: 'linear', minFilter: 'linear' });
-    const uniform = (size: number) => dev.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const uniform = (size: number) => dev.createBuffer({ label: 'page settings', size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     const arr = { dimension: '2d-array' as const };
     const strip = (label: string, format: GPUTextureFormat) => dev.createTexture({ label, size: [this.pw, 2 * Math.ceil(this.ph / 2 / STRIP), PLANES], format, usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC });
     this.strip = { seg: strip('closure light strip', 'rgba16float'), dist: strip('closure depth strip', 'r32float') };
@@ -340,7 +379,7 @@ export class ClosurePages {
     const piece: [number, GPUBindingResource] = [3, { buffer: this.pieceU, size: 16 }];
     this.stripGroup = dev.createBindGroup({ layout: uL, entries: [{ binding: 2, resource: { buffer: this.stripU } }, { binding: piece[0], resource: piece[1] }] });
     const page = (): Page => {
-      const obs = uniform(320), acc = uniform(96), cells = host.regions.grid(this.pw, this.ph), u = uniform(U_FLOATS * 4);
+      const obs = uniform(320), acc = uniform(ACC_BYTES), cells = host.regions.grid(this.pw, this.ph), u = uniform(U_FLOATS * 4);
       dev.queue.writeBuffer(acc, 0, Float32Array.of(0, 0, 0, 1, 0.12, 1, ...DV_READS));
       dev.queue.writeBuffer(acc, 80, Float32Array.of(cells.tile, ...DV_HII_READS));
       const seg = dev.createTexture({ label: 'closure light', size: [this.pw, this.ph, PLANES], format: 'rgba16float', usage: usage | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST });

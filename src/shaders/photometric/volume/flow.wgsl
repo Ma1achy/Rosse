@@ -86,6 +86,7 @@ fn fl_span(s: VtSpan) {
     let pr = vt_prim_range(s.node[k]);
     for (var i = 0u; i < pr.y; i++) {
       let q = vt_prims_buf[pr.x + i];
+      if ((q.kind_flags & 0xFFu) == VT_PRIM_BOX) { break; }   // no flow lies in a box, and the boxes come last
       if ((q.kind_flags & 0xFFu) != VT_PRIM_FLOW) { continue; }
       let f = u32(q.params.x);
       if (vt_flows[f].light.y <= 0.0) { continue; }

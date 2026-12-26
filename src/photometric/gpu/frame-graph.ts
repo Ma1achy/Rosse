@@ -132,6 +132,8 @@ export interface FrameContext extends TimedContext {
   within?: () => void;
   /** The caller encodes the remaining march groups itself, waiting between submits. */
   deferDust?: boolean;
+  /** The picture averaged over frames (reconstruct/taa.ts), when that stage is on. */
+  average?: (enc: GPUCommandEncoder, timestampWrites?: GPUComputePassTimestampWrites) => void;
   /** Only the display's frames leave passes out; a readback fails as a whole. */
   guard?: PassGuard;
 }
@@ -311,7 +313,7 @@ export const cullCountPass: FramePass = {
 export const bodyTracePass: FramePass = {
   name: 'body-trace',
   without: 'none',
-  reads: ['bodies'],
+  reads: ['bodies', 'sunView'],
   writes: ['layer'],
   timestampSlots: [7],
   enabled: (ctx) => !!ctx.b.body.scene,
@@ -657,6 +659,18 @@ const sceneTilesPass: FramePass = {
   },
 };
 
+/** The picture without its point stars, averaged over frames (timestamp slot 17). */
+export const averagePass: FramePass = {
+  name: 'picture-average',
+  reads: ['obs', 'sceneTarget', 'fgEmission', 'tileCursors', 'dustVolume', 'layer'],
+  writes: ['sceneTarget'],
+  timestampSlots: [17],
+  // Without it the picture stands as this frame made it.
+  without: 'less',
+  enabled: (ctx) => !!ctx.average && !!ctx.telescope && !ctx.filterRaster,
+  encode: (enc, ctx) => ctx.average!(enc, ctx.timestampWrites(17, ctx.tsOn)),
+};
+
 export const telescopePass: FramePass = {
   name: 'telescope',
   // The same light without the blur. With several filters its input holds only one of them.
@@ -767,7 +781,7 @@ export const filmSceneGraph = new PassGraph<FrameContext, never>(
 export const displayGraph = new PassGraph<FrameContext, typeof STAGE_TAPS.display>(
   'display',
   FRAME_RESOURCES,
-  [lodSpawnPass, ...TELESCOPE_PASSES, sceneTilesPass,
+  [lodSpawnPass, ...TELESCOPE_PASSES, sceneTilesPass, averagePass,
     // The scene already sits in the telescope input: no copy.
     { ...telescopePass, encode: (enc, ctx) => ctx.telescope!.encode(enc, ctx.timestampWrites(13, ctx.tsOn),
       ctx.filterLayer, ctx.filterRaster, true, ctx.runAutoExposure) },
