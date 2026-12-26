@@ -181,6 +181,8 @@ export class RendererSession {
   timelinePlaying = false;
   /** The universe's time (docs/clock.md). Only a playing timeline moves it yet. */
   readonly clock = new UniverseClock();
+  /** Views by echo and laser may be chosen (senses/): off until their pictures have been judged. */
+  senses = false;
   readonly merger = new MergerTimeline();
   private readonly myr = new MyrTimeline();
   lastTelemetry: FrameTelemetry | null = null;
@@ -299,7 +301,11 @@ export class RendererSession {
   private systemOf: BodyScene | null = null;
   flightFrames() {
     // Ground whose heights were not known when the scene was set: they may be by now, and the clock may stand.
-    if (this.systemOf && this.system?.solid.some(s => s.waits)) this.system = systemFrames(this.systemOf);
+    if (this.systemOf && this.system?.solid.some(s => s.waits)) {
+      this.system = systemFrames(this.systemOf);
+      // What stands on land whose height has just become known is lifted onto it, and an eye beside it goes along.
+      if (this.system.near && !this.system.solid.some(s => s.waits)) ride(this.camera, flightFrames(galaxyScale(this.params), this.system));
+    }
     return flightFrames(galaxyScale(this.params), this.system);
   }
 
@@ -483,6 +489,8 @@ export class RendererSession {
     if (!patch.bandIds && patch.look && patch.look !== this.obs.look) installLook(this.obs, patch.look);
     else if (!patch.bandIds && 'look' in patch && !patch.look && this.obs.look) installIdeal(this.obs);
     Object.assign(this.obs, patch);
+    // One look by its name is a choice; whole settings say themselves whether they were chosen.
+    if (patch.look && !patch.bandIds) this.obs.lookChosen = true;
     if (patch.redshiftZ !== undefined || patch.distanceMpc !== undefined) {
       if (patch.redshiftZ === undefined) this.obs.redshiftZ = 0;
       if (this.obs.redshiftZ) this.obs.distanceMpc = luminosityDistanceMpc(this.obs.redshiftZ);
@@ -657,9 +665,9 @@ export class RendererSession {
 
   /**
    * Advance time-dependent state by one display frame: the merger timeline when it plays, and
-   * the fly camera under `fly` input. Returns whether the timeline moved.
+   * the fly camera under `fly` input, unless it has been `flown` already, step by step. Returns whether the timeline moved.
    */
-  advance(dtSec: number, fly: FlyInputState): boolean {
+  advance(dtSec: number, fly: FlyInputState, flown = false): boolean {
     const params = this.params;
     let timelineMoved = false;
     if (this.timelinePlaying) {
@@ -677,17 +685,19 @@ export class RendererSession {
       }
     }
 
-    if (this.camera.mode === 'fly') {
-      // Between galaxies the way to the nearest sets the pace.
-      const pace = this.universe?.pace() ?? 1, speed = this.camera.flySpeed;
-      if (pace > 1) this.camera.flySpeed = (speed ?? 1.8) * pace;
-      const moved = stepFlyCamera(this.camera, fly, dtSec, this.renderer.getStructureAnchors(),
-        this.flightFrames());
-      if (pace > 1) this.camera.flySpeed = speed;
-      if (moved) this.dirty = true;
-    }
+    if (!flown) this.fly(dtSec, fly);
     this.followUniverse(dtSec, fly);
     return timelineMoved;
+  }
+  /** One step of flying. `fast`: how many times the speed that is set. */
+  fly(dtSec: number, fly: FlyInputState, fast = 1): void {
+    const c = this.camera; if (c.mode !== 'fly') return;
+    // Between galaxies the way to the nearest sets the pace.
+    const pace = this.universe?.pace() ?? 1, speed = c.flySpeed, other = pace > 1 || fast > 1;
+    if (other) c.flySpeed = (fast > 1 ? Math.min(50, (speed ?? 1.8) * fast) : speed ?? 1.8) * pace;
+    const moved = stepFlyCamera(c, fly, dtSec, this.renderer.getStructureAnchors(), this.flightFrames());
+    if (other) c.flySpeed = speed;
+    if (moved) this.dirty = true;
   }
 
   /**
@@ -742,15 +752,18 @@ export class RendererSession {
    * once more from the light that is there. A view that stands but still refines is waited for. One that moves, or takes longer than
    * PICTURE_WAITS, gets a frame that gathers all its light at once. That frame
    * is softer than a settled one and would be taken for finished, so the view settles anew after it.
+   * `flashS`: the shutter with the flash, s (observe/flash-photo.ts). Such a picture is one frame by itself, exposed by what the flash lights in it.
    */
-  pictureFrame(now: number, askedAt: number): { tel: FrameTelemetry | null; keep: boolean } {
-    if (this.lastTelemetry && !this.lastTelemetry.held && !this.dirty && !this.continuousRender && !this.timelinePlaying && now - askedAt < PICTURE_WAITS) {
+  pictureFrame(now: number, askedAt: number, flashS: number | null = null): { tel: FrameTelemetry | null; keep: boolean } {
+    if (flashS) this.renderer.flashS = flashS;
+    else if (this.lastTelemetry && !this.lastTelemetry.held && !this.dirty && !this.continuousRender && !this.timelinePlaying && now - askedAt < PICTURE_WAITS) {
       if (this.atRest(now)) this.again = true;
       const tel = this.frame(now);
       return { tel, keep: !!tel && this.atRest(now) };
     }
-    const tel = this.frame(now, true);
-    if (tel) { this.renderer.settleAnew?.(); this.markDirty(); }
+    let tel: FrameTelemetry | null; try { tel = this.frame(now, true); } finally { if (flashS) this.renderer.flashS = null; }
+    // The live picture takes its own exposure back at once, without a glide from the flash.
+    if (tel) { this.renderer.settleAnew?.(); if (flashS) this.lightKey = ''; this.markDirty(); }
     return { tel, keep: !!tel && !tel.held };
   }
 
