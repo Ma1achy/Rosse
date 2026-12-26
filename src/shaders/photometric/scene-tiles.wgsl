@@ -1,5 +1,6 @@
 // #import ./sky-and-lensing.wgsl
 // #import ./field-tiles.wgsl
+// #import ./dust-knots.wgsl
 
 // The display frame's scene in one pass: the tiled deep field and the
 // linear scene radiance, written straight into the telescope's input plane
@@ -50,7 +51,7 @@ fn foreground(id: vec2u) -> vec4f {
   let px = id.x;
   let py = id.y;
   let dims = vec2<i32>(textureDimensions(t_dv_t));
-  let u = vec2f(f32(px), f32(py)) * 0.5 - 0.25;
+  let u = march_place(vec2f(f32(px), f32(py)), dims, obs.screen_cfg.y);
   let j0 = vec2<i32>(floor(u));
   let fr = u - floor(u);
   var emission = vec3f(0);

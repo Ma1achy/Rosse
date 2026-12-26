@@ -36,7 +36,7 @@ var<private> dv_inv_hi: vec4f;
 // knots (dv_knot) and the end of its column. Blend depths weighted by column.
 fn dv_setup(px: u32, py: u32) -> vec4f {
   let dims = vec2<i32>(textureDimensions(t_dv_t));
-  let u = vec2f(f32(px), f32(py)) * 0.5 - 0.25;
+  let u = march_place(vec2f(f32(px), f32(py)), dims, obs.screen_cfg.y);
   let j0 = vec2<i32>(floor(u));
   let fr = u - floor(u);
   var sum = vec4f(0.);
