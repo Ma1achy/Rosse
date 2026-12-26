@@ -1,17 +1,23 @@
 // The web benchmark engine: the runner's BenchEngine over one RendererSession.
-// Scenes and flights come from tests/motion-paths.ts, the same poses the
-// motion and live-fps harness replays. Optics modes install Observe-library
-// devices exactly as the device picker does.
+// Every benchmark scene is a real place in the one universe (places.ts / load-place.ts).
+// Optics modes install Observe-library devices exactly as the device picker does.
 
-import { origin, placements, trajectory } from '../../tests/motion-paths';
 import { compile, currentGraph, graph, installIdeal } from '../graph/observe';
 import { choices } from '../ui/device-picker';
-import { findScenario } from '../photometric/presets';
-import { buildGalaxyScene } from '../photometric/scene/galaxy-spec';
 import { makeDefaultObs } from '../session/defaults';
-import type { RendererSession } from '../session/renderer-session';
+import { NO_FLY_INPUT, type RendererSession } from '../session/renderer-session';
+import type { SavedSystem } from '../session/star-system';
 import type { CameraState } from '../core/camera';
 import type { ObsState, ProceduralGalaxyParams } from '../photometric/types';
+import {
+  BENCH_FLIGHT_POSES,
+  BENCH_HOLD_POSES,
+  BENCH_REVERSE_POSES,
+  loadUniversePlace,
+  placeTrajectory,
+  type LoadedPlace,
+} from './load-place';
+import { drawnResolution, stillLoading } from './places';
 import type { BenchEngine, EngineFrame, PathFrame } from './runner';
 import { FIXED_OBS, type BenchOptics, type BenchScene } from './scenarios';
 import type { QualityRecord } from './schema';
@@ -25,6 +31,8 @@ interface Saved {
   continuousRender: boolean;
   timelinePlaying: boolean;
   scripted: boolean;
+  clockNow: bigint;
+  system: SavedSystem | null;
 }
 
 function replace<T extends object>(target: T, source: T) {
@@ -34,7 +42,7 @@ function replace<T extends object>(target: T, source: T) {
 
 export class SessionEngine implements BenchEngine<CameraState> {
   private poseKey = '';
-  private readonly counts = new Map<string, {flight: number; hold: number; reverse: number}>();
+  private loaded: LoadedPlace | null = null;
   private edited: {dust?: number; metering?: ObsState['meteringMode']} = {};
 
   constructor(private readonly session: RendererSession, private readonly canvas: HTMLCanvasElement) {}
@@ -57,6 +65,8 @@ export class SessionEngine implements BenchEngine<CameraState> {
       scenario: s.activeScenario.id, params: structuredClone(s.params), camera: structuredClone(s.camera),
       obs: structuredClone(s.obs), customBands: [...s.customBands], continuousRender: s.continuousRender,
       timelinePlaying: s.timelinePlaying, scripted: s.scriptedRafActive,
+      clockNow: s.clock.now,
+      system: s.starSystem.saved ? structuredClone(s.starSystem.saved) : null,
     };
     // The runner owns every display callback until end(). It probes canvas
     // sizes on its own ladder, above an area learned from an earlier loss.
@@ -70,6 +80,9 @@ export class SessionEngine implements BenchEngine<CameraState> {
   end(state: unknown) {
     const saved = state as Saved;
     const s = this.session;
+    s.starSystem.close();
+    s.setBodies(null);
+    s.clock.now = saved.clockNow;
     s.applyPreset(saved.scenario);
     replace(s.params, saved.params);
     replace(s.camera, saved.camera);
@@ -77,31 +90,38 @@ export class SessionEngine implements BenchEngine<CameraState> {
     s.customBands = saved.customBands;
     s.continuousRender = saved.continuousRender;
     s.timelinePlaying = saved.timelinePlaying;
+    if (saved.system) s.starSystem.open(saved.system);
     s.syncInstrument();
     s.markModelDirty();
     s.scriptedRafActive = saved.scripted;
     s.renderer.gpu.probeArea = false;
+    this.loaded = null;
     this.poseKey = '';
   }
 
-  loadScene(scene: BenchScene): string | null {
-    const s = this.session;
-    s.applyPreset(scene.preset);
-    if (scene.placements) {
-      s.setParams({placements} as Partial<ProceduralGalaxyParams>);
-      const galaxies = buildGalaxyScene(s.params).galaxies.length;
-      if (galaxies !== placements.length) return `Engine has no rigid galaxy placements (${galaxies} galaxy rendered)`;
-    }
+  async loadScene(scene: BenchScene): Promise<string | null> {
+    this.loaded = await loadUniversePlace(this.session, scene);
+    // Advance once so RendererSession opens/retargets its universe catalogue sky.
+    this.session.advance(0, NO_FLY_INPUT, true);
     this.poseKey = '';
     return null;
   }
 
   setOptics(optics: BenchOptics) {
     const s = this.session;
-    // Start from the scenario's own instrument, as a new page would.
+    const keepUniverse = {
+      universeSky: s.obs.universeSky,
+      universeAt: s.obs.universeAt,
+      universeSeed: s.obs.universeSeed,
+      enableDeepField: s.obs.enableDeepField,
+      redshiftZ: s.obs.redshiftZ,
+      enableForegroundStars: s.obs.enableForegroundStars,
+      cirrusStrength: s.obs.cirrusStrength,
+      enableLensing: s.obs.enableLensing,
+    };
     const obs = makeDefaultObs();
     installIdeal(obs);
-    Object.assign(obs, findScenario(s.activeScenario.id).obsPatch);
+    Object.assign(obs, keepUniverse);
     replace(s.obs, obs);
     s.syncInstrument();
     if (optics.device) {
@@ -118,33 +138,24 @@ export class SessionEngine implements BenchEngine<CameraState> {
   }
 
   actualSize() {
-    return {width: this.canvas.width, height: this.canvas.height};
+    return drawnResolution(this.session, this.canvas);
+  }
+
+  loading() {
+    return stillLoading(this.session);
   }
 
   path(scene: BenchScene): PathFrame<CameraState>[] {
-    const s = this.session;
-    const {width, height} = s.camera;
-    s.setCamera(origin(scene.path, s.params));
-    s.setCamera({width, height});
-    const frames = trajectory(scene.path, structuredClone(s.camera));
-    const firstHold = frames.findIndex(f => f.hold);
+    if (!this.loaded || this.loaded.place.id !== scene.id) {
+      throw new Error(`Benchmark place '${scene.id}' must be loaded before path()`);
+    }
+    const {width, height} = this.session.camera;
     this.poseKey = '';
-    return frames.map((f, i) => ({
-      pose: {...f.pose, width, height},
-      phase: f.hold ? 'hold' : firstHold >= 0 && i > firstHold ? 'reverse' : 'flight',
-    }));
+    return placeTrajectory(this.loaded, width, height);
   }
 
-  poseCounts(scene: BenchScene) {
-    let counts = this.counts.get(scene.path);
-    if (!counts) {
-      const frames = trajectory(scene.path, structuredClone(this.session.camera));
-      const hold = frames.filter(f => f.hold).length;
-      const flight = frames.findIndex(f => f.hold);
-      counts = {flight, hold, reverse: frames.length - flight - hold};
-      this.counts.set(scene.path, counts);
-    }
-    return counts;
+  poseCounts() {
+    return {flight: BENCH_FLIGHT_POSES, hold: BENCH_HOLD_POSES, reverse: BENCH_REVERSE_POSES};
   }
 
   setPose(pose: CameraState) {
@@ -152,6 +163,9 @@ export class SessionEngine implements BenchEngine<CameraState> {
     const key = JSON.stringify(pose);
     if (key === this.poseKey) return;
     this.poseKey = key;
+    for (const k of Object.keys(this.session.camera) as (keyof CameraState)[]) {
+      if (!(k in pose)) delete this.session.camera[k];
+    }
     Object.assign(this.session.camera, pose);
     this.session.markDirty();
   }
@@ -172,6 +186,7 @@ export class SessionEngine implements BenchEngine<CameraState> {
   frame(now: number): EngineFrame {
     const s = this.session;
     const renderer = s.renderer;
+    s.advance(1 / 60, NO_FLY_INPUT, true);
     const wanted = s.wantsFrame(now);
     const start = performance.now();
     const tel = s.frame(now);
@@ -209,7 +224,8 @@ export class SessionEngine implements BenchEngine<CameraState> {
     return {
       qualityTier: s.qualityTier,
       settings: {
-        scenario: s.activeScenario.id,
+        place: this.loaded?.place.id ?? null,
+        address: this.loaded?.place.number ?? null,
         nStellar: s.params.nStellar, nDustEmit: s.params.nDustEmit, nFgStars: s.params.nFgStars,
         renderScale: t.renderScale, gpuTier: t.gpuTier, catalogueReduced: t.catalogueReduced,
         reducedFeatures: t.reducedFeatures,

@@ -15,7 +15,7 @@ import {
   type BenchCanvas, type BenchOptics, type BenchScene, type BenchSuite, type GateSpec, type PlannedRun,
 } from './scenarios';
 import {
-  PASS_BUCKETS, distribution, droppedFrames, missedRefreshes, onTimeFraction, passBuckets, refreshPeriodMs, round3,
+  PASS_BUCKETS, distribution, droppedFrames, fpsSummary, missedRefreshes, onTimeFraction, passBuckets, refreshPeriodMs, round3,
   type Dist, type PassBucket,
 } from './stats';
 
@@ -87,10 +87,12 @@ export interface BenchEngine<Pose = unknown> {
   /** Restore that snapshot and hand the frame loop back. */
   end(state: unknown): void;
   /** Load a scene; returns a reason when the engine cannot run it. */
-  loadScene(scene: BenchScene): string | null;
+  loadScene(scene: BenchScene): string | null | Promise<string | null>;
   setOptics(optics: BenchOptics): void;
   setCanvas(width: number, height: number): void;
   actualSize(): {width: number; height: number} | null;
+  /** Engine parts still loading or refining (shaders, dust, stars, optics, ground, surface, catalogue, volume). */
+  loading?(): string[];
   /** Move to the scene's start pose and return its scripted flight. */
   path(scene: BenchScene): PathFrame<Pose>[];
   /** Pose counts per phase, without moving the camera (for estimates). */
@@ -499,6 +501,7 @@ export class BenchmarkRunner {
       posesSkipped,
       wallMs: round3(wallMs),
       fps: hold ? null : wallMs > 0 ? round3(rendered.length * 1000 / wallMs) : 0,
+      fpsSummary: hold ? {median: null, worstHundredth: null} : fpsSummary(intervals),
       idleFraction: rows.length ? round3(rows.filter(r => r.kind === 'idle').length / rows.length) : 0,
       convergedMs: hold && converged ? round3(converged.t - t0) : null,
       idleAfterMs: hold && idle ? round3(idle.t - t0) : null,
@@ -535,7 +538,7 @@ export class BenchmarkRunner {
     const scene = this.plan.find(r => r.scene.id === spec.scene)?.scene;
     const canvas = this.plan.find(r => r.canvas.id === spec.canvas)?.canvas;
     if (!scene || !canvas) return null;
-    if (this.engine.loadScene(scene)) return null;
+    if (await this.engine.loadScene(scene)) return null;
     const survey = this.plan.find(r => r.optics.id === 'survey')?.optics;
     if (survey) this.engine.setOptics(survey);
     const size = this.canvasSize(canvas);
@@ -590,9 +593,9 @@ export class BenchmarkRunner {
 
   private emptyRun(run: PlannedRun, status: RunRecord['status'], reason: string | null): RunRecord {
     return {
-      id: run.id, scene: run.scene.id, group: run.scene.group, optics: run.optics.id, canvas: run.canvas.id,
+      id: run.id, scene: run.scene.id, address: run.scene.number, group: run.scene.group, optics: run.optics.id, canvas: run.canvas.id,
       status, reason, requested: this.canvasSize(run.canvas), actual: null, load: null, edits: null,
-      phases: {}, peakTrackedBytes: null, limit: null, frames: null,
+      phases: {}, partsMs: null, stillLoading: [], peakTrackedBytes: null, limit: null, frames: null,
     };
   }
 
@@ -891,7 +894,7 @@ export class BenchmarkRunner {
           const start = host.now();
           if (firstOfScene) {
             loaded = run.scene.id;
-            skipReason = engine.loadScene(run.scene);
+            skipReason = await engine.loadScene(run.scene);
           }
           if (skipReason) {
             this.inRun = false;
@@ -907,6 +910,7 @@ export class BenchmarkRunner {
           engine.resetPeak();
           const load = await this.settle(start, suite.settleTimeoutMs);
           record.load = {firstFrameMs: load.firstFrameMs, settledMs: load.settledMs, timedOut: load.timedOut};
+          const loadingAfterLoad = engine.loading?.() ?? [];
           if (suite.edits && !this.editedScenes.has(run.scene.id)) {
             this.editedScenes.add(run.scene.id);
             const edit = async (kind: 'model' | 'detector') => {
@@ -922,6 +926,17 @@ export class BenchmarkRunner {
           record.actual = engine.actualSize();
           const rows: Row[] = [];
           await this.flight(path, rows, record);
+          record.actual = engine.actualSize() ?? record.actual;
+          const flightPhase = record.phases.flight;
+          if (flightPhase?.gpu.passes) {
+            record.partsMs = Object.fromEntries(PASS_BUCKETS.map(b => [b, flightPhase.gpu.passes![b].p50]));
+          } else if (flightPhase && flightPhase.rendered > 0) {
+            record.partsMs = {cpu: flightPhase.cpuMs.p50, ...(flightPhase.renderCpuMs.n ? {renderCpu: flightPhase.renderCpuMs.p50} : {})};
+          }
+          const loadingAfterFlight = engine.loading?.() ?? [];
+          const still = new Set([...loadingAfterLoad, ...loadingAfterFlight]);
+          if (load.timedOut && !still.size) still.add('refining');
+          record.stillLoading = [...still].sort();
           record.peakTrackedBytes = engine.memory()?.peakBytes ?? null;
           if (this.options.frames !== false) record.frames = this.table(rows);
           this.inRun = false;

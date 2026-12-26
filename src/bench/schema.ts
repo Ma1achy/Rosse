@@ -6,11 +6,11 @@
 // Units: every time is in milliseconds, every size in device pixels, every
 // memory figure in bytes. A value a platform cannot measure is null.
 
-import type { Dist, PassBucket } from './stats';
+import type { Dist, FpsSummary, PassBucket } from './stats';
 import { PASS_BUCKETS } from './stats';
 
 export const BENCH_SCHEMA = 'almagest.benchmark';
-export const BENCH_SCHEMA_VERSION = 5;
+export const BENCH_SCHEMA_VERSION = 6;
 
 export interface BuildRecord {
   app: string;
@@ -84,6 +84,8 @@ export interface PhaseSummary {
   wallMs: number;
   /** Rendered frames per second of wallMs. Null for the hold, where the renderer draws only to refine. */
   fps: number | null;
+  /** Pictures a second from frame intervals: median and worst hundredth (1% low). */
+  fpsSummary: FpsSummary;
   /** Callbacks with nothing to draw. */
   idleFraction: number;
   /**
@@ -133,17 +135,24 @@ export interface FrameTable {
 export interface RunRecord {
   id: string;
   scene: string;
+  /** Universe address of this place (UnG ... / UnS ...). */
+  address: string;
   group: string;
   optics: string;
   canvas: string;
   status: RunStatus;
   reason: string | null;
   requested: {width: number; height: number};
+  /** Resolution really drawn by the engine (accounting for renderScale and device limits). */
   actual: {width: number; height: number} | null;
   /** Scene or optics change until the first frame and until converged. */
   load: EditTiming | null;
   edits: {model: EditTiming; detector: EditTiming} | null;
   phases: Record<string, PhaseSummary>;
+  /** Median milliseconds by part for the flight (GPU pass buckets when stamped, else CPU). */
+  partsMs: Record<string, number> | null;
+  /** Engine parts still loading or refining after load settle or flight; empty when fully loaded. */
+  stillLoading: string[];
   peakTrackedBytes: number | null;
   /** Why a run was skipped or failed for lack of device resources; null otherwise. */
   limit: RunLimit | null;
@@ -343,8 +352,10 @@ const passes: Check = (v, p, e) => {
 const timing = shape({firstFrameMs: nullable(num), settledMs: nullable(num), timedOut: bool});
 const size = shape({width: num, height: num});
 const kind = shape({frames: num, cpuMs: dist, submitToDoneMs: dist, gpuSpanMs: dist});
+const fpsSummaryCheck = shape({median: nullable(num), worstHundredth: nullable(num)});
 const phase = shape({
   callbacks: num, rendered: num, detectorOnly: num, coalesced: num, posesSkipped: num, wallMs: num, fps: nullable(num),
+  fpsSummary: fpsSummaryCheck,
   idleFraction: num, convergedMs: nullable(num), idleAfterMs: nullable(num),
   onTimeFraction: nullable(num), droppedFrames: num,
   intervalMs: dist, cpuMs: dist, renderCpuMs: dist, submitToDoneMs: dist,
@@ -364,11 +375,11 @@ const frames: Check = (v, p, e) => {
   }
 };
 const run = shape({
-  id: str, scene: str, group: str, optics: str, canvas: str,
+  id: str, scene: str, address: str, group: str, optics: str, canvas: str,
   status: oneOf('ok', 'skipped', 'failed', 'cancelled'), reason: nullable(str),
   requested: size, actual: nullable(size),
   load: nullable(timing), edits: nullable(shape({model: timing, detector: timing})),
-  phases: record(phase), peakTrackedBytes: nullable(num),
+  phases: record(phase), partsMs: nullable(record(num)), stillLoading: strings, peakTrackedBytes: nullable(num),
   limit: nullable(shape({kind: oneOf('memory', 'texture', 'gpuTime', 'deviceLost', 'ladder'), estimateBytes: nullable(num),
     budgetBytes: nullable(num), peakBytes: nullable(num), detail: str})),
   frames: nullable(frames),

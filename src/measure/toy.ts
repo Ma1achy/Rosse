@@ -48,6 +48,8 @@ export class Toy implements Subject {
     this.bind = d.createBindGroup({ layout: this.layout, entries: [this.u, this.now, this.old, this.count].map((buffer, binding) => ({ binding, resource: { buffer } })) });
     this.show = d.createBindGroup({ layout: this.display.getBindGroupLayout(0), entries: [this.u, this.now].map((buffer, binding) => ({ binding, resource: { buffer } })) });
   }
+  drawnSize() { return { width: this.canvas.width, height: this.canvas.height }; }
+  loading(): string[] { return []; }
   async load(scene: Scene) { this.n = 0; this.light = 1; return scene.waits ?? null; }
   pose(move: Move, i: number) { this.shift = move === 'slow' ? i : move === 'fast' ? 5 * i : move === 'travel' ? 2 * i : move === 'cut' && i >= 0 ? 700 : 0; if (move === 'edit') this.light = i >= 0 && i < 45 ? 1.2 : 1; }
   private frame(steps: number, trail: number): Drawn {

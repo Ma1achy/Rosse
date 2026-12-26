@@ -2,9 +2,9 @@
 import type { Comparison } from './compare';
 import type { Contention, State } from './contention';
 import type { Difference, Flicker, Ghost } from './picture';
-import type { Misses, Spread } from './stats';
+import type { FpsSummary, Misses, Spread } from './stats';
 
-export const SCHEMA = 'almagest.measure', VERSION = 1;
+export const SCHEMA = 'almagest.measure', VERSION = 2;
 
 export interface Machine {
   /** Name the system gives its graphics chip ("Apple M3 Pro"), or the browser's where there is no other. Budgets belong to it. */ gpu: string;
@@ -18,6 +18,7 @@ export interface Size { width: number; height: number }
 
 export interface FrameNumbers {
   /** ms from one completion to the next, sent when at most one frame is in flight (free), or between display callbacks (display). */ cost: Spread | null;
+  /** Pictures a second from frame costs: median and the worst hundredth (1% low). */ fps: FpsSummary;
   /** ms from the pose being set to the completion of its frame. Free running hides this, so it stands by itself. */ latency: Spread | null;
   cpu: Spread | null; /** Union of the passes' stamps. */ gpu: Spread | null;
   misses: Misses[]; longestStallMs: number | null; drawn: number; asked: number;
@@ -31,9 +32,12 @@ export interface Memory { liveBytes: number; peakBytes: number; owners: Record<s
 export interface Uploads { perFrame: Spread | null; by: Record<string, number> }
 
 export interface Run {
-  id: string; scene: string; move: string; arm: 'A' | 'B' | null; group: number | null; build: string; settings: Record<string, unknown>; size: Size;
+  id: string; scene: string; /** Universe address of the place (UnG ... / UnS ...). */ address: string; move: string; arm: 'A' | 'B' | null; group: number | null; build: string; settings: Record<string, unknown>; size: Size;
+  /** Resolution really drawn by the engine (accounting for internal render scale). */ drawnSize: Size;
   drive: 'free' | 'display' | 'replay'; pace: 'whole' | 'paced'; status: 'ok' | 'not ready' | 'failed' | 'void'; why: string | null;
   frames: FrameNumbers | null; load: { firstMs: number | null; settledMs: number | null } | null;
+  /** Median milliseconds by part (GPU modules/passes when stamped, else CPU). */ partsMs: Record<string, number> | null;
+  /** Plain-English names of engine parts still loading or refining; empty when settled. */ stillLoading: string[];
   memory: Memory | null; uploads: Uploads | null; quality: Quality | null; counters: Record<string, number> | null;
   /** Frame by frame, by index. */ raw: { cost: (number | null)[]; latency: (number | null)[]; cpu: (number | null)[]; gpu: (number | null)[]; upload: number[] } | null;
 }
@@ -71,14 +75,15 @@ const table = (c: Check): Check => (v, at, f) => { if (typeof v !== 'object' || 
 const one = (...of: unknown[]): Check => (v, at, f) => { if (!of.includes(v)) f.push(`${at}: ${JSON.stringify(v)} is none of ${of.join(', ')}`); };
 const shape = (s: Record<string, Check>): Check => (v, at, f) => { if (typeof v !== 'object' || !v) { f.push(`${at}: not an object`); return; } for (const [k, c] of Object.entries(s)) c((v as Record<string, unknown>)[k], `${at}.${k}`, f); };
 
-const spread = shape({ n: num, p50: num, p95: num, p99: num, worst: num }), size = shape({ width: num, height: num }), miss = shape({ hz: num, frames: num, missed: num, share: num, longestRun: num });
+const spread = shape({ n: num, p50: num, p95: num, p99: num, worst: num }), fps = shape({ median: none(num), worstHundredth: none(num) }), size = shape({ width: num, height: num }), miss = shape({ hz: num, frames: num, missed: num, share: num, longestRun: num });
 const verdict = shape({ word: one('faster', 'slower', 'cannot tell'), percent: none(num), lo: none(num), hi: none(num), level: num, groups: num, groupsFor5: none(num), why: str });
 const quality = shape({ over2: num, seen: num, strong: num, detail: none(num), ghost: none(num), flicker: none(num) });
 const pline = shape({ name: str, module: str, span: spread, aloneMs: num, perFrame: num });
-const run = shape({ id: str, scene: str, move: str, arm: one('A', 'B', null), group: none(num), build: str, settings: table(any), size, drive: one('free', 'display', 'replay'), pace: one('whole', 'paced'),
+const run = shape({ id: str, scene: str, address: str, move: str, arm: one('A', 'B', null), group: none(num), build: str, settings: table(any), size, drawnSize: size, drive: one('free', 'display', 'replay'), pace: one('whole', 'paced'),
   status: one('ok', 'not ready', 'failed', 'void'), why: none(str),
-  frames: none(shape({ cost: none(spread), latency: none(spread), cpu: none(spread), gpu: none(spread), misses: list(miss), longestStallMs: none(num), drawn: num, asked: num })),
-  load: none(shape({ firstMs: none(num), settledMs: none(num) })), memory: none(shape({ liveBytes: num, peakBytes: num, owners: table(num) })), uploads: none(shape({ perFrame: none(spread), by: table(num) })),
+  frames: none(shape({ cost: none(spread), fps, latency: none(spread), cpu: none(spread), gpu: none(spread), misses: list(miss), longestStallMs: none(num), drawn: num, asked: num })),
+  load: none(shape({ firstMs: none(num), settledMs: none(num) })), partsMs: none(table(num)), stillLoading: list(str),
+  memory: none(shape({ liveBytes: num, peakBytes: num, owners: table(num) })), uploads: none(shape({ perFrame: none(spread), by: table(num) })),
   quality: none(shape({ frames: list(shape({ index: num, moving: bool })), moving: none(quality), still: none(quality) })), counters: none(table(num)),
   raw: none(shape({ cost: list(none(num)), latency: list(none(num)), cpu: list(none(num)), gpu: list(none(num)), upload: list(num) })) });
 const result = shape({ schema: one(SCHEMA), version: one(VERSION), id: str, at: str, seconds: num, scenes: str,
@@ -127,12 +132,13 @@ export function judgeBudget(r: Result, run: Run, budgets: Budgets): BudgetLine[]
   const b: Partial<Budget> = { ...m['*'], ...m[run.scene], ...m[`${run.scene}/${run.move}`] }, q = run.quality?.moving ?? run.quality?.still ?? null;
   const values: Record<keyof Budget, [number | null, Number]> = { p95Ms: [run.frames?.cost?.p95 ?? null, 'tails'], p99Ms: [run.frames?.cost?.p99 ?? null, 'tails'], missShare60: [run.frames?.misses.find(x => x.hz === 60)?.share ?? null, 'tails'],
     over2: [q?.over2 ?? null, 'pictures'], detail: [q?.detail ?? null, 'pictures'], ghost: [q?.ghost ?? null, 'pictures'], memoryMb: [run.memory ? run.memory.peakBytes / 2 ** 20 : null, 'counters'] };
-  const small = run.size.width < budgets.size.width || run.size.height < budgets.size.height;
+  const drawn = run.drawnSize ?? run.size;
+  const small = drawn.width < budgets.size.width || drawn.height < budgets.size.height;
   return (Object.keys(b) as (keyof Budget)[]).map(what => {
     const [value, type] = values[what], limit = b[what]!, t = trust(type, { adapter: r.machine.adapter, chip: r.chip.state, pace: run.pace }), line = { what, limit, value };
     if (value === null) return { ...line, state: 'not judged' as const, why: 'not measured' };
     if (!t.ok) return { ...line, state: 'not judged' as const, why: t.why };
-    if (small) return { ...line, state: 'not judged' as const, why: `drawn at ${run.size.width} x ${run.size.height}` };
+    if (small) return { ...line, state: 'not judged' as const, why: `drawn at ${drawn.width} x ${drawn.height}` };
     return { ...line, state: (what === 'detail' ? value >= limit : value <= limit) ? 'within' as const : 'over' as const, why: '' };
   });
 }
