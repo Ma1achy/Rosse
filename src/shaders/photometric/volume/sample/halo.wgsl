@@ -68,13 +68,28 @@ fn vt_solar_layer(cav: VtCavity, z: f32, hw: f32) -> vec4f {
   return cav.blend * cav.sol * vec4f(vt_sech2(d, h.x), vt_sech2(d, h.y), vt_sech2(d, h.z), vt_expp(d, max(hw, 1e-6)));
 }
 
+// The node looked at last, its first prim, and whether that is a cavity.
+var<private> vt_cav_node: u32 = 0xFFFFFFFFu;
+var<private> vt_cav_n: u32;
+var<private> vt_cav_first: VtPrim;
+fn vt_cavity_of(n: u32) {
+  if (n == vt_cav_node) { return; }
+  vt_cav_node = n;
+  vt_cav_n = 0u;
+  let pr = vt_prim_range(n);
+  // The builder lists a node's cavities first.
+  for (var i = 0u; i < pr.y; i++) {
+    if ((vt_prims_buf[pr.x + i].kind_flags & 0xFFu) != VT_PRIM_CAVITY) { break; }
+    vt_cav_n += 1u;
+  }
+  if (vt_cav_n > 0u) { vt_cav_first = vt_prims_buf[pr.x]; }
+}
 fn vt_cavity(n: u32, pl: vec3f) -> VtCavity {
   var r = VtCavity(1.0, 0.0, 1e20, vec4f(0.0), 0.0, vec3f(1.0));
-  let pr = vt_prim_range(n);
-  for (var i = 0u; i < pr.y; i++) {
-    let q = vt_prims_buf[pr.x + i];
-    // The builder lists a node's cavities first.
-    if ((q.kind_flags & 0xFFu) != VT_PRIM_CAVITY) { break; }
+  vt_cavity_of(n);
+  for (var i = 0u; i < vt_cav_n; i++) {
+    var q = vt_cav_first;
+    if (i > 0u) { q = vt_prims_buf[vt_prim_range(n).x + i]; }
     let d = pl - q.centre;
     let a = q.params.x;
     var f = 1.0;

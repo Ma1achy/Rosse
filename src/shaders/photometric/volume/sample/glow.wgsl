@@ -199,7 +199,7 @@ fn vt_hii_glow(hits: ptr<function, VtMarchHits>, s: VtSpan, sys: u32, q: VtPrim,
   if (x > 8.0) { return; }
   // The field over the cloud, as up close, at a footprint that stands for its mean along the way through.
   let phi = vt_dust_field(vt_sys_row, dust_point(vt_dir_to_local(sys, ray.o) + tg * dl, q.params.w), max(fp, 0.1 * giant.w)).x;
-  vt_hit_add(hits, tg, (1.0 - show) * cloud.z * giant.w * giant.w / wide2 * exp(-x) * phi, 0.0);
+  vt_hit_add(hits, tg, (1.0 - show) * (1.0 - vt_tables[vt_systems[sys].tables.x + VT_SYS_AFAR].y) * cloud.z * giant.w * giant.w / wide2 * exp(-x) * phi, 0.0);
 }
 
 // Regions a node cannot tell apart: their stars and their lines, each a Gaussian as wide as they are spread.
@@ -231,25 +231,29 @@ fn vt_prims_march(s: VtSpan, ray: VtRay, hits: ptr<function, VtMarchHits>) {
   (*hits).n = 0u;
   (*hits).glows = 0u;
   (*hits).nebs = 0u;
+  // #place prims_begin
+  vt_near_begin(s, ray);
   for (var k = 0u; k < s.n; k++) {
-    let pr = vt_prim_range(s.node[k]);
-    if (pr.y == 0u) { continue; }
+    let count = vt_near_n(k);
+    if (count == 0u) { continue; }
     let sys = s.sys[k];
     vt_load(sys);
     let lw = vt_local_per_world(sys);
     let ol = vt_to_local(sys, ray.o);
     let dl = vt_dir_to_local(sys, ray.d);
-    for (var i = 0u; i < pr.y; i++) {
-      let q = vt_prims_buf[pr.x + i];
+    for (var i = 0u; i < count; i++) {
+      let at_prim = vt_near(k, i);
+      let q = vt_prims_buf[at_prim];
       let kind = q.kind_flags & 0xFFu;
       if (kind == VT_PRIM_HII) {
-        vt_hii_glow(hits, s, sys, q, pr.x + i, ol - q.centre, dl, ray, lw);
+        vt_hii_glow(hits, s, sys, q, at_prim, ol - q.centre, dl, ray, lw);
         continue;
       }
       if (kind == VT_PRIM_SUM) {
-        vt_sum_glow(hits, s, q.params, q.rows[1].y, pr.x + i, ol - q.centre, dl, ray, lw);
+        vt_sum_glow(hits, s, q.params, q.rows[1].y, at_prim, ol - q.centre, dl, ray, lw);
         continue;
       }
+      // #place prim_glow
       if (kind == VT_PRIM_PN) { pn_glow(hits, s, q, vt_from_centre(sys, ray.o, q), dl, ray, lw); continue; }
       if (kind == VT_PRIM_SHELL) { rm_shell(hits, s, q, vt_from_centre(sys, ray.o, q), dl, ray, lw); continue; }
       if (kind != VT_PRIM_CLOUD && kind != VT_PRIM_CLUSTER) { continue; }

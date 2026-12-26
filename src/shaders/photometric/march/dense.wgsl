@@ -1,7 +1,7 @@
 // Tiles in dense dust without prims, of one galaxy or several (ks_dense1, ks_denseN). Part of dust-volume-march.wgsl.
-// Queue 1 (HOT): single-system prim-free dense dust tiles (intact 16x2 screen tiles).
+// Queue 1 (HOT): single-system dense dust tiles that meet no prim but a cavity (intact 16x2 screen tiles).
 // 100% scalar cursor (zero VtCursor/VtSpan/VtMarchHits/m_cross/knots/u_dust_field/
-// vt_cavity/vt_solar_layer/vt_prims_march).
+// vt_prims_march).
 @compute @workgroup_size(16, 2, 1)
 fn ks_dense1(
   @builtin(workgroup_id) wg_id: vec3<u32>,

@@ -86,7 +86,7 @@ fn ks_tail(@builtin(global_invocation_id) id: vec3<u32>) {
               continue;
             }
             if (kind != VT_PRIM_CAVITY) { continue; }
-            // The local cavity's own dust layer and walls belong to ks_prim.
+            // The local cavity's own dust layer and walls keep their noise.
             let r = 1.02 * (2.0 * q.params.x + max(q.params.w, 0.0));
             let oc = ol.xy - q.centre.xy;
             let a = max(dot(dl.xy, dl.xy), 1e-30);

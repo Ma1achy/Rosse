@@ -62,7 +62,22 @@ fn vt_dust_drawn(sys_row: u32, rel: vec3f, footprint: f32, now: vec3f, inner: f3
   return exp(vec2f(ln, large));
 }
 
-// Single-system prim-free dense march sample: exact same physics as vt_sample_dense
+// The noise at a place of the disc (dust_pair for the plain kernels), as vt_sample_march has it inside a cavity. phi: at the pixel's
+// footprint; detail: what of it is finer than the cavity's wall, for the layer about the Sun.
+struct VtDenseNoise { phi: vec2f, detail: vec2f }
+fn vt_dense_noise(place: vec3f, fpl: f32, cav: VtCavity) -> VtDenseNoise {
+  var fine = vec2f(1.0);
+  var wide = vec2f(1.0);
+  let reads = select(1u, 2u, cav.blend > 0.0);
+  for (var i = 0u; i < reads; i++) {
+    let f = vt_dust_field(vt_sys_row, place, select(fpl, max(fpl, cav.wall), i == 1u));
+    if (i == 0u) { fine = f; } else { wide = f; }
+  }
+  vt_drawn = vec2f(fine.x, vt_noise);
+  return VtDenseNoise(mix(vec2f(1.0), fine, vt_noise), mix(vec2f(1.0), fine / max(vec2f(1e-3), wide), vt_noise));
+}
+
+// Single-system dense march sample, of the disc, the halo and a cavity: exact same physics as vt_sample_dense
 // for s_n == 1 without the loop or vec4u sys/node arrays.
 fn vt_sample_dense1(sys: u32, snode: u32, p: vec3f, fp: f32, mask: u32, pc: VtPageCache) -> VtMarchSample {
   vt_sys_row = vt_systems[sys].tables.x;
@@ -111,18 +126,23 @@ fn vt_sample_dense1(sys: u32, snode: u32, p: vec3f, fp: f32, mask: u32, pc: VtPa
   let bound = max(vt_hint.z * vt_hint.y, 0.5 * vt_hint.x);
   let d = gd.d;
   let h = hs.h;
-  var phi = vec2f(1.0);
+  let cav = vt_cavity(snode, pl);
+  var noise = VtDenseNoise(vec2f(1.0), vec2f(1.0));
   vt_drawn = vec2f(1.0, 0.0);
-  if ((mask & VT_GAMER) != 0u && vt_noise > 0.0 && (gd.a.x + gd.a.y + gd.a.z + gd.a.w + gd.clumped) > 0.0) {
-    phi = vt_dust_field(vt_sys_row, dust_point(at, pl.z - d), fpl);
-    vt_drawn = vec2f(phi.x, vt_noise);
-    phi = mix(vec2f(1.0), phi, vt_noise);
+  if ((mask & VT_GAMER) != 0u && vt_noise > 0.0 && (cav.blend > 0.0 || (gd.a.x + gd.a.y + gd.a.z + gd.a.w + gd.clumped) > 0.0)) {
+    noise = vt_dense_noise(dust_point(at, pl.z - d), fpl, cav);
   }
+  let phi = noise.phi;
+  let kept = 1.0 - cav.blend;
   let s0 = vt_sech2(d, h.x);
   let disc = vec4f(gd.a.x * s0, gd.a.y * vt_sech2(d, h.y), gd.a.z * vt_sech2(d, h.z), gd.a.w * vt_expp(d, h.w));
-  let ksum = dot(disc, vt_phase_phi(phi, gd.calm)) + gd.clumped * s0 * phi.x;
-  let kd = (ksum + halo_c1 * vt_halo_profile(sys, pl) * vt_halo_inside(sys, pl)) * lw;
-  vt_smooth = (dot(disc, vec4f(1.0)) + gd.clumped * s0) * lw;
+  var ksum = (dot(disc, vt_phase_phi(phi, gd.calm)) + gd.clumped * s0 * phi.x) * kept;
+  if (cav.blend > 0.0) {
+    let lay = vt_solar_layer(cav, pl.z, h.w) * vt_phase_phi(noise.detail, gd.calm);
+    ksum += lay.x + lay.y + lay.z + lay.w;
+  }
+  let kd = (ksum * cav.f + halo_c1 * vt_halo_profile(sys, pl) * vt_halo_inside(sys, pl)) * lw;
+  vt_smooth = (dot(disc, vec4f(1.0)) + gd.clumped * s0) * (cav.f * lw);
   var neb = vec3f(0.0);
   if ((mask & VT_NEB) != 0u) {
     let l3 = lw * lw * lw;
@@ -130,16 +150,17 @@ fn vt_sample_dense1(sys: u32, snode: u32, p: vec3f, fp: f32, mask: u32, pc: VtPa
   }
   if ((mask & VT_HI) != 0u) {
     let g = vt_hi_gain(pl);
-    neb.z = (gd.a.y * vt_sech2(d, h.y) * g.x * phi.x + gd.a.z * vt_sech2(d, h.z) * g.y * vt_phase_phi(phi, gd.calm).z) * lw;
+    var hi = vec2f(gd.a.y * vt_sech2(d, h.y), gd.a.z * vt_sech2(d, h.z)) * vt_phase_phi(phi, gd.calm).yz * kept;
+    if (cav.blend > 0.0) { hi += vt_solar_layer(cav, pl.z, h.w).yz * vt_phase_phi(noise.detail, gd.calm).yz; }
+    neb.z = dot(hi, g) * (cav.f * lw);
   }
   vt_hint = vec3f(0.0, 1.0, bound);
   if ((vt_frame.epoch.w & VT_FLAG_COUNT) != 0u) { atomicAdd(&vt_stats.samples, 1u); }
   return VtMarchSample(kd, neb);
 }
 
-// Prim-free dense march sample: exact same physics as vt_sample_march when every
-// active span node has zero primitives (no cavity, no solar layer, no coarse wall
-// GAMER footprint, and no 32-float private u_dust_field copy).
+// Dense march sample: exact same physics as vt_sample_march when a ray meets no prim but a
+// cavity in its span nodes (no 32-float private u_dust_field copy).
 fn vt_sample_dense(s_n: u32, s_sys: vec4u, s_node: vec4u, p: vec3f, fp: f32, mask: u32, pc: VtPageCache) -> VtMarchSample {
   var kd = 0.0;
   var smooth_k = 0.0;
@@ -190,25 +211,32 @@ fn vt_sample_dense(s_n: u32, s_sys: vec4u, s_node: vec4u, p: vec3f, fp: f32, mas
     bound = min(bound, max(vt_hint.z * vt_hint.y, 0.5 * vt_hint.x));
     let d = gd.d;
     let h = hs.h;
-    var phi = vec2f(1.0);
+    let cav = vt_cavity(snode, pl);
+    var noise = VtDenseNoise(vec2f(1.0), vec2f(1.0));
     vt_drawn = vec2f(1.0, 0.0);
-    if ((mask & VT_GAMER) != 0u && vt_noise > 0.0 && (gd.a.x + gd.a.y + gd.a.z + gd.a.w + gd.clumped) > 0.0) {
-      phi = vt_dust_field(vt_sys_row, dust_point(at, pl.z - d), fpl);
-      vt_drawn = vec2f(phi.x, vt_noise);
-      phi = mix(vec2f(1.0), phi, vt_noise);
+    if ((mask & VT_GAMER) != 0u && vt_noise > 0.0 && (cav.blend > 0.0 || (gd.a.x + gd.a.y + gd.a.z + gd.a.w + gd.clumped) > 0.0)) {
+      noise = vt_dense_noise(dust_point(at, pl.z - d), fpl, cav);
     }
+    let phi = noise.phi;
+    let kept = 1.0 - cav.blend;
     let s0 = vt_sech2(d, h.x);
     let disc = vec4f(gd.a.x * s0, gd.a.y * vt_sech2(d, h.y), gd.a.z * vt_sech2(d, h.z), gd.a.w * vt_expp(d, h.w));
-    let ksum = dot(disc, vt_phase_phi(phi, gd.calm)) + gd.clumped * s0 * phi.x;
-    kd += (ksum + halo_c1 * vt_halo_profile(sys, pl) * vt_halo_inside(sys, pl)) * lw;
-    smooth_k += (dot(disc, vec4f(1.0)) + gd.clumped * s0) * lw;
+    var ksum = (dot(disc, vt_phase_phi(phi, gd.calm)) + gd.clumped * s0 * phi.x) * kept;
+    if (cav.blend > 0.0) {
+      let lay = vt_solar_layer(cav, pl.z, h.w) * vt_phase_phi(noise.detail, gd.calm);
+      ksum += lay.x + lay.y + lay.z + lay.w;
+    }
+    kd += (ksum * cav.f + halo_c1 * vt_halo_profile(sys, pl) * vt_halo_inside(sys, pl)) * lw;
+    smooth_k += (dot(disc, vec4f(1.0)) + gd.clumped * s0) * (cav.f * lw);
     if ((mask & VT_NEB) != 0u) {
       let l3 = lw * lw * lw;
       neb += vec3f(vt_glowing(gd, d, h.x, hs.dig, fpl) * l3, 0.0);
     }
     if ((mask & VT_HI) != 0u) {
       let g = vt_hi_gain(pl);
-      neb.z += (gd.a.y * vt_sech2(d, h.y) * g.x * phi.x + gd.a.z * vt_sech2(d, h.z) * g.y * vt_phase_phi(phi, gd.calm).z) * lw;
+      var hi = vec2f(gd.a.y * vt_sech2(d, h.y), gd.a.z * vt_sech2(d, h.z)) * vt_phase_phi(phi, gd.calm).yz * kept;
+      if (cav.blend > 0.0) { hi += vt_solar_layer(cav, pl.z, h.w).yz * vt_phase_phi(noise.detail, gd.calm).yz; }
+      neb.z += dot(hi, g) * (cav.f * lw);
     }
   }
   vt_hint = vec3f(0.0, 1.0, bound);
