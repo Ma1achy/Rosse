@@ -31,7 +31,7 @@ var<private> hii_at: array<HiiActive, 12>;
 // Line light per 1e6 Lsun r of hydrogen light for a mix of the four groups.
 fn hii_lines(row: u32, mix: vec4f) -> Light {
   let own = vt_tables[row + HII_LINES];
-  return l_nebula(0u) * (mix.x * own.x) + l_nebula(1u) * mix.y + l_nebula(2u) * (mix.z * own.y) + l_rim() * (mix.w * vt_tables[row + HII_RIM].x);
+  return m_neb_high * (mix.x * own.x) + m_neb_h * mix.y + m_neb_low * (mix.z * own.y) + m_neb_rim * (mix.w * vt_tables[row + HII_RIM].x);
 }
 // ... and with its complex's giant cloud, if it carries that.
 fn hii_weight(row: u32) -> f32 { let m = vt_tables[row + HII_GIANT_GAS]; return select(0.0, m.y, m.x > 0.0); }
@@ -227,7 +227,7 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     let warm = sqrt(3.0 * g.y / (12.566371 * HII_RECOMB * max(rs * rs * rs, 1e-6)));
     let y = here_n / (1.6 * here_n / max(hii_x, 1e-3) + 4.0 * warm + 1e-20);
     let ion = 1.0 / (1.0 + y * y * y * y);
-    let glow = ion * cr.glow * window * max(glow0, 0.0) * J * hii_clumps(vt_phi, vt_phi_fp * (*h).pc, R);
+    let glow = ion * cr.glow * window * max(glow0, 0.0) * J * hii_clumps(vt_phi, vt_phi_fp * (*h).pc, R, vt_tables[row + HII_LINES].z < 0.0);
     if (cr.skin > 0.0) {
       let L = hii_layers(row, cr.left, 1.0, 3.0);
       o.add += hii_lines(row, L) * ((*h).show * window * lum.z * cr.skin * ds * per_world * per_world);
@@ -275,7 +275,7 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     let mu = dot(star / max(rs, 1e-6), -normalize((*h).dl));
     let reach = l_mul(l_phase(mu), l_attn(k3, through, 60.0)) * (cr.star * (*h).show * bound * per_world * per_world / 12.566371);
     // The gas's own line light falls on the cloud too, from a body as wide as the region.
-    flux += l_mul(reach, l_nebula(3u)) * (craft.w / (rm * rm)) + l_mul(reach, hii_lines(row, vec4f(vec3f(1.0), HII_RIM_MEAN))) * (lum.z * g.y * g.z / (rs * rs + 0.5 * R * R));
+    flux += l_mul(reach, m_neb_young) * (craft.w / (rm * rm)) + l_mul(reach, hii_lines(row, vec4f(vec3f(1.0), HII_RIM_MEAN))) * (lum.z * g.y * g.z / (rs * rs + 0.5 * R * R));
   }
   o.keep *= open;
   o.dust = (clouds + walls) * open + dense;

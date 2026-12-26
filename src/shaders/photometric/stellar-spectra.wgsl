@@ -77,8 +77,10 @@ fn spectra(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index)
     }
     if (clips[sys].disc.y > 0.) {
       // The accepted look: its disc has an outer (3) and an inner (6) spectrum, by radius, and so have its star clusters (5, 7).
-      let pop = population(sp);
-      if (pop == 3u || pop == 5u) {
+      // Where its groups are placed (generator/index.ts) those go by their age, like anyone's.
+      let placed = clips[sys].disc.y >= 8.;
+      let pop = select(population(sp), population_aged(sp), placed && population(sp) == 5u);
+      if (pop == 3u || (pop == 5u && !placed)) {
         let inner = 1. - smoothstep(.33,.73,length(local_position(sys,sp.pos.xyz).xy));
         total[pop] += (1.-inner)*light;
         total[select(7u, 6u, pop == 3u)] += inner*light;
@@ -99,11 +101,25 @@ fn spectra(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index)
   }
 }
 
+// Planetary nebulae share the old stars' places: after the slices, for each galaxy, the band light of those of its bulge, its
+// outer and its inner disc (volume/pn-gpu.ts pnSmooth, host.ts smoothNebulae).
+const NEBULAE: u32 = 4u * SLICES * 10u;
+fn nebulae(sys: u32, pop: u32) -> vec3f {
+  let at = NEBULAE + 3u * sys;
+  if (pop == 0u) { return partial_sums[at].xyz; }
+  // Only the accepted look has a spectrum of its own for the inner disc (6 there).
+  let parted = clips[sys].disc.y > 0.;
+  if (pop == 3u) { return partial_sums[at + 1u].xyz + select(partial_sums[at + 2u].xyz, vec3f(0), parted); }
+  if (pop == 6u && parted) { return partial_sums[at + 2u].xyz; }
+  return vec3f(0);
+}
+
 @compute @workgroup_size(10)
 fn spectra_merge(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) k: u32) {
   let sys = group.y;
   var flux = vec3f(0);
   for (var i = 0u; i < SLICES; i++) { flux += partial_sums[(sys*SLICES+i)*10u+k].xyz; }
+  flux += nebulae(sys, k);
   let offset = 32u*sys + select(8u+3u*k, 3u*(k-8u), k >= 8u);
   for (var c = 0u; c < 3u; c++) { peak[offset+c] = bitcast<u32>(flux[c]); }
 }

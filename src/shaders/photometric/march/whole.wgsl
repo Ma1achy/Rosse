@@ -44,6 +44,7 @@ fn m_march(xp: vec2f, r0: f32, r1: f32) -> u32 {
         m_enter(span.sys[0]);
         let len = span.t1 - span.t0;
         vt_prims_march(span, ray, &mhits);
+        m_glow_begin(&mhits);
         gk_begin(span, ray);
         // #flow fl_span(span);
         let np = mhits.n;
