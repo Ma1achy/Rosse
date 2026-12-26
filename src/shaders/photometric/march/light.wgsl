@@ -80,6 +80,12 @@ fn dv_col_t(t: f32) -> f32 {
 // dust shares a span lie together in space: the span's first one speaks for them.
 var<private> m_sys: u32 = 0xFFFFFFFFu;
 var<private> m_ext: vec3f;
+// l_nebula_of 0 to 3 and l_rim_of of this galaxy: high ions, hydrogen, [N II], young stars; [S II] with [O I].
+var<private> m_neb_high: Light;
+var<private> m_neb_h: Light;
+var<private> m_neb_low: Light;
+var<private> m_neb_young: Light;
+var<private> m_neb_rim: Light;
 fn m_enter(sys: u32) {
   if (sys == m_sys) { return; }
   m_sys = sys;
@@ -88,6 +94,11 @@ fn m_enter(sys: u32) {
   gas_hii = l_peak(32u * sys);
   gas_dig = l_peak(32u * sys + 3u);
   gas_hi = l_each(vt_band(sys, VT_BAND_LINE).yzw);
+  m_neb_high = l_nebula_of(0u);
+  m_neb_h = l_nebula_of(1u);
+  m_neb_low = l_nebula_of(2u);
+  m_neb_young = l_nebula_of(3u);
+  m_neb_rim = l_rim_of();
 }
 // Opacity of this galaxy, and the least and the greatest of them all.
 fn l_ext() -> Light { return l_each(m_ext); }
@@ -100,9 +111,11 @@ fn l_table(uvw: vec3f) -> Light { let t = textureSampleLevel(t_eye_light, s_lv, 
 fn l_froxel(uvw: vec3f) -> Light { let f = textureSampleLevel(t_froxel, s_lv, uvw, 0.0); dv_ion = f.w; return f.xyz; }
 fn l_cluster(tag: u32) -> Light { return cluster_sed[2u * tag].xyz; }
 // Of the galaxy the ray is in, per 1e6 Lsun r: its regions' three line groups (0-2) and its young stars (3).
-fn l_nebula(i: u32) -> Light { return vt_tables[vt_systems[m_sys].tables.x + VT_SYS_COLOUR + i].xyz; }
+fn l_nebula_of(i: u32) -> Light { return vt_tables[vt_systems[m_sys].tables.x + VT_SYS_COLOUR + i].xyz; }
 // ... and the lines of the last of the light, [S II] and [O I].
-fn l_rim() -> Light { let r = vt_systems[m_sys].tables.x + VT_SYS_COLOUR; return vec3f(vt_tables[r].w, vt_tables[r + 1u].w, vt_tables[r + 2u].w); }
+fn l_rim_of() -> Light { let r = vt_systems[m_sys].tables.x + VT_SYS_COLOUR; return vec3f(vt_tables[r].w, vt_tables[r + 1u].w, vt_tables[r + 2u].w); }
+// 1 in a layer whose filter's band table has this number, else 0 (renderer.ts: the last number of the colour rows).
+fn l_block(b: u32) -> Light { return vec3f(select(0.0, 1.0, u32(vt_tables[vt_systems[m_sys].tables.x + VT_SYS_COLOUR + 3u].w) == b)); }
 fn l_mix(a: Light, b: Light, u: f32) -> Light { return mix(a, b, u); }
 fn l_dust_ir(p_abs: f32, power: f32, q_pah: f32) -> Light { return dust_ir_emit3(m_sys, p_abs, power, q_pah); }
 // Componentwise operations.

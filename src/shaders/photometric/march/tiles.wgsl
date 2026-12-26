@@ -133,10 +133,12 @@ fn ks_ray_geom(gid: vec2<u32>) -> KsGeom {
 // Exact conservative ray-vs-prim test for classification (zero false negatives).
 // Checks cavity cylinder (2*a + shell) and exact ellipsoid qq <= 30 for clouds/clusters.
 fn ks_node_hits_prim(node_idx: u32, ol: vec3f, dl: vec3f, t0: f32, t1: f32, fp0: f32, fp_rate: f32, lw: f32) -> bool {
-  let pr = vt_prim_range(node_idx);
-  if (pr.y == 0u) { return false; }
-  for (var i = 0u; i < pr.y; i++) {
-    let q = vt_prims_buf[pr.x + i];
+  if (vt_nodes[node_idx].prims == 0u) { return false; }
+  vt_near_whole = 0u;
+  _ = vt_near_node(0u, node_idx, 0u, ol, dl, t0, t1, (fp0 + fp_rate * max(t1, 0.0)) * lw);
+  let count = vt_near_n(0u);
+  for (var i = 0u; i < count; i++) {
+    let q = vt_prims_buf[vt_near(0u, i)];
     let kind = q.kind_flags & 0xFFu;
     // #flow if (kind == VT_PRIM_FLOW) { if (fl_crosses(u32(q.params.x), t0, t1)) { return true; } continue; }
     if (kind == VT_PRIM_CAVITY) {
@@ -177,6 +179,7 @@ fn ks_node_hits_prim(node_idx: u32, ol: vec3f, dl: vec3f, t0: f32, t1: f32, fp0:
       if (dot(near, near) <= lim * lim) { return true; }
       continue;
     }
+    // #place prim_near
     if (kind == VT_PRIM_SHELL || kind == VT_PRIM_PN) {
       let oc = ol - q.centre;
       let ts = clamp(-dot(oc, dl) / max(dot(dl, dl), 1e-30), t0, t1);
