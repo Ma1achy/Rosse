@@ -5,7 +5,7 @@ import { generateProceduralSplats } from '../../src/photometric/procedural';
 import { PN_FLOATS } from '../../src/photometric/physics/planetary/population';
 import { PnRows, ShellRows, VT_SHELL_ROWS } from '../../src/photometric/volume/layout';
 import { VtPn, type PnGalaxy } from '../../src/photometric/volume/pn-gpu';
-import { shellScene, VtShells, type ShellScene } from '../../src/photometric/volume/remnant-gpu';
+import { shellScene, VtShells, type ShellScene } from '../../src/kinds/remnant/maps.gpu';
 import type { VtTiles } from '../../src/photometric/volume/tiles';
 import { madeUpGpu } from './made-up-gpu';
 

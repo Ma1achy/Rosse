@@ -15,7 +15,7 @@ export const VT_BINDINGS = {
   hii: 24,
   /** Small 3d tiles in one texture (tiles.ts): the stirring of ionised gas, the maps of planetary nebulae and the stored sum of regions. */
   tiles: 25,
-  /** Maps of remnants and wind shells (remnant-march.wgsl), shapes and light in one atlas. 27 to 30 are the stored flows (flow-wgsl.ts). */
+  /** Maps of remnants and wind shells (kinds/remnant/march.wgsl), shapes and light in one atlas. 27 to 30 are the stored flows (flow-wgsl.ts). */
   shell: 26,
 } as const;
 

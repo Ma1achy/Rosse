@@ -127,7 +127,7 @@ fn hii_limit(ray: VtRay, t: f32) -> f32 {
     let gap = select(0.0, max(abs((*h).knot.front - (*h).knot.r) - fold, 0.0), (*h).held);
     let px = (ray.fp0 + ray.fp_rate * max(t, 0.0)) * per;
     // The gap is the one toward the star. Along the ray the front comes nearer no faster than its lean allows at the ray's
-    // angle to the radius (cloud/variety-2, remnant-march.wgsl RM_LEAN; here the lean is the map's own, never under 1). A
+    // angle to the radius (cloud/variety-2, kinds/remnant/march.wgsl RM_LEAN; here the lean is the map's own, never under 1). A
     // plain 0.4 of the gap stepped over lobes beside the ray and made such parts 15 % too bright; this, 2 % [M, on a corner
     // of one region against steps four times shorter]. A lobe can still be nearer, so no step passes a tenth of the region.
     let c = min(abs(dot(p, (*h).dl)) / max(r * (*h).scale, 1e-20), 1.0);
@@ -227,7 +227,7 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     let warm = sqrt(3.0 * g.y / (12.566371 * HII_RECOMB * max(rs * rs * rs, 1e-6)));
     let y = here_n / (1.6 * here_n / max(hii_x, 1e-3) + 4.0 * warm + 1e-20);
     let ion = 1.0 / (1.0 + y * y * y * y);
-    let glow = ion * cr.glow * window * max(glow0, 0.0) * J * hii_clumps(vt_phi, vt_phi_fp * (*h).pc, R);
+    let glow = ion * cr.glow * window * max(glow0, 0.0) * J * hii_clumps(vt_phi, vt_phi_fp * (*h).pc, R, vt_tables[row + HII_LINES].z < 0.0);
     if (cr.skin > 0.0) {
       let L = hii_layers(row, cr.left, 1.0, 3.0);
       o.add += hii_lines(row, L) * ((*h).show * window * lum.z * cr.skin * ds * per_world * per_world);

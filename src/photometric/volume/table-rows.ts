@@ -2,7 +2,7 @@
 import { HII_TABLE_ROWS } from './hii-gpu';
 import { VT_EYE_ROWS, VT_FRAME_ROWS, VT_GAS_BLOCK_ROWS, VT_SHELL_ROWS, VT_SYSTEM_ROWS } from './layout';
 import { PN_TABLE_ROWS } from './pn-gpu';
-import { SHELLS_MAX } from './remnants';
+import { SHELLS_MAX } from '../../kinds/remnant/population';
 import { MAX_SYSTEMS } from './scene';
 
 const EYE = VT_FRAME_ROWS + VT_SYSTEM_ROWS * MAX_SYSTEMS, GAS = EYE + VT_EYE_ROWS * MAX_SYSTEMS;

@@ -7,7 +7,7 @@ import { PN_FLOATS } from '../../src/photometric/physics/planetary/population';
 import { findScenario } from '../../src/photometric/presets';
 import { generateProceduralSplats } from '../../src/photometric/procedural';
 import { pnGalaxy } from '../../src/photometric/volume/pn-gpu';
-import { ShellKind } from '../../src/photometric/volume/remnants';
+import { ShellKind } from '../../src/kinds/remnant/population';
 import { mat3ToQuat } from '../../src/core/camera';
 
 type V3 = [number, number, number];

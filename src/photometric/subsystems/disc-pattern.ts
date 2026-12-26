@@ -1,5 +1,5 @@
 import type { HiiPopulation } from '../volume/hii-clusters';
-import type { RemnantPopulation } from '../volume/remnants';
+import type { RemnantPopulation } from '../../kinds/remnant/population';
 import type { AnalyticDiscGas } from '../physics/gas/gas-field';
 import { MILKY_WAY } from '../milky-way';
 import { unevenArms, unevenParams, type UnevenTable } from '../physics/gas/uneven';
@@ -188,7 +188,7 @@ export interface GalaxyStructureContext {
   superbubbles: SuperbubbleCavity[];
   /** Young clusters with a nebula of their own (volume/hii-clusters.ts). Plain data for the worker. */
   hii?: HiiPopulation;
-  /** Supernova remnants, pulsar nebulae and wind bubbles (volume/remnants.ts). Plain data for the worker. */
+  /** Supernova remnants, pulsar nebulae and wind bubbles (kinds/remnant/population.ts). Plain data for the worker. */
   remnants?: RemnantPopulation;
   /** Corrugation of the gas layer and the stars born from it (evalCorrugationZ). Plain data for the worker. */
   corrugation: Corrugation;

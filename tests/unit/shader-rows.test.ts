@@ -5,7 +5,7 @@ import { Table, withRows } from '../../src/engine/table';
 import { HiiRows } from '../../src/photometric/volume/layout';
 import { GlobuleRows } from '../../src/photometric/volume/pn-gpu';
 import { HiiJobRows } from '../../src/photometric/volume/hii-gpu';
-import { ShellJobRows } from '../../src/photometric/volume/remnant-gpu';
+import { ShellJobRows } from '../../src/kinds/remnant/maps.gpu';
 import { blocks } from '../../tools/rows/blocks';
 
 test('the shaders hold the row constants of today\'s declarations (else: node tools/rows/write.mjs)', () => {
@@ -32,10 +32,10 @@ test('the counts that both sides of the globules need', () => {
 
 test('the jobs of the maps lie as the structs of their shaders do', () => {
   const struct = (file: string, name: string) => {
-    const text = readFileSync(`src/shaders/photometric/volume/${file}.wgsl`, 'utf8'), i = text.indexOf(`struct ${name} {`), s = new WgslReflect(text.slice(i, text.indexOf('\n}', i) + 2)).structs[0]!;
+    const text = readFileSync(`src/${file}.wgsl`, 'utf8'), i = text.indexOf(`struct ${name} {`), s = new WgslReflect(text.slice(i, text.indexOf('\n}', i) + 2)).structs[0]!;
     return { size: s.size, at: new Map(s.members.map((m: { name: string; offset: number }) => [m.name, m.offset / 4])) };
   };
-  const hii = struct('hii-build', 'HiiJob'), H = HiiJobRows, shell = struct('remnant-build', 'RbJob'), S = ShellJobRows;
+  const hii = struct('shaders/photometric/volume/hii-build', 'HiiJob'), H = HiiJobRows, shell = struct('kinds/remnant/build', 'RbJob'), S = ShellJobRows;
   expect([hii.size, shell.size]).toEqual([16 * H.rows, 16 * S.rows]);
   for (const [m, o] of [['centre', H.float('star')], ['pc', H.float('star', 'pc')], ['cloud', H.float('cloud')], ['q49', H.float('front')], ['d2g', H.float('front', 'd2g')], ['open_x', H.float('gas', 'openX')], ['level', H.float('gas', 'level')],
     ['n', H.float('grid', 'n')], ['sys', H.float('grid', 'system')], ['row_words', H.float('grid', 'rowWords')], ['giant_peak', H.float('grid', 'giantPeak')], ['giant', H.float('giant')], ['wide', H.float('more', 'wide')], ['_pw', H.float('more', 'craft')],

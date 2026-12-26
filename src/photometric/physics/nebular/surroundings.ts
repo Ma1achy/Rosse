@@ -1,11 +1,11 @@
 /**
  * What a blast or a wind runs into, how it went off, and the front that follows: the causes of a remnant's shape
- * (docs/objects/variety.md). Twin of rb_around, rb_blast and rb_push in remnant-build.wgsl, on a few directions and
+ * (docs/objects/variety.md). Twin of rb_around, rb_blast and rb_push in kinds/remnant/build.wgsl, on a few directions and
  * without the gas field's own clumps, which enter the light as a spread of densities.
  * pc, kyr, km/s, H per cm^3; positions from the explosion.
  */
-import { balmerHalpha, blastSpeed, blastRadius } from './remnant';
-import { shockLines } from './shock';
+import { balmerHalpha, blastSpeed, blastRadius } from '../../../kinds/remnant/laws';
+import { shockLines } from '../../../kinds/remnant/shock';
 
 export type V3 = [number, number, number];
 export interface Surroundings {

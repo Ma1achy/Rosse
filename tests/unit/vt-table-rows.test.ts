@@ -10,7 +10,7 @@ import { VtHost } from '../../src/photometric/volume/host';
 import { VT_EYE_ROWS, VT_FRAME_ROWS, VT_GAS_BLOCK_ROWS, VT_SHELL_ROWS, VT_SYSTEM_FLOATS, VT_SYSTEM_ROWS, VtPrimKind, VtSystemFloat } from '../../src/photometric/volume/layout';
 import { VT_IDENTITY } from '../../src/photometric/volume/placement';
 import { PN_TABLE_ROWS } from '../../src/photometric/volume/pn-gpu';
-import { SHELLS_MAX } from '../../src/photometric/volume/remnants';
+import { SHELLS_MAX } from '../../src/kinds/remnant/population';
 import { MAX_SYSTEMS, vtSceneVolume, type VtScene } from '../../src/photometric/volume/scene';
 import { eyeRow, gasRow, HII_ROW, PN_ROW, SHELL_ROW, systemRow, TABLE_ROWS } from '../../src/photometric/volume/table-rows';
 import { madeUpGpu } from './made-up-gpu';

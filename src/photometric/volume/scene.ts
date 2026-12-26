@@ -10,7 +10,7 @@ import type { VtPlace } from './placement';
 import type { pnGalaxy } from './pn-gpu';
 import type { VtPoolBudget } from './pool';
 import type { VtPrimSource } from './prims';
-import type { shellScene } from './remnant-gpu';
+import type { shellScene } from '../../kinds/remnant/maps.gpu';
 import type { V3, VtContent, VtResidency } from './residency';
 import type { StarlightScene } from './starlight';
 import type { VtSystemDesc, VtTree } from './tree';
@@ -37,6 +37,8 @@ export interface GalaxyBands {
   tables: readonly Float32Array[];
   /** For each of those, the colours of the nebular line groups and of young stars (spectra.ts nebularGroupLight). */
   nebula: readonly Float32Array[];
+  /** The same for the channels of the scene's studied nebula, if it has one (spectra.ts studyLight). */
+  study?: readonly Float32Array[];
 }
 /** Galaxies one scene holds. */
 export const MAX_SYSTEMS = 4;
@@ -50,6 +52,8 @@ export interface VtSceneInput {
   /** The compiled VolumetricUniform (all floats). */
   vol: Float32Array;
   ism: VtIsm;
+  /** Remnants or bubbles shown beside the first galaxy (study/shells.ts). */
+  shells?: readonly { shell: import('../../kinds/remnant/population').Shell; at: V3 }[];
 }
 
 /**

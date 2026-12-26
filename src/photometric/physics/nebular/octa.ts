@@ -1,4 +1,4 @@
-/** The octahedral map of directions that shell maps are laid out on (remnant-build.wgsl rb_oct, remnant-march.wgsl). */
+/** The octahedral map of directions that shell maps are laid out on (kinds/remnant/build.wgsl rb_oct, kinds/remnant/march.wgsl). */
 
 /** Unit direction to [0, 1)^2 and back. */
 export function octEncode(d: readonly number[]): [number, number] {

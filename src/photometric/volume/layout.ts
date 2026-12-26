@@ -57,18 +57,18 @@ export const VtSystemFloat = {
   rootLo: 44,
   /** u32: table offset (vec4 rows), light-group offset, prim offset, flags. */
   tables: 48,
-  /** Its number, and of its carried gas (VtKey; carried-gpu.ts carriedKey, all 0 without). */
+  /** Of its carried gas (VtKey; carried-gpu.ts carriedKey, all 0 without). */
   key: 52,
 } as const;
 
 /** VtSystem.key as words; `reach` is a float's bits. */
-export const VtKey = { system: 0, starsStay: 1, reach: 2, level: 3 } as const;
+export const VtKey = { born: 0, gas: 1, reach: 2, level: 3 } as const;
 
 /** VtPrim. */
 export const VtPrimRows = new Table('VT_PRIM', { centre: ['x', 'y', 'z', 'kind:u32'], frame: 3, params: 1, params2: 1 } as const);
 export const VT_PRIM_FLOATS = 4 * VtPrimRows.rows;
 export const VT_PRIM_BYTES = 4 * VT_PRIM_FLOATS;
-export const VtPrimKind = { CLOUD: 1, CAVITY: 2, HII: 3, CLUSTER: 4, SUM: 5, FLOW: 6, SHELL: 7, PN: 8 } as const;
+export const VtPrimKind = { CLOUD: 1, CAVITY: 2, HII: 3, CLUSTER: 4, SUM: 5, FLOW: 6, SHELL: 7, PN: 8, /** A studied nebula (study/). */ STUDY: 9 } as const;
 /**
  * Float offsets of the VtPrim slots per kind (BRICKS 4.5). rows[c] sits at
  * 4 + 4c (xyz), params at 16, params2 at 20. Lengths are local units.
@@ -83,7 +83,7 @@ export const VtPrimKind = { CLOUD: 1, CAVITY: 2, HII: 3, CLUSTER: 4, SUM: 5, FLO
  *   params  1/(2 pi sx sy sz), catalogue SED index, -, -
  * FLOW (stored flow, volume/flow.ts): params x = its record in the vt_flows uniform. The
  *   record holds the box's own frame; the prim only says which nodes it touches.
- * SHELL, PN: params x its first row in vt_tables (remnant-march.wgsl, pn-march.wgsl), y pc per local unit, z attach radius (local)
+ * SHELL, PN: params x its first row in vt_tables (kinds/remnant/march.wgsl, pn-march.wgsl), y pc per local unit, z attach radius (local)
  * Readers go through these names, never raw offsets.
  */
 export const VtPrimSlot = {
@@ -126,7 +126,7 @@ export const HiiRows = new Table('HII', {
 } as const);
 export const VT_HII_ROWS = HiiRows.rows;
 
-/** One remnant or wind shell, after the regions (remnant-march.wgsl says what its numbers are). */
+/** One remnant or wind shell, after the regions (kinds/remnant/march.wgsl says what its numbers are). */
 export const ShellRows = new Table('SHELL', {
   radii: ['mean', 'least', 'most', 'behind'], maps: ['shapeX', 'shapeY', 'lightX', 'lightY'], size: ['light', 'slope', 'shape', 'strands'],
   light: ['hydrogen', 'o3', 'n2', 's2'], field: ['x', 'y', 'z', 'along'], phase: ['x', 'y', 'z', 'smooth'],
@@ -189,6 +189,9 @@ export const VtSysRows = new Table('VT_SYS', {
   /** The camera origin, rewritten when it moves (origin.ts): the noise anchor (physics/dust/anchor.ts), then the origin's lattice cell at
    *  VT_ANCHOR_LEVEL (biased integers) and its remainder. Last, so that its length moves nothing else. */
   anchor: DUST_ANCHOR_ROWS, cell: ['x:u32', 'y:u32', 'z:u32'], cellRest: ['x', 'y', 'z'],
+  /** The regions' giant clouds seen from afar: their gas over the dense clouds' in the map, and how much of them is there and no body. In the tables that the
+   *  scene is built with `back` is the whole; with the origin it is what is back now (origin.ts). */
+  afar: ['back', 'gone'],
 } as const);
 export const VtSysRow = VtSysRows.at;
 export const VT_SYSTEM_ROWS = VtSysRows.rows;

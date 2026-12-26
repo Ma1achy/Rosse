@@ -17,15 +17,15 @@ import craftGasSrc from '../../shaders/photometric/volume/crafted-gas.wgsl?raw';
 import craftBuildSrc from '../../shaders/photometric/volume/crafted-build.wgsl?raw';
 import craftMarchSrc from '../../shaders/photometric/volume/crafted-march.wgsl?raw';
 import pnSrc from '../../shaders/photometric/volume/pn-march.wgsl?raw';
-import shellSrc from '../../shaders/photometric/volume/remnant-march.wgsl?raw';
-import shellBuildSrc from '../../shaders/photometric/volume/remnant-build.wgsl?raw';
+import shellSrc from '../../kinds/remnant/march.wgsl?raw';
+import shellBuildSrc from '../../kinds/remnant/build.wgsl?raw';
 import traverseSrc from '../../shaders/photometric/volume/vt-traverse.wgsl?raw';
 import nebSrc from '../../shaders/photometric/volume/vt-neb.wgsl?raw';
 import starlightViewSrc from '../../shaders/photometric/volume/starlight-view.wgsl?raw';
 import dustIrSrc from '../../shaders/photometric/volume/dust-ir.wgsl?raw';
 import fieldSrc from '../../shaders/photometric/dust-field.wgsl?raw';
 import densitySrc from '../../shaders/photometric/dust-density.wgsl?raw';
-import { SHOCK_WGSL } from '../physics/nebular/shock';
+import { SHOCK_WGSL } from '../../kinds/remnant/shock';
 import { VT_FLAT_STORED_Z, VT_STORED } from './lattice';
 import { VT_FLAT, VT_SLOT_MASK, VT_SUB_SHIFT } from './layout';
 import type { VtPool } from './pool';
@@ -39,7 +39,7 @@ export const VT_FILL_WGSL = [fieldSrc, traverseSrc, nebSrc, dustIrSrc, gatherSrc
 export const VT_HII_BUILD_WGSL = [fieldSrc, traverseSrc, nebSrc, dustIrSrc, gatherSrc, sampleSrc, ...small, buildSrc, craftGasSrc, craftBuildSrc].map(strip).join('\n');
 /** The maker of the stored sum of regions (hii-sum.ts). */
 export const VT_HII_SUM_WGSL = [fieldSrc, traverseSrc, nebSrc, dustIrSrc, gatherSrc, sampleSrc, ...small, frontSrc, sumFillSrc].map(strip).join('\n');
-/** The build of a shell's maps (remnant-gpu.ts). */
+/** The build of a shell's maps (kinds/remnant/maps.gpu.ts). */
 export const VT_SHELL_BUILD_WGSL = [fieldSrc, traverseSrc, nebSrc, dustIrSrc, gatherSrc, sampleSrc, ...small, SHOCK_WGSL, shellBuildSrc].map(strip).join('\n');
 /** The VolumeSampler library without dust-field.wgsl (for hosts whose resolver supplies it). */
 export const VT_SAMPLER_WGSL = [traverseSrc, nebSrc, dustIrSrc, gatherSrc, starlightViewSrc, sampleSrc, ...small].map(strip).join('\n');
@@ -51,8 +51,8 @@ const ACC_JOB_BYTES = 5832 * 12 * 4;
 /** What a brick's fill is expected to take, the most a submit may, and what submits the commands so far. */
 export interface FillPieces { brickMs: number; budget: number; cut: (ms: number) => void }
 
-/** vt-fill.wgsl VT_FILL_BATCH: the per-job results follow the accumulators. */
-export const VT_FILL_BATCH = 128;
+/** vt-fill.wgsl VT_FILL_BATCH: the per-job results follow the accumulators. 363 kB of working room a job, held for as long as the volume: more jobs than this go one batch after another. */
+export const VT_FILL_BATCH = 32;
 
 export interface VtFillInputs {
   /** The tree's buffers (group 1, VT_BINDINGS systems, nodes, tables). */
@@ -114,7 +114,7 @@ export class VtFill {
       const data = new Uint32Array(4 * VT_FILL_BATCH);
       batch.forEach((j, i) => data.set([j.node, j.slot, j.kind, j.system], 4 * i));
       // Each batch needs its own job buffer contents at its point in the queue.
-      const jb = d.createBuffer({ size: 16 * batch.length, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+      const jb = d.createBuffer({ label: 'vt fill batch', size: 16 * batch.length, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
       d.queue.writeBuffer(jb, 0, data, 0, 4 * batch.length);
       const g0 = d.createBindGroup({ layout: this.bgl0, entries: [
         { binding: 0, resource: { buffer: jb } },
