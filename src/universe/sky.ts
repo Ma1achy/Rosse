@@ -1,26 +1,20 @@
 // The catalogue as the sky behind the scene. Every galaxy listed is one entry of the catalogue; it goes into the
-// buffers of the painted deep field (photometric/deep-field.ts, light-cone.ts), in the same form, so the sky's shaders
-// draw it as they stand. Data only: no device, no page.
+// buffers that the sky's shaders read (sky-and-lensing/sky-layers.wgsl, field-tiles.wgsl). There is no other sky of galaxies. Data only: no device, no page.
 //
 // A galaxy is at most two rows, its spheroid and its disc, each a smooth profile with the tilt of its own axis. Smaller
 // than a pixel the same row is a point of the same light. Colours come from the entry's light in eight bands, shifted
 // and dimmed by distance, and past them from its dust, its fast electrons and its X-ray stars.
 import { addLight } from '../photometric/census/starlight';
-import { sharpReach } from '../photometric/light-cone';
 import { ENTRY_BYTES, type FarEntries, type Place, type Vec3 } from './interface';
 import { hydrogen, lightAt, readFlux } from './light';
 import { T0, zAtChi } from './cosmology';
 
 /** nMgy of 10^6 r-band Suns at 1 Mpc (default_sed_v2.json, units). */
 const NMGY = 1380.384265e-6;
-/** Bytes of the sky's buffer after the painted field's own tables (light-cone.ts coneBytes). */
+/** Bytes of the sky's buffer after the near galaxies' table (photometric/near-galaxies.ts). */
 export const SKY_ROOM = 16 * 1024 * 1024;
-/** The setting that bounds the cost: at most this many galaxies are listed, brightest first. */
-export const MOST_GALAXIES = 2048;
-/** Density the sky's uniform is given: so thin that the painted web and shells round to nothing, and above the switch-off at 1e-4. */
-export const THIN = 2e-4;
-/** What the shader makes of it (sky-layers.wgsl: density * smoothstep(0, .06, density) / .35). */
-export const THIN_FACTOR = (() => { const t = THIN / 0.06; return THIN * t * t * (3 - 2 * t) / 0.35; })();
+/** The setting that bounds the cost: at most this many galaxies are rows of the sky, brightest first. Those narrower than a pixel are points and do not count (points.ts). */
+export const MOST_GALAXIES = 8192;
 const ARCSEC = 648000 / Math.PI, TILE = 16, MPC_PC = 1e6;
 
 const cross = (p: Vec3, q: Vec3): Vec3 => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
@@ -140,7 +134,11 @@ export interface Listing { from: Place; galaxies: Seen[] }
 /** Counts of the last list made, for the cost table. */
 export interface Counts { galaxies: number; rows: number; listed: number; sharp: number; most: number; bytes: number }
 
-const halfLight = (s: Seen) => Math.max(s.discKpc * (1 - s.ball[4]!) + s.ballKpc * s.ball[4]!, 1e-3);
+/**
+ * How much larger on the sky a galaxy stands than its size over its distance of today: it was nearer when the light left, by 1 + z. Its light is the same on a face (1 + z)^2 as large, so per frequency it is (1 + z)^3 fainter for its area.
+ */
+const nearer = (s: Seen) => 1 + s.z;
+export const halfLight = (s: Seen) => Math.max(s.discKpc * (1 - s.ball[4]!) + s.ballKpc * s.ball[4]!, 1e-3);
 /** Where a galaxy stands in the picture, or null behind the eye. */
 export function project(v: View, at: Vec3): { x: number; y: number; depth: number; d: Vec3; distance: number } | null {
   const u = [at[0] - v.eye[0], at[1] - v.eye[1], at[2] - v.eye[2]], r = v.rotation;
@@ -155,7 +153,7 @@ export function spots(v: View, list: readonly Seen[], um = 0.55): Spot[] {
   for (const s of list) {
     const p = project(v, s.at);
     if (!p) continue;
-    const size = halfLight(s) / 1000 / p.distance * v.focal, reach = 6 * size;
+    const size = halfLight(s) * nearer(s) / 1000 / p.distance * v.focal, reach = 6 * size;
     if (p.x < -reach || p.y < -reach || p.x > v.width + reach || p.y > v.height + reach) continue;
     out.push({ seen: s, x: p.x, y: p.y, size, distance: p.distance, flux: spectrumAt(s, um / (1 + s.z)) * dimming(p.distance, s.z) });
   }
@@ -164,10 +162,10 @@ export function spots(v: View, list: readonly Seen[], um = 0.55): Spot[] {
 
 /**
  * The sky's buffer from its base on: a header, a list a tile of 16 pixels (all of a source, and its sharp part), the records,
- * the lists, and after them the sources' own two rows, which the painted field keeps in its table instead. `base` is the
- * index of the first row in the whole buffer. `hidden`: keys the march draws; `most` bounds the list.
+ * the lists, and after them the sources' own two rows. `base` is the
+ * index of the first row in the whole buffer. `hidden`: keys the march draws; `most` bounds the list; `weight`: of each galaxy, in the place of its own `fade`: what is not drawn as a point (points.ts).
  */
-export function skyTable(v: View, list: readonly Seen[], waves: readonly number[], base: number, hidden: ReadonlySet<string>, most = MOST_GALAXIES): { data: Float32Array<ArrayBuffer>; counts: Counts } {
+export function skyTable(v: View, list: readonly Seen[], waves: readonly number[], base: number, hidden: ReadonlySet<string>, most = MOST_GALAXIES, weight?: ArrayLike<number>): { data: Float32Array<ArrayBuffer>; counts: Counts } {
   const nx = Math.ceil(v.width / TILE), ny = Math.ceil(v.height / TILE), first = 1 + nx * ny, pitch = ARCSEC / v.focal;
   const whole = new Uint32Array(nx * ny), sharp = new Uint32Array(nx * ny), key = waves.join();
   let galaxies = 0, listed = 0, sharps = 0, rows = 0;
@@ -178,24 +176,26 @@ export function skyTable(v: View, list: readonly Seen[], waves: readonly number[
     return (x1 - x0 + 1) * (y1 - y0 + 1);
   };
   const r = v.rotation, [A, B, C] = v.axes, [r0, r1, r2, r3, r4, r5, r6, r7, r8] = r as ArrayLike<number> & number[], [ex, ey, ez] = v.eye;
-  for (const s of list) {
+  for (let i = 0; i < list.length; i++) {
     if (galaxies >= most) break;
+    const s = list[i]!, share = weight ? weight[i]! : s.fade;
+    if (!(share > 0)) continue;
     // Where it stands: scene axes, then the picture. As `project`, without its objects.
     const ux = s.at[0] - ex, uy = s.at[1] - ey, uz = s.at[2] - ez;
     const dx = A[0] * ux + A[1] * uy + A[2] * uz, dy = B[0] * ux + B[1] * uy + B[2] * uz, dz = C[0] * ux + C[1] * uy + C[2] * uz;
     const depth = -(dx * r6! + dy * r7! + dz * r8!), distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
     if (!(depth > 1e-3 * distance)) continue;
     const px = v.width / 2 + v.focal * (dx * r0! + dy * r1! + dz * r2!) / depth, py = v.height / 2 + v.focal * (dx * r3! + dy * r4! + dz * r5!) / depth;
-    const half = halfLight(s), farthest = 3.25 + 5.5 * Math.max(half, s.ballKpc, s.discKpc) * v.focal / distance / 1000;
+    const half = halfLight(s), farthest = 3.25 + 5.5 * Math.max(half, s.ballKpc, s.discKpc) * nearer(s) * v.focal / distance / 1000;
     if (px + farthest < 0 || py + farthest < 0 || px - farthest >= v.width || py - farthest >= v.height || hidden.has(s.key)) continue;
-    const look = coloursOf(s, waves, key), dim = dimming(distance, s.z) * s.fade;
+    const look = coloursOf(s, waves, key), dim = dimming(distance, s.z) * share;
     const [sx, sy, sz] = s.axis, tx = A[0] * sx + A[1] * sy + A[2] * sz, ty = B[0] * sx + B[1] * sy + B[2] * sz, tz = C[0] * sx + C[1] * sy + C[2] * sz;
     const mu = Math.min(1, Math.abs(tx * dx + ty * dy + tz * dz) / distance), m2 = mu * mu;
     // The long axis is the line of nodes: across both the sight line and the galaxy's axis.
     const nx3 = dy * tz - dz * ty, ny3 = dz * tx - dx * tz, nz3 = dx * ty - dy * tx;
     let ax = nx3 * r0! + ny3 * r1! + nz3 * r2!, ay = nx3 * r3! + ny3 * r4! + nz3 * r5!;
     const l = Math.sqrt(ax * ax + ay * ay); if (l > 1e-9 * distance) { ax /= l; ay /= l; } else { ax = 1; ay = 0; }
-    const arcsec = ARCSEC / distance / 1000, thin = Math.sqrt(m2 + (1 - m2) * s.flat ** 2), ball = Math.sqrt(m2 + (1 - m2) * s.round ** 2), phase = s.turn * 2 * Math.PI;
+    const arcsec = ARCSEC / distance / 1000 * nearer(s), thin = Math.sqrt(m2 + (1 - m2) * s.flat ** 2), ball = Math.sqrt(m2 + (1 - m2) * s.round ** 2), phase = s.turn * 2 * Math.PI;
     // Smaller than a pixel, one row holds both parts.
     const small = half * arcsec < 0.7 * pitch;
     let shown = false;
@@ -209,8 +209,7 @@ export function skyTable(v: View, list: readonly Seen[], waves: readonly number[
       if (!n) continue;
       listed += n; sharps += box(px, py, Math.min(reach, sharpReach(size / pitch, q, sersic, knots > 0) + 0.01), o + 4, sharp);
       records[o] = px; records[o + 1] = py; records[o + 2] = 1; records[o + 4] = ax; records[o + 5] = ay; records[o + 6] = phase; records[o + 7] = reach;
-      // Half of the header's weight goes to the mean and half to the sources; both are doubled for it (meanWord).
-      for (let c = 0; c < 3; c++) sources[o + c] = 2 * dim * rgb[c]!;
+      for (let c = 0; c < 3; c++) sources[o + c] = dim * rgb[c]!;
       sources[o + 3] = size; sources[o + 4] = Math.max(0.05, q); sources[o + 5] = sersic; sources[o + 6] = knots; sources[o + 7] = s.z;
       rows++; shown = true;
     }
@@ -218,9 +217,9 @@ export function skyTable(v: View, list: readonly Seen[], waves: readonly number[
   }
   const lists = 4 * first + 8 * rows, rowsAt = Math.ceil((lists + listed + sharps) / 4), bytes = 16 * rowsAt + 32 * rows;
   // Too much for the buffer: half as many, brightest first. Ends at none, whose list is the header alone.
-  if (bytes > SKY_ROOM && galaxies) return skyTable(v, list, waves, base, hidden, galaxies >> 1);
+  if (bytes > SKY_ROOM && galaxies) return skyTable(v, list, waves, base, hidden, galaxies >> 1, weight);
   const data = new Float32Array(bytes / 4), counts = { galaxies, rows, listed, sharp: sharps, most: whole.reduce((a, b) => Math.max(a, b), 0), bytes };
-  data.set([nx, ny, first, 0.5]);
+  data.set([nx, ny, first, 1]);
   for (let i = 0; i < rows; i++) records[8 * i + 3] = base + rowsAt + 2 * i;
   data.set(records.subarray(0, 8 * rows), 4 * first); data.set(sources.subarray(0, 8 * rows), 4 * rowsAt);
   let at = lists;
@@ -239,7 +238,7 @@ function grow() { const more = <T extends Float64Array | Int32Array>(a: T): T =>
 interface Colours { key: string; all: number[]; ball: number[]; disc: number[]; most: number; ballMost: number; discMost: number }
 const colours = new WeakMap<Seen, Colours>();
 /** Its light in the picture's channels before distance, whole and by part. It hangs on the bands alone, so a moving eye asks once. */
-function coloursOf(s: Seen, waves: readonly number[], key: string): Colours {
+export function coloursOf(s: Seen, waves: readonly number[], key: string): Colours {
   const old = colours.get(s);
   if (old?.key === key) return old;
   const all = waves.map(um => spectrumAt(s, um / (1 + s.z)) * hydrogen(um, s.z)), ball = all.map((x, c) => x * ballAt(s, waves[c]! / (1 + s.z))), disc = all.map((x, c) => x - ball[c]!);
@@ -250,9 +249,6 @@ function coloursOf(s: Seen, waves: readonly number[], key: string): Colours {
 /** Share of the spheroid at a rest wavelength: the nearest band's. */
 function ballAt(s: Seen, um: number) { let i = 0; while (i < 7 && um > EDGES[i]!) i++; return s.ball[i]!; }
 const EDGES = [0.19, 0.29, 0.41, 0.54, 0.68, 0.82, 1.3];
-
-/** Header radiance for a mean light in nMgy a square arcsecond: the shader multiplies it by the thin density and by the other half of the weight. */
-export const meanWord = (rgb: readonly number[]) => rgb.map(x => 2 * x / THIN_FACTOR);
 
 /** Light a square arcsecond of all galaxies too faint to be listed, from the catalogue's `mean` (KNOTS rows of 8 bands, light a comoving Mpc^3). */
 export function unresolved(mean: Float32Array, knots: Float64Array, waves: readonly number[]): number[] {
@@ -281,10 +277,27 @@ export function pickSpot(all: readonly Spot[], x: number, y: number, slack = 12)
   return best;
 }
 
+/** A picture's sky: rows and their lists, the even light of the rest, and the galaxies that are points. `records` and `weights` change with their keys alone. */
+export interface SkyPicture { key: string; mean: number[]; data: Float32Array<ArrayBuffer>; points?: { key: string; records: Float32Array<ArrayBuffer>; weightKey: string; weights: Float32Array<ArrayBuffer> } }
 /** What the renderer asks of whoever holds the listing (session/universe.ts). */
 export interface SkySource {
   /** Nothing of the scene is drawn: the eye is between galaxies, or the next one is still being made. */ readonly empty: boolean;
-  /** Density of the painted field for the uniform. */ readonly density: number;
+  /** Where the eye stands from home, Mpc in the universe's axes, and the scene's axes there: for the first light. */
+  stands?(position: ArrayLike<number>, unitKpc: number): { at: Vec3; /** The same from the universe's own zero. */ place: Vec3; axes: readonly [Vec3, Vec3, Vec3] } | null;
   /** `position`: the eye in scene units; `unitKpc`: comoving kpc in one. `key` changes with the data. */
-  sky(eye: { width: number; height: number; focal: number; rotation: ArrayLike<number>; position: ArrayLike<number>; unitKpc: number }, waves: readonly number[], base: number): { key: string; mean: number[]; data: Float32Array<ArrayBuffer> };
+  sky(eye: { width: number; height: number; focal: number; rotation: ArrayLike<number>; position: ArrayLike<number>; unitKpc: number }, waves: readonly number[], base: number, /** `reach2` of points.ts, and that no bent light asks for all of them as rows. */ points?: { reach2: number }): SkyPicture;
 }
+
+/**
+ * At most how many pixels from a source's centre the light goes that the scene pass draws at
+ * full resolution (the rest is drawn on cells of two pixels). The shader's own bound
+ * (sky-layers.wgsl, sharp_reach) knows each knot; here they lie anywhere they may.
+ */
+export function sharpReach(re: number, q: number, n: number, irregular: boolean): number {
+  const first = n > 1.5 ? 0 : n > .8 ? 1 : 2, last = n > .8 ? 4 : 3;
+  let reach = 0;
+  for (let k = first; k <= last; k++) if (widths[k]! * re * Math.min(1, q) < 2.0001) reach = 4.25 * (widths[k]! * re + .6);
+  if (irregular && re > .8 && .045 * re < 2.0001) reach = Math.max(reach, 1.6 * re + 4.25 * 2.6);
+  return reach;
+}
+const widths = [.09, .32, .68, 1.2, 2.3];

@@ -5,7 +5,7 @@ import { buildDarkScene, LMC, mainHalo, pastOrbit, shareOut } from '../../src/ph
 import { countAbove, clumpTerms, partMass, survival } from '../../src/photometric/scene/dark-clumps';
 import { collision, cosmicWeb, MAX_NEIGHBOURS, surroundingGalaxies, WEB_FLOATS } from '../../src/photometric/scene/dark-surroundings';
 import { darkRamp, darkShutter, darkSettings, darkOnly, gasRamp, oklabLightness } from '../../src/photometric/observe/dark-matter-look';
-import { neighbours } from '../../src/photometric/deep-field';
+import { neighbours } from '../../src/photometric/near-galaxies';
 import { VtTree } from '../../src/photometric/volume/tree';
 
 const params = findScenario('milky_way').params, tree = new VtTree(), scene = buildDarkScene(params, { tree }), host = scene.groups[0]!;

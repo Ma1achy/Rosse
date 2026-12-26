@@ -34,7 +34,7 @@ export interface HeadlessSessionApi {
   setCamera: (patch: Partial<CameraState>) => void;
   /** Put a star system in the scene (photometric/body/scene.ts), or take it out. */
   setBodies: (scene: BodyScene | null) => void;
-  /** The scene's place in the catalogue's universe, while `obs.universeSky` is on. */
+  /** The scene's place in the catalogue's universe, once it is open. */
   universe: () => RendererSession['universe'];
   /** Star systems from seeds and from the galaxy's own stars (session/star-system.ts). */
   starSystem: RendererSession['starSystem'];
