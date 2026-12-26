@@ -1,16 +1,16 @@
-// Views of the numbers (observe/numbers.ts, gpu/numbers.ts): units and sums agree with the galaxy's own model, and unset they change nothing.
+// Views of the numbers (engine/camera/observe/numbers.ts, engine/gpu/numbers.ts): units and sums agree with the galaxy's own model, and unset they change nothing.
 import { describe, expect, it } from 'vitest';
-import { findScenario, withGenerator } from '../../src/photometric/presets';
-import { generateProceduralSplats } from '../../src/photometric/procedural';
-import { reviveGas } from '../../src/photometric/volume/revive';
-import { GAS_TABLE, buildGasMaps, hydrogenPerDust, prepareGasMaps } from '../../src/photometric/physics/dust/gas-maps';
-import { TAU_V_PER_H } from '../../src/photometric/physics/spectrum/domain';
-import { NM_PHASES, NUMBERS, NUMBER_RAMPS, gasWeights, numbersSettings, scaleMarks, scalePlace, shownValue, starMasses, starWeights, type NumbersObs, type NumberRamp } from '../../src/photometric/observe/numbers';
-import { coarseDetail, rowsAPiece } from '../../src/photometric/gpu/numbers';
-import { oklabLightness } from '../../src/photometric/observe/dark-matter-look';
-import { oh12 } from '../../src/photometric/physics/gas/metallicity';
+import { findScenario, withGenerator } from '../../src/makers/galaxy/presets';
+import { generateProceduralSplats } from '../../src/makers/galaxy/procedural';
+import { reviveGas } from '../../src/engine/volume/revive';
+import { GAS_TABLE, buildGasMaps, hydrogenPerDust, prepareGasMaps } from '../../src/makers/galaxy/physics/dust/gas-maps';
+import { TAU_V_PER_H } from '../../src/core/spectrum-domain';
+import { NM_PHASES, NUMBERS, NUMBER_RAMPS, gasWeights, numbersSettings, scaleMarks, scalePlace, shownValue, starMasses, starWeights, type NumbersObs, type NumberRamp } from '../../src/engine/camera/observe/numbers';
+import { coarseDetail, rowsAPiece } from '../../src/engine/gpu/numbers';
+import { oklabLightness } from '../../src/engine/camera/observe/dark-matter-look';
+import { oh12 } from '../../src/makers/galaxy/physics/gas/metallicity';
 import { makeDefaultObs } from '../../src/session/defaults';
-import march from '../../src/shaders/photometric/numbers.wgsl?raw';
+import march from '../../src/engine/camera/shaders/numbers.wgsl?raw';
 
 const sceneOf = (params = findScenario('spiral')!.params) => { const d = generateProceduralSplats(params), ctx = reviveGas(d.structureCtx), gas = ctx.gas!, prep = prepareGasMaps(gas, ctx, 128, 128, true);
   const g = { profiles: gas.tables.profiles, kpcPerUnit: gas.tables.kpcPerUnit, ep: gas.tables.ep, params: prep.params, hydrogen: hydrogenPerDust(gas, prep.rMin, prep.lnSpan) };
@@ -54,8 +54,8 @@ describe('views of the numbers', () => {
     const age = stars[0]!.age.map((a, i) => a / stars[0]!.mass[i]!);
     expect(age[0]).toBeGreaterThan(5); expect(age[5]).toBeLessThan(.011);
   });
-  const gasFound = (generator: 'measured' | 'accepted') => () => {
-    const scene = sceneOf(withGenerator(findScenario('spiral')!.params, generator)), n = 128, m = buildGasMaps(scene.gas, reviveGas(scene.d.structureCtx), n, n), w = gasWeights(scene.g, parts({ numbers: 'gas' })), t = scene.gas.tables;
+  const gasFound = (generator: 'measured' | 'accepted', starGroups?: 'pattern') => () => {
+    const scene = sceneOf({ ...withGenerator(findScenario('spiral')!.params, generator), starGroups }), n = 128, m = buildGasMaps(scene.gas, reviveGas(scene.d.structureCtx), n, n), w = gasWeights(scene.g, parts({ numbers: 'gas' })), t = scene.gas.tables;
     let sum = 0;
     for (let i = 0; i < n; i++) {
       const edge = (k: number) => m.rMin * Math.exp(m.lnSpan * k / n) * t.kpcPerUnit * 1000, area = Math.PI * (edge(i + 1) ** 2 - edge(i) ** 2) / n, row = Math.floor((i + .5) / n * GAS_TABLE);
@@ -65,8 +65,9 @@ describe('views of the numbers', () => {
     expect(sum / (t.profiles.masses.mHI + t.profiles.masses.mH2)).toBeCloseTo(1, 1);
   };
   it('finds the whole gas of the model in the dust (measured laws)', gasFound('measured'));
-  // Its maps hold .949 of the model's gas, on finer grids too; .95 is asked.
-  it.fails('finds the whole gas of the model in the dust (accepted look)', gasFound('accepted'));
+  it('finds the whole gas of the model in the dust (accepted look)', gasFound('accepted'));
+  // As its pictures had it 64 clouds stand beside the maps, which hold .949 of the model's gas, on finer grids too; .95 is asked.
+  it.fails('finds the whole gas of the model in the dust (accepted look, with its single clouds)', gasFound('accepted', 'pattern'));
   it('steps no wider than the layer is thick, however far the eye', () => {
     expect(march).toMatch(/let step_t = min\(max\(along, fp\) \/ d_len, vert\)/);
   });
