@@ -19,9 +19,14 @@ export interface Patch { mid: V3; reach: number; low: number; high: number }
 export function reads(v: GroundView, radius: number, floor: number, texelPx: number, g: Patch, voxel: number): boolean {
   const m = radius + (g.low + g.high) / 2, r = Math.hypot(g.reach, (g.high - g.low) / 2), to = g.mid.map((x, i) => x * m - v.eye[i]!) as V3, l = Math.hypot(...to), d = Math.hypot(...v.eye);
   // Texels grow smaller away from the middle of a face, as the shader's land_level has it.
-  const near = Math.max(l - r, 0), width = voxel * Math.max(...g.mid.map(Math.abs)) ** 1.5, fine = (angle: number) => width > 0.5 * angle * near;
+  // |d u - h v|² = (d - h)² + d h |u - v|². A missing child's inherited height range cannot extend its footprint sideways.
+  const lateral = Math.hypot(g.mid[0] * d - v.eye[0], g.mid[1] * d - v.eye[1], g.mid[2] * d - v.eye[2]) - g.reach * d / radius;
+  const vertical = Math.max(0, radius + g.low - d, d - radius - g.high);
+  const near = Math.max(l - r, Math.hypot(vertical, lateral > 0 ? lateral * Math.sqrt((radius + g.low) / d) : 0));
+  const width = voxel * Math.max(...g.mid.map(Math.abs)) ** 1.5, fine = (angle: number) => width > 0.5 * angle * near;
   if (!fine(texelPx / v.focalPx)) return false;
-  if (l <= r) return true;
+  // The vertical to the ground intersects the patch bound when radius * |mid - eye / d| <= reach.
+  if (l <= r || lateral <= 0) return true;
   const bottom = radius + floor, off = Math.acos(Math.min(1, Math.max(-1, dot(v.eye, g.mid) / d))) - g.reach / radius;
   if (off > Math.acos(Math.min(1, bottom / d)) + Math.acos(Math.min(1, bottom / (radius + g.high)))) return false;
   // How far beside the picture all of it lies, radians.

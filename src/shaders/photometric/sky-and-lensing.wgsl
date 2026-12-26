@@ -127,6 +127,9 @@ fn scene_radiance(pos: vec2<f32>, em: vec4f) -> vec4<f32> {
       i_total = select(i_total,i_fg,(vec3u(unmodelled) & vec3u(1u,2u,4u)) != vec3u(0u));
     }
 
+    // Behind all of them and in every band that sees it; bent like the deep field.
+    i_total += t_fg * first_light(p_px - alpha_px) * omega;
+
     if (u_sky.artefact_cfg.x == 1.0) {
       i_total += satellite_trail(p_px, seed);
     }
@@ -148,6 +151,8 @@ fn survey_dither(c: vec4f, p: vec2f) -> vec4f {
   return vec4f(select(saturate(c.rgb+d),c.rgb,keep),c.a);
 }
 
+@group(0) @binding(31) var marks: texture_2d<f32>;
+
 @fragment
 fn fs_display(input: VsOut) -> @location(0) vec4<f32> {
   // Nearest-neighbour crop addresses the same detector sample (including
@@ -157,6 +162,15 @@ fn fs_display(input: VsOut) -> @location(0) vec4<f32> {
   let address = floor(centre + (input.pos.xy - centre) / crop);
   let px = u32(address.x);
   let py = u32(address.y);
+  if (obs.counts_pad.z == 1u && obs.counts_pad.w == 7u) {
+    let zoom = max(1u, u32(ceil(obs.screen_cfg.y / f32(textureDimensions(marks).y))));
+    let ink = textureLoad(marks, vec2u(input.pos.xy) / zoom, 0);
+    var colour = vec3f(0.02, 0.03, 0.045);
+    if (has_layer(obs)) {
+      colour = unpack_light(textureLoad(layer_light, vec2u(px, py), 0).x) + colour * textureLoad(layer_through, vec2u(px, py), 0).rgb;
+    }
+    return vec4f(mix(colour, ink.rgb, ink.a), 1.0);
+  }
   let filtered = telescope_pixel(py*u32(obs.screen_cfg.x)+px);
   let debug_mode = obs.counts_pad.w;
   if (obs.counts_pad.z == 2u && u_cam_opt.opt1.y > 0.5) {

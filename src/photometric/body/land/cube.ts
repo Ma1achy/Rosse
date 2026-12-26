@@ -31,3 +31,15 @@ export const texelM = (radiusM: number, level: number) => radiusM / (CELLS / 2 *
 /** Finest texel that is made, m: under it nothing is said about the ground. And the deepest level a page's name has room for. */
 export const FINEST_TEXEL_M = 0.004, DEEPEST = 25;
 export const finestLevel = (radiusM: number) => Math.min(DEEPEST, Math.max(0, Math.ceil(Math.log2(texelM(radiusM, 0) / FINEST_TEXEL_M))));
+
+export interface CubePatch { face: number; level: number; i: number; j: number }
+
+export function neighboursOf(face: number, level: number, i: number, j: number): [CubePatch, CubePatch, CubePatch, CubePatch] {
+  const n = 2 ** level, a = face >> 1, uAxis = (a + 1) % 3, vAxis = (a + 2) % 3, edge = face & 1 ? 0 : n - 1;
+  return [
+    i > 0 ? { face, level, i: i - 1, j } : { face: 2 * uAxis + 1, level, i: j, j: edge },
+    i + 1 < n ? { face, level, i: i + 1, j } : { face: 2 * uAxis, level, i: j, j: edge },
+    j > 0 ? { face, level, i, j: j - 1 } : { face: 2 * vAxis + 1, level, i: edge, j: i },
+    j + 1 < n ? { face, level, i, j: j + 1 } : { face: 2 * vAxis, level, i: edge, j: i },
+  ];
+}

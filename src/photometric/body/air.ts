@@ -116,7 +116,7 @@ function* channelSteps(a: Air, gravity: number, bands: Bands, longest = LONGEST_
 
 /** Tables over height and the sun's height; sizes as in body/air.wgsl. */
 export const DEPTH = [32, 96] as const, LATER = [12, 32] as const, SKY = [6, 48] as const;
-const TOP_SCALES = 8;
+export const TOP_SCALES = 8;
 /** Most bodies of mist at once, and rows of each. */
 export const MOST_MIST = 64, MIST_BODY = 6;
 /** Most small lamps of things at once: a place and width, a light in the bands (surface/lamps.ts). */

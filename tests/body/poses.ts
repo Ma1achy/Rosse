@@ -96,11 +96,5 @@ export function flight(scene: BodyScene, k: number, up: V3, legs: number, fps: n
   return { fly, planned, height, ground, frames: () => frames };
 }
 
-/** Rows (ground axes) that keep the planet's edge `below` radians under the middle of the picture, looking towards `ahead`. */
-export function overHorizon(eye: V3, radiusM: number, ahead: V3, below: number): V3[] {
-  const up = unit(eye), d = Math.hypot(...eye), level = unit(add(ahead, up, -(ahead[0] * up[0] + ahead[1] * up[1] + ahead[2] * up[2])));
-  const a = below - Math.acos(Math.min(1, radiusM / d)), look = add(level.map(x => x * Math.cos(a)) as V3, up, Math.sin(a));
-  const back = look.map(x => -x) as V3, right = unit(cross(back, add(up.map(x => x * Math.cos(a)) as V3, level, -Math.sin(a))));
-  return [right, cross(back, right), back];
-}
+export { overHorizon } from '../../src/proof/flight-path';
 export { AU_M };

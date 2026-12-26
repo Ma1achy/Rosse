@@ -113,6 +113,7 @@ export interface FrameContext extends TimedContext {
 
   tileField?: boolean;
   runAutoExposure: boolean;
+  skipHeavyLight?: boolean;
 
   telescope?: TelescopePass;
   filterLayer?: number;
@@ -212,6 +213,7 @@ export const FRAME_RESOURCES = {
   dustVolume: pass('texture'),
   // A star system in front of the galaxy: written and read only while the scene holds one.
   bodies: upload(),
+  marks: upload('texture'),
   layer: persistent('texture'),
   sunView: persistent('texture'),
   layerFront: persistent('texture'),
@@ -311,7 +313,7 @@ export const cullCountPass: FramePass = {
 export const bodyTracePass: FramePass = {
   name: 'body-trace',
   without: 'none',
-  reads: ['bodies'],
+  reads: ['bodies', 'sunView'],
   writes: ['layer'],
   timestampSlots: [7],
   enabled: (ctx) => !!ctx.b.body.scene,
@@ -555,7 +557,7 @@ export const composeDisplayPass: FramePass = {
   name: 'compose-display',
   without: 'none',
   shows: true,
-  reads: ['telescopeFlux', 'obs', 'skyExtra', 'camOptics', 'autoExpState'],
+  reads: ['telescopeFlux', 'obs', 'skyExtra', 'camOptics', 'autoExpState', 'layer', 'marks'],
   writes: ['displayTarget'],
   timestampSlots: [16],
   encode: (enc, ctx) => {
@@ -764,15 +766,19 @@ export const filmSceneGraph = new PassGraph<FrameContext, never>(
   'film-scene', FRAME_RESOURCES, [lodSpawnPass, ...TILE_RADIATIVE_PASSES, scenePass], {},
 );
 
+const forDisplay = (pass: FramePass): FramePass =>
+  pass === bodyTracePass || pass.name === 'compose-display' || pass === lodSpawnPass ? pass :
+    { ...pass, enabled: ctx => !ctx.skipHeavyLight && (pass.enabled?.(ctx) ?? true) };
+
 export const displayGraph = new PassGraph<FrameContext, typeof STAGE_TAPS.display>(
   'display',
   FRAME_RESOURCES,
-  [lodSpawnPass, ...TELESCOPE_PASSES, sceneTilesPass,
+  ([lodSpawnPass, ...TELESCOPE_PASSES, sceneTilesPass,
     // The scene already sits in the telescope input: no copy.
     { ...telescopePass, encode: (enc, ctx) => ctx.telescope!.encode(enc, ctx.timestampWrites(13, ctx.tsOn),
       ctx.filterLayer, ctx.filterRaster, true, ctx.runAutoExposure) },
     // All four take the telescope's image for this frame's; the wings add to it.
-    ...[autoExposurePass, wingsPass, lookPass, composeDisplayPass].map(p => ({ ...p, needs: ['telescope'] }))],
+    ...[autoExposurePass, wingsPass, lookPass, composeDisplayPass].map(p => ({ ...p, needs: ['telescope'] }))] satisfies FramePass[]).map(forDisplay),
   { display: { resource: 'displayTarget' } },
 );
 

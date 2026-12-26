@@ -54,6 +54,8 @@ export interface HeadlessSessionApi {
   march: (counted?: boolean) => ReturnType<RendererSession['renderer']['marchReport']>;
   state: () => SessionState;
   telemetry: () => RendererSession['telemetry'];
+  atRest: () => boolean;
+  readout: () => RendererSession['renderer']['readout'];
   /** Any three channels, 100 Hz to 1e20 eV; returns what the picture leaves out. */
   observeBands: (channels: Parameters<RendererSession['observeBands']>[0]) => string[];
 }
@@ -126,6 +128,8 @@ async function boot(): Promise<void> {
     march: (counted) => session.renderer.marchReport(counted ? () => window.__galaxySession!.picture() : undefined),
     state: () => ({ params: session.params, camera: session.camera, obs: session.obs }),
     telemetry: () => session.telemetry,
+    atRest: () => session.atRest(performance.now()),
+    readout: () => session.renderer.readout,
     observeBands: (channels) => {
       session.observeBands(channels);
       return missingLight(session);

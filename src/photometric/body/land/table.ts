@@ -42,12 +42,20 @@ export class PageTable {
   /** Clock, s. It starts at 1 so that 0 is never a time. */
   now = 1;
 
-  constructor(readonly capacity: number) {
+  /** Slots there is room for now, of all that there may ever be. */
+  limit = 0;
+  constructor(readonly capacity: number, limit = capacity) {
     if (capacity > ENTRIES / 4) throw new RangeError(`The table has room for ${ENTRIES / 4} pages`);
     this.entries = new Uint32Array(ENTRIES);
     this.names = new Uint32Array(3 * capacity); this.up = new Int32Array(capacity).fill(NONE); this.kids = new Uint8Array(capacity);
     this.wanted = new Float64Array(capacity); this.since = new Float32Array(capacity);
-    for (let k = capacity - 1; k >= 0; k--) this.free.push(k);
+    this.grow(limit);
+  }
+  /** Room for this many. */
+  grow(limit: number): void {
+    const fresh: number[] = [];
+    for (let k = Math.min(limit, this.capacity) - 1; k >= this.limit; k--) fresh.push(k);
+    this.free.unshift(...fresh); this.limit = Math.max(this.limit, Math.min(limit, this.capacity));
   }
 
   find(n: PageName): number { const at = this.place(n); return at < 0 ? NONE : (this.entries[at]! & 0xffff) - 1; }
@@ -101,7 +109,9 @@ export class PageTable {
       do worst = this.idle.slots.pop(); while (worst !== undefined && (this.kids[worst] || this.up[worst]! < 0 || this.wanted[worst]! >= picture));
       if (worst === undefined) return NONE;
       if (this.shown(worst) > 0) this.faults.taken++;
+      const parent = this.up[worst]!;
       this.drop(worst);
+      if (parent >= 0 && !this.kids[parent] && this.up[parent]! >= 0 && this.wanted[parent]! < picture) this.idle.slots.unshift(parent);
     }
     const word = nameWord(n), h = hashName(word, n.i, n.j), mask = this.entries.length - 1;
     let at = NONE;
@@ -139,7 +149,7 @@ export class PageTable {
     }
     for (const s of gone) this.drop(s);
     let short = spare - this.free.length - (going - gone.length);
-    if (short > 0) for (const s of this.leaves(picture)) { if (short-- <= 0) break; if (this.since[s]! > 0) { this.turn(s, false); moving = true; } }
+    if (short > 0) for (const s of this.leaves(picture)) { if (this.since[s]! < 0) continue; this.turn(s, false); moving = true; if (--short === 0) break; }
     return moving;
   }
 
