@@ -37,10 +37,11 @@ fn ks_prim(
     m_enter(span.sys[0]);
     let len = span.t1 - span.t0;
     vt_prims_march(span, ray, &mhits);
+    m_glow_begin(&mhits);
     // #flow fl_span(span);
     gk_begin(span, ray);
     let nh = select(0u, hii_begin(span, ray), g.stars_on || dust_on > 0.0);
-    let np = mhits.n;
+    let np = screen_count;
     let page = vt_nodes[span.node[0]];
     let owner = page.dust & VT_SLOT_MASK;
     if (m_lvl < 0 && owner != VT_NO_SLOT) {
@@ -117,15 +118,16 @@ fn ks_prim(
       }
       reads -= 1u;
       let dt = select(part, max(t_step - t, 0.0), reads == 0u);
-      while (hi < np && mhits.hit[hi].t < t + dt) {
-        ks_interval(wg_id.x, li, mhits.hit[hi].t, mhits.hit[hi].t, mhits.hit[hi].val * dust_on, dv_hit_light(mhits.hit[hi], g.stars_on), mhits.hit[hi].t);
+      while (hi < np && screens[hi].t < t + dt) {
+        ks_screen(wg_id.x, li, screens[hi], dust_on, g.stars_on);
         hi += 1u;
       }
       let tm = t + g.jit_x * dt;
       let step_w = dt * g.d_len;
       let fpg = max(fp, u_acc.cfg.x * step_w);
       let pt = g.eye + g.dir * tm;
-      vt_noise = ks_noise(fade, tm);
+      // A mapped region keeps the noise that shaped it, on each ray by itself and only inside.
+      vt_noise = select(ks_noise(fade, tm), 1.0, nh > 0u && gap <= 0.0);
       vt_ahead = t + dt - tm;
       let ms = vt_sample_march(s_n, s_sys, s_node, pt, fpg, mask, pc);
       vert = DV_STEP_V * max(vt_hint.z * vt_hint.y, 0.5 * vt_hint.x);
@@ -156,7 +158,7 @@ fn ks_prim(
       t += dt;
     }
     while (hi < np) {
-      ks_interval(wg_id.x, li, mhits.hit[hi].t, mhits.hit[hi].t, mhits.hit[hi].val * dust_on, dv_hit_light(mhits.hit[hi], g.stars_on), mhits.hit[hi].t);
+      ks_screen(wg_id.x, li, screens[hi], dust_on, g.stars_on);
       hi += 1u;
     }
   }

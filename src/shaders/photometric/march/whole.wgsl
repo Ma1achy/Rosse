@@ -44,9 +44,10 @@ fn m_march(xp: vec2f, r0: f32, r1: f32) -> u32 {
         m_enter(span.sys[0]);
         let len = span.t1 - span.t0;
         vt_prims_march(span, ray, &mhits);
+        m_glow_begin(&mhits);
         gk_begin(span, ray);
         // #flow fl_span(span);
-        let np = mhits.n;
+        let np = screen_count;
         let page = vt_nodes[span.node[0]];
         let owner = page.dust & VT_SLOT_MASK;
         if (m_lvl < 0 && owner != VT_NO_SLOT) {
@@ -120,8 +121,8 @@ fn m_march(xp: vec2f, r0: f32, r1: f32) -> u32 {
           }
           reads -= 1u;
           let dt = select(part, max(t_step - t, 0.0), reads == 0u);
-          while (hi < np && mhits.hit[hi].t < t + dt) {
-            m_interval(mhits.hit[hi].t, mhits.hit[hi].t, mhits.hit[hi].val * dust_on, dv_hit_light(mhits.hit[hi], stars_on), mhits.hit[hi].t, true, 1.0);
+          while (hi < np && screens[hi].t < t + dt) {
+            m_interval(screens[hi].t, screens[hi].t, screens[hi].val * dust_on, dv_hit_light(screens[hi], stars_on), screens[hi].t, true, 1.0);
             hi += 1u;
           }
           let tm = t + m_jit * dt;
@@ -155,7 +156,7 @@ fn m_march(xp: vec2f, r0: f32, r1: f32) -> u32 {
           t += dt;
         }
         while (hi < np) {
-          m_interval(mhits.hit[hi].t, mhits.hit[hi].t, mhits.hit[hi].val * dust_on, dv_hit_light(mhits.hit[hi], stars_on), mhits.hit[hi].t, true, 1.0);
+          m_interval(screens[hi].t, screens[hi].t, screens[hi].val * dust_on, dv_hit_light(screens[hi], stars_on), screens[hi].t, true, 1.0);
           hi += 1u;
         }
       }

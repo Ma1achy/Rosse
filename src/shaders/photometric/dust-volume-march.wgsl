@@ -39,6 +39,7 @@
 // #import ./march/state.wgsl
 // #import ./march/whole.wgsl
 // #import ./march/tiles.wgsl
+// #import ./march/asks.wgsl
 // #import ./march/subspans.wgsl
 // #import ./march/classify.wgsl
 // #import ./march/tail.wgsl

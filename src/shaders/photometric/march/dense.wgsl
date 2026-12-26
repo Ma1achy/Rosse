@@ -1,7 +1,7 @@
-// Tiles in dense dust without prims, of one galaxy or several (ks_dense1, ks_denseN). Part of dust-volume-march.wgsl.
-// Queue 1 (HOT): single-system prim-free dense dust tiles (intact 16x2 screen tiles).
+// Tiles in dense dust, of one galaxy without prims (ks_dense1), of several or with clouds or other screens before it (ks_denseN). Part of dust-volume-march.wgsl.
+// Queue 1 (HOT): single-system dense dust tiles that meet no prim but a cavity (intact 16x2 screen tiles).
 // 100% scalar cursor (zero VtCursor/VtSpan/VtMarchHits/m_cross/knots/u_dust_field/
-// vt_cavity/vt_solar_layer/vt_prims_march).
+// vt_prims_march).
 @compute @workgroup_size(16, 2, 1)
 fn ks_dense1(
   @builtin(workgroup_id) wg_id: vec3<u32>,
@@ -177,13 +177,14 @@ fn ks_denseN(
     let span = vt_walk(&cur, &way);
     if (way.done) { break; }
     m_enter(span.sys[0]);
+    screens_begin(span, ray);
     let page = vt_nodes[span.node[0]];
     let owner = page.dust & VT_SLOT_MASK;
     if (m_lvl < 0 && owner != VT_NO_SLOT) {
       m_lvl = max(vt_node_level(page) - vt_systems[span.sys[0]].root_lo.w, 0);
     }
     let len = span.t1 - span.t0;
-    if (span.n == 1u && owner != VT_NO_SLOT &&
+    if (screen_count == 0u && span.n == 1u && owner != VT_NO_SLOT &&
         span.kappa_max * len * g.d_len * k_hi * DV_PHI_MAX * max(dust_on, 1.0) < DV_TRANSPARENT) {
       steps += 1u;
       let c = vt_sheet_column_dense1(span.sys[0], span.node[0], g.eye, g.dir, g.fp0, g.fp_rate, span.t0, span.t1, g.jit_x);
@@ -214,6 +215,7 @@ fn ks_denseN(
       let d = vt_dir_to_local(j, g.dir);
       vert = min(vert, m_sheet_step(j, vt_to_local(j, g.eye) + d * t, d, max(g.fp0 + g.fp_rate * t, 0.0) * vt_local_per_world(j)));
     }
+    var screen = 0u;
     var star = KsStar(l_zero(), t);
     let fade = ks_fade(tile_id);
     var gas = 0.0;
@@ -237,6 +239,10 @@ fn ks_denseN(
       }
       reads -= 1u;
       let dt = select(part, max(t_step - t, 0.0), reads == 0u);
+      while (screen < screen_count && screens[screen].t < t + dt) {
+        ks_screen(wg_id.x, li, screens[screen], dust_on, g.stars_on);
+        screen += 1u;
+      }
       let tm = t + g.jit_x * dt;
       let step_w = dt * g.d_len;
       let fpg = max(fp, u_acc.cfg.x * step_w);
@@ -259,6 +265,10 @@ fn ks_denseN(
         if (g.k_term * m_tau > g.term_tau) { break; }
       }
       t += dt;
+    }
+    while (screen < screen_count) {
+      ks_screen(wg_id.x, li, screens[screen], dust_on, g.stars_on);
+      screen += 1u;
     }
   }
   if (m_cursor < m_far && g.k_term * m_tau <= g.term_tau) {

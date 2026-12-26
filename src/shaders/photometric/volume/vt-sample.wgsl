@@ -27,6 +27,7 @@
 // #import ./sample/bricks.wgsl
 // #import ./sample/halo.wgsl
 // #import ./sample/cursor.wgsl
+// #import ./sample/screens.wgsl
 // #import ./sample/glow.wgsl
 // #import ./sample/dense.wgsl
 // #import ./sample/sample.wgsl
