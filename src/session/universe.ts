@@ -3,20 +3,25 @@
 // the largest of them becomes the scene, made from its own record; the one left behind folds back into its row.
 import { spawn } from '../core/spawn';
 import { cameraEye, cameraFocalPx, cameraRotationMatrix, enterFlyFromOrbit, mat3ToQuat, type CameraState, type FlyInputState } from '../core/camera';
-import { drawnParams } from '../photometric/census/drawn';
 import type { Galaxy } from '../photometric/census/galaxy';
 import { stellarBudget } from '../photometric/physics/galaxy-model';
 import { galaxyScale } from '../photometric/scene/units';
 import { SCENE_RD } from '../photometric/physics/units';
-import { tierBudgets } from '../photometric/subsystems/galaxy-field';
 import type { ObsState, ProceduralGalaxyParams } from '../photometric/types';
 import { USUAL_UNIVERSE, seedOf } from '../names/universe';
-import { ETA_NOW } from '../universe/cosmology';
-import { KNOTS, type Address, type Cone, type FarEntries, type GalaxyRecord, type Place, type Vec3, type Wish } from '../universe/interface';
+import { drawnSeed } from '../universe/address';
+import { commonIn, NONE, type Common } from '../universe/common';
+import { nowIn, TODAY, type Now } from '../universe/now';
+import { KNOTS, type Address, type Cone, type GalaxyRecord, type Place, type Vec3, type Wish } from '../universe/interface';
 import { Pool, type Post } from '../universe/pool';
 import { browserShelf, type Shelf } from '../engine/shelf';
-import { MOST_GALAXIES, THIN, axesOf, ballShare, between, firstLight, keyOf, meanWord, pickSpot, plainLight, project, readEntries, skyTable, spots, unresolved, type Counts, type Listing, type Seen, type SkySource, type Spot, type View } from '../universe/sky';
-import { ensureParamDefaults } from './defaults';
+import { MOST_GALAXIES, axesOf, ballShare, between, keyOf, pickSpot, plainLight, project, skyTable, spots, unresolved, type Counts, type Seen, type SkyPicture, type SkySource, type Spot, type View } from '../universe/sky';
+import { firstSky, type FirstSky } from '../universe/first-sky';
+import { HOME } from '../universe/home';
+import { Found as Store, goalDepth, LEAST_DEPTH, stillDeep, type Look } from '../universe/found';
+import { MOST_POINTS, pointRecords, shares } from '../universe/points';
+import { addressOf, galaxyScene } from './galaxy-scene';
+export { addressOf } from './galaxy-scene';
 
 /** What is asked of a session: the part of RendererSession used here, so that tests need no graphics. */
 export interface Host {
@@ -33,8 +38,7 @@ export interface Found { where: Where; key: string; name: [hi: number, lo: numbe
 export const KINDS = ['spiral', 'barred spiral', 'lenticular', 'elliptical', 'irregular', 'clumpy', 'compact', 'merger', 'disc'] as const;
 /** Half-light radius on the picture, pixels at 1000 high, at which a galaxy is drawn in full, and the share of it at which it folds back. */
 export const FULL_PX = 14, FOLD = 0.6;
-/** Where scenes that are no record stand unless told: the larger spiral of the scene `group` (universe/scenes.json). */
-export const HOME: Address = { level: 10, cell: [273, 448, 247], path: [0] };
+export { HOME };
 /** Where a universe may begin: the nearest galaxy like this to the middle. */
 export const STARTS = {
   spiral: { kinds: ['spiral', 'barred spiral'], logStars: [10.3, 11.2], satellite: false },
@@ -44,20 +48,20 @@ export const STARTS = {
   void: { density: [0, .3], logStars: [9.5, 11], satellite: false },
 } as const satisfies Record<string, { readonly [K in keyof Wish]: Wish[K] extends (infer T)[] | undefined ? readonly T[] : Wish[K] }>;
 export type Start = keyof typeof STARTS;
-/** Least and last depth asked for, observed r magnitude. Each step shows more; the list's own limit is MOST_GALAXIES. */
-const SHALLOW = 11, DEEPEST = 24;
 /** Depth that shows about twenty galaxies in a cone of this half angle: 55 a square degree to 17.77 (docs/universe-catalogue.md, counts), 10^0.6 more each magnitude. */
-export const firstDepth = (half: number) => Math.max(SHALLOW, Math.min(20, Math.round(17.77 + Math.log10(20 / (55 * 20626.5 * (1 - Math.cos(half)))) / 0.6)));
-/** A question that took longer than this (s) is the last: the next step would take several times as long. */
-const PATIENCE = 60;
+export const firstDepth = (half: number) => Math.max(LEAST_DEPTH, Math.min(20, Math.round(17.77 + Math.log10(20 / (55 * 20626.5 * (1 - Math.cos(half)))) / 0.6)));
+/** So many galaxies a picture may ask for; a question is given up when the eye has gone so far that its answer would be this many magnitudes less deep; lines of a picture. */
+const IN_VIEW = 20000, DEEPER = 1.5, LINES = 1080;
+/** Room beyond the picture's corners that is asked for with it, as a share of its half angle: a camera that turns finds its galaxies there. */
+const ROOM = 0.5;
+/** Magnitudes a second by which the limit follows another lens, and ms between two looks at an answer that is still coming. */
+const GLIDE = 3, LOOK_AGAIN = 250;
+/** Within this, Mpc, a galaxy's light is no older than 100 million years. */
+const NEAR = 30;
 /** Farthest place asked for, Mpc: redshift 10. */
 const FAR = 9600;
 
-export function addressOf(key: string): Address {
-  const n = key.split('/').map(Number);
-  if (n.length < 5 || n.length > 9 || !n.every(Number.isSafeInteger) || n[0]! < 6 || n[0]! > 12) throw new RangeError('Not a galaxy');
-  return { level: n[0]!, cell: [n[1]!, n[2]!, n[3]!], path: n.slice(4) };
-}
+const told = (e: unknown) => e instanceof Error ? e.message : String(e);
 const moved = (p: Place, mpc: ArrayLike<number>): Place => {
   const o = p.offset.map((x, i) => x + mpc[i]! * 1e6), c = o.map(x => Math.round(x / 1e6));
   return { cell: p.cell.map((x, i) => x + c[i]!) as Vec3, offset: o.map((x, i) => x - c[i]! * 1e6) as Vec3 };
@@ -80,16 +84,21 @@ export function gone(s: number, total: number, near: number, stop: number) {
 
 export class Universe implements SkySource {
   empty = false;
-  readonly density = THIN;
+  /** When the galaxies here are seen: today, unless the universe begins younger. */
+  readonly now: Now;
   stage!: Stage;
   /** Scenes that are no record, kept so that one can come back to them; each takes the place of the record at its address. */
   private kept = new Map<string, Stage>();
-  private listing: Listing | null = null;
+  /** What has been found, whoever asked. Its places count from where the first scene stood. */
+  private store: Store | null = null;
   private version = 0;
   private pool: Pool;
-  private asking = false; private stopped = false;
-  depth = SHALLOW; private asked: { from: Place; axis: Vec3; half: number } | null = null;
-  private means: { mean: Float32Array; magnitude: number } | null = null;
+  private stopped = false;
+  /** The question on its way. */
+  private question: { look: Look; stop: AbortController } | null = null; private refused = 0;
+  /** Magnitude to which this picture goes, and to which it is drawn now. */
+  goal = LEAST_DEPTH; shownTo = LEAST_DEPTH;
+  private means: { mean: Float32Array; magnitude: number } | null = null; private meaning = false;
   private next: Stage | null = null; private fetching = '';
   private voyage: Voyage | null = null;
   private hidden = new Set<string>();
@@ -99,24 +108,41 @@ export class Universe implements SkySource {
   /** Seconds the last question took, and the depth it went to. */
   last = { seconds: 0, magnitude: 0, count: 0 };
 
-  constructor(private readonly host: Host, make: (failed: (why: string) => void) => Post, workers = 3, readonly seed: number = USUAL_UNIVERSE) {
+  constructor(private readonly host: Host, make: (failed: (why: string) => void) => Post, workers = 3, readonly seed: number = USUAL_UNIVERSE, private readonly how: Common = NONE) {
+    this.now = nowIn(how);
     this.pool = new Pool(workers, make, { seed });
   }
   /** Puts the scene at a galaxy's place. With `at` the scene's parameters are that galaxy's own record (a link); else it is a guest there. */
-  async open(at?: string, start?: Start): Promise<void> {
+  async open(at?: string, start?: Start, shipped?: () => Promise<FirstSky>): Promise<void> {
     // The usual home is a place of the usual universe only: any other begins in a galaxy of its own.
-    const found = !at && (start || this.seed !== USUAL_UNIVERSE) ? await this.pool.to(0).pick(structuredClone(STARTS[start ?? 'spiral']) as unknown as Wish) : null;
+    const found = !at && (start || this.seed !== USUAL_UNIVERSE || this.now !== TODAY) ? await this.first(start ?? 'spiral') : null;
     if (this.stopped) return;
-    const address = at ? addressOf(at) : found ?? HOME, r = await this.pool.to(0).record(address, ETA_NOW);
+    const address = at ? addressOf(at) : found ?? HOME, r = await this.pool.to(0).record(address, this.now.eta);
     if (this.stopped) return;
     const key = keyOf(address);
-    if (found) this.become(this.tiered(drawnParams(r.galaxy as Galaxy)), key);
+    if (found) this.become(galaxyScene(r.galaxy as Galaxy, drawnSeed(this.seed, address), this.host.qualityTier), key);
     const params = structuredClone(this.host.params);
     this.stage = at || found ? this.stageOf(r, key, params) : { key, place: r.place, axes: PLAIN, params, own: true, seen: guest(key, params) };
     if (this.stage.own) this.kept.set(key, this.stage);
     this.hidden = new Set([key]);
+    this.store = new Store(this.stage.place);
     this.host.renderer.universe = this;
     this.version++; this.host.markDirty();
+    // What was found beforehand is of the usual universe as it is today, from its usual home; from elsewhere it still tells which galaxies there are.
+    if (shipped && this.seed === USUAL_UNIVERSE && this.now === TODAY) shipped().then(f => { if (!this.stopped) this.give(f); }).catch((e: unknown) => { this.trouble = told(e); });
+  }
+  private give(f: FirstSky) {
+    const store = this.store!, eye = between(store.from, f.from);
+    store.add(f.entries, eye);
+    for (const l of f.looks) store.answered({ ...l, eye });
+    this.host.markDirty();
+  }
+  /** Where one begins. A young universe may have no galaxy as large and settled as today's yet: then the nearest large one of its time. */
+  private async first(start: Start): Promise<Address> {
+    const wish = structuredClone(STARTS[start]) as unknown as Wish, ask = (w: Wish) => this.pool.to(0).pick(w), eta = this.now.eta;
+    if (this.now === TODAY) return ask(wish);
+    for (const w of [wish, { logStars: [9.5, 12.5], satellite: false }, { logStars: [7.5, 12.5], satellite: false }] as Wish[]) try { return await ask({ ...w, eta }); } catch (e) { if (this.stopped || !/Nothing like that/.test(String(e))) throw e; }
+    throw new RangeError('Nothing like that within reach');
   }
   /** The scene's settings become those of a record. */
   private become(to: ProceduralGalaxyParams, key: string | undefined) {
@@ -142,20 +168,20 @@ export class Universe implements SkySource {
     for (let i = 0; i < this.pool.size && !this.stopped; i++) this.shelf.give(this.nameOf(i), { tiles: new Uint8Array(await this.pool.to(i).save()) });
   }
   close(): void {
-    this.stopped = true; this.voyage = null; this.next = null;
+    this.stopped = true; this.question?.stop.abort(); this.voyage = null; this.next = null;
     if (this.host.renderer.universe === this) this.host.renderer.universe = null;
     this.pool.close();
     this.host.markDirty();
   }
   get ready() { return !!this.stage; }
   /** The settings name another galaxy than the one the scene is. */
-  elsewhere() { return seedOf(this.host.obs) !== this.seed || !this.next && !this.voyage && (this.host.obs.universeAt ?? '') !== (this.stage.own ? '' : this.stage.key); }
+  elsewhere() { return seedOf(this.host.obs) !== this.seed || commonIn(this.host.obs).began !== this.how.began || !this.next && !this.voyage && (this.host.obs.universeAt ?? '') !== (this.stage.own ? '' : this.stage.key); }
   /** How many times faster than beside a galaxy a flight may go: by the way to the nearest listed one, past 45 scene units. */
   pace(): number {
-    if (!this.stage || !this.listing || !this.empty) return 1;
-    const eye = between(this.listing.from, this.eye());
-    let least = Infinity;
-    for (const s of this.galaxies()) least = Math.min(least, Math.hypot(s.at[0] - eye[0], s.at[1] - eye[1], s.at[2] - eye[2]));
+    if (!this.stage || !this.store || !this.empty) return 1;
+    const eye = between(this.store.from, this.eye());
+    let least = this.store.nearest(eye);
+    for (const s of this.own()) least = Math.min(least, Math.hypot(s.at[0] - eye[0], s.at[1] - eye[1], s.at[2] - eye[2]));
     return Math.max(1, Math.min(1e6, least * 1000 / this.unitKpc() / 45));
   }
   /** The scene as it is when nothing of it moved: a preset or an edit changes the guest, or makes a guest of a record. */
@@ -170,7 +196,7 @@ export class Universe implements SkySource {
   }
 
   // --- where the eye is ------------------------------------------------------------
-  private unitKpc() { return galaxyScale(this.host.params) * (1 + this.host.obs.redshiftZ); }
+  private unitKpc() { return galaxyScale(this.host.params) * (1 + this.host.obs.redshiftZ) / this.now.a; }
   eye(): Place {
     const p = cameraEye(this.host.camera), k = this.unitKpc() / 1000, a = this.stage.axes;
     return moved(this.stage.place, [0, 1, 2].map(i => k * (p[0] * a[0][i]! + p[1] * a[1][i]! + p[2] * a[2][i]!)));
@@ -181,7 +207,7 @@ export class Universe implements SkySource {
     return [0, 3, 6].map(o => [0, 1, 2].map(i => r[o]! * a[0][i]! + r[o + 1]! * a[1][i]! + r[o + 2]! * a[2][i]!)) as Axes;
   }
   private view(c = this.host.camera): View {
-    const eye = this.listing ? between(this.listing.from, this.eye()) : [0, 0, 0] as Vec3;
+    const eye = this.store ? between(this.store.from, this.eye()) : [0, 0, 0] as Vec3;
     return { width: c.width, height: c.height, focal: cameraFocalPx(c), rotation: cameraRotationMatrix(c), axes: this.stage.axes, eye };
   }
   /** Stands the eye at a place of the universe, in the frame of the scene as it is now. */
@@ -195,32 +221,64 @@ export class Universe implements SkySource {
     this.host.markDirty();
   }
 
+  /** Where the first scene stood: from there the first light is the map that home sees (docs/ports/port-early-universe.md). */
+  private home: Place | null = null;
+  stands(p: ArrayLike<number>, unitKpc: number) {
+    if (!this.stage) return null;
+    const a = this.stage.axes, k = unitKpc / 1000 / this.now.a, from = between(this.home ??= this.stage.place, this.stage.place);
+    const off = [0, 1, 2].map(i => k * (p[0]! * a[0][i]! + p[1]! * a[1][i]! + p[2]! * a[2][i]!)), zero = between({ cell: [0, 0, 0], offset: [0, 0, 0] }, this.stage.place);
+    return { axes: a, at: from.map((x, i) => x + off[i]!) as Vec3, place: zero.map((x, i) => x + off[i]!) as Vec3 };
+  }
   // --- the sky, for the renderer ----------------------------------------------------
-  private cached: { key: string; mean: number[]; data: Float32Array<ArrayBuffer> } | null = null;
-  sky(eye: Parameters<SkySource['sky']>[0], waves: readonly number[], base: number) {
-    const key = ['catalogue', this.version, eye.width, eye.height, eye.focal, ...Array.from(eye.rotation), ...Array.from(eye.position), eye.unitKpc, ...waves, base].join('/');
-    if (this.cached?.key === key) return this.cached;
-    const a = this.stage.axes, p = eye.position, k = eye.unitKpc / 1000;
+  private cached: SkyPicture | null = null;
+  private made: { key: string; records: Float32Array<ArrayBuffer> } | null = null;
+  sky(eye: Parameters<SkySource['sky']>[0], waves: readonly number[], base: number, points?: { reach2: number }): SkyPicture {
+    const a = this.stage.axes, p = eye.position, k = eye.unitKpc / 1000 / this.now.a;
     const at = moved(this.stage.place, [0, 1, 2].map(i => k * (p[0]! * a[0][i]! + p[1]! * a[1][i]! + p[2]! * a[2][i]!)));
-    const v: View = { ...eye, axes: a, eye: this.listing ? between(this.listing.from, at) : [0, 0, 0] };
-    const { data, counts } = skyTable(v, this.galaxies(), waves, base, this.hidden);
+    const v: View = { ...eye, axes: a, eye: this.store ? between(this.store.from, at) : [0, 0, 0] };
+    const list = this.galaxies(), { key: shared, weights, rows, rowWeights } = this.share(v.eye, eye.focal, !!points);
+    const key = ['catalogue', shared, eye.width, eye.height, eye.focal, ...Array.from(eye.rotation), ...Array.from(eye.position), eye.unitKpc, ...waves, base, points?.reach2].join('/');
+    if (this.cached?.key === key) return this.cached;
+    // Records hang on the list and the scene's frame, weights on the place and the lens besides: a camera that turns asks for neither.
+    if (points) {
+      const mpc = eye.unitKpc / 1000 / this.now.a, of = [this.seen!.version, this.stage.key, mpc, points.reach2, ...waves].join('/');
+      if (this.made?.key !== of) this.made = { key: of, records: pointRecords(list, waves, { axes: a, middle: between(this.store!.from, this.stage.place), unitMpc: mpc, reach2: points.reach2 }) };
+    }
+    const { data, counts } = skyTable(v, rows, waves, base, this.hidden, MOST_GALAXIES, rowWeights);
     this.counts = counts;
     const faint = this.means ? unresolved(this.means.mean, KNOTS, waves) : waves.map(() => 0);
-    return this.cached = { key, data, mean: meanWord(faint.map((x, i) => x + firstLight(waves[i]!))) };
+    return this.cached = { key, data, mean: faint, ...points && { points: { ...this.made!, weightKey: shared, weights } } };
   }
-  private shown: { version: number; list: Seen[] } | null = null;
-  /** The listing, with the scenes that are no record in place of those that are. */
+  private shared: { key: string; at: number; coming: boolean; weights: Float32Array<ArrayBuffer>; rows: Seen[]; rowWeights: number[]; large: Seen[] } | null = null;
+  private turn = 0;
+  /** Shares every galaxy's light out between points and rows, as this eye sees it through this lens. */
+  private share(eye: Vec3, focal: number, points: boolean) {
+    const list = this.galaxies(), own = this.seen!.own, of = [this.version, this.seen!.version, ...eye, focal, this.shownTo, points].join('/'), old = this.shared, now = performance.now();
+    // What has just been found comes up from one picture to the next; within one picture all ask for the same.
+    if (old && old.key.startsWith(of + '#') && (!old.coming || now - old.at < 8)) return old;
+    const { fade, rank, coming } = this.store!.weights(eye, this.shownTo), whole = new Float32Array(list.length), from = this.seen!.held;
+    for (let i = 0; i < own; i++) whole[i] = 1;
+    for (let i = own; i < list.length; i++) whole[i] = fade[from[i - own]!]!;
+    const w = shares(list, whole, this.hidden, eye, focal, points ? MOST_POINTS : 0), order: number[] = [], large: Seen[] = [];
+    for (let i = 0; i < list.length; i++) { if (w.rows[i]! > 0) order.push(i); if (w.size[i]! > 1 || i < own) large.push(list[i]!); }
+    // Brightest first: were there ever more than the sky has rows, the faintest go without.
+    const at = (i: number) => i < own ? -Infinity : rank[from[i - own]!]!;
+    order.sort((a, b) => (at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : a - b));
+    return this.shared = { key: `${of}#${this.turn++}`, at: now, coming, weights: w.points, rows: order.map(i => list[i]!), rowWeights: order.map(i => w.rows[i]!), large };
+  }
+  /** Scenes that are no record, and the scene itself, where they stand. */
+  private own(): Seen[] { return [...new Set([...this.kept.values(), this.stage])].map(s => ({ ...seenAt(s.seen, this.now.a), at: between(this.store!.from, s.place) })); }
+  private seen: { version: number; of: number; stages: string; list: Seen[]; own: number; held: number[] } | null = null; private lookedAt = 0;
+  /** All galaxies: first the scenes, which stand in the place of the records at their addresses, then what was found, in the order it was. */
   private galaxies(): Seen[] {
-    if (this.shown?.version === this.version) return this.shown.list;
-    const from = this.listing?.from ?? this.eyeOnce(), keys = new Set(this.kept.keys());
-    if (this.stage) keys.add(this.stage.key);
-    const own = [...new Set([...this.kept.values(), this.stage])].map(s => ({ ...s.seen, at: between(from, s.place) }));
-    const list = [...own, ...(this.listing?.galaxies ?? []).filter(s => !keys.has(s.key))];
-    this.listing ??= { from, galaxies: [] };
-    this.shown = { version: this.version, list };
+    const store = this.store!, of = this.version, stages = [...this.kept.keys(), this.stage.key].join(), old = this.seen, now = performance.now();
+    if (old && old.of === of && old.stages === stages && (old.version === store.version || this.question && now - this.lookedAt < LOOK_AGAIN)) return old.list;
+    const own = this.own(), keys = new Set(own.map(s => s.key)), list = [...own], held: number[] = [];
+    store.list.forEach((s, i) => { if (!keys.has(s.key)) { list.push(s); held.push(i); } });
+    this.lookedAt = now;
+    this.seen = { version: store.version, of, stages, list, own: own.length, held };
     return list;
   }
-  private eyeOnce() { return this.eye(); }
 
   // --- each frame ---------------------------------------------------------------------
   /** Moves a voyage on, asks for what the view lacks, and hands over between galaxies. */
@@ -230,47 +288,63 @@ export class Universe implements SkySource {
       if (input && Math.abs(input.forward) + Math.abs(input.right) + Math.abs(input.up) + Math.abs(input.yawDeltaRad) + Math.abs(input.pitchDeltaRad) > 1e-4) this.voyage = null;
       else this.sail(dt);
     }
-    this.ask();
+    this.follow(dt); this.ask();
+    if (this.shared?.coming || this.seen && this.seen.version !== this.store!.version && performance.now() - this.lookedAt >= LOOK_AGAIN) this.host.markDirty();
     this.handOver();
   }
+  /** How deep the picture goes follows from the width of its pixels; the limit glides there, so that another lens lets the faint ones in and out evenly. */
+  private follow(dt: number) {
+    const c = this.host.camera;
+    // By the field alone, as if every picture had LINES lines: one that is drawn coarser for a while, as in a turn, must lose none.
+    this.goal = goalDepth(c.height / LINES / cameraFocalPx(c), LINES ** 2 * c.width / c.height, Infinity, IN_VIEW);
+    const way = this.goal - this.shownTo, step = GLIDE * Math.min(dt, 0.1);
+    if (Math.abs(way) > 1e-6) { this.shownTo = Math.abs(way) <= step ? this.goal : this.shownTo + Math.sign(way) * step; this.host.markDirty(); }
+    // The light of all that is fainter than the limit. It is worked out for an eye of today alone (catalogue.ts `mean`).
+    const magnitude = Math.round(this.goal * 4) / 4;
+    if (this.now !== TODAY || this.meaning || this.means?.magnitude === magnitude) return;
+    this.meaning = true;
+    this.pool.to(0).mean({ magnitude }).then(mean => { if (this.stopped) return; this.means = { mean, magnitude }; this.version++; this.host.markDirty(); })
+      .catch((e: unknown) => { this.trouble = `The light of the faint galaxies was not summed: ${told(e)}`; this.means = { mean: this.means?.mean ?? new Float32Array(8 * KNOTS.length), magnitude }; }).finally(() => { this.meaning = false; });
+  }
+  /** Asks for what this picture lacks: first the bright ones, then all of it. What was found stays; a question for a view that has been left is stopped. */
   private ask() {
-    if (this.asking) return;
-    const at = this.eye(), rows = this.rows(), axis = rows[2].map(x => -x) as Vec3, c = this.host.camera;
-    const half = Math.min(1.3, Math.atan(Math.hypot(c.width, c.height) / 2 / cameraFocalPx(c))), old = this.asked;
-    // Turned out of what was asked for, or gone so far that nearer galaxies must have come up.
-    const near = old ? Math.min(...this.galaxies().slice(0, 200).map(s => Math.hypot(...between(moved(this.listing!.from, s.at), at)))) : 0;
-    const stale = !old || Math.acos(Math.min(1, dot(axis, old.axis))) + half > old.half || Math.hypot(...between(old.from, at)) > Math.max(0.3 * near, 0.02);
-    if (!stale && this.depth > DEEPEST && Math.abs(Math.log(Math.min(Math.PI, half * 1.5 + 0.002) / old.half)) < 0.3) return;
-    const wide = Math.min(Math.PI, half * 1.5 + 0.002), first = firstDepth(wide), t0 = performance.now();
-    // Another width of field starts anew; the same one keeps the depth it had.
-    if (!old || Math.abs(Math.log(wide / old.half)) > 0.3) this.depth = first; else if (stale) this.depth = Math.max(first, this.last.magnitude);
-    const magnitude = this.depth;
-    const cone: Cone = { etaNow: ETA_NOW, s: 1, origin: at, apex: at, axis, cosHalf: Math.cos(wide), chi: [0, FAR], cut: { magnitude } };
-    this.asking = true;
-    this.pool.look(cone, MOST_GALAXIES).then(async e => {
-      if (this.stopped) return;
-      this.asking = false;
+    const store = this.store!, at = this.eye(), eye = between(store.from, at), axis = this.rows()[2].map(x => -x) as Vec3, c = this.host.camera;
+    const half = Math.min(Math.PI, Math.atan(Math.hypot(c.width, c.height) / 2 / cameraFocalPx(c))), wide = Math.min(Math.PI, half * (1 + ROOM) + 0.002), q = this.question;
+    if (q) {
+      const gone = Math.hypot(...eye.map((x, i) => x - q.look.eye[i]!));
+      if (q.look.half >= Math.PI || Math.acos(Math.max(-1, Math.min(1, dot(axis, q.look.axis)))) + half <= q.look.half && stillDeep(q.look.magnitude, gone) > q.look.magnitude - DEEPER) return;
+      q.stop.abort(); this.question = null;
+    }
+    // One that failed is asked again, but not at every picture.
+    if (performance.now() < this.refused) return;
+    const known = store.depth(eye, axis, half);
+    if (known >= this.goal) return;
+    // A little past the goal, so that an eye that moves on need not ask again at once.
+    const goal = Math.ceil(this.goal * 2) / 2 + 0.5;
+    // First a quick look for the bright ones, then all the way: every question makes its tiles of the web anew, so steps between would cost as much again.
+    const magnitude = known === -Infinity ? Math.min(goal, firstDepth(wide)) : goal, look: Look = { eye, axis, half: wide, magnitude }, stop = new AbortController(), mine = this.question = { look, stop }, t0 = performance.now();
+    // Places in the list change when some are let go.
+    const had = store.size; store.trim([look]); if (store.size !== had) this.seen = null;
+    const cone: Cone = { etaNow: this.now.eta, s: 1, origin: at, apex: at, axis, cosHalf: Math.cos(wide), chi: [0, FAR], cut: { magnitude } };
+    this.pool.stream(cone, e => { store.add(e, eye, s => seenAt(s, this.now.a)); }, stop.signal).then(() => {
+      if (this.stopped || stop.signal.aborted) return;
+      store.answered(look); this.question = null;
       const seconds = (performance.now() - t0) / 1000;
-      this.last = { seconds, magnitude, count: e.count };
-      this.asked = { from: at, axis, half: wide };
-      this.take(e, at);
-      if (e.count * 2.5 > MOST_GALAXIES || seconds > PATIENCE) this.depth = Infinity; else this.depth = magnitude + 1;
+      this.last = { seconds, magnitude, count: store.size };
+      this.host.markDirty();
       if (seconds > 5) void this.keepTiles().catch(() => {});
-      const mean = await this.pool.to(0).mean({ magnitude });
-      if (this.stopped) return;
-      this.means = { mean, magnitude }; this.version++; this.host.markDirty();
-    }).catch((e: unknown) => { this.asking = false; this.depth = Infinity; this.trouble = `The sky was not listed: ${e instanceof Error ? e.message : e}`; });
+    }).catch((e: unknown) => { if (this.question === mine) { this.question = null; this.refused = performance.now() + 5000; this.trouble = `The sky was not listed: ${told(e)}`; } });
   }
-  private take(e: FarEntries, from: Place) {
-    this.listing = { from, galaxies: readEntries(e, from) };
-    this.version++; this.host.markDirty();
-  }
+
+  /** Those that the picture shows, points and rows. */
+  private drawn(): Seen[] { const v = this.view(), w = this.share(v.eye, v.focal, true), rows = new Set(w.rows); return this.galaxies().filter((s, i) => w.weights[i]! > 0 || rows.has(s) || this.hidden.has(s.key)); }
 
   // --- from one galaxy to the next -------------------------------------------------------
   /** Pixels of half-light radius asked for at this picture's height. */
   private limit() { return FULL_PX * this.host.camera.height / 1000; }
   private handOver() {
-    const list = spots(this.view(), this.galaxies()), size = (key: string) => list.find(s => s.seen.key === key)?.size ?? 0;
+    // Only what is wider than a pixel can be the next scene.
+    const v = this.view(), list = spots(v, this.share(v.eye, v.focal, true).large), size = (key: string) => list.find(s => s.seen.key === key)?.size ?? 0;
     // Orbiting turns about the scene's own middle, so the scene stays; only flight goes from one to another.
     if (this.host.camera.mode !== 'fly') { if (this.empty || !this.hidden.has(this.stage.key)) this.show(); return; }
     if (this.next) { this.arrive(); return; }
@@ -282,7 +356,7 @@ export class Universe implements SkySource {
   /** The eye is in or beside the scene's galaxy, wherever it looks. */
   private offScreen() {
     const s = this.stage, d = Math.hypot(...between(s.place, this.eye())) * 1000;
-    return Math.max(s.seen.discKpc, s.seen.ballKpc) / d * cameraFocalPx(this.host.camera) > this.limit() && !project(this.view(), between(this.listing!.from, s.place));
+    return Math.max(s.seen.discKpc, s.seen.ballKpc) / this.now.a / d * cameraFocalPx(this.host.camera) > this.limit() && !project(this.view(), between(this.store!.from, s.place));
   }
   private fold() { if (this.empty && !this.hidden.size) return; this.empty = true; this.hidden = new Set(); this.version++; this.host.markDirty(); }
   private show() {
@@ -296,19 +370,15 @@ export class Universe implements SkySource {
     const before = this.kept.get(key);
     if (before) { this.next = before; this.prepare(); return; }
     this.fetching = key;
-    const eta = ETA_NOW - Math.hypot(...between(this.eye(), moved(this.listing!.from, this.galaxies().find(s => s.key === key)!.at)));
+    // Near enough to fly to, it is as it is today, from whichever side one comes: else its stars would be a little others each time.
+    const far = Math.hypot(...between(this.eye(), moved(this.store!.from, this.galaxies().find(s => s.key === key)!.at))), eta = far < NEAR ? this.now.eta : this.now.eta - far;
     this.pool.to(0).record(addressOf(key), eta).then(r => {
       if (this.stopped || this.fetching !== key) return;
       this.fetching = '';
-      const params = this.tiered(drawnParams(r.galaxy as Galaxy));
+      const params = galaxyScene(r.galaxy as Galaxy, drawnSeed(this.seed, addressOf(key)), this.host.qualityTier);
       this.next = this.stageOf(r, key, params);
       this.prepare();
     }).catch((e: unknown) => { this.trouble = `${key} was not made: ${e instanceof Error ? e.message : e}`; });
-  }
-  private tiered(p: ProceduralGalaxyParams): ProceduralGalaxyParams {
-    const tier = this.host.qualityTier, b = tierBudgets(tier), q = ensureParamDefaults(p);
-    q.qualityTier = tier; q.nStellar = b.nStellarMacro; q.nDustEmit = q.dust > 0.01 ? b.nDustMacro : 0;
-    return q;
   }
   private since = 0;
   private prepare() { this.since = performance.now(); if (this.host.renderer.canPrepare) this.host.renderer.prefetchScenario?.(this.next!.params); this.host.markDirty(); }
@@ -333,22 +403,22 @@ export class Universe implements SkySource {
   // --- choosing and going -----------------------------------------------------------------
   /** The galaxy of the sky under a point of the picture, in the camera's pixels. */
   pick(x: number, y: number): Found | null {
-    if (!this.stage || !this.listing) return null;
-    const c = this.host.camera, z = c.digitalZoom ?? 1, all = spots(this.view(), this.galaxies()), px = c.width / 2 + (x - c.width / 2) / z, py = c.height / 2 + (y - c.height / 2) / z;
+    if (!this.stage || !this.store) return null;
+    const c = this.host.camera, z = c.digitalZoom ?? 1, all = spots(this.view(), this.drawn()), px = c.width / 2 + (x - c.width / 2) / z, py = c.height / 2 + (y - c.height / 2) / z;
     // The galaxy drawn in full stands before the sky: a point on it is its own.
     if (all.some(q => this.hidden.has(q.seen.key) && Math.hypot(q.x - px, q.y - py) < 2.5 * q.size)) return null;
     const s = pickSpot(all.filter(q => !this.hidden.has(q.seen.key)), px, py);
     return s && this.found(s);
   }
   private found(s: Spot): Found {
-    return { where: { galaxy: addressOf(s.seen.key) }, key: s.seen.key, name: s.seen.name, kind: KINDS[s.seen.kind] ?? 'galaxy', distance: s.distance, z: s.seen.z, suns: s.seen.light[4]! };
+    return { where: { galaxy: addressOf(s.seen.key) }, key: s.seen.key, name: s.seen.name, kind: KINDS[s.seen.kind] ?? 'galaxy', distance: s.distance * this.now.a, z: s.seen.z, suns: s.seen.light[4]! * this.now.a ** 2 };
   }
   /** All galaxies on the picture, largest first: for labels and lists. */
   targets(most = 20): (Found & { x: number; y: number; size: number })[] {
-    if (!this.stage || !this.listing) return [];
-    return spots(this.view(), this.galaxies()).sort((a, b) => b.size - a.size).slice(0, most).map(s => ({ ...this.found(s), x: s.x, y: s.y, size: s.size }));
+    if (!this.stage || !this.store) return [];
+    return spots(this.view(), this.drawn()).sort((a, b) => b.size - a.size).slice(0, most).map(s => ({ ...this.found(s), x: s.x, y: s.y, size: s.size }));
   }
-  record(where: Where): Promise<GalaxyRecord> { return this.pool.to(0).record(where.galaxy, ETA_NOW); }
+  record(where: Where): Promise<GalaxyRecord> { return this.pool.to(0).record(where.galaxy, this.now.eta); }
   get travelling() { return !!this.voyage; }
   halt() { this.voyage = null; }
   /** Flies to a galaxy, wherever it is, and stops before it. `share`: how much of the way is behind already; 1 is there at once.
@@ -356,7 +426,7 @@ export class Universe implements SkySource {
   async flyTo(where: Where, share = 0): Promise<Vec3 | null> {
     const r = await this.record(where);
     if (this.stopped) return null;
-    const g = r.galaxy as Galaxy, from = this.eye(), c = this.host.camera, d = Math.hypot(...between(from, r.place)), size = Math.max(1.678 * g.discScale * (1 - g.bulge), g.bulgeRadius) / 1000;
+    const g = r.galaxy as Galaxy, from = this.eye(), c = this.host.camera, d = Math.hypot(...between(from, r.place)), size = Math.max(1.678 * g.discScale * (1 - g.bulge), g.bulgeRadius) / 1000 / this.now.a;
     // Its half-light radius then fills a seventh of the picture's height.
     const stop = Math.max(5 * size, size * cameraFocalPx(c) / (0.15 * c.height)), near = Math.max(0.005, Math.min(d, Math.hypot(...between(this.stage.place, from))));
     if (!(d > stop)) { const way = between(from, r.place); return this.stage.axes.map(a => dot(way, a)) as Vec3; }
@@ -386,6 +456,11 @@ function bank([r, , b]: Axes) {
   const x = -f[1] / h, y = f[0] / h;
   return Math.atan2(r[0] * y * f[2] - r[1] * x * f[2] + r[2] * (x * f[1] - y * f[0]), r[0] * x + r[1] * y);
 }
+/** A row as an eye sees it for which the universe is `a` times as large as today: the sky's lists count ways in Mpc of today, so sizes and light are given as they would look at those. */
+export function seenAt(s: Seen, a: number): Seen {
+  if (a === 1) return s;
+  const k = 1 / (a * a); return { ...s, z: Math.max(0, (1 + s.z) * a - 1), ballKpc: s.ballKpc / a, discKpc: s.discKpc / a, light: s.light.map(x => x * k), dustPower: s.dustPower * k, radio: s.radio * k, xray: s.xray * k };
+}
 /** The row of the sky a scene folds back into: from its record, or from what its parameters say. */
 export function guest(key: string, p: ProceduralGalaxyParams, r?: GalaxyRecord): Seen {
   const base = { key, row: -1, name: [0, 0] as [number, number], at: [0, 0, 0] as Vec3, fade: 1, satellite: false, z: 0 };
@@ -403,9 +478,9 @@ export function guest(key: string, p: ProceduralGalaxyParams, r?: GalaxyRecord):
 /** `made` is told at once, so that the opening can be stopped: closed, it touches nothing more of the host. */
 export async function openUniverse(host: Host, at?: string, start?: Start, made?: (u: Universe) => void): Promise<Universe> {
   const cores = globalThis.navigator?.hardwareConcurrency ?? 4;
-  const u = new Universe(host, failed => spawn('universe', () => new Worker(new URL('../universe/worker.ts', import.meta.url), { type: 'module' }), failed) as unknown as Post, Math.max(1, Math.min(4, cores - 2)), seedOf(host.obs));
+  const u = new Universe(host, failed => spawn('universe', () => new Worker(new URL('../universe/worker.ts', import.meta.url), { type: 'module' }), failed) as unknown as Post, Math.max(1, Math.min(4, cores - 2)), seedOf(host.obs), commonIn(host.obs));
   made?.(u);
   const source = typeof __ALMAGEST_BUILD_SOURCE__ === 'object' ? __ALMAGEST_BUILD_SOURCE__ : null;
-  try { if (source?.mode === 'build' && source.commit) await u.remember(source.commit).catch(() => {}); await u.open(at, start); } catch (e) { u.close(); throw e; }
+  try { if (source?.mode === 'build' && source.commit) await u.remember(source.commit).catch(() => {}); await u.open(at, start, firstSky); } catch (e) { u.close(); throw e; }
   return u;
 }
