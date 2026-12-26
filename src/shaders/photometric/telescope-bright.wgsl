@@ -151,7 +151,7 @@ fn white_span(fluxScale: f32) -> f32 {
 
 fn dvTauAt(pxf: f32, pyf: f32, depth: f32) -> f32 {
   let dims = vec2<i32>(textureDimensions(t_dv_t));
-  let u = vec2<f32>(pxf, pyf) * 0.5f - 0.25f;
+  let u = march_place(vec2<f32>(pxf, pyf), dims, f32(cfg.size.y));
   let j0 = vec2<i32>(floor(u));
   let fr = u - floor(u);
   var sumTau = 0.0f;
